@@ -1,1 +1,58 @@
-/* Progress styles. */
+.ac-Progress {
+  display: grid;
+  gap: var(--ac-sys-space-tight);
+  font: inherit;
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-ProgressCaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ac-sys-space-snug);
+}
+
+.ac-ProgressPercent {
+  color: var(--ac-sys-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-ProgressBar {
+  appearance: none;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--ac-sys-radius-md);
+  overflow: hidden;
+  inline-size: 100%;
+  block-size: var(--ac-sys-space-snug);
+  background: var(--ac-sys-surface-raised);
+  color: var(--ac-sys-action-accent);
+}
+
+.ac-ProgressBar::-webkit-progress-bar { background: transparent; }
+.ac-ProgressBar::-webkit-progress-value {
+  border-radius: inherit;
+  background: var(--ac-sys-action-accent);
+  transition: width var(--ac-sys-motion-slow);
+}
+.ac-ProgressBar::-moz-progress-bar {
+  border-radius: inherit;
+  background: var(--ac-sys-action-accent);
+  transition: width var(--ac-sys-motion-slow);
+}
+
+.ac-ProgressBar:indeterminate {
+  background: repeating-linear-gradient(135deg, var(--ac-sys-surface-raised) 0 var(--ac-sys-space-tight),
+    var(--ac-sys-action-accent) var(--ac-sys-space-tight) var(--ac-sys-space-snug));
+}
+.ac-ProgressBar:indeterminate::-moz-progress-bar { background: transparent; }
+
+.ac-ProgressBar:focus-visible { outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-ProgressBar::-webkit-progress-value { transition: none; }
+  .ac-ProgressBar::-moz-progress-bar { transition: none; }
+}
+@media (forced-colors: active) {
+  .ac-ProgressBar { appearance: auto; }
+  .ac-ProgressBar:focus-visible { outline-color: Highlight; }
+}

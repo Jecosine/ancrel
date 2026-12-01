@@ -1,0 +1,46 @@
+{
+  "id": "fe.error-card",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Present a recoverable error with a title, optional code, details and caller-supplied actions.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "ErrorCard"
+  },
+  "editableProps": [
+    "tone",
+    "code"
+  ],
+  "constraints": [
+    "Choose danger or warning and state the problem in the title.",
+    "Provide only actions the caller can perform in the current context."
+  ],
+  "antiPatterns": [
+    "Using a code as the only explanation.",
+    "Inferring available actions from the displayed message."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.error-card/App.tsx",
+      "fixture": "examples/fe.error-card/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/error-card.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/tasks/TaskErrorCard.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-15",
+    "changes": "Retained the recoverable error surface from lines 145–280. Replaced application-specific error categories, text and action mappings with caller-supplied content."
+  }
+}

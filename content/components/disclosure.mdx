@@ -1,0 +1,18 @@
+---
+title: 折叠详情 · Disclosure
+description: 用可聚焦的摘要按钮按需展开补充说明，并保留内容状态。
+---
+
+把展开前也能独立读懂的标签放入 `summary`，把补充内容放在子节点中。例如“排版细节”可以展开为具体的格式设置。链接和其他操作放在详情区域内。
+
+<Demo id="fe.disclosure" />
+
+## 键盘与状态
+
+摘要是原生按钮，支持 Enter 和空格。按钮通过 `aria-expanded` 表示当前状态，`aria-controls` 指向对应的详情元素。收起时，详情中的表单字段保留其值并退出键盘导航。
+
+默认收起。使用 `defaultOpen` 可让详情首次显示时展开。若其他控件也可以切换同一区域，传入 `open` 并在 `onOpenChange` 中更新它。减少动态效果时，按钮和详情直接切换到最终状态。
+
+<Props item="fe.disclosure" />
+
+<TokenRef path="sys.motion.normal" />

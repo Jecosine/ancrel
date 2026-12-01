@@ -1,0 +1,49 @@
+{
+  "id": "fe.tabs",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Switch local panels with a manually activated, roving tab list.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Tabs"
+  },
+  "editableProps": [
+    "orientation"
+  ],
+  "constraints": [
+    "Give the TabList an accessible name and pair each unique Tab value with one TabPanel.",
+    "Use value and onValueChange for controlled selection, or defaultValue for local selection."
+  ],
+  "antiPatterns": [
+    "Using a tab for a link to another page.",
+    "Putting another interactive control inside a Tab."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.tabs/App.tsx",
+      "fixture": "examples/fe.tabs/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/tabs.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/rules/RulesWorkspace.tsx",
+        "note": "The Wave 1b plan cites lines 180–225 as a local-view switching use case."
+      }
+    ]
+  }
+}

@@ -1,1 +1,56 @@
-/* Disclosure styles. */
+.ac-Disclosure {
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-DisclosureTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+  appearance: none;
+  margin: 0;
+  border: 0;
+  border-radius: var(--ac-sys-radius-md);
+  min-block-size: var(--ac-sys-size-control);
+  padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
+  font: inherit;
+  text-align: start;
+  color: var(--ac-sys-ink-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ac-DisclosureTrigger:hover { background: var(--ac-sys-action-hover); }
+.ac-DisclosureTrigger:focus-visible { outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus); }
+.ac-DisclosureChevron {
+  flex: none;
+  inline-size: var(--ac-sys-size-icon);
+  block-size: var(--ac-sys-size-icon);
+  transition: transform var(--ac-sys-motion-normal);
+}
+.ac-DisclosureTrigger[aria-expanded="true"] .ac-DisclosureChevron { transform: rotate(90deg); }
+
+/* Native details handles visibility and keyboard access even without animated details-content. */
+.ac-DisclosurePanel::details-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--ac-sys-motion-normal),
+    content-visibility var(--ac-sys-motion-normal) allow-discrete;
+}
+.ac-DisclosurePanel[open]::details-content { grid-template-rows: 1fr; }
+.ac-DisclosureClip { overflow: hidden; min-block-size: 0; }
+.ac-DisclosureBody {
+  border-inline-start: var(--ac-sys-space-hair) solid var(--ac-sys-border-default);
+  padding: var(--ac-sys-space-tight) var(--ac-sys-space-inset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-DisclosureChevron { transition: none; }
+  .ac-DisclosurePanel::details-content { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .ac-DisclosureBody { border-inline-start-color: CanvasText; }
+  .ac-DisclosureTrigger:focus-visible { outline-color: Highlight; }
+}
