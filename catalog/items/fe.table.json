@@ -1,0 +1,55 @@
+{
+  "id": "fe.table",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A semantic data table with sticky headers, numeric columns and selected rows.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Table"
+  },
+  "editableProps": [
+    "stickyHeader"
+  ],
+  "constraints": [
+    "Place TableHead in a TableRow and use scope=\"row\" for row headings.",
+    "Place loading or empty content inside a cell spanning the displayed columns when retaining the table structure."
+  ],
+  "antiPatterns": [
+    "Inferring selection solely from the fill color.",
+    "Using sort to imply sorting without updating the row order."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.table/App.tsx",
+      "fixture": "examples/fe.table/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/table.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/reflux/RefluxTable.tsx",
+        "note": "Lines 135–172 and 434–496 show headers, row separators and footer states."
+      },
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/tasks/TaskPanel.tsx",
+        "note": "Lines 332–349 show list status and empty content."
+      }
+    ]
+  }
+}

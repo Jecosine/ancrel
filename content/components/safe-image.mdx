@@ -1,0 +1,19 @@
+# 带回退的图像
+
+提供 `src` 与 `alt`。图像默认延迟加载并异步解码，首屏关键图片可以覆盖 `loading`。缺少来源时会直接显示占位内容。
+
+<Demo id="fe.safe-image" />
+
+## 失败与重试
+
+加载失败时，默认占位内容显示轮廓图标和原替代文本。传入 `fallback` 可改变占位外观。对于纯装饰图片，使用空 `alt`，回退内容也会从辅助技术中隐藏。`onLoadError` 报告失败来源。更新 `src` 会立即尝试新图像，即使旧地址此前已失败。
+
+<StateMatrix item="fe.safe-image" />
+
+## 设计令牌
+
+<TokenRef path="sys.ink.secondary" />
+
+## 接口
+
+<Props item="fe.safe-image" />

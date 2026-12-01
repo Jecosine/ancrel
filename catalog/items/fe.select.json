@@ -1,0 +1,51 @@
+{
+  "id": "fe.select",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A native option picker with an optional prompt and Field validation.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Select"
+  },
+  "editableProps": [
+    "size",
+    "invalid",
+    "disabled"
+  ],
+  "constraints": [
+    "Supply option records or option children.",
+    "Use an empty value for the placeholder and distinct values for available choices."
+  ],
+  "antiPatterns": [
+    "Sharing one value across multiple choices.",
+    "Using the prompt as the accessible name."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.select/App.tsx",
+      "fixture": "examples/fe.select/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/select.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/reflux/RefluxFilterBar.tsx",
+        "note": "Lines 99–169 show labeled filter controls."
+      }
+    ]
+  }
+}

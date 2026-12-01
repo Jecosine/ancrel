@@ -1,3 +1,32 @@
 .ac-Select {
   box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  appearance: auto;
+  /* The native picker inherits color-scheme from the nearest token theme. */
+  min-inline-size: 0;
+  min-block-size: var(--ac-sys-size-control);
+  padding-inline: var(--ac-sys-space-snug);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+  border-radius: var(--ac-sys-radius-sm);
+  background-color: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-Select[data-size="sm"] {
+  min-block-size: calc(var(--ac-sys-size-icon) + 3 * var(--ac-sys-space-tight));
+}
+
+.ac-Select[aria-invalid="true"] { border-color: var(--ac-sys-status-danger-border); }
+.ac-Select:disabled { color: var(--ac-sys-ink-disabled); }
+
+.ac-Select:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: var(--ac-sys-space-hair);
+}
+
+@media (forced-colors: active) {
+  .ac-Select { border-color: ButtonText; }
+  .ac-Select:focus-visible { outline-color: Highlight; }
+  .ac-Select:disabled { border-color: GrayText; }
 }

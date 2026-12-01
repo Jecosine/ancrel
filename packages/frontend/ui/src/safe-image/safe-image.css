@@ -1,3 +1,33 @@
 .ac-SafeImage {
   box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  max-inline-size: 100%;
+}
+
+.ac-SafeImage[data-fallback="true"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-sys-space-tight);
+  padding: var(--ac-sys-space-tight);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-subtle);
+  border-radius: var(--ac-sys-radius-sm);
+  color: var(--ac-sys-ink-secondary);
+  background-color: var(--ac-sys-surface-sunken);
+}
+
+.ac-SafeImageIcon {
+  inline-size: var(--ac-sys-size-icon);
+  block-size: var(--ac-sys-size-icon);
+  flex-shrink: 0;
+}
+
+.ac-SafeImage:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: var(--ac-sys-space-hair);
+}
+
+@media (forced-colors: active) {
+  .ac-SafeImage[data-fallback="true"] { border-color: CanvasText; }
+  .ac-SafeImage:focus-visible { outline-color: Highlight; }
 }

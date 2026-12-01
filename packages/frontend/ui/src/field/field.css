@@ -1,3 +1,32 @@
 .ac-Field {
   box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  display: grid;
+  gap: var(--ac-sys-space-tight);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-FieldLabel {
+  font-weight: var(--ac-sys-type-ui-weight);
+}
+
+.ac-FieldDescription, .ac-FieldError {
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+}
+
+.ac-FieldDescription {
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-FieldRequired, .ac-FieldError {
+  color: var(--ac-sys-status-danger-fg);
+}
+
+@media (forced-colors: active) {
+  .ac-FieldError {
+    border-inline-start: var(--ac-sys-space-hair) solid CanvasText;
+    padding-inline-start: var(--ac-sys-space-tight);
+  }
 }
