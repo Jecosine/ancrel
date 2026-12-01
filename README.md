@@ -18,7 +18,7 @@ The lowercase wordmark is **ancrel**. The monochrome SVG mark has a 24 px master
 
 ## Local development
 
-Use Node 22 LTS and pnpm 9.15.0. From the repository root run:
+Use Node 22 LTS and pnpm 9.15.0. Static site publication and its tests use Python 3 on Linux or macOS to atomically exchange the published directory. Run the following commands from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile

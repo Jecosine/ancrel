@@ -1,16 +1,100 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { assemble } from '../src/assemble.js'
 import { extractTokenDependencies } from '../src/extract/tokens.js'
 import type { ReleaseModel } from '../src/model.js'
 import { projectMarkdown } from '../src/project/index.js'
+import { fileHashes, mime } from '../src/publish/files.js'
 import { checkRights } from '../src/publish/index.js'
+import { serve } from '../src/verify/serve.js'
 import { root, status } from './data.js'
 
 const model: ReleaseModel = {
   release: '0.1.0', baseUrl: 'https://example.test/v/0.1.0/', tokens: [], nav: [], items: [], unlistedItems: [],
 }
+
+describe('static release publication', () => {
+  const stable = '0.1.0'
+  const rc = '0.1.1-rc'
+  let dir: string
+  let output: string
+  let docs: string
+  let site: string
+  async function prepare(version: string) {
+    vi.stubEnv('ANCREL_RELEASE', version)
+    const source = join(output, version)
+    await mkdir(source)
+    await writeFile(join(source, 'registry.json'), JSON.stringify({ release: version }))
+    await writeFile(join(source, 'mime.json'), JSON.stringify(mime))
+    await writeFile(join(docs, 'index.html'), 'home ' + version)
+    await assemble(dir)
+  }
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'ancrel-site-'))
+    output = join(dir, '.release')
+    site = join(output, 'site')
+    docs = join(dir, 'apps/docs/out')
+    await mkdir(output)
+    await mkdir(docs, { recursive: true })
+    await prepare(stable)
+  })
+  afterEach(async () => {
+    vi.unstubAllEnvs()
+    await rm(dir, { recursive: true, force: true })
+  })
+
+  it('accepts identical retries and promotes or rolls back aliases while retaining both snapshots', async () => {
+    const home = join(site, 'v', stable, 'index.html')
+    const inode = (await stat(home)).ino
+    const original = await fileHashes(site)
+    await assemble(dir)
+    expect(await fileHashes(site)).toEqual(original)
+    await prepare(rc)
+    expect(await readFile(join(site, 'registry.json'))).toEqual(await readFile(join(site, 'v', rc, 'registry.json')))
+    expect(await readFile(join(site, 'index.html'), 'utf8')).toContain('/v/' + rc + '/')
+    const candidate = await fileHashes(join(site, 'v', rc))
+    vi.stubEnv('ANCREL_RELEASE', stable)
+    await writeFile(join(docs, 'index.html'), 'home ' + stable)
+    await assemble(dir)
+    const rolledBack = await fileHashes(site)
+    for (const [path, hash] of original) expect(rolledBack.get(path)).toBe(hash)
+    expect(await fileHashes(join(site, 'v', rc))).toEqual(candidate)
+    expect((await stat(home)).ino).toBe(inode)
+  })
+
+  it.each(['changed', 'added', 'removed'])('rejects a %s file before changing any published bytes', async change => {
+    await prepare(rc)
+    const active = await fileHashes(site)
+    vi.stubEnv('ANCREL_RELEASE', stable)
+    const home = join(docs, 'index.html')
+    await writeFile(home, 'home ' + stable)
+    if (change === 'changed') await writeFile(home, 'changed')
+    if (change === 'added') await writeFile(join(docs, 'new.txt'), 'added')
+    if (change === 'removed') await rm(home)
+    await expect(assemble(dir)).rejects.toThrow(/immutable snapshot \/v\/0\.1\.0\/: digest mismatch on (index\.html|new\.txt)/)
+    expect(await fileHashes(site)).toEqual(active)
+    expect((await readdir(output)).sort()).toEqual([stable, rc, 'site'])
+  })
+
+  it('serves immutable snapshots and short-lived aliases on GET and HEAD', async () => {
+    const server = await serve(site)
+    try {
+      for (const method of ['HEAD', 'GET']) {
+        for (const [path, policy] of [
+          ['/v/0.1.0/registry.json', 'public, max-age=31536000, immutable'],
+          ['/registry.json', 'public, max-age=300'],
+        ]) {
+          const response = await fetch(server.baseUrl + path, { method })
+          expect(response.status).toBe(200)
+          expect(response.headers.get('cache-control')).toBe(policy)
+          expect(await response.text()).toBe(method === 'HEAD' ? '' : JSON.stringify({ release: stable }))
+        }
+      }
+    } finally { await server.close() }
+  })
+})
 
 describe('projected Markdown', () => {
   it.each(['<Callout />', '<Demo id={id} />', '{1 + 1}', 'import thing from "module"', 'export const x = 1'])(

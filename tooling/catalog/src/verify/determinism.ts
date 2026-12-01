@@ -1,18 +1,12 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { assemble } from '../assemble.js'
-import { digest, files, isMain } from '../publish/files.js'
+import { fileHashes, isMain } from '../publish/files.js'
 import { publish } from '../publish/index.js'
 import { repoRoot } from './serve.js'
-
-async function hashes(site: string) {
-  const result = new Map<string, string>()
-  for (const file of await files(site)) result.set(file, digest(await readFile(join(site, file))))
-  return result
-}
 
 async function cleanCheckout(root: string, checkout: string, commit: string) {
   const git = (args: string[]) => execFileSync('git', args, { cwd: root, stdio: 'inherit' })
@@ -23,7 +17,7 @@ async function cleanCheckout(root: string, checkout: string, commit: string) {
     pnpm(['exec', 'turbo', 'run', 'registry:build', '--force'])
     pnpm(['--filter', '@ancrel/docs', 'docs:build'])
     pnpm(['--filter', '@ancrel/catalog', 'release:assemble'])
-    return await hashes(join(checkout, '.release/site'))
+    return await fileHashes(join(checkout, '.release/site'))
   } finally {
     git(['worktree', 'remove', '--force', checkout])
   }
@@ -38,7 +32,7 @@ export async function determinism(fullClean = false, root = repoRoot) {
       if (fullClean) return cleanCheckout(root, out, commit)
       await publish(root, false, out)
       await assemble(root, out)
-      return hashes(join(out, 'site'))
+      return fileHashes(join(out, 'site'))
     }
     const first = await build('first')
     const second = await build('second')

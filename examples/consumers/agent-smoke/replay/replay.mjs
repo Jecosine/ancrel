@@ -54,16 +54,17 @@ async function installOlderUi(directory) {
 async function run() {
   process.env.ANCREL_RELEASE = release
   await packArtifacts(artifacts)
-  pnpm(root, '--filter', '@ancrel/catalog', 'registry:build')
+  pnpm(root, '--filter', '@ancrel/catalog', 'build')
   // Import compiled tooling after the build so this entry point works on a fresh checkout.
   const { assemble } = await import(catalog + 'assemble.js')
   const { publish } = await import(catalog + 'publish/index.js')
-  const { digest, files } = await import(catalog + 'publish/files.js')
+  const { digest, files, mime } = await import(catalog + 'publish/files.js')
   const { compileSchemas } = await import(catalog + 'schemas.js')
   const { serve } = await import(catalog + 'verify/serve.js')
   const { capability, discover, Gap, readContext, snapshotClient } = await import('./protocol.mjs')
-  await assemble(root)
-  await cp(join(root, '.release/site'), site, { recursive: true })
+  // Bind the origin before generating the first immutable snapshot for this replay.
+  await mkdir(site)
+  await writeJson(join(site, 'mime.json'), mime)
   const server = await serve(site, 0)
   try {
     process.env.ANCREL_ORIGIN = server.baseUrl

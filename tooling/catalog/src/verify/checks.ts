@@ -42,6 +42,17 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   const paths = await files(snapshot)
   const rawFiles = paths.filter(p => p.startsWith('raw/') && p.endsWith('.md'))
   const checked = new Set<string>()
+  for (const method of ['HEAD', 'GET']) {
+    for (const [path, policy] of [
+      [prefix + 'registry.json', 'public, max-age=31536000, immutable'],
+      ['/registry.json', 'public, max-age=300'],
+    ]) {
+      const response = await fetch(local + path, { method, redirect: 'manual' })
+      assert.equal(response.status, 200, method + ' ' + path)
+      assert.equal(response.headers.get('cache-control'), policy, method + ' ' + path + ' cache policy')
+      await response.body?.cancel()
+    }
+  }
   async function get(path: string, mime: string) {
     const response = await fetch(local + path, { redirect: 'manual' })
     assert.equal(response.status, 200, path + ' HTTP ' + response.status)

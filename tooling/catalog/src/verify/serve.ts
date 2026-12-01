@@ -34,7 +34,10 @@ export async function serve(directory = siteRoot, port = 0) {
       const key = /^(?:\/v\/[^/]+)?\/schemas\/[^/]+\.json$/.test(path) ? 'schemas/*.json' : extname(file)
       if (Object.hasOwn(mime, key)) response.setHeader('Content-Type', mime[key])
       const body = request.method === 'HEAD' ? undefined : await readFile(file)
-      response.writeHead(200, { 'X-Content-Type-Options': 'nosniff' }).end(body)
+      response.writeHead(200, {
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': path.startsWith('/v/') ? 'public, max-age=31536000, immutable' : 'public, max-age=300',
+      }).end(body)
     } catch (error) {
       const missing = ['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? '')
       response.writeHead(missing || error instanceof URIError ? 404 : 500).end()

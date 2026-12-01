@@ -1,34 +1,42 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { cp, mkdir, readdir, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { files, isMain, releaseVersion, replaceTree } from './publish/files.js'
+import { fileHashes, files, isMain, releaseVersion } from './publish/files.js'
 
 export async function assemble(root: string, output = join(root, '.release')) {
   const release = releaseVersion()
   const source = join(output, release)
   const site = join(output, 'site')
   const out = join(root, 'apps/docs/out')
-  await replaceTree(site, async stage => {
-    const snapshot = join(stage, 'v', release)
-    await mkdir(snapshot, { recursive: true })
-    const archived = join(site, 'v')
-    if (existsSync(archived)) {
-      for (const name of await readdir(archived)) {
-        if (name !== release) await cp(join(archived, name), join(stage, 'v', name), { recursive: true })
-      }
-    }
+  const temp = await mkdtemp(join(output, '.staging-'))
+  try {
+    const snapshot = join(temp, 'candidate')
+    await mkdir(snapshot)
     if (existsSync(out)) await cp(out, snapshot, { recursive: true })
     await cp(source, snapshot, { recursive: true })
-    for (const name of await readdir(source)) {
-      if (/^(?:llms(?:-full(?:\.[a-z]+)?)?\.txt|registry(?:\.json)?|tokens(?:\.json)?|raw|schemas|skills|mime\.json)$/.test(name)) {
-        await cp(join(source, name), join(stage, name), { recursive: true })
+    const candidate = await fileHashes(snapshot)
+    const published = join(site, 'v', release)
+    const retry = existsSync(published)
+    if (retry) {
+      const existing = await fileHashes(published)
+      for (const path of new Set([...candidate.keys(), ...existing.keys()])) {
+        if (candidate.get(path) !== existing.get(path)) {
+          throw new Error(`Refusing to overwrite immutable snapshot /v/${release}/: digest mismatch on ${path}`)
+        }
       }
     }
-    const redirects = new Set(['index.html'])
-    if (existsSync(join(out, 'docs'))) {
-      for (const file of await files(join(out, 'docs'))) if (file.endsWith('.html')) redirects.add('docs/' + file)
+
+    const stage = join(temp, 'site')
+    await mkdir(join(stage, 'v'), { recursive: true })
+    for (const file of await files(source)) {
+      if (!/^(?:llms(?:-full(?:\.[a-z]+)?)?\.txt|registry(?:\.json)?|tokens(?:\.json)?|raw|schemas|skills|mime\.json)$/.test(file.split('/')[0])) continue
+      await mkdir(dirname(join(stage, file)), { recursive: true })
+      await cp(join(snapshot, file), join(stage, file))
     }
+    const redirects = new Set(['index.html'])
+    for (const file of candidate.keys()) if (file.startsWith('docs/') && file.endsWith('.html')) redirects.add(file)
     for (const file of redirects) {
       const path = file.split('/').map(encodeURIComponent).join('/').replace(/(?:^|(?<=\/))index\.html$/, '')
       const url = '/v/' + release + '/' + path
@@ -38,7 +46,11 @@ export async function assemble(root: string, output = join(root, '.release')) {
       await mkdir(dirname(join(stage, file)), { recursive: true })
       await writeFile(join(stage, file), html)
     }
-  })
+    const commit = fileURLToPath(new URL('../scripts/commit-site.py', import.meta.url))
+    execFileSync('python3', [commit, site, stage, snapshot, release, retry ? 'retry' : 'new'])
+  } finally {
+    await rm(temp, { recursive: true, force: true })
+  }
 }
 
 if (isMain(import.meta.url)) {

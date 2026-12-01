@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { existsSync, realpathSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -12,15 +12,21 @@ export const json = (data: unknown) => JSON.stringify(data, (_, v) =>
   v && typeof v === 'object' && !Array.isArray(v)
     ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v, 2) + '\n'
 
-export async function files(directory: string): Promise<string[]> {
+export async function files(directory: string, regularOnly = false): Promise<string[]> {
   const paths: string[] = []
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if (entry.isFile()) paths.push(entry.name)
-    if (entry.isDirectory()) {
-      for (const child of await files(join(directory, entry.name))) paths.push(entry.name + '/' + child)
-    }
+    else if (entry.isDirectory()) {
+      for (const child of await files(join(directory, entry.name), regularOnly)) paths.push(entry.name + '/' + child)
+    } else if (regularOnly) throw new Error('Unexpected non-regular file: ' + join(directory, entry.name))
   }
   return paths.sort()
+}
+
+export async function fileHashes(directory: string) {
+  const result = new Map<string, string>()
+  for (const path of await files(directory, true)) result.set(path, digest(await readFile(join(directory, path))))
+  return result
 }
 
 export const releaseVersion = () => {
