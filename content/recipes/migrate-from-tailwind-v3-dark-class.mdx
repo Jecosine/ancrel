@@ -1,0 +1,43 @@
+---
+title: 迁移 Tailwind v3 的 .dark 工作台
+description: 按界面角色替换审计中测得的硬编码值，验证浅深主题并保留可部署的回退版本。
+---
+
+# 从 Tailwind v3 的 .dark 工作台迁移
+
+先选表头、侧栏、状态标签作样板。Rule Studio 前端审计 `3 在 TSX 中数到 55 处 `#0c0c0e`、24 处 `#111114`、16 处 `#141417`；`text-[11px]`、`text-[10px]`、`text-[9px]` 分别出现 466、290、5 次。同一暗色同时用于画布和内容面，按色值全局替换会丢失两者的层次。
+
+## 1. 固定迁移前后的版本
+
+记录消费应用最近一次通过验收且可重新部署的提交、部署版本与对应 `pnpm-lock.yaml`。该应用版本就是本次回退目标。迁移目标锁定 `@ancrel/tokens`、`@ancrel/ui`、`@ancrel/workspace` **0.1.0**，保留 Tailwind 3.4.19 与 React 18.3.1。按快速开始依次加载 token、兼容桥、两个未分层组件样式和应用 CSS，启用 v3 preset。[Vite 接入步骤](/v/0.1.0/docs/start/vite-tailwind-v3/)
+
+## 2. 按元素职责替换
+
+下表亮色在前、暗色在后。工具类用于应用自己的元素。控件唯一可识别边界应使用 `sys.border.control`，分隔线才使用 `subtle`。
+
+| 审计位置与原值 | 目标角色 | 应用代码 |
+| --- | --- | --- |
+| `frontend/index.html:8` 画布 `#fafafa / #0c0c0e` | `sys.surface.canvas` | `bg-ac-canvas` |
+| `App.tsx:1357` 标题栏、`ActivityRail.tsx:59` 导航轨 `#f4f4f5 / #111114` | `sys.surface.chrome` | `bg-ac-chrome` |
+| `ExplorerSidebar.tsx:97` 侧栏 `#fafafa / #141417` | `sys.surface.chrome` | `bg-ac-chrome` |
+| `ChatWorkspace.tsx:238` 内容区 white / `#0c0c0e` | `sys.surface.panel` | `bg-ac-panel` |
+| 行分隔 `border-zinc-200 dark:border-zinc-800` | `sys.border.subtle` | `border-b border-ac-border-subtle` |
+| 次要文字 `text-zinc-500 dark:text-zinc-400` | `sys.ink.muted` | `text-ac-ink-muted` |
+| `index.css:64–69` 成功文字 `#047857 / #6ee7b7` | `sys.status.success.fg` | `text-ac-status-success-fg`，保留状态文字 |
+| 标签 `text-[10px]`、`text-[9px]` | `sys.type.meta`（字号叶子 `sys.type.meta.size`） | `text-ac-meta leading-ac-meta`，复核标签换行 |
+| v3 无效类 `shadow-2xs`、`rounded-xs` | `sys.elevation.raised`、`sys.radius.sm` | 确需阴影或圆角时用 `shadow-ac-raised`、`rounded-ac-sm`；否则删除旧类 |
+
+把根切换器保留在 `document.documentElement.classList` 上。原生 token 默认暗色，桥使无 `.dark` 的根保持浅色。局部 `data-theme="light"` 内移除旧 `dark:*` 配色，以免外层类仍命中。新的 meta 字号为 11px，原来无效的阴影、圆角现在会可见；逐项核对窄侧栏、粘性表头和徽标。v3 工具类不支持 `bg-ac-panel/50`，需要其他底色时选 `raised` 或 `sunken` 等具体角色。
+
+## 3. 检查和回退
+
+在消费项目中执行下列命令。`rg` 输出剩余的旧写法；对已迁移样板应无匹配（退出码 1）。再构建并运行应用，比较明暗截图，用键盘检查焦点与禁用态，在暗色根内检查浅色预览。
+
+```sh
+rg -n '#(fafafa|0c0c0e|111114|141417)|text-\[(9|10)px\]|shadow-2xs|rounded-xs' src
+pnpm why react
+pnpm exec vite build
+pnpm exec vite preview
+```
+
+在 Ancrel 仓库验证发布包时运行 `pnpm pack:all && pnpm test:consumers`。若出现主题泄漏、按钮背景被 preflight 清除或布局超出容器，重新部署第一步记录的应用版本。需要重建时，对应提交、锁文件、CSS 入口和主题开关一起还原，执行 `pnpm install --frozen-lockfile` 后按原发布流程验证。

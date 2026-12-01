@@ -1,0 +1,48 @@
+---
+title: 运行 Design Lint
+description: 定位视觉值、公共接口、依赖方向和发布产物中的违规，并管理有期限的例外。
+---
+
+# 运行 Design Lint
+
+`@ancrel/lint` 是仓库内的私有工具包。根配置将 Stylelint、ESLint、dependency-cruiser、产物扫描和例外报告串在一起。先生成当前版本的令牌白名单，再从仓库根目录运行检查。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm lint
+pnpm --filter @ancrel/lint test:negative
+```
+
+失败输出中的文件、行号和规则 ID 指向需要修改的位置。负例测试会核对失败的原因；增加规则时，应让对应反例命中该 ID，并保留一个合法样本。
+
+## 从规则定位改动
+
+| 检查 | 触发场景 | 修复方法 |
+| --- | --- | --- |
+| Stylelint · `ac/no-raw-color` | 声明或阴影中写死颜色 | 用 `var(--ac-sys-ink-primary)` 等角色，图标可用 `currentColor`。系统色限强制颜色媒体查询。 |
+| Stylelint · `ac/no-raw-dimension` | 写死间距、圆角、字号、行高或动效时长 | 使用相应 `sys.*` 尺度；零值、允许的百分比及由 token 和无单位系数组成的计算可保留。 |
+| Stylelint · `ac/known-token` | `--ac-*` 拼写错误，或引用 `--ac-ref-*` | 从 `@ancrel/tokens/allowlist.json` 查公开名；组件私有变量须在允许的组件范围使用。 |
+| Stylelint · `ac/no-global-selectors` | 包 CSS 使用元素、通配符或根选择器影响宿主 | 以自己的 `.ac-*` 类约束选择器，令牌生成物独立处理。 |
+| ESLint · `ac/no-arbitrary-value` | `className`、`clsx`、`cva` 的静态分支包含 `p-[7px]` 等视觉任意值 | 应用元素选用 `p-ac-inset` 等预设，组件颜色通过受支持的 props 控制。 |
+| ESLint · `ac/no-literal-style` | JSX 的 `style` 对象直接给颜色或尺寸传字面量 | 将静态外观移入 token CSS；拖动等动态量使用组件限定的私有变量。 |
+| ESLint · `ac/no-domain-terms` | 前端包公开名称、签名或类型含领域词表中的词 | 以通用操作或状态命名，在应用层完成业务映射。 |
+| ESLint · `ac/no-deep-import` | 依赖 `src`、`dist` 等内部路径 | 按 manifest 的 `exports` 导入，例如 `@ancrel/workspace/keyboard`。 |
+| 产物扫描 · `ac/no-source-leak` | 打包产物、压缩包内容或符号链接残留本机路径或来源仓标识 | 检查导入、构建路径与 sourcemap，重新打包并复查；正式出处写在条目 provenance 中。 |
+
+## 检查包依赖
+
+根目录 `.dependency-cruiser.cjs` 检查导入图。`no-fe-be-cross` 隔离前后端，`no-ui-client-core` 隔离 UI 和传输层，`no-docs-reverse` 拦截库或工具反向引用站点和示例。`no-tokens-runtime` 保持 tokens 无外部运行时依赖，`no-source-repo-path` 拦截来源仓导入，`no-circular` 检查环。遇到跨层共享需求，应把组合逻辑移到应用侧，再运行 `pnpm lint`。
+
+## 给临时例外设置到期版本
+
+把块注释放在需要豁免的声明前，指定单个规则、具体原因、负责清理的人和 SemVer 到期版本。例如，以下遗留皮肤须在 0.2.0 前迁移。
+
+```css
+.ac-LegacyMark {
+  /* ac-lint-allow ac/no-raw-color -- reason: 旧皮肤等待替换 owner: ui expires: 0.2.0 */
+  color: red;
+}
+```
+
+`pnpm --filter @ancrel/lint lint` 输出例外清单和文件行号。缺字段、未知规则、无效版本或已到期的指令会使检查失败。到期依据是 lint 包的当前版本；负责人应在升级前改用语义值并删除注释。

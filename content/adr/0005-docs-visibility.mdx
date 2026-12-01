@@ -1,0 +1,28 @@
+---
+title: ADR 0005 · 托管范围与出处披露
+description: 记录内部静态托管、无交互代理访问和四项抽取的完整来源要求。
+status: accepted
+---
+
+# ADR 0005 · 托管范围与出处披露
+
+**状态**　Accepted。决策依据为 RFC-0001 `8 D5，适用于 0.1.0 站点及其机器可读快照。
+
+## 背景与决定
+
+代理需要用普通 HTTP GET 取回可验证的 Markdown 和 JSON。Owner 批准在本机或组织内网静态托管；组织在网络边界控制可达性。HTML、raw、registry 与 skill 共用同一发布范围，无需交互式浏览器 SSO。返回登录页会令机器把 HTML 当作索引，验收时应直接请求版本化 URL 并检查 MIME 与内容摘要。
+
+## 抽取记录
+
+四个条目的 `provenance.mode` 均为 `extracted`，`origin` 为 `rule-studio`，固定提交 `4cc384c3bdbd09a3a50268adf81ba23f53aac93e`。授权字段逐项保存为 `rights: "org-internal; approved-by=owner; ref=item-15"`。
+
+| 条目 | 该提交下的源路径 | 改写摘要 |
+| --- | --- | --- |
+| `fe.safe-image` | `frontend/src/components/reflux/formatters.tsx` | 保留加载失败回退，支持自定义占位、错误回调和切换来源后重试。 |
+| `fe.resizable-split` | `frontend/src/components/common/ResizableSplit.tsx` | 保留比例让宽及键盘步进，增加实际 ARIA 边界、指针清理与水合后读取持久化值。 |
+| `fe.ime` | `frontend/src/utils/ime.ts` | 保留输入法组合事件与尾随 Enter 防护，拆分 DOM 核心和 React 适配，加入跨平台快捷键匹配。 |
+| `fe.activity-rail` | `frontend/src/components/ActivityRail.tsx` | 导航项、图标与页脚由调用方注入，新增单 Tab 停靠点与方向键导航，标签改用 meta 尺度。 |
+
+## 发布影响
+
+`catalog/items/<id>.json` 保存完整 `path`、`changes` 和 `rights`，详情 JSON 与站点检查器从同一条描述读取。保留完整提交以便复核来源；库的导入路径及二进制产物不应依赖作者机器。若要公开托管，须另行确认四个抽取项的再分发权及可披露范围。

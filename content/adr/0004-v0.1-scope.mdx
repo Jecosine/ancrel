@@ -1,0 +1,29 @@
+---
+title: ADR 0004 · v0.1 前端发布范围
+description: 记录 Owner 对 14 个目录条目、Wave 1b 和 CLI 发版顺序的决定。
+status: accepted
+---
+
+# ADR 0004 · v0.1 前端发布范围
+
+**状态**　Accepted。Owner 在 RFC-0001 `8 批准 D3，CLI 的排期由同节 D4 确定。
+
+## 背景
+
+第一版要让一个工作台从安装、布局、录入、键盘操作一路走到条目发现和源码核对。选择完整可验证的一组能力，可以同时用 React 18/v3 和 React 19/v4 消费项目检查打包、兼容性和出处。
+
+## 决定
+
+Wave 1a 发布以下 14 个 experimental 条目。一个条目可覆盖配套控件或子路径。
+
+| 发布包 | 目录条目 |
+| --- | --- |
+| `@ancrel/tokens`（1） | `fe.tokens` |
+| `@ancrel/ui`（9） | `fe.button`、`fe.icon-button`、`fe.badge`、`fe.status-badge`、`fe.field`（含 TextInput）、`fe.select`、`fe.checkbox`、`fe.table`（含 EmptyState、LoadingState）、`fe.safe-image` |
+| `@ancrel/workspace`（4） | `fe.resizable-split`、`fe.ime`（`@ancrel/workspace/keyboard`）、`fe.activity-rail`、`fe.workspace-shell` |
+
+SafeImage、ResizableSplit、ime 和 ActivityRail 为四个 `extracted` 条目。其余十项按 `original` 记录，需要说明参考关系时填 `references[]`。
+
+## 后续安排
+
+ChatComposer、SimpleMarkdown、UnifiedDiffBlock、Overlay、FilterBar 和 `@ancrel/client-core` 进入 Wave 1b。`@ancrel/cli` 及 `ancrel` 命令排在 v0.1.1。0.1.0 的代理验收直接通过 HTTP GET 读取索引、详情、raw Markdown 与 skill，无需安装 CLI。

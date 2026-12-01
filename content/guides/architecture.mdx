@@ -1,0 +1,28 @@
+---
+title: 架构与发布快照
+description: 追踪一个包的公开接口如何进入人读站、机器索引与不可变发布目录。
+---
+
+# 从包到发布快照
+
+`packages/frontend` 内，构建顺序为 `tokens → ui → workspace`。tokens 从 DTCG 数据生成 CSS、TS、四组上下文值与 Tailwind 适配器。UI 和 workspace 将 tokens 声明为 peer，由宿主统一加载；workspace 还依赖 UI 的公开导出。React 18.3 和 19 共用一套接口。Wave 1b 的 `client-core` 独立提供纯 TypeScript HTTP 与 SSE 能力，不引入 React，也与 UI、workspace 保持双向隔离。
+
+`packages/backend/{go,python,ts,rust}` 为 Wave 2+ 预留独立原生工作区。目录适配器读 `ancrel.export.json`，前后端在发布协议上会合。`apps/docs` 和 `examples` 作为消费方调用公开入口；库不得反向依赖它们。
+
+## 哪一份数据负责哪一种事实
+
+| 若要更改 | 修改的权威输入 | 构建投影 |
+| --- | --- | --- |
+| 包版本、公开符号或 props | manifest 的 `exports` 和打包产生的 `.d.ts` | registry API、HTML 与 Markdown 参数表 |
+| 主题值和组件用到的角色 | DTCG 源与组件 CSS 的变量引用 | CSS、白名单、四组 token JSON、组件依赖闭包 |
+| 行为、来源和说明 | `catalog/items/<id>.json` 与 `content/**/*.mdx` | 条目详情、正文及代理可读说明 |
+| 示例行为 | `examples/<id>/` 下的入口与预期结果 | 可运行 Demo、示例源码及 registry 示例 |
+| 后端 API 与测量 | 原生 manifest 与导出清单 | 同一 registry 的 backend 分支 |
+
+`tooling/catalog` 从包产物提取 release model；`schemas` 约束描述文件、索引和条目。静态站用 Fumadocs Core、MDX 与 Next.js 渲染 HTML，Markdown 投影把已注册的 Demo、Props 等节点转换为源码或表格。两端读取同一份接口、示例和 token，页面作者只维护叙述。代理从 `llms.txt` 或 `skills/ancrel/SKILL.md` 开始，沿 `registry.json` 查详情与 `raw/`，无需执行 JavaScript。
+
+## 固定一个可复核的版本
+
+三个前端包在 0.x 同步发版；目录 release 独立编号，条目保留精确的 `package.version`。发布流水线先打包和提取，再生成 registry 与静态 HTML，最后组装 `/v/<release>/`。`release.json` 记录源提交、每个文件的 SHA-256 与字节数；索引也记录详情文件最终字节的摘要。
+
+同一提交两次构建须逐字节一致。上传时，同版本已有不同摘要会失败。只有验证和上传成功才原子切换根别名；根机器文件是快照的字节副本，内部链接仍指向该版本。复现一次选择应固定版本 URL。发布失败时沿用上一版根别名，回滚也只切换别名，已有快照仍可访问。

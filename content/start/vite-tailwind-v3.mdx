@@ -1,0 +1,110 @@
+---
+title: Vite 6 与 Tailwind v3 快速开始
+description: 用 React 18.3.1 和原有的 .dark 开关运行双主题工作台。
+---
+
+# Vite 6 与 Tailwind v3
+
+以下命令从空目录建立一个 React 18.3.1 应用。使用 Node 22、pnpm 9.15.0，并将 `@ancrel` 指向提供 0.1.0 的组织包源。
+
+```sh
+mkdir ac-vite && cd ac-vite
+pnpm init
+pnpm add -E react@18.3.1 react-dom@18.3.1
+pnpm add -E @ancrel/tokens@0.1.0 @ancrel/ui@0.1.0 @ancrel/workspace@0.1.0
+pnpm add -D vite@6.4.6 tailwindcss@3.4.19 postcss@8.5.6 autoprefixer@10.4.27
+mkdir src
+```
+
+## 配置 Tailwind 和 PostCSS
+
+创建 `tailwind.config.cjs`。预设把语义角色加到 `theme.extend`，保留应用的类名和默认 preflight。
+
+```js
+module.exports = {
+  darkMode: 'class',
+  presets: [require('@ancrel/tokens/tailwind-v3')],
+  content: ['./index.html', './src/**/*.{js,jsx}'],
+}
+```
+
+创建 `postcss.config.cjs`。
+
+```js
+module.exports = { plugins: { tailwindcss: {}, autoprefixer: {} } }
+```
+
+## 写入页面入口
+
+在根目录创建 `index.html`。此处省略根 `data-theme`，让桥接样式读取 `html.dark`。
+
+```html
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>构建工作台</title></head>
+<body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+```
+
+在 `src/main.jsx` 按以下顺序引入 CSS。v3 的 preflight 没有原生级联层，组件使用带类选择器的未分层样式。
+
+```jsx
+import '@ancrel/tokens/css'
+import '@ancrel/tokens/css/compat-dark-class.css'
+import '@ancrel/ui/styles.unlayered.css'
+import '@ancrel/workspace/styles.unlayered.css'
+import './index.css'
+import * as React from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(<App />)
+```
+
+在 `src/index.css` 展开应用自己的 Tailwind 样式。
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+
+## 运行工作台
+
+创建 `src/App.jsx`。根元素初始为浅色，切换按钮只修改 `html` 的 `dark` 类。预览区使用显式主题；其中的颜色统一读取 Ancrel 变量。
+
+```jsx
+import * as React from 'react'
+import { Button, StatusBadge, Table } from '@ancrel/ui'
+import { ActivityRail, WorkspaceShell } from '@ancrel/workspace'
+
+export default function App() {
+  const rail = <ActivityRail aria-label="工作区" selectedId="build"
+    items={[{ id: 'build', label: '构建', icon: '◇', href: '#build' }]} />
+  return (
+    <WorkspaceShell rail={rail} titleBar="构建工作台">
+      <div id="build" className="bg-ac-panel p-ac-inset text-ac-ink-primary">
+        <Table caption="最近构建">
+          <tbody><tr><th scope="row">文档</th><td><StatusBadge status="success" label="通过" /></td></tr></tbody>
+        </Table>
+        <Button variant="primary" className="mt-4" onClick={() => document.documentElement.classList.toggle('dark')}>切换主题</Button>
+        <section data-theme="light" aria-label="浅色预览" className="bg-ac-panel p-ac-inset text-ac-ink-primary">
+          <Button variant="primary">浅色预览</Button>
+        </section>
+      </div>
+    </WorkspaceShell>
+  )
+}
+```
+
+```sh
+pnpm exec vite build
+pnpm exec vite preview
+```
+
+打开终端显示的本地地址。v3 预设支持 `bg-ac-panel`，透明度修饰符 `bg-ac-panel/50` 在此版本不可用。
+
+## 验收
+
+- [ ] 切换主题，外层按钮计算后的背景色随 `--ac-sys-action-accent` 改变，内层预览始终取浅色值。
+- [ ] `bg-ac-panel` 容器与 `Table` 的背景一致。开启 preflight 后主按钮仍有底色，`mt-4` 的上边距生效。
+- [ ] Tab 可聚焦按钮，Enter 可切换主题。`pnpm why react` 只解析到本应用选择的 React 版本。
+- [ ] Tailwind 只扫描应用源码。删除任何指向 `node_modules/@ancrel` 的扫描配置后，重新构建仍可看到组件样式。

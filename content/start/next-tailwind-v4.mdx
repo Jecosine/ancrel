@@ -1,0 +1,100 @@
+---
+title: Next.js 与 Tailwind v4 快速开始
+description: 在 React 19 App Router 静态导出中配置级联层和局部主题。
+---
+
+# Next.js App Router 与 Tailwind v4
+
+使用 Node 22、pnpm 9.15.0，并将 `@ancrel` 指向提供 0.1.0 的组织包源。以下命令从空目录建立 React 19 应用。
+
+```sh
+mkdir ac-next && cd ac-next
+pnpm init
+pnpm add -E next@15.5.12 react@19.1.1 react-dom@19.1.1
+pnpm add -E @ancrel/tokens@0.1.0 @ancrel/ui@0.1.0 @ancrel/workspace@0.1.0
+pnpm add -D tailwindcss@4.1.17 @tailwindcss/postcss@4.1.17 postcss@8.5.6
+mkdir app
+```
+
+## 启用静态导出和 PostCSS
+
+在根目录创建 `next.config.mjs`。
+
+```js
+export default { output: 'export' }
+```
+
+同目录创建 `postcss.config.mjs`。
+
+```js
+export default { plugins: { '@tailwindcss/postcss': {} } }
+```
+
+## 确定级联顺序
+
+创建 `app/globals.css`。包内已有 `ac.reset` 和 `ac.components`，导入时直接使用原层名；额外添加 `layer(ac)` 会产生 `ac.ac.*`。v4 适配器的 `@theme inline` 让工具类在所在元素上解析变量。
+
+```css
+@layer theme, base, ac, components, utilities;
+@import "tailwindcss";
+@import "@ancrel/tokens/css";
+@import "@ancrel/tokens/tailwind-v4.css";
+@import "@ancrel/ui/styles.css";
+@import "@ancrel/workspace/styles.css";
+```
+
+在 `app/layout.jsx` 引入一次全局样式。服务端首帧使用暗色舒适密度。
+
+```jsx
+import './globals.css'
+
+export default function Layout({ children }) {
+  return <html lang="zh-CN" data-theme="dark" data-density="comfortable"><body>{children}</body></html>
+}
+```
+
+## 添加可交互页面
+
+创建 `app/page.jsx`。切换按钮需要客户端事件，预览区通过自己的 `data-theme` 保持浅色。
+
+```jsx
+'use client'
+import * as React from 'react'
+import { Button, StatusBadge, Table } from '@ancrel/ui'
+import { ActivityRail, WorkspaceShell } from '@ancrel/workspace'
+
+export default function App() {
+  const rail = <ActivityRail aria-label="工作区" selectedId="build"
+    items={[{ id: 'build', label: '构建', icon: '◇', href: '#build' }]} />
+  return (
+    <WorkspaceShell rail={rail} titleBar="构建工作台">
+      <div id="build" className="bg-ac-panel p-ac-inset text-ac-ink-primary">
+        <Table caption="最近构建">
+          <tbody><tr><th scope="row">文档</th><td><StatusBadge status="success" label="通过" /></td></tr></tbody>
+        </Table>
+        <Button variant="primary" className="mt-4" onClick={() => {
+          const root = document.documentElement
+          root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+        }}>切换主题</Button>
+        <section data-theme="light" aria-label="浅色预览" className="bg-ac-panel p-ac-inset text-ac-ink-primary">
+          <Button variant="primary">浅色预览</Button>
+        </section>
+      </div>
+    </WorkspaceShell>
+  )
+}
+```
+
+```sh
+pnpm exec next build
+pnpm dlx serve@14 out
+```
+
+打开终端显示的本地地址，刷新后应再次看到暗色工作台和浅色预览。
+
+## 验收
+
+- [ ] 切换主题，外层按钮计算后的背景色随 `--ac-sys-action-accent` 改变，内层预览始终取浅色值。
+- [ ] `bg-ac-panel` 容器与 `Table` 的背景一致。开启 preflight 后主按钮仍有底色，`mt-4` 的上边距生效。
+- [ ] Tab 可聚焦按钮，Enter 可切换主题。`pnpm why react` 只解析到本应用选择的 React 版本。
+- [ ] Tailwind 只扫描应用源码。删除任何指向 `node_modules/@ancrel` 的扫描配置后，重新构建仍可看到组件样式。

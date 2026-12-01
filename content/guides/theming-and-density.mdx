@@ -1,0 +1,42 @@
+---
+title: 主题、密度与组件定制
+description: 根据最近的主题和密度作用域解析设计令牌，保留局部预览、焦点和系统显示偏好。
+---
+
+# 主题、密度与组件定制
+
+先引入 `@ancrel/tokens/css`。默认上下文是 `dark` × `comfortable`。主题决定表面、文字、状态颜色和 `color-scheme`；密度决定行高、控件尺寸与间距。将属性放在需要发生变化的最小公共祖先上。
+
+```html
+<main data-theme="dark" data-density="compact">
+  <header class="bg-ac-chrome text-ac-ink-primary">工作台</header>
+  <section data-theme="light" class="bg-ac-panel text-ac-ink-primary">
+    浅色预览继承外层的紧凑密度
+    <article data-density="comfortable" class="p-ac-inset">浅色阅读区</article>
+  </section>
+</main>
+```
+
+`:where([data-theme])` 与 `:where([data-density])` 表示两组零特异性的作用域选择器。生成的规则分别匹配明确的值，如 `:where([data-theme="light"])`。每个边界重新声明该轴的全部上下文值，另一轴继续继承。`bg-ac-panel` 在使用处读取 `--ac-sys-surface-panel`，因此兄弟子树可以同时显示不同主题。阅读正文采用 16px；工作台 `sys.type.ui.size` 随密度从 12px（compact）变到 13px（comfortable），辅助标签下限为 11px。
+
+## 接入已有主题开关
+
+Tailwind v3 使用 `darkMode: 'class'` 时，在 token CSS 之后引入 `@ancrel/tokens/css/compat-dark-class.css`。桥只匹配 `html:not([data-theme])`，无 `.dark` 时写入浅色，存在 `html.dark` 时写入暗色。显式设置根 `data-theme` 会停用桥；子树设置 `data-theme` 则只覆盖本地变量。旧的 `dark:*` 工具类仍可能匹配暗色祖先，需把局部预览中的这些颜色改成语义角色。
+
+`WorkspaceShell` 的 `theme`、`density` 只写到组件根节点。应用负责全局开关、系统偏好与持久化；需避免首帧闪色时，在首次绘制前确定根属性。
+
+## 定制组件
+
+应用自己的元素可直接使用 `sys.*`。对于 Ancrel 组件，优先选 props（例如 `Button.variant`）；用 `className` 安排外边距或栅格位置。组件内部视觉定制通过已公开的 `comp.*` 槽位传入。v0.1 提供 `comp.rail.width`、`comp.split.handle.size` 和 `comp.split.handle.hitArea`，后两者分别控制可见分隔线和可操作区域。
+
+```css
+.preview-rail {
+  --ac-comp-rail-width: var(--ac-sys-size-titleBar);
+}
+```
+
+将此类加在 rail 的祖先上。`ref.*` 由令牌维护者管理，`--ac-private-*` 供组件记录拖动等运行时状态。直接覆盖内部选择器会绑定当前实现。
+
+## 系统显示偏好
+
+`prefers-reduced-motion: reduce` 下，`sys.motion.fast`、`normal`、`slow` 对应的时长均为 0ms。加载时保留可见文字。在 `forced-colors: active` 下，使用系统色绘制边框和焦点轮廓；需要描出浮起表面时使用 `CanvasText` 边线。状态同时给出图形和文字。在浏览器模拟这两个媒体条件，用 Tab 检查主按钮焦点，确认关闭动画后仍能读到进度，去掉背景色后仍能分辨状态。
