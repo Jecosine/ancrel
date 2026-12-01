@@ -1,0 +1,65 @@
+{
+  "id": "fe.tokens",
+  "kind": "design-tokens",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Scoped semantic design tokens for dark and light themes at compact and comfortable densities.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/tokens"
+  },
+  "api": {
+    "importPath": "@ancrel/tokens",
+    "symbols": [
+      "Theme",
+      "Density",
+      "THEMES",
+      "DENSITIES",
+      "DEFAULT_CONTEXT",
+      "SysTokenPath",
+      "CompTokenPath",
+      "cssVar",
+      "cssVarName",
+      "TokenIndexEntry",
+      "tokenIndex"
+    ]
+  },
+  "constraints": [
+    "Import the token CSS once and scope a subtree with data-theme and data-density.",
+    "Use sys.border.control for an identifiable control boundary. Pair status color with a label or shape."
+  ],
+  "antiPatterns": [
+    "Consuming ref values as CSS variables.",
+    "Using a decorative border as the only control boundary.",
+    "Using the Tailwind v3 opacity modifier with variable-backed colors."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.tokens/App.tsx",
+      "fixture": "examples/fe.tokens/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/tokens.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/index.css",
+        "note": "Theme roles, control states and compact spacing."
+      },
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/tailwind.config.js",
+        "note": "Class-based theme selection and Tailwind integration."
+      }
+    ]
+  }
+}

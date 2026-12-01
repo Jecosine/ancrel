@@ -1,0 +1,186 @@
+{
+  "sys": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": "{ref.color.x0c0c10}"
+      },
+      "chrome": {
+        "$type": "color",
+        "$value": "{ref.color.x111115}"
+      },
+      "panel": {
+        "$type": "color",
+        "$value": "{ref.color.x16161a}"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{ref.color.x212127}"
+      },
+      "overlay": {
+        "$type": "color",
+        "$value": "{ref.color.x292930}"
+      },
+      "sunken": {
+        "$type": "color",
+        "$value": "{ref.color.x0a0a0d}"
+      }
+    },
+    "ink": {
+      "primary": {
+        "$type": "color",
+        "$value": "{ref.color.xededef}"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{ref.color.xc0c0c9}"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "{ref.color.xa5a5b0}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{ref.color.x6b6b75}"
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{ref.color.x0c0c10}"
+      }
+    },
+    "border": {
+      "subtle": {
+        "$type": "color",
+        "$value": "{ref.color.x292930}"
+      },
+      "default": {
+        "$type": "color",
+        "$value": "{ref.color.x373740}"
+      },
+      "control": {
+        "$type": "color",
+        "$value": "{ref.color.x858591}"
+      }
+    },
+    "action": {
+      "accent": {
+        "$type": "color",
+        "$value": "{ref.color.xb9a3d2}"
+      },
+      "accentInk": {
+        "$type": "color",
+        "$value": "{ref.color.x0c0c10}"
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{ref.color.x27262e}"
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": "{ref.color.x3b3543}"
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{ref.color.x37303f}"
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{ref.color.xcdb2ea}"
+      }
+    },
+    "status": {
+      "success": {
+        "fg": {
+          "$type": "color",
+          "$value": "{ref.color.x34d399}"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{ref.color.x17372b}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{ref.color.x387058}"
+        }
+      },
+      "warning": {
+        "fg": {
+          "$type": "color",
+          "$value": "{ref.color.xedc678}"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{ref.color.x393021}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{ref.color.x79633c}"
+        }
+      },
+      "danger": {
+        "fg": {
+          "$type": "color",
+          "$value": "{ref.color.xf39b9b}"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{ref.color.x392628}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{ref.color.x845357}"
+        }
+      },
+      "info": {
+        "fg": {
+          "$type": "color",
+          "$value": "{ref.color.xa1c4ef}"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{ref.color.x232f40}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{ref.color.x4a6585}"
+        }
+      }
+    },
+    "diff": {
+      "add": {
+        "fg": {
+          "$type": "color",
+          "$value": "{ref.color.x34d399}"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{ref.color.x17372b}"
+        }
+      },
+      "remove": {
+        "fg": {
+          "$type": "color",
+          "$value": "{ref.color.xf39b9b}"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "{ref.color.x392628}"
+        }
+      },
+      "gutter": {
+        "$type": "color",
+        "$value": "{ref.color.xa5a5b0}"
+      }
+    },
+    "elevation": {
+      "raised": {
+        "$type": "shadow",
+        "$value": "{ref.shadow.dark.raised}"
+      },
+      "overlay": {
+        "$type": "shadow",
+        "$value": "{ref.shadow.dark.overlay}"
+      }
+    }
+  }
+}
