@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand Design Candidates · Monochrome Equal-Scale Comparison</title>
+<style>
+  :root {
+    /* RFC-0001 sys.* zeron.sh-derived palette */
+    --d-page: #08080a;
+    --d-canvas: #0c0c10;
+    --d-chrome: #111115;
+    --d-panel: #16161a;
+    --d-raised: #212127;
+    --d-sunken: #0a0a0d;
+    --d-ink: #ededef;
+    --d-ink2: #c0c0c9;
+    --d-muted: #a5a5b0;
+    --d-border: #292930;
+    --d-border2: #373740;
+    --d-accent: #b9a3d2;
+
+    --l-canvas: #f5f5f7;
+    --l-chrome: #f0f0f3;
+    --l-panel: #ffffff;
+    --l-raised: #fafafd;
+    --l-sunken: #f2f2f5;
+    --l-ink: #202025;
+    --l-ink2: #393941;
+    --l-muted: #52525e;
+    --l-border: #e6e6ea;
+    --l-border2: #d2d2da;
+    --l-accent: #684a84;
+
+    --sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "Geist Mono", "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--d-page);
+    color: var(--d-ink);
+    font: 14px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wrap { max-width: 1340px; margin: 0 auto; padding: 40px 24px 88px; }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--d-border);
+    padding-bottom: 20px;
+    margin-bottom: 32px;
+  }
+  .eyebrow {
+    font: 11px/1.4 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--d-accent);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+  }
+  .meta { font: 12px/1.5 var(--mono); color: var(--d-muted); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .controls { display: inline-flex; gap: 4px; background: var(--d-canvas); border: 1px solid var(--d-border); border-radius: 8px; padding: 3px; }
+  .controls button {
+    font: 12px/1 var(--mono);
+    color: var(--d-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: background 120ms cubic-bezier(.2,0,0,1), color 120ms cubic-bezier(.2,0,0,1);
+  }
+  .controls button:hover { color: var(--d-ink); }
+  .controls button[aria-pressed="true"] {
+    background: var(--d-ink);
+    color: var(--d-canvas);
+  }
+  .controls button:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
+
+  h2 {
+    font: 12px/1.4 var(--mono);
+    color: var(--d-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 44px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--d-border);
+  }
+
+  /* ---------- Section 1: Equal-Scale Silhouette & Size Ladder ---------- */
+  .strip {
+    border: 1px solid var(--d-border);
+    border-radius: 10px;
+    overflow-x: auto;
+    background: var(--d-canvas);
+  }
+  table { border-collapse: collapse; width: 100%; min-width: 860px; }
+  th, td {
+    padding: 13px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--d-border);
+    vertical-align: middle;
+  }
+  th { font: 11px/1.4 var(--mono); color: var(--d-muted); font-weight: 400; }
+  tr:last-child td { border-bottom: 0; }
+  tr.baseline-row td:first-child { opacity: 0.72; }
+  td.name-col { white-space: nowrap; }
+  .name-primary { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+  .name-sub { display: block; font: 11px/1.4 var(--mono); color: var(--d-muted); margin-top: 2px; }
+  td.sz { text-align: center; }
+  th.sz-h { text-align: center; }
+  td.sz svg { display: inline-block; vertical-align: middle; }
+  .grid-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+  }
+  body[data-grid="on"] .grid-box {
+    outline: 1px dashed rgba(185, 163, 210, 0.42);
+    background-image:
+      linear-gradient(to right, rgba(185, 163, 210, 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(185, 163, 210, 0.1) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  .on-light { background: var(--l-panel); color: var(--l-ink); border-left: 1px solid var(--d-border); }
+  .on-light + .on-light { border-left: 0; }
+  th.on-light { color: var(--l-muted); border-bottom-color: var(--l-border); }
+  td.on-light { border-bottom-color: var(--l-border); }
+
+  /* ---------- Section 2: Candidate Cards ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(410px, 100%), 1fr));
+    gap: 16px;
+  }
+  .card {
+    border: 1px solid var(--d-border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--d-canvas);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .card.baseline { border-style: dashed; border-color: var(--d-border2); }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--d-border);
+    background: var(--d-chrome);
+    font: 11px/1.4 var(--mono);
+    color: var(--d-muted);
+  }
+  .card-title-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag {
+    flex: none;
+    border: 1px solid var(--d-border2);
+    border-radius: 9999px;
+    padding: 2px 8px;
+    font: 11px/1.2 var(--mono);
+    color: var(--d-ink2);
+  }
+  .tag.rec {
+    background: var(--d-ink);
+    color: var(--d-canvas);
+    border-color: var(--d-ink);
+    font-weight: 600;
+  }
+  .tag.alt {
+    border-color: var(--d-accent);
+    color: var(--d-accent);
+  }
+
+  .surfaces { display: grid; grid-template-columns: 1fr 1fr; flex: 1; }
+  .surf {
+    padding: 22px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .surf.dark { background: var(--d-panel); color: var(--d-ink); }
+  .surf.light { background: var(--l-panel); color: var(--l-ink); border-left: 1px solid var(--d-border); }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 88px;
+    border-radius: 6px;
+  }
+  .surf.dark .hero { background: var(--d-sunken); border: 1px solid var(--d-border); }
+  .surf.light .hero { background: var(--l-sunken); border: 1px solid var(--l-border); }
+  .hero svg { width: 56px; height: 56px; display: block; }
+
+  .lockup { display: flex; align-items: center; gap: 8px; }
+  .lockup svg { width: 20px; height: 20px; flex: none; display: block; }
+  .word { font-size: 17px; font-weight: 600; letter-spacing: -0.025em; line-height: 1; white-space: nowrap; }
+
+  .mini-ladder { display: flex; align-items: flex-end; gap: 12px; }
+  .mini-ladder svg { display: block; }
+
+  .code {
+    font: 10.5px/1.7 var(--mono);
+    padding: 8px 10px;
+    border-radius: 6px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .surf.dark .code { background: var(--d-sunken); color: var(--d-ink2); border: 1px solid var(--d-border); }
+  .surf.light .code { background: var(--l-sunken); color: var(--l-ink2); border: 1px solid var(--l-border); }
+  .code .p { opacity: 0.55; }
+  .code .hi { color: var(--d-accent); }
+  .surf.light .code .hi { color: var(--l-accent); }
+
+  .foot {
+    padding: 13px 15px;
+    border-top: 1px solid var(--d-border);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--d-ink2);
+    background: var(--d-canvas);
+  }
+  .foot b { color: var(--d-ink); font-weight: 600; }
+  .foot code {
+    font: 11.5px var(--mono);
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--d-raised);
+    color: var(--d-ink);
+  }
+  .foot .screen-pill {
+    display: inline-block;
+    margin-top: 6px;
+    font: 11px/1.4 var(--mono);
+    color: var(--d-muted);
+  }
+
+  /* ---------- Section 3: In-Context Docs Header + Tab Favicon ---------- */
+  .navs { display: grid; gap: 8px; }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 14px;
+    background: var(--d-canvas);
+    border: 1px solid var(--d-border);
+    border-radius: 8px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .nav.baseline { border-style: dashed; }
+  .nav svg { width: 18px; height: 18px; flex: none; }
+  .nav .wm { font-weight: 600; letter-spacing: -0.02em; }
+  .nav .ver {
+    font: 11px/1 var(--mono);
+    color: var(--d-muted);
+    border: 1px solid var(--d-border2);
+    border-radius: 4px;
+    padding: 3px 5px;
+  }
+  .nav .links { display: flex; gap: 16px; color: var(--d-muted); margin-left: 12px; font-size: 12.5px; }
+  .nav .links .active { color: var(--d-ink); }
+  .nav .kbd {
+    margin-left: auto;
+    font: 11px/1 var(--mono);
+    color: var(--d-muted);
+    background: var(--d-panel);
+    border: 1px solid var(--d-border2);
+    border-radius: 4px;
+    padding: 4px 7px;
+  }
+  .nav .tabfav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--d-raised);
+    border: 1px solid var(--d-border2);
+    border-radius: 6px;
+    padding: 4px 9px 4px 7px;
+    font: 11.5px/1 var(--sans);
+    color: var(--d-ink2);
+  }
+  .nav .tabfav svg { width: 16px; height: 16px; }
+
+  .footnote {
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--d-border);
+    font: 12px/1.6 var(--mono);
+    color: var(--d-muted);
+  }
+
+  /* ---------- Surface Modes ---------- */
+  body[data-mode="dark"] .surf.light { display: none; }
+  body[data-mode="dark"] .surfaces { grid-template-columns: 1fr; }
+
+  body[data-mode="light"] { background: var(--l-canvas); color: var(--l-ink); }
+  body[data-mode="light"] .eyebrow { color: var(--l-accent); }
+  body[data-mode="light"] .meta, body[data-mode="light"] h2, body[data-mode="light"] .footnote { color: var(--l-muted); }
+  body[data-mode="light"] header, body[data-mode="light"] .footnote { border-color: var(--l-border2); }
+  body[data-mode="light"] h2::after { background: var(--l-border2); }
+  body[data-mode="light"] .controls { background: var(--l-panel); border-color: var(--l-border2); }
+  body[data-mode="light"] .controls button { color: var(--l-muted); }
+  body[data-mode="light"] .controls button:hover { color: var(--l-ink); }
+  body[data-mode="light"] .controls button[aria-pressed="true"] { background: var(--l-ink); color: var(--l-panel); }
+  body[data-mode="light"] .controls button:focus-visible { outline-color: var(--l-accent); }
+  body[data-mode="light"] .surf.dark { display: none; }
+  body[data-mode="light"] .surfaces { grid-template-columns: 1fr; }
+  body[data-mode="light"] .surf.light { border-left: 0; }
+  body[data-mode="light"] .card, body[data-mode="light"] .strip, body[data-mode="light"] .nav {
+    border-color: var(--l-border2);
+    background: var(--l-panel);
+    color: var(--l-ink);
+  }
+  body[data-mode="light"] .card-head { background: var(--l-chrome); border-color: var(--l-border); color: var(--l-muted); }
+  body[data-mode="light"] .tag { border-color: var(--l-border2); color: var(--l-ink2); }
+  body[data-mode="light"] .tag.rec { background: var(--l-ink); color: var(--l-panel); border-color: var(--l-ink); }
+  body[data-mode="light"] .tag.alt { border-color: var(--l-accent); color: var(--l-accent); }
+  body[data-mode="light"] .foot { background: var(--l-raised); border-color: var(--l-border); color: var(--l-ink2); }
+  body[data-mode="light"] .foot b { color: var(--l-ink); }
+  body[data-mode="light"] .foot code { background: var(--l-chrome); color: var(--l-ink); }
+  body[data-mode="light"] th, body[data-mode="light"] td { border-color: var(--l-border); }
+  body[data-mode="light"] th { color: var(--l-muted); }
+  body[data-mode="light"] .name-sub { color: var(--l-muted); }
+  body[data-mode="light"] .nav .links { color: var(--l-muted); }
+  body[data-mode="light"] .nav .links .active { color: var(--l-ink); }
+  body[data-mode="light"] .nav .ver, body[data-mode="light"] .nav .kbd {
+    background: var(--l-sunken);
+    border-color: var(--l-border2);
+    color: var(--l-muted);
+  }
+  body[data-mode="light"] .nav .tabfav {
+    background: var(--l-chrome);
+    border-color: var(--l-border2);
+    color: var(--l-ink2);
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 24px 16px 64px; }
+    .surfaces { grid-template-columns: 1fr; }
+    .surf.light { border-left: 0; border-top: 1px solid var(--d-border); }
+    .nav .links, .nav .kbd { display: none; }
+    .nav .tabfav { margin-left: auto; }
+    .nav .tabfav span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body data-mode="both" data-grid="off">
+
+<!-- ============ Monochrome SVG Symbol Sources (24x24 Master + 16x16 Optical Variant, fill=currentColor) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 1. Obel: Split Obelisk + Obelus Horizontal Bar -->
+    <symbol id="obel-24" viewBox="0 0 24 24">
+      <path d="M12 2L17 7H7L12 2ZM4 9H20V11H4V9ZM7 13H17L19 22H5L7 13Z"/>
+    </symbol>
+    <symbol id="obel-16" viewBox="0 0 16 16">
+      <path d="M8 1L12 5H4L8 1ZM2 7H14V9H2V7ZM4 11H12L13 15H3L4 11Z"/>
+    </symbol>
+
+    <!-- 2. Ordon: Precision Meridian-Split Ring + Centered Modular Core -->
+    <symbol id="ordon-24" viewBox="0 0 24 24">
+      <path d="M10.5 3.13A9 9 0 0 0 10.5 20.87V17.29A5.5 5.5 0 0 1 10.5 6.71ZM13.5 3.13A9 9 0 0 1 13.5 20.87V17.29A5.5 5.5 0 0 0 13.5 6.71ZM10 10H14V14H10Z"/>
+    </symbol>
+    <symbol id="ordon-16" viewBox="0 0 16 16">
+      <path d="M7 1.07A7 7 0 0 0 7 14.93V12.39A4.5 4.5 0 0 1 7 3.61ZM9 1.07A7 7 0 0 1 9 14.93V12.39A4.5 4.5 0 0 0 9 3.61ZM6 6H10V10H6Z"/>
+    </symbol>
+
+    <!-- 3. Socle: Beveled Load-Bearing Socle + Shadow-Gap Twin Piers -->
+    <symbol id="socle-24" viewBox="0 0 24 24">
+      <path d="M6 3H11V12H6V3ZM13 3H18V12H13V3ZM5 14H19L21 16V21H3V16L5 14Z"/>
+    </symbol>
+    <symbol id="socle-16" viewBox="0 0 16 16">
+      <path d="M4 2H7V8H4V2ZM9 2H12V8H9V2ZM3 10H13L15 12V14H1V12L3 10Z"/>
+    </symbol>
+
+    <!-- 4. Etalon: Parallel Optical Mirrors + Resonant Centered Diamond -->
+    <symbol id="etalon-24" viewBox="0 0 24 24">
+      <path d="M3 3H6V21H3V3ZM18 3H21V21H18V3ZM12 6L16 12L12 18L8 12L12 6Z"/>
+    </symbol>
+    <symbol id="etalon-16" viewBox="0 0 16 16">
+      <path d="M1 2H3V14H1V2ZM13 2H15V14H13V2ZM8 4L11 8L8 12L5 8L8 4Z"/>
+    </symbol>
+
+    <!-- 5. Diplex: 180-deg Symmetric Interlocking Dual-Channel Waveguide -->
+    <symbol id="diplex-24" viewBox="0 0 24 24">
+      <path d="M3 3H21V8H14L9 13H3V3ZM21 21H3V16H10L15 11H21V21Z"/>
+    </symbol>
+    <symbol id="diplex-16" viewBox="0 0 16 16">
+      <path d="M2 2H14V5H9L5 9H2V2ZM14 14H2V11H7L11 7H14V14Z"/>
+    </symbol>
+
+    <!-- Baseline: ob-foundry Crucible Cross-Section (Illustration Only) -->
+    <symbol id="obf-24" viewBox="0 0 24 24">
+      <path d="M3 4H7L9 17H15L17 4H21L18 20H6L3 4Z"/>
+    </symbol>
+    <symbol id="obf-16" viewBox="0 0 16 16">
+      <path d="M1 3H4L5 11H11L12 3H15L13 13H3L1 3Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">RFC-0001 D1 · Brand Decision Gate</div>
+      <h1>品牌候选 · 单色同尺度视觉对比板</h1>
+      <div class="meta">5 独立概念领地候选 + ob-foundry 基线 · 2026-12-01 · 完整论证见 docs/brand/candidates.md</div>
+    </div>
+    <div class="toolbar">
+      <div class="controls" role="group" aria-label="表面模式">
+        <button type="button" data-mode="both" aria-pressed="true">dark + light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">dark</button>
+        <button type="button" data-mode="light" aria-pressed="false">light</button>
+      </div>
+      <div class="controls" role="group" aria-label="构造网格">
+        <button type="button" data-grid-toggle aria-pressed="false">grid: off</button>
+      </div>
+    </div>
+  </header>
+
+  <h2>1 · 同尺度单色轮廓梯度（16 / 24 / 32 / 48 / 64 px；16px 使用独立光学变体）</h2>
+  <div class="strip">
+    <table id="ladder">
+      <thead>
+        <tr>
+          <th>候选名 · 领地</th>
+          <th class="sz-h">16</th>
+          <th class="sz-h">24</th>
+          <th class="sz-h">32</th>
+          <th class="sz-h">48</th>
+          <th class="sz-h">64</th>
+          <th class="sz-h on-light">16 · light</th>
+          <th class="sz-h on-light">24 · light</th>
+          <th class="sz-h on-light">48 · light</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2>2 · 候选应用卡片（主标 + 横排字标 + 包作用域 + CLI + Skill；暗 / 亮表面）</h2>
+  <div class="grid" id="cards"></div>
+
+  <h2>3 · 文档站导航条与浏览器标签页 Favicon（实际尺寸预览）</h2>
+  <div class="navs" id="navs"></div>
+
+  <div class="footnote">
+    注：全部符号构造在 24×24 主网格与 16×16 光学变体网格上，纯单色 <code>fill="currentColor"</code>，无渐变与滤镜。色值直接取自 RFC-0001 §2.2 <code>sys.*</code> 提案（zeron.sh 暗/亮表面体系）。字标沿用 <code>Geist → Inter → 系统 CJK</code> 字体栈，未内嵌字体文件。撞名筛查为 2026-12-01 公开快照，不代表商标可用性确认。
+  </div>
+</div>
+
+<script>
+  const CANDIDATES = [
+    {
+      id: 'obel',
+      name: 'Obel',
+      scope: 'obel',
+      cli: 'obel',
+      prefix: '--ob-*（零返工保留）',
+      territory: '校勘铭文 + ob 传承',
+      type: '造词 · obelus / obelisk',
+      pron: '/ˈoʊbəl/ 欧贝尔',
+      rank: '① 推荐 · 零返工',
+      rankClass: 'rec',
+      idea: '切缝方尖碑 + 水平校勘横杠：塔尖(FE)、横杠(Lint/契约)、梯形柱基(BE)。唯一保留 <code>--ob-*</code> 与 <code>ob/*</code> 零返工的方案。',
+      screen: 'PyPI 404 · brew 404 · npm scope:0 · 无设计系统冲突'
+    },
+    {
+      id: 'ordon',
+      name: 'Ordon',
+      scope: 'ordon',
+      cli: 'ordon',
+      prefix: '--od-*（或保留 --ob-*）',
+      territory: '极简架构秩序',
+      type: '造词 · 拉丁 ōrdō + -on',
+      pron: '/ˈɔːrdɒn/ 奥顿',
+      rank: '② 推荐 · 独立品牌',
+      rankClass: 'rec',
+      idea: '子午线剖分精密圆环 + 居中实心模数核（外圆内方）：双弧并行协作，核心锁定单一事实源（SSOT）。',
+      screen: 'npm / PyPI / crates / brew 全 404 · 开发工具零冲突'
+    },
+    {
+      id: 'socle',
+      name: 'Socle',
+      scope: 'socle',
+      cli: 'socle',
+      prefix: '--sc-*（或保留 --ob-*）',
+      territory: '建筑承重基座',
+      type: '真实词 · 建筑/法语工程基座',
+      pron: '/ˈsoʊkəl/ 索克尔',
+      rank: '③ 推荐 · 真实词',
+      rankClass: 'rec',
+      idea: '倒角素面承重基座 + 工艺阴影缝 + 独立双柱：法语 <code>socle technique</code> 本义即“组织公共技术基座”，朴素无冗余装饰。',
+      screen: 'npm 404 · brew 404 · npm scope:0 · 仅见小众 git CLI'
+    },
+    {
+      id: 'etalon',
+      name: 'Etalon',
+      scope: 'etalon',
+      cli: 'etalon',
+      prefix: '--et-*（或保留 --ob-*）',
+      territory: '精密光学 / 计量原器',
+      type: '真实词 · 光学标准具/原器',
+      pron: '/ˈeɪtəlɒn/ 艾塔隆',
+      rank: '备选 · 高精度隐喻',
+      rankClass: 'alt',
+      idea: '平行双反射镜 + 恒定光学腔 + 居中棱镜：左镜人读、右镜代理读，腔距即零漂移公差。注意微软 LLM 评测工具 <code>project-etalon</code> 相邻同名。',
+      screen: 'crates 404 · brew 404 · npm scope:0 · 相邻 AI 评测同名'
+    },
+    {
+      id: 'diplex',
+      name: 'Diplex',
+      scope: 'diplex',
+      cli: 'diplex',
+      prefix: '--dp-*（或保留 --ob-*）',
+      territory: '双通道并行复用',
+      type: '真实词 · 射频双工复用',
+      pron: '/ˈdaɪplɛks/ 戴普莱克斯',
+      rank: '备选 · 全栈双频',
+      rankClass: 'alt',
+      idea: '180° 旋转对称互锁双波导：同一物理发布源无串扰并行承载人读与机读双频段。注意口语近 <code>duplex</code> 及近形 <code>DPlex</code>。',
+      screen: 'npm / PyPI / crates / brew 全 404 · 近形 DPlex'
+    },
+    {
+      id: 'obf',
+      name: 'ob-foundry',
+      scope: 'ob-foundry',
+      cli: 'foundry',
+      prefix: '--ob-*（当前基线）',
+      territory: '铸造厂（暂定基线）',
+      type: '基线 · bot 缩写 + 真实词',
+      pron: '/oʊ biː ˈfaʊndri/',
+      rank: '基线对比',
+      rankClass: '',
+      idea: '坩埚剖面（仅作同尺度对照示意）。<code>ob-</code> 绑定单一 bot，<code>foundry</code> 与以太坊 foundry-rs / Palantir / Azure 高度拥挤。',
+      screen: 'foundry 在 npm/PyPI/crates/Homebrew 全占用',
+      baseline: true
+    }
+  ];
+
+  const useMark = (id, px) => {
+    const variant = px <= 16 ? '16' : '24';
+    return `<span class="grid-box" style="width:${px}px;height:${px}px"><svg width="${px}" height="${px}" fill="currentColor" aria-hidden="true"><use href="#${id}-${variant}"/></svg></span>`;
+  };
+
+  document.querySelector('#ladder tbody').innerHTML = CANDIDATES.map(c => `
+    <tr class="${c.baseline ? 'baseline-row' : ''}">
+      <td class="name-col">
+        <span class="name-primary">${c.name}</span>
+        <span class="name-sub">${c.territory}</span>
+      </td>
+      ${[16, 24, 32, 48, 64].map(s => `<td class="sz">${useMark(c.id, s)}</td>`).join('')}
+      ${[16, 24, 48].map(s => `<td class="sz on-light">${useMark(c.id, s)}</td>`).join('')}
+    </tr>
+  `).join('');
+
+  const renderSurface = (c, tone) => `
+    <div class="surf ${tone}">
+      <div class="hero">
+        <span class="grid-box" style="width:56px;height:56px"><svg width="56" height="56" fill="currentColor" aria-hidden="true"><use href="#${c.id}-24"/></svg></span>
+      </div>
+      <div class="lockup">
+        <svg fill="currentColor" aria-hidden="true"><use href="#${c.id}-24"/></svg>
+        <span class="word">${c.name.toLowerCase()}</span>
+      </div>
+      <div class="mini-ladder" aria-label="16px 24px 32px">
+        ${useMark(c.id, 16)}${useMark(c.id, 24)}${useMark(c.id, 32)}
+      </div>
+      <div class="code">
+        <div><span class="p">from</span> <span class="hi">'@${c.scope}/ui'</span></div>
+        <div><span class="p">$</span> ${c.cli} check</div>
+        <div><span class="p">→</span> skills/${c.scope}/SKILL.md</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('cards').innerHTML = CANDIDATES.map(c => `
+    <article class="card${c.baseline ? ' baseline' : ''}">
+      <div class="card-head">
+        <span class="card-title-meta">${c.name} · ${c.pron}</span>
+        <span class="tag${c.rankClass ? ' ' + c.rankClass : ''}">${c.rank}</span>
+      </div>
+      <div class="surfaces">
+        ${renderSurface(c, 'dark')}
+        ${renderSurface(c, 'light')}
+      </div>
+      <div class="foot">
+        <b>${c.name}</b>（${c.type}）— ${c.idea}
+        <span class="screen-pill">前缀：${c.prefix} ｜ 筛查：${c.screen}</span>
+      </div>
+    </article>
+  `).join('');
+
+  document.getElementById('navs').innerHTML = CANDIDATES.map(c => `
+    <div class="nav${c.baseline ? ' baseline' : ''}">
+      <svg fill="currentColor" aria-hidden="true"><use href="#${c.id}-24"/></svg>
+      <span class="wm">${c.name.toLowerCase()}</span>
+      <span class="ver">v0.1.0</span>
+      <span class="links">
+        <span class="active">Docs</span>
+        <span>Catalog</span>
+        <span>Tokens</span>
+        <span>Playground</span>
+        <span>llms.txt</span>
+      </span>
+      <span class="kbd">⌘K</span>
+      <span class="tabfav">${useMark(c.id, 16)}<span>${c.name.toLowerCase()} — docs</span></span>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.controls button[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.body.dataset.mode = btn.dataset.mode;
+      document.querySelectorAll('.controls button[data-mode]').forEach(x => {
+        x.setAttribute('aria-pressed', String(x === btn));
+      });
+    });
+  });
+
+  const gridBtn = document.querySelector('[data-grid-toggle]');
+  gridBtn.addEventListener('click', () => {
+    const next = document.body.dataset.grid === 'on' ? 'off' : 'on';
+    document.body.dataset.grid = next;
+    gridBtn.setAttribute('aria-pressed', String(next === 'on'));
+    gridBtn.textContent = `grid: ${next}`;
+  });
+</script>
+</body>
+</html>
