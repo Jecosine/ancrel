@@ -10,4 +10,4 @@ Backend descriptors supply the human metadata and native package identity. The a
 
 Run `pnpm --filter @ancrel/catalog check:schemas` for offline CLI verification. The command registers the shared item definitions before compiling dependent schemas and enables URI validation with `ajv-formats`. The catalog tests exercise the same five schemas and build missing frontend packages for declaration extraction.
 
-The M4 package scripts reserve `src/publish/index.ts`, `src/assemble.ts`, `src/verify/index.ts`, and `src/verify/negative.ts`. Each implemented stage compiles and runs its entrypoint, forwarding command-line arguments and exit status.
+The registry publisher records the current Git commit in `release.json`, so it runs for each release build even when all catalog inputs are cached. The docs production export uses named Turbopack module IDs for repeatable chunks. Assembly compares every candidate file with the immutable snapshot before promoting root aliases.
