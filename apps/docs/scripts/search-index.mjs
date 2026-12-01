@@ -5,7 +5,7 @@ import { createSearchIndex } from '../lib/search.mjs'
 import { readContent } from '../lib/content.mjs'
 
 const root = resolve('../..')
-const release = process.env.ANCREL_RELEASE || '0.1.0'
+const release = process.env.ANCREL_RELEASE || '0.2.0'
 const read = (path) => readFileSync(resolve(root, path), 'utf8')
 const model = JSON.parse(read('.release/' + release + '/model.json'))
 const db = createSearchIndex()
@@ -14,6 +14,12 @@ const aliases = {
   'fe.checkbox': '复选框', 'fe.field': '字段 输入框', 'fe.icon-button': '图标按钮',
   'fe.ime': '输入法 键盘', 'fe.resizable-split': '分栏 可调整大小 分隔器',
   'fe.safe-image': '图片', 'fe.select': '选择器 下拉框', 'fe.status-badge': '状态徽标',
+  'fe.overlay': '浮层 门户', 'fe.dialog': '对话框 弹窗', 'fe.drawer': '抽屉 侧栏',
+  'fe.popover': '弹出面板', 'fe.tooltip': '工具提示', 'fe.toast': '通知 消息提示',
+  'fe.tabs': '选项卡 标签页', 'fe.progress': '进度条', 'fe.error-card': '错误卡片',
+  'fe.disclosure': '折叠 展开', 'fe.chat-composer': '聊天输入框', 'fe.simple-markdown': '标记文本 渲染',
+  'fe.unified-diff-block': '统一差异 补丁 文件比较', 'fe.filter-bar': '筛选栏', 'fe.data-table': '数据表 分页',
+  'fe.event-list': '事件列表', 'fe.transcript': '对话记录', 'fe.client-core': '客户端 事件流 网络请求',
   'fe.table': '表格', 'fe.tokens': '设计令牌 主题 密度', 'fe.workspace-shell': '工作台 外壳',
 }
 for (const page of model.nav) {

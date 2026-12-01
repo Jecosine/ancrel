@@ -12,12 +12,12 @@ import { serve } from '../src/verify/serve.js'
 import { root, status } from './data.js'
 
 const model: ReleaseModel = {
-  release: '0.1.0', baseUrl: 'https://example.test/v/0.1.0/', tokens: [], nav: [], items: [], unlistedItems: [],
+  release: '0.2.0', baseUrl: 'https://example.test/v/0.2.0/', tokens: [], nav: [], items: [], unlistedItems: [],
 }
 
 describe('static release publication', () => {
-  const stable = '0.1.0'
-  const rc = '0.1.1-rc'
+  const stable = '0.2.0'
+  const rc = '0.2.1-rc'
   let dir: string
   let output: string
   let docs: string
@@ -73,7 +73,7 @@ describe('static release publication', () => {
     if (change === 'changed') await writeFile(home, 'changed')
     if (change === 'added') await writeFile(join(docs, 'new.txt'), 'added')
     if (change === 'removed') await rm(home)
-    await expect(assemble(dir)).rejects.toThrow(/immutable snapshot \/v\/0\.1\.0\/: digest mismatch on (index\.html|new\.txt)/)
+    await expect(assemble(dir)).rejects.toThrow(/immutable snapshot \/v\/0\.2\.0\/: digest mismatch on (index\.html|new\.txt)/)
     expect(await fileHashes(site)).toEqual(active)
     expect((await readdir(output)).sort()).toEqual([stable, rc, 'site'])
   })
@@ -83,7 +83,7 @@ describe('static release publication', () => {
     try {
       for (const method of ['HEAD', 'GET']) {
         for (const [path, policy] of [
-          ['/v/0.1.0/registry.json', 'public, max-age=31536000, immutable'],
+          ['/v/0.2.0/registry.json', 'public, max-age=31536000, immutable'],
           ['/registry.json', 'public, max-age=300'],
         ]) {
           const response = await fetch(server.baseUrl + path, { method })

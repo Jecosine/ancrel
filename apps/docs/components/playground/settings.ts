@@ -1,10 +1,13 @@
 import { DEFAULT_CONTEXT, DENSITIES, THEMES } from '@ancrel/tokens'
 
-export type Control = { name: string; initial: string; options?: readonly string[]; toggle?: boolean }
+export type Control = { name: string; initial: string; options?: readonly string[]; toggle?: boolean; numeric?: boolean }
 export type Settings = Record<string, string>
 const choice = (name: string, initial: string, options: readonly string[]): Control => ({ name, initial, options })
 const toggle = (name: string, on = false): Control => ({ name, initial: String(on), toggle: true, options: ['false', 'true'] })
 const size = choice('size', 'md', ['sm', 'md'])
+const text = (name: string, initial: string): Control => ({ name, initial })
+const numeric = (name: string, initial: string, options: string[]): Control => ({ ...choice(name, initial, options), numeric: true })
+const placement = choice('placement', 'bottom', ['top', 'bottom', 'left', 'right'])
 const disabled = toggle('disabled')
 
 export const contexts = [
@@ -14,6 +17,14 @@ export const contexts = [
 export const matrixView = choice('matrix', 'selected', ['selected', 'all'])
 
 const controls: Record<string, Control[]> = {
+  'fe.dialog': [toggle('open'), toggle('busy'), text('title', 'Review build'), text('description', 'Inspect the build summary.')],
+  'fe.drawer': [toggle('open'), choice('side', 'right', ['left', 'right']), toggle('busy'), text('title', 'Build details')],
+  'fe.popover': [toggle('open'), toggle('defaultOpen'), placement, text('aria-label', 'Display options')],
+  'fe.tooltip': [text('content', 'Keyboard shortcut: Ctrl + P'), numeric('delayMs', '300', ['0', '300', '600']), placement],
+  'fe.tabs': [choice('orientation', 'horizontal', ['horizontal', 'vertical'])],
+  'fe.progress': [numeric('value', '2', ['0', '1', '2', '4']), numeric('max', '4', ['4', '8']), toggle('indeterminate')],
+  'fe.error-card': [choice('tone', 'danger', ['danger', 'warning', 'info']), text('code', 'E_UPLOAD')],
+  'fe.disclosure': [toggle('defaultOpen')],
   'fe.button': [choice('variant', 'secondary', ['primary', 'secondary', 'ghost', 'danger']), size,
     toggle('loading'), { name: 'loadingLabel', initial: 'Saving' }, disabled],
   'fe.icon-button': [choice('variant', 'ghost', ['ghost', 'secondary']), size, toggle('pressed'), disabled,
@@ -31,6 +42,16 @@ const controls: Record<string, Control[]> = {
 
 // These fixtures exercise library calls and workspace slots whose descriptors have no editableProps.
 const fixtures: Record<string, Control[]> = {
+  'fe.overlay': [text('message', 'Preview inherits the selected theme and density.')],
+  'fe.toast': [text('message', 'Draft saved')],
+  'fe.chat-composer': [toggle('compact')],
+  'fe.simple-markdown': [text('source', '**Build** completed in 38 seconds.')],
+  'fe.unified-diff-block': [toggle('localPreview')],
+  'fe.filter-bar': [text('placeholder', 'File name')],
+  'fe.data-table': [numeric('pageSize', '2', ['1', '2', '3'])],
+  'fe.event-list': [toggle('expanded', true)],
+  'fe.transcript': [text('reply', 'Added a package index.')],
+  'fe.client-core': [text('message', 'Build complete')],
   'fe.activity-rail': [toggle('showLabels', true)],
   'fe.workspace-shell': [toggle('inspector', true)],
   'fe.resizable-split': [toggle('rightPane', true)],
@@ -50,10 +71,11 @@ export function readSettings(fields: Control[], query: URLSearchParams) {
 }
 
 export function sampleProps(fields: Control[], settings: Settings) {
-  return Object.fromEntries(fields.map(({ name, initial, toggle }) => {
+  return Object.fromEntries(fields.map(({ name, initial, toggle, numeric }) => {
     const value = settings[name]
+    if (numeric) return [name, Number(value)]
     if (toggle || (name === 'checked' && value !== 'mixed')) return [name, value === 'true']
     // Keep names for assistive technology when a text editor has been cleared.
-    return [name, ['label', 'aria-label', 'loadingLabel'].includes(name) && !value.trim() ? initial : value]
+    return [name, ['label', 'aria-label', 'loadingLabel', 'title', 'content'].includes(name) && !value.trim() ? initial : value]
   }))
 }

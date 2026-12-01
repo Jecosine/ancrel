@@ -57,10 +57,14 @@ export async function projectMarkdown(root: string, file: string, source: string
         return [{ type: 'paragraph', children: [label] }, values]
       }
       if (node.type === 'mdxJsxTextElement') return fail(tag + ' requires a block of its own')
-      if (tag === 'Include') return [code(await input(value), extname(value).slice(1) || 'text')]
-      const item = model.items.find(i => i.id === value)
+      // A library reference can include its runnable entry alongside other source files.
+      const pageId = tag === 'Include' ? model.nav.find(page => page.source === file)?.itemId : value
+      const item = model.items.find(i => i.id === pageId)
+      if (tag === 'Include' && value !== item?.examples[0]?.entry) {
+        return [code(await input(value), extname(value).slice(1) || 'text')]
+      }
       if (!item) return fail('Unknown item ' + value)
-      if (tag === 'Demo') {
+      if (tag === 'Demo' || tag === 'Include') {
         const entry = item.examples[0]?.entry
         if (!entry) return fail('Missing example for ' + value)
         const expected = await input(dirname(entry) + '/expected.md')

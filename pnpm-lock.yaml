@@ -83,6 +83,9 @@ importers:
       '@ancrel/catalog':
         specifier: workspace:*
         version: link:../../tooling/catalog
+      '@ancrel/client-core':
+        specifier: workspace:*
+        version: link:../../packages/frontend/client-core
       '@ancrel/tokens':
         specifier: workspace:*
         version: link:../../packages/frontend/tokens

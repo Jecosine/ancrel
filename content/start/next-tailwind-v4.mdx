@@ -5,13 +5,13 @@ description: 在 React 19 App Router 静态导出中配置级联层和局部主�
 
 # Next.js App Router 与 Tailwind v4
 
-使用 Node 22、pnpm 9.15.0，并将 `@ancrel` 指向提供 0.1.0 的组织包源。以下命令从空目录建立 React 19 应用。
+使用 Node 22、pnpm 9.15.0，并将 `@ancrel` 指向提供 0.2.0 的组织包源。以下命令从空目录建立 React 19 应用。
 
 ```sh
 mkdir ac-next && cd ac-next
 pnpm init
-pnpm add -E next@15.5.12 react@19.1.1 react-dom@19.1.1
-pnpm add -E @ancrel/tokens@0.1.0 @ancrel/ui@0.1.0 @ancrel/workspace@0.1.0
+pnpm add -E next@16.2.6 react@19.1.1 react-dom@19.1.1
+pnpm add -E @ancrel/tokens@0.2.0 @ancrel/ui@0.2.0 @ancrel/workspace@0.2.0 @ancrel/client-core@0.2.0
 pnpm add -D tailwindcss@4.1.17 @tailwindcss/postcss@4.1.17 postcss@8.5.6
 mkdir app
 ```
@@ -91,6 +91,18 @@ pnpm dlx serve@14 out
 ```
 
 打开终端显示的本地地址，刷新后应再次看到暗色工作台和浅色预览。
+
+## 检查文件变更
+
+在构建结果旁显示服务器返回的统一差异。组件样式来自前面引入的 workspace 样式表。HTTP 或 SSE 数据可由宿主通过 `@ancrel/client-core` 取得。
+
+```jsx
+import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
+
+export function ChangedFile({ patch }) {
+  return <UnifiedDiffBlock label="构建配置变更" diff={patch} />
+}
+```
 
 ## 验收
 

@@ -1,0 +1,15 @@
+---
+title: Wave 1b 组件与客户端边界
+description: 记录 Ancrel 0.2.0 的浮层、富文本、文件差异与网络客户端如何协作。
+status: Accepted
+---
+
+# ADR 0006 · Wave 1b 组件与客户端边界
+
+Ancrel 0.2.0 发布四个 npm 包与 32 个公开目录条目。复用组件时，宿主负责数据获取、操作文案与业务状态。
+
+- **交互与浮层。** `@ancrel/ui` 提供 Dialog、Drawer、Popover、Tooltip 和 Toast。Portal 在挂载点同步触发位置最近的主题与密度。LayerStack 让 Escape 只作用于最上层，FocusScope 负责焦点进入、循环与还原。Tabs、Progress、ErrorCard 与 Disclosure 表达局部视图和操作状态。
+- **内容与差异。** ChatComposer 复用输入法组合键处理。`@ancrel/workspace/markdown` 的 SimpleMarkdown 生成 React 节点，文本由 React 转义，链接经过协议过滤。UnifiedDiffBlock 从 `@ancrel/workspace/diff` 接收服务器统一差异，保留行号、增删符号与上下文。工作台直接展示构建产物中的补丁，本地计算仅用于预览。
+- **数据与传输。** FilterBar、DataTable、EventList 和 Transcript 接收宿主传入的数据。独立的 `@ancrel/client-core` 使用 Fetch 和 Web Streams，在 Node 或浏览器中解析 HTTP 响应、增量解码 SSE 并恢复订阅。包本身没有 React 依赖。宿主把解码结果映射到工作台消息或事件。
+
+[浮层基础](../components/overlay.mdx) · [文件差异](../components/unified-diff-block.mdx) · [HTTP 与流式事件](../components/client-core.mdx)

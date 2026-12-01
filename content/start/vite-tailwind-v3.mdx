@@ -5,13 +5,13 @@ description: 用 React 18.3.1 和原有的 .dark 开关运行双主题工作台�
 
 # Vite 6 与 Tailwind v3
 
-以下命令从空目录建立一个 React 18.3.1 应用。使用 Node 22、pnpm 9.15.0，并将 `@ancrel` 指向提供 0.1.0 的组织包源。
+以下命令从空目录建立一个 React 18.3.1 应用。使用 Node 22、pnpm 9.15.0，并将 `@ancrel` 指向提供 0.2.0 的组织包源。
 
 ```sh
 mkdir ac-vite && cd ac-vite
 pnpm init
 pnpm add -E react@18.3.1 react-dom@18.3.1
-pnpm add -E @ancrel/tokens@0.1.0 @ancrel/ui@0.1.0 @ancrel/workspace@0.1.0
+pnpm add -E @ancrel/tokens@0.2.0 @ancrel/ui@0.2.0 @ancrel/workspace@0.2.0 @ancrel/client-core@0.2.0
 pnpm add -D vite@6.4.6 tailwindcss@3.4.19 postcss@8.5.6 autoprefixer@10.4.27
 mkdir src
 ```
@@ -101,6 +101,18 @@ pnpm exec vite preview
 ```
 
 打开终端显示的本地地址。v3 预设支持 `bg-ac-panel`，透明度修饰符 `bg-ac-panel/50` 在此版本不可用。
+
+## 检查文件变更
+
+在构建结果旁显示服务器返回的统一差异。组件样式来自前面引入的 workspace 样式表。HTTP 或 SSE 数据可由宿主通过 `@ancrel/client-core` 取得。
+
+```jsx
+import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
+
+export function ChangedFile({ patch }) {
+  return <UnifiedDiffBlock label="构建配置变更" diff={patch} />
+}
+```
 
 ## 验收
 

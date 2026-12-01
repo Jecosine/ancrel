@@ -1,7 +1,16 @@
+import { useState } from 'react'
+import { createHttpClient, decodeSse } from '@ancrel/client-core'
+import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
 import { Button, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@ancrel/ui'
 import { ActivityRail, WorkspaceShell } from '@ancrel/workspace'
 
 function Checks() {
+  const [summary, setSummary] = useState('')
+  async function review() {
+    const client = createHttpClient({ baseUrl: location.origin, fetch: async () => new Response('data: 24 checks passed\n\n') })
+    const stream = new Response(await client.text('/checks')).body!
+    for await (const frame of decodeSse(stream)) setSummary(frame.data)
+  }
   return (
     <section aria-label="Release checks">
       <div className="bg-ac-panel">Release candidate</div>
@@ -14,7 +23,9 @@ function Checks() {
           </TableRow>
         </TableBody>
       </Table>
-      <Button variant="primary" className="mt-4">Review build</Button>
+      <UnifiedDiffBlock label="Build result" diff={'--- a/status\n+++ b/status\n@@ -1 +1 @@\n-queued\n+passed'} />
+      <Button variant="primary" className="mt-4" onClick={review}>Review build</Button>
+      <output>{summary}</output>
     </section>
   )
 }

@@ -14,14 +14,13 @@
 .ac-build-link:hover, .ac-build-link[aria-pressed="true"] { text-decoration: underline; }
 .ac-build-files { padding-inline-start: var(--ac-sys-space-inset); }
 .ac-build-filters label { display: grid; gap: var(--ac-sys-space-tight); max-width: 100%; }
-.ac-build-log, .ac-build-diff { padding: var(--ac-sys-space-inset); background: var(--ac-sys-surface-sunken);
+.ac-build-log { padding: var(--ac-sys-space-inset); background: var(--ac-sys-surface-sunken);
   font: var(--ac-sys-type-code-size)/var(--ac-sys-type-code-lineHeight) var(--ac-sys-type-family-mono);
   border-radius: var(--ac-sys-radius-md); font-variant-numeric: var(--ac-sys-type-numeric); }
 .ac-build-log { list-style: none; min-height: calc(var(--ac-sys-size-row) * 3); }
 .ac-build-log li { padding-block: var(--ac-sys-space-tight); }
 .ac-build-log time, .ac-build-level, .ac-build-footer { color: var(--ac-sys-ink-secondary); }
 .ac-build-level { text-transform: uppercase; }
-.ac-build-diff { overflow: auto; }
 .ac-build-footer { padding: var(--ac-sys-space-tight) var(--ac-sys-space-inset); }
 @media (max-width: 58em) {
   .ac-build-shell .ac-WorkspaceShell-body { flex-direction: column; }

@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test'
 import type { ReleaseModel } from '@ancrel/catalog'
+import { openSearchIndex } from '../lib/search.mjs'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const reference = 'docs/frontend/resizable-split/'
-const release = process.env.ANCREL_RELEASE || '0.1.0'
+const release = process.env.ANCREL_RELEASE || '0.2.0'
 const { nav }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
 const quickStart = 'docs/start/vite-tailwind-v3/'
 const pane = (name: string) => '.ac-docs-shell > .ac-WorkspaceShell-body .ac-WorkspaceShell-pane[data-pane="' + name + '"]'
@@ -64,12 +65,24 @@ test('finds a component in either language, navigates by keyboard and restores f
   await expect(trigger).toBeFocused()
 })
 
+test('indexes every published item and the bilingual release guides', async ({ baseURL }) => {
+  const find: (query: string) => { url: string }[] = await openSearchIndex(new URL('search-index.json', baseURL).href)
+  const terms = nav.filter(page => page.itemId).map(page => [page.itemId!.slice(3), page.slug])
+  expect(terms).toHaveLength(32)
+  for (const [query, slug] of [...terms, ['对话框', 'frontend/dialog'], ['统一差异', 'frontend/unified-diff-block'],
+    ['事件流', 'frontend/client-core'], ['架构', 'guides/architecture'], ['architecture', 'guides/architecture'],
+    ['Wave 1b', 'adr/0006-wave-1b-components-and-client-core'], ['快速开始', 'start/vite-tailwind-v3'],
+    ['Next.js', 'start/next-tailwind-v4']]) {
+    expect(find(query).map(result => result.url), query).toContain('/v/' + release + '/docs/' + slug + '/')
+  }
+})
+
 test('filters the catalog by URL and updates the query in place', async ({ page }) => {
   await page.goto('docs/catalog/?owner=frontend-infra&q=ResizableSplit')
-  await expect(page.getByRole('status').first()).toHaveText('1 of 14 items')
+  await expect(page.getByRole('status').first()).toHaveText('1 of 32 items')
   await expect(page.getByRole('table').getByRole('link')).toHaveText('ResizableSplit')
   await page.getByRole('button', { name: 'Clear filters' }).click()
-  await expect(page.getByRole('table').getByRole('link')).toHaveCount(14)
+  await expect(page.getByRole('table').getByRole('link')).toHaveCount(32)
   for (const [field, value] of Object.entries({ kind: 'react-component', language: 'typescript', layer: 'frontend', stability: 'experimental', owner: 'frontend-infra' })) {
     await page.getByRole('combobox', { name: field, exact: true }).selectOption(value)
     expect(new URL(page.url()).searchParams.get(field)).toBe(value)
@@ -118,6 +131,7 @@ for (const theme of ['dark', 'light']) test('has no serious or critical accessib
     await page.goto(path)
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
     await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+    if (path.startsWith('docs/frontend/')) await expect(page.locator('.ac-docs-demo')).toBeVisible()
     const report = await new AxeBuilder({ page }).analyze()
     const violations = report.violations.filter(issue => issue.impact === 'serious' || issue.impact === 'critical')
     if (violations.length) failures.push({ path, issues: violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]) })
@@ -130,6 +144,14 @@ test('runs the released button example alongside its static source', async ({ pa
   await page.getByRole('button', { name: 'Save draft' }).click()
   await expect(page.getByText('Draft saved', { exact: true })).toBeVisible()
   await expect(page.locator('.ac-docs-example > pre code')).toContainText("from '@ancrel/ui'")
+})
+
+test('resumes the client-core example from a snapshot', async ({ page }) => {
+  await page.goto('docs/frontend/client-core/')
+  const demo = page.locator('.ac-docs-example')
+  await demo.getByRole('button', { name: 'Resume example feed' }).click()
+  await expect(demo.getByRole('status')).toHaveText('Before → After')
+  await expect(demo.getByRole('link', { name: 'Open playground' })).toHaveAttribute('href', '/v/' + release + '/playground/fe.client-core/')
 })
 
 test('theme and density survive a reload', async ({ page }) => {

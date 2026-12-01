@@ -58,7 +58,8 @@ export function Markdown({ page, Content }: { page: NavPage; Content: DocData['b
   return <Content components={{
     Demo, Props, StateMatrix, TokenRef,
     pre: ({ children }: { children?: ReactNode }) => <pre tabIndex={0}>{children}</pre>,
-    Include: ({ path }: { path: string }) => <pre tabIndex={0}><code>{getInclude(path)}</code></pre>,
+    Include: ({ path }: { path: string }) => page.itemId && path === getExample(page.itemId).entry
+      ? <Demo id={page.itemId} /> : <pre tabIndex={0}><code>{getInclude(path)}</code></pre>,
     table: ({ children }: { children?: ReactNode }) => <div className="ac-docs-table-scroll"><table>{children}</table></div>,
     li: ({ className, children }: { className?: string; children?: ReactNode }) => <li className={className}>
       {className === 'task-list-item' ? <label>{children}</label> : children}</li>,

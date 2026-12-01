@@ -27,7 +27,7 @@ export const wire = {
   schemaVersion: 1, id: status.id, kind: status.kind, layer: status.layer, language: status.language,
   summary: status.summary, owner: status.owner, stability: status.stability, constraints: status.constraints,
   antiPatterns: status.antiPatterns, provenance: status.provenance, docs: 'raw/frontend/status-badge.md',
-  examples: status.examples.map(e => ({ ...e, code })), package: { ...status.package, version: '0.1.0' },
+  examples: status.examples.map(e => ({ ...e, code })), package: { ...status.package, version: '0.2.0' },
   api: { ...status.api, typeRef: 'api/ui/status-badge/index.d.ts', props: [
     { name: 'status', type: 'Status', required: true }, { name: 'label', type: 'string', required: true },
   ] }, tokenDependencies: ['sys.status.success.fg', 'sys.space.inset'],

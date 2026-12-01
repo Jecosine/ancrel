@@ -85,7 +85,7 @@ packages:
     version: 0.2.0
 
   '@ancrel/ui@file:artifacts/ancrel-ui-0.2.0.tgz':
-    resolution: {integrity: sha512-XLEFDZLiQEeMo123uaRSA0prgd+qtJ9vZAEEhTFTXah8NW4BTe14lV/dbqX79C1BkRf832Offo1hwpDvjO/vJA==, tarball: file:artifacts/ancrel-ui-0.2.0.tgz}
+    resolution: {integrity: sha512-OWqZ0zKJxaR/pCExry3vSQxyzGLD/bjAIux0dBuhyHao4LyUyvnwTeZ3RHneu0ROGhbHpWWfBbiSINGR6wM/sg==, tarball: file:artifacts/ancrel-ui-0.2.0.tgz}
     version: 0.2.0
     peerDependencies:
       '@ancrel/tokens': ~0.2.0

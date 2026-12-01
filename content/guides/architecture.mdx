@@ -9,6 +9,8 @@ description: 追踪一个包的公开接口如何进入人读站、机器索引�
 
 `packages/backend/{go,python,ts,rust}` 为 Wave 2+ 预留独立原生工作区。目录适配器读 `ancrel.export.json`，前后端在发布协议上会合。`apps/docs` 和 `examples` 作为消费方调用公开入口；库不得反向依赖它们。
 
+0.2.0 的 32 个条目共享同一目录。文档在浏览器运行包示例，静态 HTML 和原始 Markdown 保留示例源码。工作台通过 `@ancrel/workspace/diff` 渲染构建产生的补丁；流式数据由宿主读取，再传给 React 组件。[Wave 1b 的组件边界](../adr/0006-wave-1b-components-and-client-core.mdx)
+
 ## 哪一份数据负责哪一种事实
 
 | 若要更改 | 修改的权威输入 | 构建投影 |
@@ -23,6 +25,6 @@ description: 追踪一个包的公开接口如何进入人读站、机器索引�
 
 ## 固定一个可复核的版本
 
-三个前端包在 0.x 同步发版；目录 release 独立编号，条目保留精确的 `package.version`。发布流水线先打包和提取，再生成 registry 与静态 HTML，最后组装 `/v/<release>/`。`release.json` 记录源提交、每个文件的 SHA-256 与字节数；索引也记录详情文件最终字节的摘要。
+四个前端包在 0.x 同步发版；目录 release 独立编号，条目保留精确的 `package.version`。发布流水线先打包和提取，再生成 registry 与静态 HTML，最后组装 `/v/<release>/`。`release.json` 记录源提交、每个文件的 SHA-256 与字节数；索引也记录详情文件最终字节的摘要。
 
 同一提交两次构建须逐字节一致。上传时，同版本已有不同摘要会失败。只有验证和上传成功才原子切换根别名；根机器文件是快照的字节副本，内部链接仍指向该版本。复现一次选择应固定版本 URL。发布失败时沿用上一版根别名，回滚也只切换别名，已有快照仍可访问。

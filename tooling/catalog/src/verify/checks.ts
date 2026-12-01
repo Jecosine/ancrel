@@ -75,7 +75,7 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   const items: IndexEntry[] = index.items
   const descriptors = (await loadDescriptors(root)).filter(d => !d.unlisted)
   const ids = descriptors.map(d => d.id).sort()
-  assert.equal(ids.length, 14, 'Wave 1 published descriptor count')
+  assert.equal(ids.length, 32, 'Wave 1b published descriptor count')
   assert.deepEqual(items.map(i => i.id), ids, 'Registry IDs differ from the published catalog')
   assert.deepEqual(paths.filter(p => p.startsWith('registry/')), ids.map(id => 'registry/' + id + '.json'))
   const itemDocs: string[] = []
@@ -87,6 +87,7 @@ async function checkSite(site: string, root: string, local: string, allowMachine
     const item: RegistryItem = JSON.parse(file.text)
     validateSchema('registry-item', item, entry.href)
     assert.equal(item.id, entry.id)
+    assert(!(item.provenance.mode === 'extracted' && item.provenance.rights.includes('PENDING')), 'Pending rights: ' + item.id)
     assert(!item.unlisted && item.id !== 'be.example-queue', 'Unlisted item: ' + item.id)
     assert.equal(item.package.version, entry.version)
     assert.equal(item.docs, 'raw/' + item.layer + '/' + item.id.slice(3) + '.md')
@@ -104,6 +105,12 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   assert(home || allowMachineOnly, 'Missing documentation snapshot home page')
   // These authored links target later milestones. Only the identified M0 export may omit them.
   const stub = !home || home.includes('The documentation site is scheduled for milestone M3.')
+  if (!stub) {
+    for (const id of ids) {
+      assert(paths.includes('docs/frontend/' + id.slice(3) + '/index.html'), 'Missing reference page: ' + id)
+      assert(paths.includes('playground/' + id + '/index.html'), 'Missing playground: ' + id)
+    }
+  }
   const planned = new Set(['docs/catalog/', 'tokens/', 'playground/fe.button/', 'showcase/build-log/'])
   async function link(href: string, source: string, discovery = false) {
     const url = new URL(href, origin + source)

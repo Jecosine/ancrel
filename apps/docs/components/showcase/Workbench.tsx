@@ -5,6 +5,7 @@ import { ActivityRail, WorkspaceShell, type ShellPane } from '@ancrel/workspace'
 import { Badge, Button, EmptyState, LoadingState, Select, StatusBadge, Table, TableBody, TableCell,
   TableHead, TableHeader, TableRow, TextInput, type Status } from '@ancrel/ui'
 import { DEFAULT_CONTEXT, DENSITIES, THEMES, type Theme, type Density } from '@ancrel/tokens'
+import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
 import { releaseHref } from '@/lib/paths'
 
 type Project = { id: string; run: number; status: string; seconds: number; initialLines?: number
@@ -81,8 +82,7 @@ export function Workbench({ projects }: { projects: Project[] }) {
           <TableCell numeric>{elapsed(row)}s</TableCell></TableRow>)}</TableBody></Table></section>}
       inspector={<section className="ac-build-pane"><h2>Changed files</h2><ul className="ac-build-files">{project.files.map((entry, i) =>
         <li key={entry.path}><button type="button" className="ac-build-link" aria-pressed={i === fileIndex} onClick={() => setFileIndex(i)}>{entry.path}</button></li>)}</ul>
-        <h3>Unified diff</h3><p>v0.1 plain <code>&lt;pre&gt;</code> preview · read-only</p>
-        <pre tabIndex={0} className="ac-build-diff" aria-label="Unified diff"><code>{file.diff}</code></pre></section>}
+        <h3>Unified diff</h3><UnifiedDiffBlock diff={file.diff} /></section>}
       statusBar={<span className="ac-build-footer">{project.id} · {cursor} of {project.log.length} records</span>}>
       <section className="ac-build-pane"><h2>Build log</h2>
         <p><strong>{project.id}</strong> <StatusBadge status={statuses[status(project)]} label={status(project)} /></p>

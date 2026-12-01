@@ -11,7 +11,7 @@ const commit = '4'.repeat(40)
 const indexEntry = { id: wire.id, kind: wire.kind, layer: wire.layer, language: wire.language,
   package: wire.package.name, version: wire.package.version, stability: wire.stability, summary: wire.summary,
   href: 'registry/fe.status-badge.json', sha256: 'a'.repeat(64) }
-const index = { schemaVersion: 1, release: '0.1.0', baseUrl: 'https://example.org/v/0.1.0/', items: [indexEntry] }
+const index = { schemaVersion: 1, release: '0.2.0', baseUrl: 'https://example.org/v/0.2.0/', items: [indexEntry] }
 const schema = (name: string) => JSON.parse(readFileSync(join(root, 'schemas', name + '.v1.json'), 'utf8'))
 describe('offline schema bundle', () => {
   it('compiles the five Draft 2020-12 resources and validates a snapshot', () => {

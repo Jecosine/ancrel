@@ -47,9 +47,9 @@ describe('source catalog to release model', () => {
 
   it('builds all four branches from inputs and isolates the unlisted backend item', async () => {
     const directory = join(repo, fixture)
-    const model = await buildReleaseModel({ root: repo, origin: 'https://catalog.example', release: '0.1.0',
+    const model = await buildReleaseModel({ root: repo, origin: 'https://catalog.example', release: '0.2.0',
       descriptorFiles: [join(directory, 'descriptor.json')], backendDirectories: { 'be.example-queue': directory } })
-    expect(model.baseUrl).toBe('https://catalog.example/v/0.1.0/')
+    expect(model.baseUrl).toBe('https://catalog.example/v/0.2.0/')
     expect(model.items.map(i => i.id)).toEqual(['fe.ime', 'fe.status-badge', 'fe.tokens'])
     expect(model.items.map(i => i.kind)).toEqual(['library', 'react-component', 'design-tokens'])
     expect(model.unlistedItems).toHaveLength(1)

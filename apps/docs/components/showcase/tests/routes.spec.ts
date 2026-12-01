@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 
-const release = process.env.ANCREL_RELEASE || '0.1.0'
+const release = process.env.ANCREL_RELEASE || '0.2.0'
 const { items }: { items: { id: string }[] } = JSON.parse(readFileSync('../../.release/' + release + '/registry.json', 'utf8'))
 const playgrounds = items.map(item => 'playground/' + item.id + '/')
 
@@ -41,6 +41,22 @@ test('edits live props, restores a shared URL, and exercises native states', asy
   await page.getByRole('combobox', { name: 'Matrix contexts' }).selectOption('all')
   await expect(matrix.getByRole('table')).toHaveCount(4)
   await expect(page).toHaveURL(/matrix=all/)
+})
+
+test('inherits the playground scope in a dialog and switches diff sources', async ({ page }) => {
+  await page.goto('playground/fe.dialog/?theme=light&density=compact')
+  const trigger = page.locator('.ac-play-specimen').first().getByRole('button', { name: 'Review build' })
+  await trigger.focus()
+  await trigger.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'Review build' })
+  await expect(page.locator('.ac-Portal[data-theme="light"][data-density="compact"]')).toContainText('All checks passed')
+  await dialog.press('Escape')
+  await expect(trigger).toBeFocused()
+  await page.goto('playground/fe.unified-diff-block/')
+  const preview = page.locator('.ac-play-specimen').first()
+  await expect(preview.getByRole('region', { name: 'Published patch' })).toContainText('+Published')
+  await page.getByRole('checkbox', { name: 'localPreview' }).check()
+  await expect(preview.getByRole('region', { name: 'Local preview' })).toContainText('+Working copy')
 })
 
 test('exercises the token, keyboard and rail examples', async ({ page }) => {
@@ -97,7 +113,9 @@ test('streams records, filters severity, selects files and isolates workbench pr
   await page.getByLabel('Filter log').fill('absent')
   await expect(page.getByText('No matching records')).toBeVisible()
   await page.getByRole('button', { name: 'build.config.json' }).click()
-  await expect(page.getByLabel('Unified diff')).toContainText('"emitTrace": false')
+  const diff = page.locator('.ac-UnifiedDiffBlock')
+  await expect(diff.locator('[data-kind="remove"]')).toContainText('"emitTrace": true')
+  await expect(diff.locator('[data-kind="add"]')).toContainText('"emitTrace": false')
   await page.getByRole('button', { name: 'Failed', exact: true }).click()
   await expect(page.getByRole('table').getByRole('button')).toHaveCount(1)
   await expect(page.getByLabel('Unified diff')).toContainText('tests/counter.ts')
@@ -115,7 +133,7 @@ test.describe('static export', () => {
   test.use({ javaScriptEnabled: false })
   test('exposes the index, sources, context values, records and diff before hydration', async ({ page }) => {
     await page.goto('playground/')
-    await expect(page.locator('article li a')).toHaveCount(14)
+    await expect(page.locator('article li a')).toHaveCount(32)
     for (const path of playgrounds) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

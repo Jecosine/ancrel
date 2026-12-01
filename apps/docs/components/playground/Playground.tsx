@@ -8,32 +8,68 @@ import { contexts, matrixView, readSettings, sampleControls, sampleProps, type C
 import { Sample as ActivityRailSample } from './samples/activity-rail'
 import { Sample as BadgeSample } from './samples/badge'
 import { Sample as ButtonSample } from './samples/button'
+import { Sample as ChatComposerSample } from './samples/chat-composer'
 import { Sample as CheckboxSample } from './samples/checkbox'
+import { Sample as ClientCoreSample } from './samples/client-core'
+import { Sample as DataTableSample } from './samples/data-table'
+import { Sample as DialogSample } from './samples/dialog'
+import { Sample as DisclosureSample } from './samples/disclosure'
+import { Sample as DrawerSample } from './samples/drawer'
+import { Sample as ErrorCardSample } from './samples/error-card'
+import { Sample as EventListSample } from './samples/event-list'
 import { Sample as FieldSample } from './samples/field'
+import { Sample as FilterBarSample } from './samples/filter-bar'
 import { Sample as IconButtonSample } from './samples/icon-button'
 import { Sample as ImeSample } from './samples/ime'
+import { Sample as OverlaySample } from './samples/overlay'
+import { Sample as PopoverSample } from './samples/popover'
+import { Sample as ProgressSample } from './samples/progress'
 import { Sample as ResizableSplitSample } from './samples/resizable-split'
 import { Sample as SafeImageSample } from './samples/safe-image'
 import { Sample as SelectSample } from './samples/select'
+import { Sample as SimpleMarkdownSample } from './samples/simple-markdown'
 import { Sample as StatusBadgeSample } from './samples/status-badge'
 import { Sample as TableSample } from './samples/table'
+import { Sample as TabsSample } from './samples/tabs'
+import { Sample as ToastSample } from './samples/toast'
 import { Sample as TokensSample } from './samples/tokens'
+import { Sample as TooltipSample } from './samples/tooltip'
+import { Sample as TranscriptSample } from './samples/transcript'
+import { Sample as UnifiedDiffBlockSample } from './samples/unified-diff-block'
 import { Sample as WorkspaceShellSample } from './samples/workspace-shell'
 
 const samples = {
   'fe.activity-rail': ActivityRailSample,
   'fe.badge': BadgeSample,
   'fe.button': ButtonSample,
+  'fe.chat-composer': ChatComposerSample,
   'fe.checkbox': CheckboxSample,
+  'fe.client-core': ClientCoreSample,
+  'fe.data-table': DataTableSample,
+  'fe.dialog': DialogSample,
+  'fe.disclosure': DisclosureSample,
+  'fe.drawer': DrawerSample,
+  'fe.error-card': ErrorCardSample,
+  'fe.event-list': EventListSample,
   'fe.field': FieldSample,
+  'fe.filter-bar': FilterBarSample,
   'fe.icon-button': IconButtonSample,
   'fe.ime': ImeSample,
+  'fe.overlay': OverlaySample,
+  'fe.popover': PopoverSample,
+  'fe.progress': ProgressSample,
   'fe.resizable-split': ResizableSplitSample,
   'fe.safe-image': SafeImageSample,
   'fe.select': SelectSample,
+  'fe.simple-markdown': SimpleMarkdownSample,
   'fe.status-badge': StatusBadgeSample,
   'fe.table': TableSample,
+  'fe.tabs': TabsSample,
+  'fe.toast': ToastSample,
   'fe.tokens': TokensSample,
+  'fe.tooltip': TooltipSample,
+  'fe.transcript': TranscriptSample,
+  'fe.unified-diff-block': UnifiedDiffBlockSample,
   'fe.workspace-shell': WorkspaceShellSample,
 }
 const Playground = createContext<{
@@ -98,7 +134,7 @@ function StateMatrix() {
       {scopes.map(scope => <table key={scope.theme + scope.density}><caption>{scope.theme} / {scope.density}</caption>
         <thead><tr><th scope="col">Variant</th>{states.map(state => <th scope="col" key={state}>{state}</th>)}</tr></thead>
         <tbody>{variants.map(variant => <tr key={JSON.stringify(variant)}><th scope="row">{Object.values(variant).join(' / ') || 'Sample'}</th>
-          {states.map(state => <td key={state}><Specimen settings={{ ...settings, ...scope, ...variant, disabled: String(state === 'Disabled'),
+          {states.map(state => <td key={state}><Specimen settings={{ ...settings, ...scope, ...variant, open: 'false', defaultOpen: 'false', disabled: String(state === 'Disabled'),
             ...(id === 'fe.button' ? { loading: String(state === 'Loading') } : {}) }} /></td>)}</tr>)}</tbody></table>)}
     </div></section>
 }
@@ -113,9 +149,9 @@ export function LiveSource({ source }: { source: string }) {
   const { fields, settings, id } = useContext(Playground)!
   const attributes = Object.entries(sampleProps(fields, settings)).map(([name, value]) =>
     name + '={' + JSON.stringify(value) + '}').join('\n        ')
-  const styles = ["import '@ancrel/tokens/css'"]
-  if (id !== 'fe.tokens') styles.push("import '@ancrel/ui/styles.css'")
-  if (source.includes("from '@ancrel/workspace'")) styles.push("import '@ancrel/workspace/styles.css'")
+  const styles = id === 'fe.client-core' ? [] : ["import '@ancrel/tokens/css'"]
+  if (id !== 'fe.tokens' && id !== 'fe.client-core') styles.push("import '@ancrel/ui/styles.css'")
+  if (source.includes("from '@ancrel/workspace")) styles.push("import '@ancrel/workspace/styles.css'")
   const call = 'export default function Preview() {\n  return (\n    <div data-theme="' +
     settings.theme + '" data-density="' + settings.density + '">\n      <Sample\n        ' + attributes + '\n      />\n    </div>\n  )\n}'
   const code = ["'use client'", styles.join('\n'), source.trimEnd().replace('export function Sample', () => call + '\n\nexport function Sample')].join('\n\n')

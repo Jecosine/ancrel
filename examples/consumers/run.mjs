@@ -12,7 +12,8 @@ import { chromium, expect } from '@playwright/test'
 const fixtures = import.meta.dirname
 const root = resolve(fixtures, '../..')
 const destination = join(root, '.release/tarballs')
-const packages = ['tokens', 'ui', 'workspace']
+const release = process.env.ANCREL_RELEASE || '0.2.0'
+const packages = ['tokens', 'ui', 'workspace', 'client-core']
 const vite = 'vite-tw3-react18'
 const next = 'next-tw4-react19'
 
@@ -30,13 +31,14 @@ async function pack() {
   for (const name of packages) {
     const dir = join(root, 'packages/frontend', name)
     const manifest = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'))
+    assert.equal(manifest.version, release, manifest.name + ' release version')
     run(dir, 'pack', '--pack-destination', destination)
     const archive = join(destination, 'ancrel-' + name + '-' + manifest.version + '.tgz')
     tarballs[manifest.name] = 'file:' + archive
     run(root, 'exec', 'publint', archive)
     // Match the published JS contract: ESM packages plus the dual-format v3 preset.
     run(root, 'exec', 'attw', '--pack', archive, '--profile', 'esm-only', '--entrypoints',
-      '.', ...(name === 'workspace' ? ['./keyboard'] : []))
+      '.', ...(name === 'workspace' ? Object.keys(manifest.exports).filter(key => key.startsWith('./') && !key.endsWith('.css')) : []))
     if (name === 'tokens') {
       run(root, 'exec', 'attw', '--pack', archive, '--profile', 'node16', '--entrypoints', './tailwind-v3')
     }
@@ -51,12 +53,18 @@ async function install(dir, name, tarballs) {
   })
   const file = join(dir, 'package.json')
   const manifest = JSON.parse(await readFile(file, 'utf8'))
+  for (const pkg of Object.keys(tarballs)) assert.equal(manifest.dependencies[pkg], release, name + ' pin for ' + pkg)
   Object.assign(manifest.dependencies, tarballs)
   manifest.pnpm = { overrides: { '@ancrel/workspace>@ancrel/ui': tarballs['@ancrel/ui'] } }
   await writeFile(file, JSON.stringify(manifest, null, 2))
   run(dir, 'install', '--ignore-workspace', '--no-frozen-lockfile', '--strict-peer-dependencies')
   run(dir, 'why', 'react')
 
+  for (const pkg of Object.keys(tarballs)) {
+    const installed = await realpath(join(dir, 'node_modules', pkg, 'package.json'))
+    assert.ok(installed.startsWith(dir + sep), 'Expected isolated tarball for ' + pkg)
+    assert.equal(JSON.parse(await readFile(installed, 'utf8')).version, release)
+  }
   const consumer = createRequire(file)
   const graph = execFileSync('pnpm', ['list', 'react', '--depth', 'Infinity', '--parseable'], {
     cwd: dir, encoding: 'utf8',
@@ -123,6 +131,7 @@ async function checkScope(scope, theme) {
   await expect(button).toHaveCSS('margin-top', '16px')
   await expect(scope.locator('div.bg-ac-panel')).toHaveCSS('background-color', colors.panel)
   await expect(scope.getByRole('table')).toHaveCSS('background-color', colors.panel)
+  await expect(scope.locator('.ac-UnifiedDiffBlock [data-kind="add"]')).toHaveText('+passed')
   const badge = scope.locator('[data-ac="StatusBadge"]')
   await expect(badge.getByText('Passed', { exact: true })).toBeVisible()
   await expect(badge.locator('svg')).toBeVisible()
@@ -146,6 +155,8 @@ async function inspect(browser, dir, name) {
       } else {
         second = await checkScope(page.locator('[data-theme="dark"] [data-theme="light"]'), 'light')
       }
+      await outer.getByRole('button', { name: 'Review build' }).click()
+      await expect(outer.getByRole('status')).toHaveText('24 checks passed')
       assert.notEqual(first.accent, second.accent)
       assert.notEqual(first.panel, second.panel)
       console.log(name, 'passed both theme scopes', first, second)

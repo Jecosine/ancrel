@@ -45,11 +45,11 @@
     "files": [
       {
         "path": "src/gateway.ts",
-        "diff": "--- a/src/gateway.ts\n+++ b/src/gateway.ts\n@@ -1 +1 @@\n-export const timeout = 1500\n+export const timeout = 2400"
+        "diff": "--- a/src/gateway.ts\n+++ b/src/gateway.ts\n@@ -6,3 +6,3 @@\n export const retries = 2\n-export const timeout = 1500\n+export const timeout = 2400\n export const cache = true\n"
       },
       {
         "path": "build.config.json",
-        "diff": "--- a/build.config.json\n+++ b/build.config.json\n@@ -1 +1 @@\n-  \"emitTrace\": true\n+  \"emitTrace\": false"
+        "diff": "--- a/build.config.json\n+++ b/build.config.json\n@@ -1,3 +1,3 @@\n {\n-  \"emitTrace\": true\n+  \"emitTrace\": false\n }\n"
       }
     ]
   },
@@ -78,7 +78,7 @@
     "files": [
       {
         "path": "config/edge.yaml",
-        "diff": "--- a/config/edge.yaml\n+++ b/config/edge.yaml\n@@ -1 +1 @@\n-workers: 2\n+workers: 4"
+        "diff": "--- a/config/edge.yaml\n+++ b/config/edge.yaml\n@@ -3,3 +3,3 @@\n region: east\n-workers: 2\n+workers: 4\n mode: parallel\n"
       }
     ]
   },
@@ -107,7 +107,7 @@
     "files": [
       {
         "path": "tests/counter.ts",
-        "diff": "--- a/tests/counter.ts\n+++ b/tests/counter.ts\n@@ -1 +1 @@\n-expect(total).toBe(8)\n+expect(total).toBe(9)"
+        "diff": "--- a/tests/counter.ts\n+++ b/tests/counter.ts\n@@ -8,3 +8,3 @@\n const total = count(entries)\n-expect(total).toBe(8)\n+expect(total).toBe(9)\n expect(entries).toHaveLength(total)\n"
       }
     ]
   },
@@ -126,7 +126,7 @@
     "files": [
       {
         "path": "pipeline.yaml",
-        "diff": "--- a/pipeline.yaml\n+++ b/pipeline.yaml\n@@ -1 +1 @@\n-queue: default\n+queue: assets"
+        "diff": "--- a/pipeline.yaml\n+++ b/pipeline.yaml\n@@ -1,3 +1,3 @@\n job: compile-images\n-queue: default\n+queue: assets\n retries: 1\n"
       }
     ]
   }

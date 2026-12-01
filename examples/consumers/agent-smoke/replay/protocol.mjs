@@ -79,6 +79,7 @@ export async function discover(context, validate) {
   const index = JSON.parse(await get(indexUrl, 'application/json'))
   validate('registry-index', index)
   assert.equal(index.release, context.release)
+  assert.equal(index.items.length, 32)
   assert.equal(index.baseUrl, context.snapshot)
   const entry = index.items.find(i => i.id === context.id)
   const bytes = await get(entry?.href ?? 'registry/' + context.id + '.json', 'application/json')

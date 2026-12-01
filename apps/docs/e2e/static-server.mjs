@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
 
-const release = process.env.ANCREL_RELEASE || '0.1.0'
+const release = process.env.ANCREL_RELEASE || '0.2.0'
 const prefix = '/v/' + release + '/'
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.md': 'text/markdown', '.txt': 'text/plain', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' }

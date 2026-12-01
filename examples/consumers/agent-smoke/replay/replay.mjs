@@ -82,7 +82,12 @@ async function run() {
       const alias = Buffer.from(await response.arrayBuffer())
       assert.deepEqual(alias, await readFile(join(site, 'v', version, 'registry.json')))
       assert.equal(JSON.parse(alias).baseUrl, server.baseUrl + '/v/' + version + '/')
-      assert.equal(JSON.parse(alias).release, version)
+      const index = JSON.parse(alias)
+      assert.equal(index.release, version)
+      assert.equal(index.items.length, 32)
+      assert.deepEqual(new Set(index.items.map(item => item.package)), new Set([
+        '@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace', '@ancrel/client-core',
+      ]))
       console.log('Root registry alias', version, 'SHA-256', digest(alias))
       return digest(alias)
     }
