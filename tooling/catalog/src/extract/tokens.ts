@@ -50,11 +50,14 @@ export function extractTokenDependencies(css: string, tokenIndex: readonly Token
   const names = new Map(tokenIndex.map(token => [token.cssVar, token.path]))
   const direct = new Set<string>()
   const root = postcss.parse(css)
+  const local = new Set<string>()
+  root.walkDecls(/^--ac-private-/, decl => { local.add(decl.prop) })
   function collect(value: string) {
     valueParser(value).walk(node => {
       if (node.type !== 'function' || node.value.toLowerCase() !== 'var') return
       const name = node.nodes.find(n => n.type !== 'space' && n.type !== 'comment')
       if (name?.type !== 'word' || !name.value.startsWith('--ac-')) return
+      if (local.has(name.value)) return
       const path = names.get(name.value)
       if (!path || !/^(sys|comp)\./.test(path)) throw new Error(`Unknown CSS token ${name.value}`)
       direct.add(path)
