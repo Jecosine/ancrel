@@ -1,0 +1,42 @@
+{
+  "id": "fe.activity-rail",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Vertical page navigation with roving focus, optional badges and router links.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "ActivityRail"
+  },
+  "constraints": [
+    "Provide a navigation label and a stable unique id for each item.",
+    "Forward every renderLink prop to the focusable link."
+  ],
+  "antiPatterns": [
+    "Putting interactive elements inside item icons.",
+    "Using the capped visual count as the accessible name."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.activity-rail/App.tsx",
+      "fixture": "examples/fe.activity-rail/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/activity-rail.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/ActivityRail.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-15",
+    "changes": "Extracted the item list, badges and footer layout from lines 22–138. Removed NavSection, task counts, chat questions, theme toggle, Tailwind and Lucide in favor of caller-supplied items, icons and footer. Changed 10px labels to the 11px sys.type.meta token. Selection uses aria-current=\"page\" and sys.action.selected. Added roving tabindex, arrow/Home/End navigation, Enter/Space activation and disabled-item skipping for buttons and links."
+  }
+}

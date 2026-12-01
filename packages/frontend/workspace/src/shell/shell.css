@@ -1,3 +1,75 @@
 .ac-WorkspaceShell {
   box-sizing: border-box;
+  font: inherit;
+  appearance: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--ac-sys-surface-canvas);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-WorkspaceShell-title,
+.ac-WorkspaceShell-status {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--ac-sys-space-tight);
+  background: var(--ac-sys-surface-chrome);
+}
+
+.ac-WorkspaceShell-title {
+  height: var(--ac-sys-size-titleBar);
+  overflow-x: auto;
+}
+
+.ac-WorkspaceShell-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.ac-WorkspaceShell-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ac-WorkspaceShell-pane {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ac-sys-border-control) transparent;
+  background: var(--ac-sys-surface-panel);
+}
+
+.ac-WorkspaceShell-trigger {
+  appearance: none;
+  font: inherit;
+  margin: 0;
+  background: var(--ac-sys-surface-panel);
+  color: var(--ac-sys-ink-primary);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+  border-radius: var(--ac-sys-radius-sm);
+  padding: var(--ac-sys-space-hair) var(--ac-sys-space-snug);
+  cursor: pointer;
+}
+
+.ac-WorkspaceShell-trigger:focus-visible,
+.ac-WorkspaceShell-pane:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: calc(-1 * var(--ac-sys-space-hair));
+}
+
+@media (forced-colors: active) {
+  .ac-WorkspaceShell-trigger { border-color: ButtonText; }
+  .ac-WorkspaceShell-trigger:focus-visible,
+  .ac-WorkspaceShell-pane:focus-visible { outline-color: Highlight; }
 }

@@ -1,0 +1,64 @@
+{
+  "id": "fe.workspace-shell",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A container-responsive workspace with independently scrollable pane landmarks.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "WorkspaceShell"
+  },
+  "constraints": [
+    "Give the parent a definite height.",
+    "Use mainAs=\"div\" when embedding the shell in an existing main landmark."
+  ],
+  "antiPatterns": [
+    "Using viewport width to select the narrow pane.",
+    "Setting document-wide theme attributes for a local preview."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.workspace-shell/App.tsx",
+      "fixture": "examples/fe.workspace-shell/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/workspace-shell.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/App.tsx",
+        "note": "Title bar sizing at line 1357."
+      },
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/rules/RulesWorkspace.tsx",
+        "note": "Workspace layout reference, lines 110–235."
+      },
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/scopes/ScopesWorkspace.tsx",
+        "note": "Multi-pane acceptance reference."
+      },
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/index.css",
+        "note": "Parent-height layout reference for local containment."
+      }
+    ]
+  }
+}
