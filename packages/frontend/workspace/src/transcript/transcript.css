@@ -1,1 +1,47 @@
-/* transcript styles. */
+.ac-EventList, .ac-Transcript {
+  box-sizing: border-box;
+  margin: 0;
+  font: inherit;
+  min-inline-size: 0;
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-surface-panel);
+}
+
+.ac-EventList-groups {
+  display: grid;
+  gap: var(--ac-sys-space-tight);
+  margin: 0;
+  padding: var(--ac-sys-space-inset);
+  list-style: none;
+}
+
+.ac-EventList-meta {
+  font-family: var(--ac-sys-type-family-mono);
+  font-variant-numeric: var(--ac-sys-type-numeric);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-EventList-text, .ac-Transcript-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ac-EventList-text {
+  font-family: var(--ac-sys-type-family-mono);
+  font-variant-numeric: var(--ac-sys-type-numeric);
+}
+
+.ac-Transcript {
+  overflow-y: auto;
+  min-block-size: 0;
+  max-block-size: 100%;
+}
+
+.ac-Transcript-message {
+  padding: var(--ac-sys-space-inset);
+  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-subtle);
+}
+
+.ac-Transcript-body { margin-block-start: var(--ac-sys-space-snug); }
+
+.ac-Transcript:focus-visible { outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus); }

@@ -1,0 +1,24 @@
+---
+title: 消息记录 Transcript
+description: 显示消息角色、可折叠轨迹与自定义正文，保留读者的滚动位置。
+---
+
+# 消息记录 Transcript
+
+从 `@ancrel/workspace/transcript` 导入 `Transcript`。每条消息包含稳定的 `id`、用于显示的 `role` 和可渲染的 `content`。数组顺序就是阅读顺序。组件在具名的日志区域内显示角色和正文，保留换行并换行显示长串文本。
+
+<Demo id="fe.transcript" />
+
+## 正文、轨迹与状态
+
+默认把字符串作为文本渲染。使用 `renderMessage` 可以按消息选择正文组件，例如用 `@ancrel/workspace/markdown` 的 `SimpleMarkdown` 显示 Markdown。角色为 `trace`、`reasoning` 或 `tool` 的消息默认折叠；用 Tab 聚焦摘要，再用 Enter 或空格展开。
+
+空数组默认显示 No messages。示例在空对话时提供本地化的 `EmptyState`，在接收回复期间于记录旁显示 `LoadingState`。要更新同一条回复，保留消息 ID，在新的数组中替换正文。
+
+## 滚动
+
+在高度受限的父容器中，记录首次渲染时滚动到底部。读者向上滚动后，新增消息不会打断阅读。回到底部即可继续跟随新消息；只有记录自身的滚动容器会移动。
+
+<Props item="fe.transcript" />
+
+<StateMatrix item="fe.transcript" />

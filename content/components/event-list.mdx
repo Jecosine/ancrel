@@ -1,0 +1,24 @@
+---
+title: 事件列表 EventList
+description: 按序号去重、合并事件并在动画帧中批量刷新。
+---
+
+# 事件列表 EventList
+
+从 `@ancrel/workspace/transcript` 导入 `EventList`、`groupEvents` 和 `createRafEventBuffer`。应用将到达的记录转换成含 `seq`、`kind` 和可选文本的展示数据。一条列表内的序号应跨运行唯一，重复序号采用最后收到的版本。
+
+<Demo id="fe.event-list" />
+
+## 分组与显示顺序
+
+`groupEvents` 先去重，再按数字序号升序分组。只有相邻且 `runId` 和 `itemId` 均相同的片段才能合并。`delta` 表示文本增量，`reasoning` 表示推理片段，`tool` 或 `tool:<名称>` 表示工具轨迹。其他种类各占一组。夹在同一项的两段增量间的连续推理会保留在该组中，尾部推理另成一组。
+
+展开状态按 `firstSeq` 保持。默认展开前 50 组，可用 `initialExpandedCount` 修改，设为零则全部折叠。用 Enter 或空格可切换详情。应用可通过 `renderGroup` 提供完全自定义的行，例如用首序号查找并显示本地时间。需要倒序时，示例对 `groupEvents(events).reverse()` 的结果绘制行，组内文本仍按原顺序读取。
+
+## 批量刷新
+
+为一次订阅创建一个缓冲区，收到事件后调用 `push`。下一动画帧只发布一次已排序的完整快照，可以直接把回调设为 React 的状态更新函数。没有动画帧接口的环境会使用可取消的定时器。`flush()` 可立即发布待处理的变更，重复调用不会重复通知；订阅关闭或组件卸载时调用 `dispose()` 取消待处理的回调、释放记录。
+
+<Props item="fe.event-list" />
+
+<StateMatrix item="fe.event-list" />

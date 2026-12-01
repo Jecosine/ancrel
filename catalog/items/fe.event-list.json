@@ -1,0 +1,42 @@
+{
+  "id": "fe.event-list",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Chronological event groups with stable keys, collapsible details and frame-batched snapshots.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/transcript",
+    "symbol": "EventList"
+  },
+  "constraints": [
+    "Assign sequence numbers unique across the displayed stream. The last record received for a sequence wins.",
+    "Use delta, reasoning, tool or tool:<name> for coalescing and dispose the buffer on unsubscribe."
+  ],
+  "antiPatterns": [
+    "Using array positions as sequence numbers.",
+    "Reversing the events within a delta group."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.event-list/App.tsx",
+      "fixture": "examples/fe.event-list/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/event-list.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/tasks/taskFormatters.ts",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Adapted groupTaskEvents at lines 445–630 to domain-free event records, preserving contiguous runs, sandwiched reasoning, tool identity and first-sequence keys. The initial limit and sequence-based frame batching follow frontend/src/components/tasks/TaskDetailDrawer.tsx (initial limit at lines 70–130)."
+  }
+}

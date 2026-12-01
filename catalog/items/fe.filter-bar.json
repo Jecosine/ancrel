@@ -1,0 +1,41 @@
+{
+  "id": "fe.filter-bar",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Controlled search with composable filter controls, active counts and reset actions.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "FilterBar"
+  },
+  "constraints": [
+    "Keep the query and criteria in application state.",
+    "When supplying filters, use actions to report their active count and reset them together."
+  ],
+  "antiPatterns": [
+    "Counting mounted controls as active criteria."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.filter-bar/App.tsx",
+      "fixture": "examples/fe.filter-bar/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/filter-bar.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/reflux/RefluxFilterBar.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Reworked the controlled input, clear interaction and filter layout from lines 20–175 into a labelled search landmark with UI primitives and caller-owned control slots."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "fe.data-table",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A paged, typed table with controlled selection and a debounced stale-safe loader.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "DataTable"
+  },
+  "constraints": [
+    "Supply the current page of rows and stable unique keys across pages.",
+    "Use a positive pageSize and zero-based pageIndex. Keep selectedKeys in application state."
+  ],
+  "antiPatterns": [
+    "Slicing the same page twice.",
+    "Publishing an undefined result from a superseded or cancelled load."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.data-table/App.tsx",
+      "fixture": "examples/fe.data-table/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/data-table.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/reflux/RefluxTable.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Adapted per-page selection and pagination from lines 50–180 and 430–496 to arbitrary row and column adapters. Generalized the debounce and request numbering from frontend/src/components/reflux/useRefluxData.ts lines 1–140 into an abortable loader."
+  }
+}

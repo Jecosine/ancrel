@@ -1,0 +1,22 @@
+---
+title: 筛选栏 FilterBar
+description: 受控搜索、组合筛选条件与本地化的重置操作。
+---
+
+# 筛选栏 FilterBar
+
+从 `@ancrel/workspace` 导入 `FilterBar`。输入框每次编辑都触发 `onValueChange`，父组件更新 `value` 后才会显示新的查询。给 `label` 传入可访问名称，例如“搜索项目”。占位文字适合提示可以搜索的内容。
+
+<Demo id="fe.filter-bar" />
+
+## 组合筛选条件
+
+用 `filters` 放置分段按钮、下拉框等控件，为每个控件提供名称。只有搜索条件时，非空查询会显示英文计数和 Clear 按钮。清除操作调用 `onValueChange('')`。
+
+有其他筛选条件时，父组件知道哪些值代表“全部”。示例由父组件计算启用数，通过 `actions` 显示计数和本地化按钮，并在一次操作中重置全部条件。Tab 按页面中的控件顺序移动焦点。
+
+如果搜索需要异步加载，可把查询交给同包的 `createStaleSafeLoader`。输入框可以立即更新，加载器负责延迟请求。
+
+<Props item="fe.filter-bar" />
+
+<StateMatrix item="fe.filter-bar" />

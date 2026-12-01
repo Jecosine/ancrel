@@ -1,1 +1,20 @@
-/* data-table styles. */
+.ac-DataTable {
+  box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  min-inline-size: 0;
+  background: var(--ac-sys-surface-panel);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-DataTable-scroll { overflow-x: auto; }
+
+.ac-DataTable-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--ac-sys-space-gap);
+  padding: var(--ac-sys-space-inset);
+  font-variant-numeric: var(--ac-sys-type-numeric);
+}

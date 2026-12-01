@@ -1,1 +1,12 @@
-/* filter-bar styles. */
+.ac-FilterBar {
+  box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ac-sys-space-gap);
+  padding: var(--ac-sys-space-inset);
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-surface-panel);
+}

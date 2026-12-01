@@ -1,0 +1,42 @@
+{
+  "id": "fe.transcript",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Role-labelled message history with collapsible traces, rich body rendering and scroll following.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/transcript",
+    "symbol": "Transcript"
+  },
+  "constraints": [
+    "Use unique, stable message IDs and pass updated arrays when content changes.",
+    "Give the pane a bounded height to follow incoming text while preserving a reader’s scroll position."
+  ],
+  "antiPatterns": [
+    "Using array positions as message IDs during insertions.",
+    "Passing untrusted HTML to a renderer without sanitizing it."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.transcript/App.tsx",
+      "fixture": "examples/fe.transcript/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/transcript.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/ChatWorkspace.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Adapted the transcript and scroll-following shell from lines 120–275. Replaced application state and controls with message view models and a body renderer, and limited automatic scrolling to readers at the bottom of the pane."
+  }
+}
