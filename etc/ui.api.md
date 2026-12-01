@@ -18,7 +18,9 @@ import type { HTMLAttributes } from 'react';
 import type { ImgHTMLAttributes } from 'react';
 import type { InputHTMLAttributes } from 'react';
 import * as React_2 from 'react';
+import type { ReactElement } from 'react';
 import type { ReactNode } from 'react';
+import type { RefObject } from 'react';
 import type { SelectHTMLAttributes } from 'react';
 import type { TdHTMLAttributes } from 'react';
 import type { ThHTMLAttributes } from 'react';
@@ -45,12 +47,52 @@ export declare interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInpu
     label?: ReactNode;
 }
 export declare type ControlSize = 'sm' | 'md';
+export declare const Dialog: React_2.ForwardRefExoticComponent<DialogProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface DialogProps {
+    open: boolean;
+    onOpenChange(open: boolean): void;
+    busy?: boolean;
+    title: ReactNode;
+    description?: ReactNode;
+    footer?: ReactNode;
+    children?: ReactNode;
+    className?: string;
+}
+export declare const Disclosure: React_2.ForwardRefExoticComponent<DisclosureProps & React_2.RefAttributes<HTMLDetailsElement>>;
+export declare interface DisclosureProps {
+    summary: ReactNode;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?(open: boolean): void;
+    children?: ReactNode;
+    className?: string;
+}
+export declare interface DismissOptions {
+    open: boolean;
+    layerRef: RefObject<HTMLElement | null>;
+    triggerRef?: RefObject<HTMLElement | null>;
+    onDismiss(reason: 'escape' | 'outside'): void;
+    disabled?: boolean;
+}
+export declare const Drawer: React_2.ForwardRefExoticComponent<DrawerProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface DrawerProps extends DialogProps {
+    side?: 'right' | 'left';
+}
 export declare const EmptyState: React_2.ForwardRefExoticComponent<EmptyStateProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface EmptyStateProps {
     title: ReactNode;
     description?: ReactNode;
     action?: ReactNode;
     icon?: ReactNode;
+}
+export declare const ErrorCard: React_2.ForwardRefExoticComponent<ErrorCardProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface ErrorCardProps {
+    title: ReactNode;
+    detail?: ReactNode;
+    code?: string;
+    actions?: ReactNode;
+    tone?: Tone;
+    className?: string;
 }
 export declare const Field: React_2.ForwardRefExoticComponent<FieldProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface FieldProps {
@@ -60,6 +102,13 @@ export declare interface FieldProps {
     required?: boolean;
     children: ReactNode;
 }
+export declare const FocusScope: React_2.ForwardRefExoticComponent<FocusScopeProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface FocusScopeProps {
+    children: ReactNode;
+    trapped?: boolean;
+    restoreFocus?: boolean;
+    initialFocusRef?: RefObject<HTMLElement | null>;
+}
 export declare const IconButton: React_2.ForwardRefExoticComponent<IconButtonProps & React_2.RefAttributes<HTMLButtonElement>>;
 export declare interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'style' | 'children'> {
     'aria-label': string;
@@ -68,10 +117,39 @@ export declare interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLB
     size?: ControlSize;
     pressed?: boolean;
 }
+export declare function LayerStack({ children }: LayerStackProps): React_2.ReactElement;
+export declare interface LayerStackProps {
+    children: ReactNode;
+}
 export declare const LoadingState: React_2.ForwardRefExoticComponent<LoadingStateProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface LoadingStateProps {
     label: string;
     inline?: boolean;
+}
+export declare const Popover: React_2.ForwardRefExoticComponent<PopoverProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface PopoverProps {
+    trigger: ReactElement;
+    children: ReactNode;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?(open: boolean): void;
+    placement?: 'top' | 'bottom' | 'left' | 'right';
+    'aria-label'?: string;
+    className?: string;
+}
+export declare function Portal(props: PortalProps): React_2.ReactElement | null;
+export declare interface PortalProps {
+    children: ReactNode;
+    container?: HTMLElement | null;
+    scopeRef?: RefObject<HTMLElement | null>;
+}
+export declare const Progress: React_2.ForwardRefExoticComponent<ProgressProps & React_2.RefAttributes<HTMLProgressElement>>;
+export declare interface ProgressProps {
+    value?: number;
+    max?: number;
+    label: string;
+    indeterminate?: boolean;
+    className?: string;
 }
 export declare const SafeImage: React_2.ForwardRefExoticComponent<SafeImageProps & React_2.RefAttributes<HTMLImageElement>>;
 export declare interface SafeImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'onError' | 'style'> {
@@ -97,6 +175,7 @@ export declare interface StatusBadgeProps extends Omit<HTMLAttributes<HTMLSpanEl
     label: string;
     icon?: ReactNode;
 }
+export declare const Tab: React_2.ForwardRefExoticComponent<TabProps & React_2.RefAttributes<HTMLButtonElement>>;
 export declare const Table: React_2.ForwardRefExoticComponent<TableProps & React_2.RefAttributes<HTMLTableElement>>;
 export declare const TableBody: (p: React_2.HTMLAttributes<HTMLTableSectionElement>) => React_2.JSX.Element;
 export declare const TableCell: React_2.ForwardRefExoticComponent<TableCellProps & React_2.RefAttributes<HTMLTableCellElement>>;
@@ -118,6 +197,24 @@ export declare const TableRow: React_2.ForwardRefExoticComponent<TableRowProps &
 export declare interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
     selected?: boolean;
 }
+export declare const TabList: React_2.ForwardRefExoticComponent<TabListProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface TabListProps extends HTMLAttributes<HTMLDivElement> {
+    children: ReactNode;
+}
+export declare const TabPanel: React_2.ForwardRefExoticComponent<TabPanelProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface TabPanelProps extends HTMLAttributes<HTMLDivElement> {
+    value: string;
+}
+export declare interface TabProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+    value: string;
+}
+export declare const Tabs: React_2.ForwardRefExoticComponent<TabsProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface TabsProps extends HTMLAttributes<HTMLDivElement> {
+    value?: string;
+    defaultValue?: string;
+    onValueChange?(value: string): void;
+    orientation?: 'horizontal' | 'vertical';
+}
 export declare const TextInput: React_2.ForwardRefExoticComponent<TextInputProps & React_2.RefAttributes<HTMLInputElement>>;
 export declare interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'style'> {
     size?: ControlSize;
@@ -125,7 +222,41 @@ export declare interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInp
     leading?: ReactNode;
     trailing?: ReactNode;
 }
+export declare interface ToastController {
+    readonly items: readonly ToastItem_2[];
+    push(options: ToastOptions): string;
+    dismiss(id: string): void;
+}
+export declare function ToastItem(props: ToastItem): React_2.ReactElement | null;
+export declare type ToastItem = ToastItem_2;
+declare interface ToastItem_2 extends ToastOptions {
+    readonly id: string;
+}
+export declare interface ToastOptions {
+    message: ReactNode;
+    tone?: Tone;
+    durationMs?: number;
+}
+export declare function ToastProvider({ children }: ToastProviderProps): React_2.ReactElement;
+export declare interface ToastProviderProps {
+    children: ReactNode;
+    durationMs?: number;
+}
+export declare const ToastViewport: React_2.ForwardRefExoticComponent<ToastViewportProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface ToastViewportProps {
+    'aria-label'?: string;
+    className?: string;
+}
 export declare type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
+export declare const Tooltip: React_2.ForwardRefExoticComponent<TooltipProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface TooltipProps {
+    children: ReactElement;
+    content: ReactNode;
+    delayMs?: number;
+    placement?: 'top' | 'bottom' | 'left' | 'right';
+}
+export declare function useDismiss(options: DismissOptions): void;
+export declare function useToast(): ToastController;
 export {};
 ```
 

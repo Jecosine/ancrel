@@ -46,6 +46,6 @@ test('deep imports are rejected across import, re-export, dynamic import and req
 })
 test('ESLint exception metadata and line scoping', async () => {
   const comment = '/* ac-lint-allow ac/no-deep-import -- reason: migration owner: ui expires: '
-  assert.deepEqual(await rules(comment + '0.2.0 */\nimport "@ancrel/ui/src/x"\nimport "@ancrel/ui/src/y"'), ['ac/no-deep-import'])
-  assert.deepEqual(await rules(comment + '0.1.0 */\nimport "@ancrel/ui"'), ['ac/valid-exception'])
+  assert.deepEqual(await rules(comment + '0.3.0 */\nimport "@ancrel/ui/src/x"\nimport "@ancrel/ui/src/y"'), ['ac/no-deep-import'])
+  assert.deepEqual(await rules(comment + '0.2.0 */\nimport "@ancrel/ui"'), ['ac/valid-exception'])
 })

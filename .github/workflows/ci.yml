@@ -9,7 +9,7 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     env:
-      ANCREL_RELEASE: '0.1.0'
+      ANCREL_RELEASE: '0.2.0'
       ANCREL_ORIGIN: http://127.0.0.1:4173
     steps:
       - uses: actions/checkout@v4
@@ -38,13 +38,14 @@ jobs:
       - run: pnpm pack:all
       - name: Check packed JavaScript entrypoints
         run: |
-          for pkg in tokens ui workspace; do
+          for pkg in tokens ui workspace client-core; do
             pnpm exec publint "packages/frontend/$pkg"
           done
           pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile esm-only --entrypoints .
           pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile node16 --entrypoints ./tailwind-v3
           pnpm exec attw .release/tarballs/ancrel-ui-*.tgz --profile esm-only --entrypoints .
-          pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard
+          pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard ./markdown ./diff ./transcript
+          pnpm exec attw .release/tarballs/ancrel-client-core-*.tgz --profile esm-only --entrypoints .
       - run: pnpm registry:build
       - run: pnpm docs:build
       - run: pnpm verify:release

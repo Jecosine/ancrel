@@ -39,7 +39,8 @@
         "^build",
         "@ancrel/tokens#build",
         "@ancrel/ui#build",
-        "@ancrel/workspace#build"
+        "@ancrel/workspace#build",
+        "@ancrel/client-core#build"
       ],
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -74,7 +75,8 @@
         "@ancrel/docs#docs:build",
         "@ancrel/tokens#pack:all",
         "@ancrel/ui#pack:all",
-        "@ancrel/workspace#pack:all"
+        "@ancrel/workspace#pack:all",
+        "@ancrel/client-core#pack:all"
       ],
       "cache": false
     },

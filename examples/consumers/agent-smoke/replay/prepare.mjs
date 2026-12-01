@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 
 export const fixture = resolve(import.meta.dirname, '..')
 export const root = resolve(fixture, '../../..')
-export const release = '0.1.0'
+export const release = '0.2.0'
 export const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
 export const writeJson = (path, value) => writeFile(path, JSON.stringify(value, null, 2) + '\n')
 

@@ -43,6 +43,24 @@ export declare interface ActivityRailProps {
     }): ReactElement;
     formatBadgeLabel?(item: ActivityRailItem): string;
 }
+export declare const ChatComposer: React_2.ForwardRefExoticComponent<ChatComposerProps & React_2.RefAttributes<HTMLTextAreaElement>>;
+export declare interface ChatComposerProps {
+    value: string;
+    onValueChange(value: string): void;
+    onSend(value: string): void;
+    onInterrupt?(): void;
+    busy?: boolean;
+    disabled?: boolean;
+    compact?: boolean;
+    shortcut?: SendShortcut;
+    placeholder?: string;
+    label: string;
+    sendLabel?: string;
+    interruptLabel?: string;
+    leading?: ReactNode;
+    trailing?: ReactNode;
+    className?: string;
+}
 export declare function computeEffectiveWidths(input: {
     container: number;
     minCenter: number;
@@ -70,6 +88,42 @@ export declare function computeEffectiveWidths(input: {
     };
 };
 export declare function createLocalStorageSplitStorage(namespace?: string): SplitStorage;
+export declare function createStaleSafeLoader<Query, Result>(load: (query: Query, signal: AbortSignal) => Promise<Result>, options?: {
+    debounceMs?: number;
+}): StaleSafeLoader<Query, Result>;
+export declare function DataTable<Row>(props: DataTableProps<Row>): React_2.ReactElement | null;
+export declare interface DataTableColumn<Row> {
+    id: string;
+    header: ReactNode;
+    cell(row: Row): ReactNode;
+}
+export declare interface DataTableProps<Row> {
+    label: string;
+    columns: readonly DataTableColumn<Row>[];
+    rows: readonly Row[];
+    rowKey(row: Row): string;
+    pagination?: PaginationState;
+    totalRows?: number;
+    onPaginationChange?(pagination: PaginationState): void;
+    selectedKeys?: readonly string[];
+    onSelectionChange?(keys: readonly string[]): void;
+    emptyState?: ReactNode;
+    className?: string;
+}
+export declare const FilterBar: React_2.ForwardRefExoticComponent<FilterBarProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface FilterBarProps {
+    value: string;
+    onValueChange(value: string): void;
+    label: string;
+    placeholder?: string;
+    filters?: ReactNode;
+    actions?: ReactNode;
+    className?: string;
+}
+export declare interface PaginationState {
+    pageIndex: number;
+    pageSize: number;
+}
 export declare const ResizableSplit: React_2.ForwardRefExoticComponent<ResizableSplitProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface ResizableSplitLabels {
     leftHandle: string;
@@ -100,6 +154,7 @@ export declare interface ResizeHandleProps {
     onCommit(next: number): void;
     onReset(): void;
 }
+declare type SendShortcut = 'enter' | 'mod-enter';
 export declare type ShellPane = 'main' | 'sidebar' | 'inspector';
 export declare interface SideConfig {
     defaultWidth: number;
@@ -113,6 +168,10 @@ export declare interface SplitStorage {
 export declare interface SplitWidths {
     left?: number;
     right?: number;
+}
+export declare interface StaleSafeLoader<Query, Result> {
+    load(query: Query): Promise<Result | undefined>;
+    cancel(): void;
 }
 export declare const WorkspaceShell: React_2.ForwardRefExoticComponent<WorkspaceShellProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface WorkspaceShellProps {
@@ -136,6 +195,39 @@ export declare interface WorkspaceShellProps {
         backToMain: string;
     }>;
     className?: string;
+}
+export {};
+```
+
+## `./diff`
+
+```json
+{
+  "types": "./dist/diff/index.d.ts",
+  "import": "./dist/diff/index.js"
+}
+```
+
+`types`
+
+```ts
+import * as React_2 from 'react';
+export declare interface ClientFileDiff {
+    path: string;
+    kind: 'added' | 'modified' | 'deleted';
+    diff: string;
+}
+export declare function computeClientFileDiffs(before: Readonly<Record<string, string>>, after: Readonly<Record<string, string>>): ClientFileDiff[];
+export declare function computeUnifiedDiffText(before: string, after: string, path?: string): string;
+export declare const UnifiedDiffBlock: React_2.ForwardRefExoticComponent<UnifiedDiffBlockProps & React_2.RefAttributes<HTMLPreElement>>;
+export declare interface UnifiedDiffBlockProps {
+    diff: string;
+    label?: string;
+    className?: string;
+}
+export declare interface UnifiedDiffLine {
+    kind: 'file' | 'hunk' | 'add' | 'remove' | 'context' | 'meta';
+    text: string;
 }
 export {};
 ```
@@ -191,6 +283,30 @@ export declare function useImeSafeSubmit(mode: SendShortcut, onSubmit: () => voi
 export {};
 ```
 
+## `./markdown`
+
+```json
+{
+  "types": "./dist/markdown/index.d.ts",
+  "import": "./dist/markdown/index.js"
+}
+```
+
+`types`
+
+```ts
+import * as React_2 from 'react';
+export declare function sanitizeHref(href: string): string | null;
+export declare const SimpleMarkdown: React_2.ForwardRefExoticComponent<SimpleMarkdownProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface SimpleMarkdownProps {
+    source: string;
+    streaming?: boolean;
+    frontmatter?: 'strip' | 'ignore';
+    className?: string;
+}
+export {};
+```
+
 ## `./styles.css`
 
 ```json
@@ -201,4 +317,59 @@ export {};
 
 ```json
 "./dist/styles.unlayered.css"
+```
+
+## `./transcript`
+
+```json
+{
+  "types": "./dist/transcript/index.d.ts",
+  "import": "./dist/transcript/index.js"
+}
+```
+
+`types`
+
+```ts
+import * as React_2 from 'react';
+import type { ReactNode } from 'react';
+export declare function createRafEventBuffer(onFlush: (events: readonly EventRecord[]) => void): RafEventBuffer;
+export declare interface EventGroup {
+    firstSeq: number;
+    events: readonly EventRecord[];
+}
+export declare const EventList: React_2.ForwardRefExoticComponent<EventListProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface EventListProps {
+    events: readonly EventRecord[];
+    renderGroup?(group: EventGroup): ReactNode;
+    initialExpandedCount?: number;
+    label?: string;
+    className?: string;
+}
+export declare interface EventRecord {
+    seq: number;
+    kind: string;
+    runId?: string;
+    itemId?: string;
+    text?: string;
+}
+export declare function groupEvents(events: readonly EventRecord[]): EventGroup[];
+export declare interface RafEventBuffer {
+    push(event: EventRecord): void;
+    flush(): void;
+    dispose(): void;
+}
+export declare const Transcript: React_2.ForwardRefExoticComponent<TranscriptProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface TranscriptMessage {
+    id: string;
+    role: string;
+    content: ReactNode;
+}
+export declare interface TranscriptProps {
+    messages: readonly TranscriptMessage[];
+    renderMessage?(message: TranscriptMessage): ReactNode;
+    label?: string;
+    className?: string;
+}
+export {};
 ```

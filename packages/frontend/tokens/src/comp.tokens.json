@@ -17,6 +17,12 @@
           "$value": "{sys.size.hitTarget}"
         }
       }
+    },
+    "drawer": {
+      "maxWidth": {
+        "$type": "dimension",
+        "$value": "{sys.internal.drawerMaxWidth}"
+      }
     }
   }
 }

@@ -11,7 +11,7 @@ const temp = await realpath(await mkdtemp(join(tmpdir(), 'ancrel-agent-smoke-'))
 const site = join(temp, 'site')
 const artifacts = join(temp, 'artifacts')
 const catalog = '../../../../tooling/catalog/dist/'
-const candidate = '0.1.1-rc'
+const candidate = '0.2.1-rc'
 
 async function implement(directory) {
   const source = join(directory, 'src')

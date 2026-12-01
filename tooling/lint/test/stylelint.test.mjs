@@ -70,8 +70,8 @@ test('selector boundaries, nested pseudos, keyframes and generated CSS', async (
 })
 test('exception scope, expiry, and required metadata', async () => {
   const directive = '/* ac-lint-allow ac/no-raw-color -- reason: external mask owner: ui expires: '
-  assert.deepEqual(await rules(block(directive + '0.2.0 */\ncolor: red;\nbackground: red')), ['ac/no-raw-color'])
-  for (const version of ['0.1.0', '0.1.0-beta.1', '0.1.0+build.2', '0.0.9', 'garbage', '1.0.0-01']) {
+  assert.deepEqual(await rules(block(directive + '0.3.0 */\ncolor: red;\nbackground: red')), ['ac/no-raw-color'])
+  for (const version of ['0.2.0', '0.2.0-beta.1', '0.2.0+build.2', '0.0.9', 'garbage', '1.0.0-01']) {
     assert.deepEqual(await rules(block(directive + version + ' */ color: red')).then(ids => ids.sort()), ['ac/no-raw-color', 'ac/valid-exception'])
   }
   for (const meta of ['reason: owner: ui expires: 1.0.0', 'owner: ui expires: 1.0.0', 'reason: mask expires: 1.0.0', 'reason: mask owner: ui']) {

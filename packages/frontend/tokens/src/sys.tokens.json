@@ -341,6 +341,10 @@
       "railWidth": {
         "$type": "dimension",
         "$value": "{ref.space.px70}"
+      },
+      "drawerMaxWidth": {
+        "$type": "dimension",
+        "$value": "{ref.size.drawerMaxWidth}"
       }
     },
     "radius": {

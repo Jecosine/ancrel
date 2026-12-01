@@ -90,7 +90,11 @@ export type SysTokenPath =
   | 'sys.type.ui.size'
   | 'sys.type.ui.weight'
 
-export type CompTokenPath = 'comp.split.handle.size' | 'comp.split.handle.hitArea' | 'comp.rail.width'
+export type CompTokenPath =
+  | 'comp.drawer.maxWidth'
+  | 'comp.split.handle.size'
+  | 'comp.split.handle.hitArea'
+  | 'comp.rail.width'
 
 export interface TokenIndexEntry {
   path: string

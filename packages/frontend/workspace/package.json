@@ -1,6 +1,6 @@
 {
   "name": "@ancrel/workspace",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -18,7 +18,19 @@
       "import": "./dist/keyboard/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./styles.unlayered.css": "./dist/styles.unlayered.css"
+    "./styles.unlayered.css": "./dist/styles.unlayered.css",
+    "./markdown": {
+      "types": "./dist/markdown/index.d.ts",
+      "import": "./dist/markdown/index.js"
+    },
+    "./diff": {
+      "types": "./dist/diff/index.d.ts",
+      "import": "./dist/diff/index.js"
+    },
+    "./transcript": {
+      "types": "./dist/transcript/index.d.ts",
+      "import": "./dist/transcript/index.js"
+    }
   },
   "scripts": {
     "build": "tsup && tsc --emitDeclarationOnly && node ../../../scripts/build-styles.mjs",
@@ -27,7 +39,7 @@
     "pack:all": "pnpm pack --pack-destination ../../../.release/tarballs"
   },
   "peerDependencies": {
-    "@ancrel/tokens": "~0.1.0",
+    "@ancrel/tokens": "~0.2.0",
     "react": "^18.3.0 || ^19.0.0",
     "react-dom": "^18.3.0 || ^19.0.0"
   },

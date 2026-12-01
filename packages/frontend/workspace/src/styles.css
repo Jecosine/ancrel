@@ -1,3 +1,9 @@
 @import './split/split.css';
 @import './rail/rail.css';
 @import './shell/shell.css';
+@import './composer/composer.css';
+@import './markdown/markdown.css';
+@import './diff/diff.css';
+@import './filter-bar/filter-bar.css';
+@import './data-table/data-table.css';
+@import './transcript/transcript.css';

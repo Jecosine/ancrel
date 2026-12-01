@@ -123,5 +123,48 @@
   "W5": [
     "examples/consumers/agent-smoke/**",
     "research/acceptance/v0.1-agent-smoke.md"
+  ],
+  "W1bOverlay": [
+    "packages/frontend/ui/src/{overlay,dialog,drawer,popover,tooltip,toast}/**",
+    "!packages/frontend/ui/src/{overlay,dialog,drawer,popover,tooltip,toast}/types.ts",
+    "catalog/items/fe.{overlay,dialog,drawer,popover,tooltip,toast}.json",
+    "content/components/{overlay,dialog,drawer,popover,tooltip,toast}.mdx",
+    "examples/fe.{overlay,dialog,drawer,popover,tooltip,toast}/**"
+  ],
+  "W1bUiExtra": [
+    "packages/frontend/ui/src/{tabs,progress,error-card,disclosure}/**",
+    "!packages/frontend/ui/src/{tabs,progress,error-card,disclosure}/types.ts",
+    "catalog/items/fe.{tabs,progress,error-card,disclosure}.json",
+    "content/components/{tabs,progress,error-card,disclosure}.mdx",
+    "examples/fe.{tabs,progress,error-card,disclosure}/**"
+  ],
+  "W1bWorkspaceRich": [
+    "packages/frontend/workspace/src/{composer,markdown,diff}/**",
+    "!packages/frontend/workspace/src/{composer,markdown,diff}/types.ts",
+    "catalog/items/fe.{chat-composer,simple-markdown,unified-diff-block}.json",
+    "content/components/{chat-composer,simple-markdown,unified-diff-block}.mdx",
+    "examples/fe.{chat-composer,simple-markdown,unified-diff-block}/**"
+  ],
+  "W1bWorkspaceData": [
+    "packages/frontend/workspace/src/{filter-bar,data-table,transcript}/**",
+    "!packages/frontend/workspace/src/{filter-bar,data-table,transcript}/types.ts",
+    "catalog/items/fe.{filter-bar,data-table,event-list,transcript}.json",
+    "content/components/{filter-bar,data-table,event-list,transcript}.mdx",
+    "examples/fe.{filter-bar,data-table,event-list,transcript}/**"
+  ],
+  "W1bClientCore": [
+    "packages/frontend/client-core/**",
+    "!packages/frontend/client-core/src/types.ts",
+    "catalog/items/fe.client-core.json",
+    "content/components/client-core.mdx",
+    "examples/fe.client-core/**"
+  ],
+  "W1bDocs": [
+    "apps/docs/**",
+    "examples/consumers/**",
+    "examples/showcase-build-log/**",
+    "content/index.mdx",
+    "content/{index,guides,recipes,start,adr,rfc}/**",
+    "tooling/catalog/**"
   ]
 }

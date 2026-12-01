@@ -1084,6 +1084,15 @@
           }
         }
       }
+    },
+    "size": {
+      "drawerMaxWidth": {
+        "$type": "dimension",
+        "$value": {
+          "value": 36.25,
+          "unit": "rem"
+        }
+      }
     }
   }
 }

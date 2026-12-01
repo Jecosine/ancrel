@@ -57,7 +57,7 @@ describe('source catalog to release model', () => {
       package: { ecosystem: 'go' }, api: { contractRef: 'raw/backend/example-queue.md' } })
     for (const item of [...model.items, ...model.unlistedItems]) validateSchema('registry-item', item)
     const badge = model.items[1]
-    expect(badge).toMatchObject({ tokenDependencies: ['ref.compact', 'ref.size', 'sys.space.inset'], package: { version: '0.1.0' } })
+    expect(badge).toMatchObject({ tokenDependencies: ['ref.compact', 'ref.size', 'sys.space.inset'], package: { version: '0.2.0' } })
     expect(badge.examples[0].code).toBe(code)
     expect(model.nav.map(page => page.slug)).toEqual(['frontend/ime', 'frontend/status-badge', 'frontend/tokens', 'start/install'])
     expect(model.nav.find(page => page.itemId === status.id)?.editableProps).toEqual(['status', 'label'])

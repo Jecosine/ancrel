@@ -1,6 +1,5 @@
 packages:
   - 'apps/*'
   - 'packages/frontend/*'
-  - '!packages/frontend/client-core'
   - 'tooling/*'
   - 'examples/fe.*'
