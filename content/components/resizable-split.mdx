@@ -1,0 +1,25 @@
+# Resizable split
+
+Give the center pane the content that should keep its space as a workspace narrows. Put navigation on the left, supplementary content on the right, or supply just one side. Each visible side takes a default width and minimum and maximum widths in CSS pixels.
+
+<Demo id="fe.resizable-split" />
+
+## Resize a panel
+
+Drag a separator or focus it with Tab. Left and Right move the separator by 16 pixels in the arrow's direction. Hold Shift for a 48-pixel step. Home and End select the current bounds. Double-click, Enter or 0 restores that panel's default. Give each separator a label that identifies the pane it controls.
+
+The center requests 360 pixels by default. When space is short, the side panes give up width in proportion to their room above minimum. If both minimums cannot fit, the layout relaxes the center reservation and may reduce the sides below their configured minimums. In very tight containers the fallback floors are 140 pixels on the left and 160 on the right. The separator announces its effective bounds.
+
+## Remember a layout
+
+Give each workspace a distinct `persistKey`. The default adapter prefixes each key with `ac:split:v1:` and appends `:left` or `:right`. Server rendering and the first client render use the configured defaults. Saved preferences apply after hydration. Use `storage={null}` to keep widths local to the mounted split, or inject a `SplitStorage` adapter for another persistence mechanism. A reset writes an empty preference so later changes to the configured default take effect.
+
+Use `onWidthsChange` to respond to a finished drag, keyboard adjustment or reset. Pointer moves preview the layout without sending a commit. For a custom layout, `computeEffectiveWidths` supplies the side widths, center width and effective bounds to pass into `ResizeHandle`.
+
+## Styles
+
+Import `@ancrel/tokens/css` and `@ancrel/workspace/styles.css` in the host. The visible separator uses <TokenRef path="comp.split.handle.size" />. Its larger pointer target uses <TokenRef path="comp.split.handle.hitArea" /> and overlaps the pane edges without consuming their width budget.
+
+<Props item="fe.resizable-split" />
+
+<StateMatrix item="fe.resizable-split" />

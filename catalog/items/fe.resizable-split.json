@@ -1,0 +1,43 @@
+{
+  "id": "fe.resizable-split",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Resize either side of a center pane by pointer or keyboard and retain widths per workspace.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "ResizableSplit"
+  },
+  "constraints": [
+    "Supply a SideConfig for each visible side pane, with dimensions in CSS pixels.",
+    "Use a distinct persistKey for each workspace that should retain its own widths.",
+    "Import the token CSS and the workspace stylesheet."
+  ],
+  "antiPatterns": [
+    "Persisting the visual width on each pointer move.",
+    "Assuming the center minimum can fit alongside both side minimums at every container width."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.resizable-split/App.tsx",
+      "fixture": "examples/fe.resizable-split/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/resizable-split.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/common/ResizableSplit.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-15",
+    "changes": "Retained proportional allocation, narrow-container floors, side-aware keyboard steps and resets. Added effective ARIA bounds, pointer capture cleanup, commit-only notifications and post-hydration storage reads. Replaced embedded labels, styling and storage keys with injectable labels, token CSS and a namespaced storage adapter."
+  }
+}

@@ -1,0 +1,17 @@
+# IME-safe keyboard submission
+
+An input method editor can use Enter to accept a candidate. A text input that also sends on Enter needs to leave that keystroke available to the editor.
+
+<Demo id="fe.ime" />
+
+## Attach the React handlers
+
+Call `useImeSafeSubmit(mode, onSubmit)` from a component and spread the returned handlers onto the text input. The hook tracks composition start and end, handles browsers that report the confirming Enter after composition ends, and prevents the default only on submission. Keep draft validation and sending in the callback.
+
+In `enter` mode, plain Enter submits. In `mod-enter` mode, Command+Enter submits on Apple platforms and Ctrl+Enter submits elsewhere. Shift+Enter remains available for a newline in both modes. Use `formatSendShortcutDisplay` for the corresponding key hint.
+
+## Work with DOM events
+
+Import `shouldSubmit` from `@ancrel/workspace/keyboard` and pass a DOM keyboard event or an event-shaped object. It checks both wrapper and native composition flags, the legacy 229 code and the Process key. Use `guardImeEnter(handler)` when only composing Enter should be withheld from an existing handler. Other keys pass through.
+
+For deterministic shortcut labels in server-rendered content, pass the same `isMac` option on the server and during hydration. Automatic detection reads client hints, platform, then user agent. An environment without a navigator uses the non-Mac shortcut.

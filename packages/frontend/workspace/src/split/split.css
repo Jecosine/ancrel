@@ -1,3 +1,74 @@
 .ac-ResizableSplit {
+  --ac-private-split-left: 0;
+  --ac-private-split-right: 0;
   box-sizing: border-box;
+  font: inherit;
+  appearance: none;
+  margin: 0;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ac-ResizableSplit > [data-pane] {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ac-ResizableSplit > [data-pane="left"] {
+  flex: 0 0 var(--ac-private-split-left);
+}
+
+.ac-ResizableSplit > [data-pane="right"] {
+  flex: 0 0 var(--ac-private-split-right);
+}
+
+.ac-ResizableSplit > [data-pane="center"] {
+  flex: 1;
+}
+
+.ac-ResizeHandle {
+  box-sizing: border-box;
+  font: inherit;
+  appearance: none;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  flex: 0 0 var(--ac-comp-split-handle-hitArea);
+  margin-inline: calc(var(--ac-comp-split-handle-hitArea) * -0.5);
+  z-index: var(--ac-sys-layer-base);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.ac-ResizeHandle::before {
+  content: "";
+  width: var(--ac-comp-split-handle-size);
+  background-color: var(--ac-sys-border-control);
+  transition: background-color var(--ac-sys-motion-fast) var(--ac-sys-motion-easing);
+}
+
+.ac-ResizeHandle:hover::before,
+.ac-ResizeHandle:active::before {
+  background-color: var(--ac-sys-ink-primary);
+}
+
+.ac-ResizeHandle:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: calc(var(--ac-sys-space-hair) * -1);
+}
+
+@media (forced-colors: active) {
+  .ac-ResizeHandle::before {
+    border-inline-start: var(--ac-comp-split-handle-size) solid currentColor;
+  }
+
+  .ac-ResizeHandle:focus-visible {
+    outline-color: Highlight;
+  }
 }
