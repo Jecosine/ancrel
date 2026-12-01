@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, TextInput } from '@ancrel/ui'
 import { releaseHref } from '@/lib/paths'
 import { Icon } from './Icons'
@@ -25,23 +25,23 @@ export function Search() {
   const [notice, setNotice] = useState('')
   const [shortcut, setShortcut] = useState('')
 
+  const openSearch = useCallback(() => {
+    if (!dialog.current?.open) dialog.current?.showModal()
+    input.current?.focus()
+    setOpen(true)
+  }, [])
+
   useEffect(() => {
     setShortcut(/Mac|iPad|iPhone/.test(navigator.platform) ? '⌘ K' : 'Ctrl K')
     function shortcut(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        setOpen(true)
+        openSearch()
       }
     }
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
-  }, [])
-  useEffect(() => {
-    if (open) {
-      dialog.current?.showModal()
-      input.current?.focus()
-    }
-  }, [open])
+  }, [openSearch])
   useEffect(() => {
     if (!open) return
     let cancelled = false
@@ -58,12 +58,16 @@ export function Search() {
   }, [open, query])
 
   return <>
-    <Button size="sm" ref={trigger} disabled={!shortcut} variant="secondary" aria-haspopup="dialog" onClick={() => setOpen(true)}
+    <Button size="sm" ref={trigger} disabled={!shortcut} variant="secondary" aria-haspopup="dialog" onClick={openSearch}
       aria-label="Search documentation" className="ac-docs-search-trigger" leadingIcon={<Icon name="Search" />}>
       <span>Search</span><kbd>{shortcut || 'Ctrl K'}</kbd>
     </Button>
     <dialog ref={dialog} className="ac-docs-search" aria-labelledby="ac-search-title"
-      onClose={() => { setOpen(false); setQuery(''); trigger.current?.focus() }}>
+      onClose={event => {
+        // A keyboard shortcut can reopen the dialog before its queued close event runs.
+        if (event.currentTarget.open) return
+        setOpen(false); setQuery(''); trigger.current?.focus()
+      }}>
       <div className="ac-docs-search-head"><h2 id="ac-search-title">Search documentation</h2>
         <Button size="sm" variant="ghost" onClick={() => dialog.current?.close()}>Close</Button></div>
       <TextInput ref={input} aria-label="Search pages" placeholder="Component, guide, or keyword…"

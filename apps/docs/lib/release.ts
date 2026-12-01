@@ -2,7 +2,6 @@ import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { cache } from 'react'
 import type { RegistryItem, ReleaseModel } from '@ancrel/catalog'
-import { readContent } from './content.mjs'
 import { release } from './paths'
 
 export type { RegistryItem, ReleaseModel }
@@ -38,12 +37,11 @@ export const getRegistry = cache((): RegistryIndex => JSON.parse(read(snapshot, 
 export const getItem = cache((id: string): RegistryItem => JSON.parse(read(snapshot, 'registry/' + id + '.json')))
 export const getTokens = cache((context?: TokenContext): TokenGroup => JSON.parse(read(snapshot, context ? 'tokens/' + context + '.json' : 'tokens.json')))
 export const getContrastReport = cache((): ContrastReport => JSON.parse(read(root, 'packages/frontend/tokens/dist/reports/contrast.json')))
-export const getDocument = cache((page: NavPage) => readContent(read(root, page.source)))
 export const getRawMarkdown = (page: NavPage) => read(snapshot, page.raw)
 export const getInclude = (path: string) => read(root, path)
 export const getExample = cache((id: string) => {
   const { entry } = getItem(id).examples[0]
-  return { entry, code: read(snapshot, entry), expected: read(snapshot, dirname(entry) + '/expected.md') }
+  return { entry, code: read(snapshot, entry), expectedPath: dirname(entry) + '/expected.md' }
 })
 
 export function itemName(item: RegistryItem) {

@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { loader } from 'fumadocs-core/source'
-import { getDocument, getItem, getReleaseModel, itemName } from './release'
+import { getItem, getReleaseModel, itemName } from './release'
+import { getDocument } from './source'
 import { releaseHref } from './paths'
 
 export const getNavigation = cache(() => loader({

@@ -1,10 +1,9 @@
-import { evaluate } from '@mdx-js/mdx'
-import * as runtime from 'react/jsx-runtime'
+import type { DocData } from 'fumadocs-mdx'
 import type { ReactNode } from 'react'
-import remarkGfm from 'remark-gfm'
 import { posix } from 'node:path'
 import { docHref, releaseHref } from '@/lib/paths'
-import { getDocument, getExample, getInclude, getItem, getRawMarkdown, getReleaseModel, type NavPage } from '@/lib/release'
+import { getExample, getInclude, getItem, getRawMarkdown, getReleaseModel, type NavPage } from '@/lib/release'
+import { getExpectedBehavior } from '@/lib/source'
 import { LiveDemo } from './LiveDemo'
 import { Mark } from '../shell/Mark'
 
@@ -18,9 +17,9 @@ export function Props({ item }: { item: string }) {
     </table></div></section>
 }
 
-async function Demo({ id }: { id: string }) {
-  const { code, expected } = getExample(id)
-  const { default: Expected } = await evaluate(expected, { ...runtime, format: 'md', remarkPlugins: [remarkGfm] })
+function Demo({ id }: { id: string }) {
+  const { code, expectedPath } = getExample(id)
+  const Expected = getExpectedBehavior(expectedPath)
   return <section className="ac-docs-example"><header><h2>Live example</h2><a href={releaseHref('playground/' + id + '/')}>Open playground ↗</a></header>
     <LiveDemo id={id} /><h3>App.tsx</h3><pre tabIndex={0}><code>{code}</code></pre>
     <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4' }} />
@@ -55,10 +54,7 @@ function linkTo(href: string, source: string) {
   const destination = getReleaseModel().nav.find(page => page.source === path)
   return destination ? docHref(destination.slug) + suffix : releaseHref(path) + suffix
 }
-export async function Markdown({ page }: { page: NavPage }) {
-  const doc = getDocument(page)
-  const { default: Content } = await evaluate(doc.body, { ...runtime, remarkPlugins: [remarkGfm],
-    format: page.source.endsWith('.mdx') ? 'mdx' : 'md' })
+export function Markdown({ page, Content }: { page: NavPage; Content: DocData['body'] }) {
   return <Content components={{
     Demo, Props, StateMatrix, TokenRef,
     pre: ({ children }: { children?: ReactNode }) => <pre tabIndex={0}>{children}</pre>,
@@ -68,7 +64,7 @@ export async function Markdown({ page }: { page: NavPage }) {
       {className === 'task-list-item' ? <label>{children}</label> : children}</li>,
     a: ({ href = '', children }: { href?: string; children?: ReactNode }) => {
       const target = linkTo(href, page.source)
-      return target ? <a href={target}>{children}</a> : <cite>{children}</cite>
+      return target ? <a href={target}>{children}</a> : <code>{children}</code>
     },
     h1: ({ children }: { children?: ReactNode }) => page.slug === 'index' ? <header className="ac-docs-hero">
       <div><div className="ac-docs-label">Documentation</div><h1>{children}</h1></div><div className="ac-docs-blueprint"><Mark /></div></header> : <h1>{children}</h1>,

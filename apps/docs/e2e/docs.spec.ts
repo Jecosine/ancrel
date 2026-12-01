@@ -82,6 +82,17 @@ test('filters the catalog by URL and updates the query in place', async ({ page 
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
+  test('pins discovery links to the release and renders repository citations as text', async ({ page }) => {
+    await page.goto('./')
+    const article = page.locator('main > article')
+    for (const path of ['/llms.txt', '/registry.json', '/skills/ancrel/SKILL.md']) {
+      await expect(article.getByRole('link', { name: path, exact: true })).toHaveAttribute('href', '/v/' + release + path)
+    }
+    await page.goto('docs/adr/0001-docs-stack/')
+    await expect(article.locator('code').filter({ hasText: 'RFC-0001 §4.1' })).toBeVisible()
+    await expect(article.getByRole('link', { name: 'RFC-0001 §4.1' })).toHaveCount(0)
+  })
+
   for (const path of [reference, quickStart]) test('renders readable static docs at ' + path, async ({ page, request }) => {
     await page.goto(path)
     const article = page.locator('main > article')

@@ -1,4 +1,5 @@
-import { getDocument, getItem, type NavPage } from '@/lib/release'
+import { getItem, type NavPage } from '@/lib/release'
+import { getDocument } from '@/lib/source'
 import { release, releaseHref } from '@/lib/paths'
 import { CopyImport, Stability } from './ReferenceControls'
 

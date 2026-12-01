@@ -1,6 +1,6 @@
 import { parse } from 'yaml'
 
-/** Shared by the static indexer and the server-side MDX renderer. */
+/** Read the authored Markdown for the static search index. */
 export function readContent(text) {
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)
   const metadata = frontmatter ? parse(frontmatter[1]) : {}

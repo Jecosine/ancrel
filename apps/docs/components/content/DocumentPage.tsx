@@ -1,12 +1,15 @@
 import { notFound } from 'next/navigation'
-import { getDocument, getItem, getReleaseModel } from '@/lib/release'
+import { getItem, getReleaseModel } from '@/lib/release'
+import { getDocument } from '@/lib/source'
 import { DocsLayout } from '../shell/DocsLayout'
 import { Markdown, Props } from './Markdown'
 import { Inspector } from './Inspector'
 
-export function documentTitle(slug: string) {
+export function documentMetadata(slug: string) {
   const page = getReleaseModel().nav.find(page => page.slug === slug)
-  return page ? getDocument(page).title : undefined
+  if (!page) return {}
+  const { title, description } = getDocument(page)
+  return { title, description }
 }
 
 export function DocumentPage({ slug }: { slug: string }) {
@@ -14,11 +17,10 @@ export function DocumentPage({ slug }: { slug: string }) {
   if (!page) notFound()
   const item = page.itemId ? getItem(page.itemId) : undefined
   const doc = getDocument(page)
-  const language = /[\u3400-\u9fff]/.test(doc.title) || /[\u3400-\u9fff]/.test(doc.body.slice(0, 400)) ? 'zh-Hans' : 'en'
   return <DocsLayout slug={slug} inspector={<Inspector page={page} />}>
-    <article tabIndex={0} lang={language} className={'ac-docs-prose' + (slug === 'index' ? ' ac-docs-home' : '')}>
+    <article tabIndex={0} lang={doc.language} className={'ac-docs-prose' + (slug === 'index' ? ' ac-docs-home' : '')}>
       {slug !== 'index' && <div className="ac-docs-breadcrumb">Documentation <span>/</span> {slug.split('/')[0]}</div>}
-      <Markdown page={page} />
+      <Markdown page={page} Content={doc.body} />
       {item && <>{item.layer === 'frontend' && item.kind !== 'react-component' && <section><h2>Exports</h2><ul>{item.api.symbols.map(symbol => <li key={symbol}><code>{symbol}</code></li>)}</ul></section>}
         {Object.entries({ Constraints: item.constraints, 'Anti-patterns': item.antiPatterns }).map(([label, values]) =>
           values.length > 0 && <section key={label}><h2>{label}</h2><ul>{values.map(value => <li key={value}>{value}</li>)}</ul></section>)}</>}

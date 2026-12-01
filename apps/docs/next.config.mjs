@@ -1,9 +1,14 @@
+import { createMDX } from 'fumadocs-mdx/next'
+
 const release = process.env.ANCREL_RELEASE || '0.1.0'
 
-export default {
+const withMDX = createMDX({ outDir: 'dist/.source' })
+
+export default withMDX({
   output: 'export',
+  generateBuildId: () => release,
   basePath: '/v/' + release,
   trailingSlash: true,
   images: { unoptimized: true },
   env: { NEXT_PUBLIC_ANCREL_RELEASE: release },
-}
+})
