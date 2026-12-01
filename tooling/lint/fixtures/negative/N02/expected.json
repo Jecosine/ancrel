@@ -1,0 +1,5 @@
+{
+  "tool": "eslint",
+  "ruleId": "ac/no-arbitrary-value",
+  "exitCode": 1
+}

@@ -1,0 +1,5 @@
+{
+  "tool": "stylelint",
+  "ruleId": "ac/no-raw-color",
+  "exitCode": 2
+}

@@ -1,0 +1,5 @@
+{
+  "tool": "stylelint",
+  "ruleId": "ac/known-token",
+  "exitCode": 2
+}

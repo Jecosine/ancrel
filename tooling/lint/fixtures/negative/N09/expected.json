@@ -1,0 +1,5 @@
+{
+  "tool": "stylelint",
+  "ruleId": "ac/no-global-selectors",
+  "exitCode": 2
+}
