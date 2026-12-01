@@ -1,0 +1,48 @@
+{
+  "id": "fe.drawer",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A controlled modal drawer on the left or right edge with token-bounded width and guarded dismissal.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Drawer"
+  },
+  "editableProps": [
+    "open",
+    "side",
+    "busy",
+    "title"
+  ],
+  "constraints": [
+    "Choose a physical edge with side and supply a descriptive title.",
+    "Use the comp.drawer.maxWidth token to customize the width ceiling."
+  ],
+  "antiPatterns": [
+    "Stacking drawers by increasing numeric z-index.",
+    "Leaving a background action responsible for closing a busy drawer."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.drawer/App.tsx",
+      "fixture": "examples/fe.drawer/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/drawer.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/presets/PresetDetailDrawer.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Adapted the edge-aligned backdrop and width ceiling from lines 107–121. Replaced fixed values with semantic tokens and added side selection, controlled dismissal, accessibility and keyboard focus management."
+  }
+}

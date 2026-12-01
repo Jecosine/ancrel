@@ -1,1 +1,12 @@
-/* Popover styles. */
+.ac-Popover {
+  z-index: var(--ac-sys-layer-popover);
+  appearance: none;
+  margin: 0;
+  padding: var(--ac-sys-space-inset);
+  font: inherit;
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-surface-raised);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-md);
+  box-shadow: var(--ac-sys-elevation-overlay);
+}

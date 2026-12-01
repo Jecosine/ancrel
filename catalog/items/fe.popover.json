@@ -1,0 +1,52 @@
+{
+  "id": "fe.popover",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A non-modal panel anchored to a trigger with controlled or internal state and top-layer dismissal.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Popover"
+  },
+  "editableProps": [
+    "open",
+    "defaultOpen",
+    "placement",
+    "aria-label"
+  ],
+  "constraints": [
+    "Supply one keyboard-operable trigger that forwards its DOM event and ARIA props.",
+    "Use open and onOpenChange for controlled state, or defaultOpen for initial internal state."
+  ],
+  "antiPatterns": [
+    "Using a tooltip for focusable form controls.",
+    "Closing immediately when the opening control receives pointerdown."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.popover/App.tsx",
+      "fixture": "examples/fe.popover/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/popover.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/runtime/AgentChatHeaderControls.tsx",
+        "note": "Lines 91–103 inform dismissal when pressing outside a floating control."
+      }
+    ]
+  }
+}

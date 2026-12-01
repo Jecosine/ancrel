@@ -1,1 +1,83 @@
-/* FocusScope styles. */
+.ac-Portal {
+  display: contents;
+}
+
+:where(.ac-Dialog, .ac-Drawer, .ac-FocusScope, .ac-ToastItem, .ac-ToastViewport) {
+  margin: 0;
+}
+
+.ac-FocusScope {
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+
+.ac-FocusScope:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: var(--ac-sys-space-hair);
+}
+
+.ac-Backdrop {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  display: flex;
+}
+
+.ac-ModalHeader, .ac-ModalFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-sys-space-gap);
+}
+
+.ac-ModalHeader {
+  justify-content: space-between;
+}
+
+.ac-ModalTitle {
+  margin: 0;
+  font-size: inherit;
+}
+
+.ac-ModalDescription {
+  margin-block: var(--ac-sys-space-inset);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-ModalFooter {
+  justify-content: flex-end;
+  margin-block-start: var(--ac-sys-space-inset);
+}
+
+.ac-Anchor {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.ac-Floating {
+  position: absolute;
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: calc(var(--ac-sys-space-section) * 12);
+  overflow-wrap: anywhere;
+}
+
+.ac-Portal[data-plane="modal"] > .ac-Floating {
+  z-index: var(--ac-sys-layer-modal);
+}
+
+.ac-Floating[data-placement="bottom"] { top: 100%; left: 0; }
+.ac-Floating[data-placement="top"] { bottom: 100%; left: 0; }
+.ac-Floating[data-placement="left"] { right: 100%; top: 0; }
+.ac-Floating[data-placement="right"] { left: 100%; top: 0; }
+
+@supports (anchor-name: --ac-anchor) and (top: anchor(bottom)) {
+  .ac-Floating {
+    position: fixed;
+    max-inline-size: min(100%, calc(var(--ac-sys-space-section) * 12));
+  }
+  .ac-Floating[data-placement="bottom"] { top: anchor(bottom); left: anchor(left); }
+  .ac-Floating[data-placement="top"] { bottom: anchor(top); left: anchor(left); }
+  .ac-Floating[data-placement="left"] { right: anchor(left); top: anchor(top); }
+  .ac-Floating[data-placement="right"] { left: anchor(right); top: anchor(top); }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "fe.toast",
+  "kind": "library",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Concurrent notifications with independent ID-keyed expiry, manual dismissal, and polite or urgent announcements.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbols": [
+      "ToastProvider",
+      "ToastViewport",
+      "ToastItem",
+      "useToast"
+    ]
+  },
+  "constraints": [
+    "Mount a single ToastViewport within the ToastProvider that owns the notifications.",
+    "Retain the ID returned by push to dismiss a particular notification."
+  ],
+  "antiPatterns": [
+    "Using message text as a timer or dismissal key.",
+    "Moving keyboard focus to transient notifications."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.toast/App.tsx",
+      "fixture": "examples/fe.toast/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/toast.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/App.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Adapted notification expiry from lines 118–132 with the original 4.5-second default. Each push now has a distinct ID and timer, with concurrent messages, explicit dismissal, provider cleanup and persistent live regions."
+  }
+}

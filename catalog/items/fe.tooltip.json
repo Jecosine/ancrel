@@ -1,0 +1,51 @@
+{
+  "id": "fe.tooltip",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A supplementary description shown on hover or keyboard focus, dismissible with Escape.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Tooltip"
+  },
+  "editableProps": [
+    "content",
+    "delayMs",
+    "placement"
+  ],
+  "constraints": [
+    "Give the trigger a visible or accessible name independent of the hint.",
+    "Keep tooltip content noninteractive and show essential instructions in the page."
+  ],
+  "antiPatterns": [
+    "Using a hover-only hint as the sole name of an icon button.",
+    "Placing a link or other focusable control inside a tooltip."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.tooltip/App.tsx",
+      "fixture": "examples/fe.tooltip/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/tooltip.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "ancrel",
+        "commit": "f2afb31f80ee8c224ec20b591e4b135dc5faa943",
+        "path": "docs/plans/wave1-frontend-execution-plan.md",
+        "note": "Wave 1b B3 specifies a supplementary hint with no essential information available only on hover."
+      }
+    ]
+  }
+}

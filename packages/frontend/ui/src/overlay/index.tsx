@@ -1,18 +1,64 @@
 import * as React from 'react'
-import type { FocusScopeProps, DismissOptions, LayerStackProps, PortalProps } from './types.js'
+import { createPortal } from 'react-dom'
+import type { DismissOptions, LayerStackProps, PortalProps } from './types.js'
+import { Boundary, ModalPlane, layoutEffect, registerLayer } from './stack.js'
+export { FocusScope } from './focus-scope.js'
 
-export const FocusScope = React.forwardRef<HTMLDivElement, FocusScopeProps>(function FocusScope(_props, _ref) {
-  return null
-})
-
-export function Portal(props: PortalProps): React.ReactElement | null
-export function Portal() {
-  return null
+export function Portal(props: PortalProps): React.ReactElement | null {
+  const marker = React.useRef<HTMLTemplateElement>(null)
+  const [host, setHost] = React.useState<HTMLElement | null>(null)
+  const modal = React.useContext(ModalPlane)
+  layoutEffect(() => {
+    const origin = marker.current!
+    const container = props.container ?? origin.ownerDocument.body
+    const wrapper = container.ownerDocument.createElement('div')
+    wrapper.className = 'ac-Portal'
+    wrapper.dataset.ac = 'Portal'
+    if (modal) wrapper.dataset.plane = 'modal'
+    container.appendChild(wrapper)
+    setHost(wrapper)
+    return () => { wrapper.remove() }
+  }, [props.container, modal])
+  layoutEffect(() => {
+    if (!host) return
+    const source = props.scopeRef?.current ?? marker.current?.parentElement
+    const sync = () => {
+      for (const attribute of ['data-theme', 'data-density']) {
+        const selector = '[' + attribute + ']'
+        let value = source?.closest(selector)?.getAttribute(attribute) ?? null
+        if (value === null && host.parentElement?.closest(selector)) {
+          value = attribute === 'data-theme' ? 'dark' : 'comfortable'
+        }
+        if (value === host.getAttribute(attribute)) continue
+        if (value === null) host.removeAttribute(attribute)
+        else host.setAttribute(attribute, value)
+      }
+    }
+    sync()
+    const observer = new MutationObserver(sync)
+    for (const origin of [source, host.parentElement]) {
+      for (let node = origin; node; node = node.parentElement) {
+        observer.observe(node, { attributes: true, attributeFilter: ['data-theme', 'data-density'] })
+      }
+    }
+    return () => observer.disconnect()
+  })
+  return <><template ref={marker} />{host && createPortal(props.children, host)}</>
 }
 
 export function LayerStack({ children }: LayerStackProps): React.ReactElement {
-  return <>{children}</>
+  const parent = React.useContext(Boundary)
+  const path = React.useMemo(() => [...parent, Symbol()], [parent])
+  return <Boundary.Provider value={path}>{children}</Boundary.Provider>
 }
 
-export function useDismiss(options: DismissOptions): void
-export function useDismiss() {}
+export function useDismiss(options: DismissOptions): void {
+  const path = React.useContext(Boundary)
+  const latest = React.useRef(options)
+  layoutEffect(() => { latest.current = options })
+  layoutEffect(() => {
+    if (!options.open) return
+    const doc = options.layerRef.current?.ownerDocument ?? options.triggerRef?.current?.ownerDocument ?? document
+    return registerLayer(doc, { path, current: () => latest.current })
+  }, [options.open, options.layerRef, options.triggerRef, path])
+}

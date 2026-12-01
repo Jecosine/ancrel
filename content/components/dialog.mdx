@@ -1,0 +1,22 @@
+---
+title: Dialog · 模态对话框
+description: 带标题、描述和焦点管理的受控对话框，支持提交期间锁定关闭操作。
+---
+
+# Dialog · 模态对话框
+
+用 `open` 控制对话框的可见性，通过 `onOpenChange` 接收关闭请求。屏幕阅读器使用 `title` 作为对话框名称。简短的操作说明放入 `description`，较长的内容及表单放入子节点，确认按钮放入 `footer`。
+
+<Demo id="fe.dialog" />
+
+## 等待操作完成
+
+提交时把 `busy` 绑定到请求状态，这将阻止 Escape、遮罩按下和关闭按钮。由调用方在成功后更新 `open`，在失败后清除 `busy` 并显示错误信息。自行提供的页脚按钮也应根据请求状态控制重复提交。
+
+打开时焦点进入对话框，Tab 和 Shift+Tab 在其中循环。若从抽屉内再打开对话框，按一次 Escape 只关闭当前对话框，并将焦点还给抽屉内的触发控件。
+
+<TokenRef path="sys.layer.modal" />
+
+<Props item="fe.dialog" />
+
+<StateMatrix item="fe.dialog" />
