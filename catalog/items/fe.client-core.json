@@ -1,0 +1,54 @@
+{
+  "id": "fe.client-core",
+  "kind": "library",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Read HTTP responses, resume a GET event feed by cursor, or submit a single POST command and stream its result.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/client-core"
+  },
+  "api": {
+    "importPath": "@ancrel/client-core",
+    "symbols": [
+      "createHttpClient",
+      "HttpError",
+      "decodeSse",
+      "subscribe",
+      "postStream",
+      "HttpClient",
+      "HttpClientOptions",
+      "SseFrame",
+      "SubscribeOptions",
+      "PostStreamOptions"
+    ]
+  },
+  "constraints": [
+    "Supply a completion predicate for application-specific terminal frames.",
+    "Choose the GET cursor commit and unexpected EOF policies to match the server protocol.",
+    "Use a Fetch-compatible runtime with Web Streams and UTF-8 decoding."
+  ],
+  "antiPatterns": [
+    "Replaying a POST after a lost connection without an application-level idempotency guarantee.",
+    "Parsing every SSE payload as JSON before inspecting the event type."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.client-core/App.tsx",
+      "fixture": "examples/fe.client-core/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/client-core.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/api/client.ts",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Extracted the HTTP and POST transport from client.ts lines 90–175 and 1955–2060, and text, error and GET cursor handling from frontend/src/api/rsiClient.ts lines 35–115 and 1300–1415. Corrected header merging, incremental framing and cancellation. Moved completion, cursor and EOF policy to the caller and removed endpoint-specific behavior."
+  }
+}

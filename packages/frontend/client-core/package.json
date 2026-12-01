@@ -15,7 +15,7 @@
   "scripts": {
     "build": "tsup && tsc --emitDeclarationOnly",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "pack:all": "pnpm pack --pack-destination ../../../.release/tarballs"
   }
 }
