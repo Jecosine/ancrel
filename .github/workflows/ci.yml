@@ -1,0 +1,77 @@
+name: CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check worker ownership
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'w1a/')
+        env:
+          WORKER_BRANCH: ${{ github.head_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: pnpm check:ownership "${WORKER_BRANCH#w1a/}" --base "$BASE"
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm api:check
+      - run: pnpm test:negative
+      - run: pnpm pack:all
+      - name: Check packed JavaScript entrypoints
+        run: |
+          for pkg in tokens ui workspace; do
+            pnpm exec publint "packages/frontend/$pkg"
+          done
+          pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile esm-only --entrypoints .
+          pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile node16 --entrypoints ./tailwind-v3
+          pnpm exec attw .release/tarballs/ancrel-ui-*.tgz --profile esm-only --entrypoints .
+          pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard
+      - run: pnpm registry:build
+      - run: pnpm docs:build
+      - run: pnpm test:e2e
+      - run: pnpm test:consumers
+      - run: pnpm verify:release
+      - run: pnpm test:agent-replay
+
+  backend-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      languages: ${{ steps.paths.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: paths
+        with:
+          filters: |
+            go: ['packages/backend/go/**']
+            python: ['packages/backend/python/**']
+            ts: ['packages/backend/ts/**']
+            rust: ['packages/backend/rust/**']
+
+  backend-contract:
+    needs: backend-changes
+    if: needs.backend-changes.outputs.languages != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        language: ${{ fromJSON(needs.backend-changes.outputs.languages) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify reserved language boundary
+        env:
+          LANGUAGE: ${{ matrix.language }}
+        run: test -s "packages/backend/$LANGUAGE/README.md"

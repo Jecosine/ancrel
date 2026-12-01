@@ -27,3 +27,10 @@ Thumbs.db
 # Logs & temporary files
 *.log
 tmp/
+
+# Release and verification artifacts
+.release/
+apps/docs/out/
+coverage/
+playwright-report/
+test-results/

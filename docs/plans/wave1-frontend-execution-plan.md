@@ -2,7 +2,7 @@
 
 | 字段 | 值 |
 |---|---|
-| 状态 | Ready for dispatch（以 RFC-0001 §8 的 Recommended 为默认；D1、D5 须在 M0 结束前签字） |
+| 状态 | Accepted · RFC-0001 §8 D1–D5 已签字，含 D1b 路径 A |
 | 架构权威 | [`docs/rfcs/0001-ob-foundry-ecosystem.md`](../rfcs/0001-ob-foundry-ecosystem.md)（下称 **RFC**）。本计划与 RFC 冲突时以 RFC 为准，并须先修 RFC |
 | 证据 | **[A]** `research/rule-studio-frontend-audit.md`（`ac973f79ed707798810b8b6a62e72c56b5e7e0d9`）；**[Z]** `research/zeron-style-and-docs-ecosystem.md`（`2de6a7ac895fe912a169fa45c54eeedb80de4d94`） |
 | 源仓锚点 | `rule-studio` @ **`4cc384c3bdbd09a3a50268adf81ba23f53aac93e`**，下文简称 **`$SRC_SHA`** |
@@ -23,26 +23,26 @@ git -C "$SRC" show "$SRC_SHA:frontend/src/components/common/ResizableSplit.tsx" 
 git -C "$SRC" show "$SRC_SHA:frontend/src/utils/ime.ts" | sed -n '8,36p'           # 读行段
 ```
 
-**禁止**：`checkout`、`switch`、`stash`、`commit`、`npm install`、运行源仓任何脚本、在源仓目录写任何文件、从源仓 import 或符号链接。抽取的代码在 ob-foundry 内**重新键入并改写**，PR 描述必须列出所参考的源行号。
+**禁止**：`checkout`、`switch`、`stash`、`commit`、`npm install`、运行源仓任何脚本、在源仓目录写任何文件、从源仓 import 或符号链接。抽取的代码在 ancrel 内**重新键入并改写**，PR 描述必须列出所参考的源行号。
 
 ### 0.2 分支与所有权
 
 - 集成分支 `wave1a`；每个 worker 在独立 worktree/分支 `w1a/<worker-id>` 工作，PR 合入 `wave1a`。
 - **每个 worker 只能修改"拥有路径"**。M0 落地 `tooling/lint/ownership/ownership.json`（worker-id → glob 列表）与 `pnpm check:ownership <worker-id>`，CI 对 `git diff --name-only origin/wave1a...HEAD` 逐文件核对，越界即失败。
-- 共享入口文件（barrel `src/index.ts`、样式聚合 `src/styles.css`、根 `package.json`、`turbo.json`、`pnpm-workspace.yaml`、CI workflow）**由 M0 一次性写全**，M1–M5 worker 不得修改；确需修改时向 OB 提出，由 OB 指派单一 owner 串行处理。
+- 共享入口文件（barrel `src/index.ts`、样式聚合 `src/styles.css`、根 `package.json`、`turbo.json`、`pnpm-workspace.yaml`、CI workflow）**由 M0 一次性写全**，后续仅按下文列出的串行交接修改（lint 配置给 W1b、docs 配置给 W3a、CI 给 W4b）；确需修改时向 OB 提出，由 OB 指派单一 owner 串行处理。
 - 新增依赖只能加到自己拥有的 `package.json`；`pnpm-lock.yaml` 冲突由 OB 在合并时以 `pnpm install` 重新生成解决（lockfile 不计入所有权冲突）。
 
 ### 0.3 统一工具链（M0 固定，后续不得更改）
 
-Node **24 LTS**（`.nvmrc`）· pnpm **10.x**（`packageManager` 字段固定）· Turborepo · TypeScript 5.9 `strict` · React peer `^18.3.0 || ^19.0.0`（开发用 19）· `tsup`（ESM-only）+ `tsc --emitDeclarationOnly` · Lightning CSS（组件 CSS 打包）· Vitest + `@testing-library/react` + jsdom · Playwright（Chromium + WebKit）· `@axe-core/playwright` · ESLint flat config · Stylelint · dependency-cruiser · `publint` · `@arethetypeswrong/cli` · Changesets。精确版本由 W0 在 lockfile 中固定并写入 `content/adr/0001-docs-stack.md` 附录。
+**Node 22 LTS**（`.nvmrc`）· **pnpm 9.15.0**（`packageManager` 字段固定）· Turborepo · TypeScript 5.9 `strict` · React peer `^18.3.0 || ^19.0.0`（开发用 19）· `tsup`（ESM-only）+ `tsc --emitDeclarationOnly` · Lightning CSS（组件 CSS 打包）· Vitest + `@testing-library/react` + jsdom · Playwright（Chromium + WebKit）· `@axe-core/playwright` · ESLint flat config · Stylelint · dependency-cruiser · `publint` · `@arethetypeswrong/cli` · Changesets。精确版本由 W0 在 lockfile 中固定并写入 `content/adr/0001-docs-stack.md` 附录。
 
 ### 0.4 定义"完成"（每个 PR）
 
 1. `pnpm check:ownership <worker-id>` 通过；
 2. 本 worker 的验证命令全部 exit 0，负例全部以预期规则 ID 失败；
 3. 公开 API 与 §3 冻结契约**逐字一致**（`pnpm api:check` 比对 `etc/<pkg>.api.md`，见 M0）；
-4. 抽取条目的 `catalog/items/<id>.json` 含完整 provenance；`rights` 可为 `org-internal; approved-by=PENDING; ref=<PR>`，但 **M4 发布门禁拒绝任何 `PENDING`**；
-5. 公开标识符、默认文案中无领域词（`ob/no-domain-terms`），无中文硬编码 UI 文案。
+4. 抽取条目的 `catalog/items/<id>.json` 含完整 provenance；`rights` 为 `org-internal; approved-by=owner; ref=item-15`，但 **M4 发布门禁拒绝任何 `PENDING`**；
+5. 公开标识符、默认文案中无领域词（`ac/no-domain-terms`），无中文硬编码 UI 文案。
 
 ---
 
@@ -56,7 +56,7 @@ M0 骨架+契约冻结 ──▶ M1 视觉契约/lint/目录内核 ──▶ M2 
 
 | 里程碑 | 并行 worker | 输入前提 | 出口（全部满足才进下一里程碑） |
 |---|---|---|---|
-| M0 | W0 | RFC 签字（D1/D5 可在 M0 内补签） | 空骨架上 install/build/lint/test/typecheck 全绿；§3 API 类型冻结；ownership 门禁生效 |
+| M0 | W0 | RFC 已接受 D1–D5 | 空骨架上 install/build/lint/test/typecheck 全绿；§3 API 类型冻结；ownership 门禁生效 |
 | M1 | W1a tokens · W1b lint · W1c catalog-core | M0 | 四上下文 token 解析与对比全过；N01–N09 负例失败正确；schema 与 descriptor 校验可用 |
 | M2 | W2a ui-actions · W2b ui-forms-data · W2c split-keyboard · W2d shell-rail · W2e consumers | M1 | 14 个 FE 条目实现+示例+descriptor；从 tarball 安装的 v3/v4 两个消费 fixture 通过 |
 | M3 | W3a docs-shell · W3b playground-tokens-showcase · W3c content | M2 | 静态站 dogfood 自身包；playground、token visualizer、catalog、showcase、ADR/recipe 可用；无 JS 可读 |
@@ -67,20 +67,20 @@ M0 骨架+契约冻结 ──▶ M1 视觉契约/lint/目录内核 ──▶ M2 
 
 | id | kind | 导入 | provenance | worker |
 |---|---|---|---|---|
-| `fe.tokens` | design-tokens | `@ob-foundry/tokens` | original + references | W1a |
-| `fe.button` | react-component | `@ob-foundry/ui` `Button` | original + references | W2a |
-| `fe.icon-button` | react-component | `@ob-foundry/ui` `IconButton` | original + references | W2a |
-| `fe.badge` | react-component | `@ob-foundry/ui` `Badge` | original + references | W2a |
-| `fe.status-badge` | react-component | `@ob-foundry/ui` `StatusBadge` | original + references | W2a |
-| `fe.field` | react-component | `@ob-foundry/ui` `Field` + `TextInput` | original + references | W2b |
-| `fe.select` | react-component | `@ob-foundry/ui` `Select` | original + references | W2b |
-| `fe.checkbox` | react-component | `@ob-foundry/ui` `Checkbox` | original + references | W2b |
-| `fe.table` | react-component | `@ob-foundry/ui` `Table*` + `EmptyState` + `LoadingState` | original + references | W2b |
-| `fe.safe-image` | react-component | `@ob-foundry/ui` `SafeImage` | **extracted** | W2b |
-| `fe.resizable-split` | react-component | `@ob-foundry/workspace` `ResizableSplit` | **extracted** | W2c |
-| `fe.ime` | library | `@ob-foundry/workspace/keyboard` | **extracted** | W2c |
-| `fe.activity-rail` | react-component | `@ob-foundry/workspace` `ActivityRail` | **extracted** | W2d |
-| `fe.workspace-shell` | react-component | `@ob-foundry/workspace` `WorkspaceShell` | original + references | W2d |
+| `fe.tokens` | design-tokens | `@ancrel/tokens` | original + references | W1a |
+| `fe.button` | react-component | `@ancrel/ui` `Button` | original + references | W2a |
+| `fe.icon-button` | react-component | `@ancrel/ui` `IconButton` | original + references | W2a |
+| `fe.badge` | react-component | `@ancrel/ui` `Badge` | original + references | W2a |
+| `fe.status-badge` | react-component | `@ancrel/ui` `StatusBadge` | original + references | W2a |
+| `fe.field` | react-component | `@ancrel/ui` `Field` + `TextInput` | original + references | W2b |
+| `fe.select` | react-component | `@ancrel/ui` `Select` | original + references | W2b |
+| `fe.checkbox` | react-component | `@ancrel/ui` `Checkbox` | original + references | W2b |
+| `fe.table` | react-component | `@ancrel/ui` `Table*` + `EmptyState` + `LoadingState` | original + references | W2b |
+| `fe.safe-image` | react-component | `@ancrel/ui` `SafeImage` | **extracted** | W2b |
+| `fe.resizable-split` | react-component | `@ancrel/workspace` `ResizableSplit` | **extracted** | W2c |
+| `fe.ime` | library | `@ancrel/workspace/keyboard` | **extracted** | W2c |
+| `fe.activity-rail` | react-component | `@ancrel/workspace` `ActivityRail` | **extracted** | W2d |
+| `fe.workspace-shell` | react-component | `@ancrel/workspace` `WorkspaceShell` | original + references | W2d |
 
 ---
 
@@ -88,30 +88,14 @@ M0 骨架+契约冻结 ──▶ M1 视觉契约/lint/目录内核 ──▶ M2 
 
 ### W0 `scaffold` 拥有路径
 
-```text
-package.json  pnpm-workspace.yaml  turbo.json  tsconfig.base.json  .nvmrc  .npmrc  .gitignore
-.changeset/**  .github/workflows/ci.yml
-eslint.config.js  stylelint.config.js  .dependency-cruiser.cjs        # 仅创建；M1 起 owner 转 W1b
-packages/frontend/{tokens,ui,workspace}/{package.json,tsconfig.json,tsup.config.ts}
-packages/frontend/{ui,workspace}/src/index.ts                          # barrel，M0 后冻结
-packages/frontend/{ui,workspace}/src/styles.css                        # @import 聚合，M0 后冻结
-packages/frontend/{ui,workspace}/src/*/types.ts                        # §3 冻结类型，M0 后只读
-packages/frontend/{ui,workspace}/src/*/{*.tsx,*.css}                   # 占位实现，M2 owner 覆写
-packages/frontend/workspace/src/keyboard/index.ts                      # 子路径入口占位
-packages/frontend/client-core/README.md                                # "Wave 1b"，无 package.json
-packages/backend/{go,python,ts,rust}/README.md                         # RFC §3.4 契约正文
-etc/{tokens,ui,workspace}.api.md                                       # API 快照基线
-tooling/lint/ownership/{ownership.json,check.mjs}
-apps/docs/package.json  apps/docs/next.config.mjs                      # 仅创建；M3 起 owner 转 W3a
-content/adr/{0001-docs-stack,0002-token-scoping-and-tailwind-compat,0003-registry-schema-v1-amendments}.md
-```
+W0 创建根工具链、CI、权威文档、三个包的构建配置与冻结契约、占位实现、构建与 API 检查脚本、快照、所有权门禁和测试、docs 配置、三个 ADR、后端与 client-core README。精确路径见 [ownership.json 的 W0 列表](../../tooling/lint/ownership/ownership.json)。W0 的创建权限仅适用于 M0，后续按各里程碑交接；同一并行批次路径互斥。`!` 前缀排除冻结文件与其他 worker 的子树。
 
 ### 交付内容
 
 1. **根脚本**（`package.json`）：`build` `typecheck` `lint` `test` `test:negative` `test:e2e` `test:consumers` `pack:all` `api:check` `registry:build` `docs:build` `dev:docs` `verify:release` `test:agent-replay` `check:ownership`。M0 时尚无实现的脚本以 `turbo run <task>` 挂空任务（无 workspace 声明该任务时为 no-op，exit 0）。
-2. **`turbo.json`**：`build.dependsOn = ["^build"]`、`outputs = ["dist/**"]`；`registry:build.dependsOn = ["^build", "@ob-foundry/*#build"]`，`inputs` 含 `$TURBO_ROOT$/catalog/**`、`content/**`、`examples/**`、`skills/**`、`schemas/**`；`docs:build.dependsOn = ["registry:build"]`；`verify:release.dependsOn = ["docs:build", "pack:all"]`、`cache: false`；`globalEnv = ["FOUNDRY_RELEASE", "FOUNDRY_ORIGIN"]`。
+2. **`turbo.json`**：`build.dependsOn = ["^build"]`、`outputs = ["dist/**"]`；`registry:build.dependsOn = ["^build", "@ancrel/tokens#build", "@ancrel/ui#build", "@ancrel/workspace#build"]`，`inputs` 含 `$TURBO_ROOT$/catalog/**`、`content/**`、`examples/**`、`skills/**`、`schemas/**`；`docs:build.dependsOn = ["registry:build", "^registry:build"]`；`verify:release.dependsOn = ["docs:build", "pack:all"]`、`cache: false`；`globalEnv = ["ANCREL_RELEASE", "ANCREL_ORIGIN"]`。
 3. **`pnpm-workspace.yaml`**：`apps/*`、`packages/frontend/*`（排除 `client-core` 直至 1b）、`tooling/*`、`examples/consumers/*`、`examples/fe.*`。
-4. **包 manifest**（三包）：`"type": "module"`、`"sideEffects": ["*.css"]`、`exports` 严格按 RFC §3.2；`ui`/`workspace` 的 `peerDependencies` = `react`、`react-dom` `^18.3.0 || ^19.0.0` + `@ob-foundry/tokens` `~0.1.0`；`files: ["dist"]`。
+4. **包 manifest**（三包）：`"type": "module"`、`"sideEffects": ["*.css"]`、`exports` 严格按 RFC §3.2；`ui`/`workspace` 的 `peerDependencies` = `react`、`react-dom` `^18.3.0 || ^19.0.0` + `@ancrel/tokens` `~0.1.0`；`files: ["dist"]`。
 5. **API 冻结**：把 §3 的全部类型写入各 `src/<module>/types.ts`；barrel 导出类型与占位组件（渲染 `null` 或抛 `NotImplementedError`，测试中标 `todo`）；用 `@microsoft/api-extractor` 生成 `etc/*.api.md` 基线，`pnpm api:check` 在 API 漂移时失败。
 6. **ADR 0001–0003**：分别记录 RFC §4.1、§2.4–2.5、§3.5 的决定与工具精确版本。
 7. **`.gitignore`** 增加 `.release/`、`apps/docs/out/`、`coverage/`、`playwright-report/`、`test-results/`。
@@ -121,9 +105,10 @@ content/adr/{0001-docs-stack,0002-token-scoping-and-tailwind-compat,0003-registr
 ```sh
 pnpm install --frozen-lockfile
 pnpm build && pnpm typecheck && pnpm lint && pnpm test && pnpm api:check
-pnpm turbo run build --dry=json | node -e 'const g=JSON.parse(require("fs").readFileSync(0));process.exit(g.tasks.some(t=>t.taskId==="@ob-foundry/ui#build"&&t.dependencies.includes("@ob-foundry/tokens#build"))?0:1)'
+pnpm turbo run build --dry=json | node -e 'const g=JSON.parse(require("fs").readFileSync(0));process.exit(g.tasks.some(t=>t.taskId==="@ancrel/ui#build"&&t.dependencies.includes("@ancrel/tokens#build"))?0:1)'
 pnpm check:ownership W0
-git grep -nE 'rule-studio|rule_studio|/Users/' -- packages tooling apps examples && exit 1 || true
+# git grep 退出 1 表示零匹配；其他异常须失败。
+git grep -nE 'rule-studio|rule_studio|/Users/' -- packages tooling apps examples ; test $? -eq 1
 ```
 
 - [ ] 干净 checkout 全部命令 exit 0；第二次 `pnpm build` 全部 cache hit；修改 `packages/frontend/tokens/src/` 任一文件后 `ui#build` 与 `workspace#build` 失效重建。
@@ -134,9 +119,9 @@ git grep -nE 'rule-studio|rule_studio|/Users/' -- packages tooling apps examples
 
 ## 3. 冻结的公开 API 契约（M0 写入，M2 实现）
 
-> 所有组件 `forwardRef` 到根 DOM 元素；根元素带 `className` 透传（仅限布局，RFC §2.4-3）与 `data-ob="<Component>"`；可见文案全部可经 props/`labels` 注入，默认英文。
+> 所有组件 `forwardRef` 到根 DOM 元素；根元素带 `className` 透传（仅限布局，RFC §2.4-3）与 `data-ac="<Component>"`；可见文案全部可经 props/`labels` 注入，默认英文。
 
-### 3.1 `@ob-foundry/tokens`
+### 3.1 `@ancrel/tokens`
 
 ```ts
 export type Theme = 'dark' | 'light';
@@ -146,15 +131,15 @@ export const DENSITIES: readonly Density[];            // ['compact','comfortabl
 export const DEFAULT_CONTEXT: { theme: 'dark'; density: 'comfortable' };
 export type SysTokenPath = /* 生成的字面量联合，如 */ 'sys.surface.panel' | 'sys.ink.primary' | /* … */ never;
 export type CompTokenPath = 'comp.split.handle.size' | 'comp.split.handle.hitArea' | 'comp.rail.width';
-export function cssVar(path: SysTokenPath | CompTokenPath): `var(--ob-${string})`;   // 'sys.surface.panel' → 'var(--ob-sys-surface-panel)'
-export function cssVarName(path: SysTokenPath | CompTokenPath): `--ob-${string}`;
-export interface TokenIndexEntry { path: string; cssVar: `--ob-${string}`; type: 'color'|'dimension'|'duration'|'fontFamily'|'fontWeight'|'number'|'shadow'|'cubicBezier'; values: Record<`${Theme}/${Density}`, string> }
+export function cssVar(path: SysTokenPath | CompTokenPath): `var(--ac-${string})`;   // 'sys.surface.panel' → 'var(--ac-sys-surface-panel)'
+export function cssVarName(path: SysTokenPath | CompTokenPath): `--ac-${string}`;
+export interface TokenIndexEntry { path: string; cssVar: `--ac-${string}`; type: 'color'|'dimension'|'duration'|'fontFamily'|'fontWeight'|'number'|'shadow'|'cubicBezier'; values: Record<`${Theme}/${Density}`, string> }
 export const tokenIndex: readonly TokenIndexEntry[];
 ```
 
-`dist/allowlist.json`（lint 消费）：`{ "version": "0.1.0", "vars": ["--ob-sys-surface-panel", …], "tailwind": { "v3": ["bg-ob-panel", …], "v4": ["bg-ob-panel", …] } }`，按字典序。
+`dist/allowlist.json`（lint 消费）：`{ "version": "0.1.0", "vars": ["--ac-sys-surface-panel", …], "tailwind": { "v3": ["bg-ac-panel", …], "v4": ["bg-ac-panel", …] } }`，按字典序。
 
-### 3.2 `@ob-foundry/ui`
+### 3.2 `@ancrel/ui`
 
 ```ts
 import type { ReactNode, ButtonHTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, ImgHTMLAttributes, HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react';
@@ -207,8 +192,8 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 }
 
 export interface TableProps extends HTMLAttributes<HTMLTableElement> { stickyHeader?: boolean; caption?: ReactNode; }
-export const TableHeader: (p: HTMLAttributes<HTMLTableSectionElement>) => JSX.Element;
-export const TableBody:   (p: HTMLAttributes<HTMLTableSectionElement>) => JSX.Element;
+export const TableHeader: (p: HTMLAttributes<HTMLTableSectionElement>) => React.JSX.Element;
+export const TableBody:   (p: HTMLAttributes<HTMLTableSectionElement>) => React.JSX.Element;
 export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> { selected?: boolean }   // ⇒ aria-selected + sys.action.selected
 export interface TableHeadProps extends ThHTMLAttributes<HTMLTableCellElement> { numeric?: boolean; sort?: 'ascending' | 'descending' | 'none' }
 export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> { numeric?: boolean; mono?: boolean }   // numeric ⇒ tabular-nums + 右对齐
@@ -224,17 +209,17 @@ export const Button, IconButton, Badge, StatusBadge, Field, TextInput, Select, C
              Table, TableHeader, TableBody, TableRow, TableHead, TableCell, EmptyState, LoadingState, SafeImage;
 ```
 
-### 3.3 `@ob-foundry/workspace`
+### 3.3 `@ancrel/workspace`
 
 ```ts
 import type { ReactNode, ReactElement } from 'react';
-import type { Theme, Density } from '@ob-foundry/tokens';
+import type { Theme, Density } from '@ancrel/tokens';
 
 // ---- ResizableSplit ----
 export interface SideConfig { defaultWidth: number; minWidth: number; maxWidth: number }   // px
 export interface SplitWidths { left?: number; right?: number }
 export interface SplitStorage { read(key: string): string | null; write(key: string, value: string): void }
-export function createLocalStorageSplitStorage(namespace?: string): SplitStorage;   // 默认 namespace 'ob:split:v1:'；读写异常吞掉并返回 null/no-op
+export function createLocalStorageSplitStorage(namespace?: string): SplitStorage;   // 默认 namespace 'ac:split:v1:'；读写异常吞掉并返回 null/no-op
 export interface ResizableSplitLabels { leftHandle: string; rightHandle: string }   // default 'Resize left panel' / 'Resize right panel'
 export interface ResizableSplitProps {
   left?: ReactNode; children: ReactNode; right?: ReactNode;          // children = 中栏
@@ -286,7 +271,7 @@ export interface WorkspaceShellProps {
 }
 export const WorkspaceShell;
 
-// ---- @ob-foundry/workspace/keyboard ----
+// ---- @ancrel/workspace/keyboard ----
 export type SendShortcut = 'enter' | 'mod-enter';
 export interface KeyEventLike { key: string; keyCode?: number; which?: number; isComposing?: boolean; shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; nativeEvent?: { isComposing?: boolean; keyCode?: number } }
 export function isImeComposing(event: KeyEventLike): boolean;        // isComposing ∨ nativeEvent.isComposing ∨ keyCode===229 ∨ key==='Process'
@@ -310,41 +295,41 @@ export function useImeSafeSubmit(mode: SendShortcut, onSubmit: () => void): {
 **实现**
 1. `src/{ref,sys,comp}.tokens.json` + `src/contexts/{theme.dark,theme.light,density.compact,density.comfortable}.json`，角色与提案值严格按 RFC §2.2 表；DTCG 2025.10（color 为 `{colorSpace:"srgb",components,alpha}`，dimension 为 `{value,unit}`，`$type` 显式）。
 2. `scripts/build.ts`：合并 base + 每轴一个 context → 四个已解析上下文；校验：跨轴同键覆盖 ⇒ 失败；别名不存在/类型不符/有环 ⇒ 失败；任一上下文缺键 ⇒ 失败。
-3. 产物：`dist/css/tokens.css`（RFC §2.5 的 `:where()` 结构，每个作用域重声明全部本轴 `sys.*`，`ref.*` 不输出）、`dist/css/compat-dark-class.css`、`dist/tailwind/v4.css`（`@theme inline`，`ob-` 前缀）、`dist/tailwind/v3-preset.{js,cjs}`、`dist/dtcg/{dark,light}-{compact,comfortable}.json`（每份自包含）、`dist/dtcg/index.json`、`dist/allowlist.json`、`dist/index.js` + `.d.ts`（§3.1，`SysTokenPath` 由生成器写出）、`dist/reports/contrast.json`。
+3. 产物：`dist/css/tokens.css`（RFC §2.5 的 `:where()` 结构，每个作用域重声明全部本轴 `sys.*`，`ref.*` 不输出）、`dist/css/compat-dark-class.css`、`dist/tailwind/v4.css`（`@theme inline`，`ac-` 前缀）、`dist/tailwind/v3-preset.{js,cjs}`、`dist/dtcg/{dark,light}-{compact,comfortable}.json`（每份自包含）、`dist/dtcg/index.json`、`dist/allowlist.json`、`dist/index.js` + `.d.ts`（§3.1，`SysTokenPath` 由生成器写出）、`dist/reports/contrast.json`。
 4. **对比门禁** `scripts/contrast.ts`：读 `src/contrast-pairs.json`（`[{fg, bg, kind: "text"|"large-text"|"non-text", composite?: [bgUnder]}]`），四上下文逐对算 WCAG 2.2 相对亮度；阈值 4.5 / 3.0 / 3.0；任一不过 ⇒ exit 1，并打印 `context fg bg ratio required`。对比表至少覆盖：`ink.{primary,secondary,muted}` × `surface.{canvas,chrome,panel,raised,overlay,sunken}`；`action.accent` 与 `action.accentInk`；`status.<tone>.fg` × `status.<tone>.bg` 与 × `surface.panel`；`border.control` × `surface.panel`（non-text）；`action.focus` × 全部 surface（non-text）；`ink.primary` × `action.selected`、× `action.hover`。
 5. 若提案值不达标：**只能调整值，不能改路径或删除对**；调整写入 `content/components/tokens.mdx` 的"偏离提案"表。
 
 **验证**
 ```sh
-pnpm --filter @ob-foundry/tokens build && pnpm --filter @ob-foundry/tokens test
+pnpm --filter @ancrel/tokens build && pnpm --filter @ancrel/tokens test
 node -e 'const r=require("./packages/frontend/tokens/dist/reports/contrast.json");process.exit(r.failures.length?1:0)'
 pnpm test:negative --filter tokens     # N06 缺亮色 context、N07 对比不达标、N08 跨轴重复覆盖
 ```
 - [ ] 4 个 DTCG 文件均通过 `schemas/dtcg-profile.v1.json`（W1c 提供）与别名闭包检查；
-- [ ] `tokens.css` 中无元素选择器，无 `--ob-ref-*`，所有选择器在 `:where()` 内；
-- [ ] Vitest DOM 用例：嵌套 `<div data-theme="light"><div data-theme="dark">` 中 `getComputedStyle(...).getPropertyValue('--ob-sys-surface-panel')` 分别为两主题值；`.dark` 桥：`html` 无 class ⇒ light 值，有 `.dark` ⇒ dark 值，加 `data-theme="dark"` 后桥让位；
+- [ ] `tokens.css` 中无元素选择器，无 `--ac-ref-*`，所有选择器在 `:where()` 内；
+- [ ] Vitest DOM 用例：嵌套 `<div data-theme="light"><div data-theme="dark">` 中 `getComputedStyle(...).getPropertyValue('--ac-sys-surface-panel')` 分别为两主题值；`.dark` 桥：`html` 无 class ⇒ light 值，有 `.dark` ⇒ dark 值，加 `data-theme="dark"` 后桥让位；
 - [ ] reduced-motion 下三档 `sys.motion.*` 为 `0ms`。
 
 ### W1b `lint`
 
 **拥有**：`tooling/lint/**`（除 `tooling/lint/ownership/**`）、根 `eslint.config.js`、`stylelint.config.js`、`.dependency-cruiser.cjs`。
 
-**实现**：RFC §2.6 表中全部规则——`@ob-foundry/stylelint-plugin`（`ob/no-raw-color`、`ob/no-raw-dimension`、`ob/known-token`、`ob/no-global-selectors`）、`@ob-foundry/eslint-plugin`（`ob/no-arbitrary-value`、`ob/no-literal-style`、`ob/no-domain-terms`、`ob/no-deep-import`）、dependency-cruiser 规则（`no-circular`、`no-docs-reverse`、`no-ui-client-core`、`no-fe-be-cross`、`no-tokens-runtime`、`no-source-repo-path`）、产物扫描 `ob/no-source-leak`（扫 `packages/**/dist/**`、`.release/**`，匹配 `/Users/`、`rule-studio`、`rule_studio_`、`jws/`）、例外注释解析与过期检查。`known-token` 从 `@ob-foundry/tokens/allowlist.json` 读取；M1 内用 `tooling/lint/fixtures/allowlist.fixture.json` 开发，M1 出口切换到真实产物。领域词表 `tooling/lint/domain-terms.txt` 初始含：`preset reflux cleaning scopes proposal revision rsi dry-run dryrun task-run credential writeback brand rewind`（刻意不含 `scope`、`profile`：前者与 `<th scope>`、`FocusScope` 冲突，后者是通用词；整词、大小写不敏感匹配）。
+**实现**：RFC §2.6 表中全部规则——`@ancrel/stylelint-plugin`（`ac/no-raw-color`、`ac/no-raw-dimension`、`ac/known-token`、`ac/no-global-selectors`）、`@ancrel/eslint-plugin`（`ac/no-arbitrary-value`、`ac/no-literal-style`、`ac/no-domain-terms`、`ac/no-deep-import`）、dependency-cruiser 规则（`no-circular`、`no-docs-reverse`、`no-ui-client-core`、`no-fe-be-cross`、`no-tokens-runtime`、`no-source-repo-path`）、产物扫描 `ac/no-source-leak`（扫 `packages/**/dist/**`、`.release/**`，匹配 `/Users/`、`rule-studio`、`rule_studio_`、`jws/`）、例外注释解析与过期检查。`known-token` 从 `@ancrel/tokens/allowlist.json` 读取；M1 内用 `tooling/lint/fixtures/allowlist.fixture.json` 开发，M1 出口切换到真实产物。领域词表 `tooling/lint/domain-terms.txt` 初始含：`preset reflux cleaning scopes proposal revision rsi dry-run dryrun task-run credential writeback brand rewind`（刻意不含 `scope`、`profile`：前者与 `<th scope>`、`FocusScope` 冲突，后者是通用词；整词、大小写不敏感匹配）。
 
 **负例 fixtures**（`tooling/lint/fixtures/negative/<Nxx>/` + `expected.json { "tool": "stylelint|eslint|depcruise|leak", "ruleId": "...", "exitCode": 1|2 }`）：
 
 | # | 输入 | 预期 |
 |---|---|---|
-| N01 | `.ob-X { border: 1px solid #444 }` | `ob/no-raw-color` |
-| N02 | `<div className="bg-[#16161a] p-[7px]" />` | `ob/no-arbitrary-value` |
-| N03 | `<div style={{ gap: 7, color: 'red' }} />` | `ob/no-literal-style` |
-| N04 | `color: var(--ob-sys-surface-pnael)` | `ob/known-token` |
-| N05 | `color: var(--ob-ref-panel)` | `ob/known-token` |
-| N09 | `button { background: var(--ob-sys-surface-panel) }`（包 CSS） | `ob/no-global-selectors` |
-| N15a | `packages/frontend/ui` 中 `import '@ob-foundry/client-core'` | depcruise `no-ui-client-core` |
+| N01 | `.ac-X { border: 1px solid #444 }` | `ac/no-raw-color` |
+| N02 | `<div className="bg-[#16161a] p-[7px]" />` | `ac/no-arbitrary-value` |
+| N03 | `<div style={{ gap: 7, color: 'red' }} />` | `ac/no-literal-style` |
+| N04 | `color: var(--ac-sys-surface-pnael)` | `ac/known-token` |
+| N05 | `color: var(--ac-ref-panel)` | `ac/known-token` |
+| N09 | `button { background: var(--ac-sys-surface-panel) }`（包 CSS） | `ac/no-global-selectors` |
+| N15a | `packages/frontend/ui` 中 `import '@ancrel/client-core'` | depcruise `no-ui-client-core` |
 | N15b | `packages/frontend/workspace` 中 `import '../../../apps/docs/x'` | depcruise `no-docs-reverse` |
-| N15c | dist 中含字符串 `rule_studio_split_width_v1:` | `ob/no-source-leak` |
-| N15d | 公开类型名 `PresetBadgeProps` | `ob/no-domain-terms` |
+| N15c | dist 中含字符串 `rule_studio_split_width_v1:` | `ac/no-source-leak` |
+| N15d | 公开类型名 `PresetBadgeProps` | `ac/no-domain-terms` |
 
 （N06–N08 属 W1a，N10–N20 属 M4。）
 
@@ -355,19 +340,19 @@ pnpm test:negative --filter lint       # 每个 fixture 以 expected.ruleId 失�
 pnpm lint                              # 全仓（此时 ui/workspace 为占位实现）通过
 ```
 - [ ] 每条规则至少 1 正例 + 1 负例；`pnpm test:negative` 报告"N 个负例全部按预期失败"，任一负例**通过**即 exit 1；
-- [ ] 允许值（`currentColor`、`transparent`、`0`、`100%`、`--ob-private-*` 仅限声明文件）不误报。
+- [ ] 允许值（`currentColor`、`transparent`、`0`、`100%`、`--ac-private-*` 仅限声明文件）不误报。
 
 ### W1c `catalog-core`
 
-**拥有**：`schemas/**`、`tooling/catalog/**`（M4 起 `tooling/catalog/src/verify/**` 转 W4b）。
+**拥有**：`schemas/**`、`tooling/catalog/**`（除 W4a 的 `src/{project,publish}/**`、`src/assemble.ts` 及 W4b 的 `src/verify/**`、`fixtures/negative/**`）。W1c 在私有 catalog manifest 中预留发布与校验脚本入口，依赖由该 manifest 管理。
 
 **实现**
 1. `schemas/registry-item.v1.json`、`registry-index.v1.json`：以 [Z] §3.3 为基线，落实 RFC §3.5 三处修订（`design-tokens` kind + 三支 `oneOf`；`provenance.references[]` 与 `rights` 格式；索引 `unlisted`）。`schemas/catalog-descriptor.v1.json`（人写字段，禁止可计算字段）。`schemas/dtcg-profile.v1.json`（[Z] §2.2 子集扩展到 color/dimension/duration/fontFamily/fontWeight/number/shadow/cubicBezier）。`schemas/backend-export.v1.json`（RFC §3.4）。全部 Draft 2020-12，相对 `$ref`。
 2. `tooling/catalog/src/descriptor.ts`：加载并校验 `catalog/items/*.json`；id 唯一；`docs` 路径存在；`examples[].entry` 存在。
 3. `tooling/catalog/src/extract/api.ts`：用 TS Compiler API 读取**包 `dist/*.d.ts`**（不是 `src`），按 descriptor 的 `importPath` + `symbol(s)` 解析导出，产出 `props[]`（`name`、原始类型文本、`required`、JSDoc `@default`）；符号不存在 ⇒ 失败。
-4. `tooling/catalog/src/extract/tokens.ts`：解析包 CSS 中 `var(--ob-*)`，沿 `tokenIndex` 反解为 `sys.*`/`comp.*` 路径，输出直接依赖与传递闭包。
+4. `tooling/catalog/src/extract/tokens.ts`：解析包 CSS 中 `var(--ac-*)`，沿 `tokenIndex` 反解为 `sys.*`/`comp.*` 路径，输出直接依赖与传递闭包。
 5. `tooling/catalog/src/model.ts`：`ReleaseModel = { release, baseUrl, items: RegistryItem[], tokens, nav }` 的组装（M4 在此之上做投影）。
-6. 后端分支 fixture：`tooling/catalog/fixtures/backend/be.example-queue/foundry.export.json`（`unlisted: true`）。
+6. 后端分支 fixture：`tooling/catalog/fixtures/backend/be.example-queue/ancrel.export.json`（`unlisted: true`）。
 
 **验证**
 ```sh
@@ -386,9 +371,9 @@ pnpm --filter ./tooling/catalog exec ajv compile --spec=draft2020 -s '../../sche
 
 ### 通用要求（W2a–W2d）
 
-- 组件 CSS 写在 M0 预建的 `src/<module>/<module>.css`，只用 `var(--ob-sys-*)`/`var(--ob-comp-*)`，类名 `.ob-<Component>`，变体用 `data-*`；根元素自带最小 reset（RFC §2.4-2）；聚焦态 `:focus-visible` 使用 `sys.action.focus` 2px 环；`@media (forced-colors: active)` 下边界与焦点可见。
+- 组件 CSS 写在 M0 预建的 `src/<module>/<module>.css`，只用 `var(--ac-sys-*)`/`var(--ac-comp-*)`，类名 `.ac-<Component>`，变体用 `data-*`；根元素自带最小 reset（RFC §2.4-2）；聚焦态 `:focus-visible` 使用 `sys.action.focus` 2px 环；`@media (forced-colors: active)` 下边界与焦点可见。
 - 每个条目交付：实现 + Vitest 单测/交互测 + `examples/<id>/`（`App.tsx` 入口、`package.json` 依赖 `workspace:*`、`expected.md` 预期结果、`App.test.tsx`）+ `catalog/items/<id>.json` + `content/components/<slug>.mdx`（用 `<Demo id>`、`<Props item>`、`<StateMatrix item>`、`<TokenRef>` 占位组件，M3/M4 负责渲染与投影）。
-- 示例只能从**包名**导入（`@ob-foundry/ui`），禁止相对路径进包源码。
+- 示例只能从**包名**导入（`@ancrel/ui`），禁止相对路径进包源码。
 - 覆盖率：`ui` ≥ 85% 行，`workspace` ≥ 90% 行（`vitest --coverage`）。
 - 构建产物：`styles.css` 与 `styles.unlayered.css` 选择器集合一致（脚本比较），`ui`+`workspace` 两份 `styles.css` 合计 minified ≤ 20 KB。
 
@@ -421,7 +406,7 @@ pnpm --filter ./tooling/catalog exec ajv compile --spec=draft2020 -s '../../sche
 
 **`fe.resizable-split` — extracted**
 - 源：`frontend/src/components/common/ResizableSplit.tsx`（468 LOC）；`ResizeHandle` L56–96、`computeEffectiveWidths` L117–197、`ResizableSplit` L199 起。仅直接依赖 React（[A] Tier 2）。
-- 剥离：存储键 `rule_studio_split_width_v1:` → `persistKey` + 注入的 `SplitStorage`（默认 namespace `ob:split:v1:`）；源中的提示文案 → `labels`；Tailwind 类 → `split.css`（拖动热区 100ms 过渡 → `sys.motion.fast`）；热区尺寸 → `comp.split.handle.{size,hitArea}`。
+- 剥离：存储键 `rule_studio_split_width_v1:` → `persistKey` + 注入的 `SplitStorage`（默认 namespace `ac:split:v1:`）；源中的提示文案 → `labels`；Tailwind 类 → `split.css`（拖动热区 100ms 过渡 → `sys.motion.fast`）；热区尺寸 → `comp.split.handle.{size,hitArea}`。
 - **必须保留的行为（每条对应至少一个测试，测试名以 `[preserve-N]` 前缀）**：
   1. `[preserve-1]` 预算分配：中栏最小宽度优先，左右侧按源 `computeEffectiveWidths` 的顺序与规则让出宽度——先以纯函数表驱动测试复刻源行为（输入/输出对照表由 worker 读源后写入测试，PR 中列出源行号）。
   2. `[preserve-2]` 极窄容器下源中的 140px / 160px 两个侧栏下限按源原样映射到对应侧。
@@ -430,9 +415,9 @@ pnpm --filter ./tooling/catalog exec ajv compile --spec=draft2020 -s '../../sche
   5. `[preserve-5]` 指针拖动使用 pointer capture；拖动期间临时写 `document.body.style.cursor` 与 `userSelect`，**在 pointerup、pointercancel、lostpointercapture 以及组件卸载时全部复位**（卸载中途拖动的测试必须存在）。
   6. `[preserve-6]` 容器观测：`ResizeObserver` 驱动重新计算；无 `ResizeObserver` 环境（jsdom/SSR）不崩溃。
   7. `[preserve-7]` 持久化：读写失败（`localStorage` 抛错、隐私模式、配额）静默降级为内存；存储值非法/越界时 clamp 或回退默认；`persistKey` 变化（快速切换工作区）时重新读取，不把上一工作区宽度写入新 key。
-  8. `[preserve-8]` 拖动中只更新私有变量 `--ob-private-split-left/right`，`onWidthsChange` 仅在提交时触发一次。
+  8. `[preserve-8]` 拖动中只更新私有变量 `--ac-private-split-left/right`，`onWidthsChange` 仅在提交时触发一次。
   9. `[preserve-9]` 左右栏均可缺省；双侧同时存在时两个 handle 各自独立可聚焦、互不影响。
-- 新增（Foundry 修正）：SSR/静态导出首帧用 `defaultWidth` 渲染、水合后再读存储，避免水合不匹配。
+- 新增（Ancrel 修正）：SSR/静态导出首帧用 `defaultWidth` 渲染、水合后再读存储，避免水合不匹配。
 
 **`fe.ime` — extracted**
 - 源：`frontend/src/utils/ime.ts`（60 LOC）；`isImeComposing` L8、`guardImeEnter` L25、`isMacPlatform` L31、`formatSendShortcutDisplay` L38。调用参考 `frontend/src/components/common/ChatComposer.tsx:55–103`（只读参考，ChatComposer 本身属 1b）。
@@ -453,7 +438,7 @@ pnpm --filter ./tooling/catalog exec ajv compile --spec=draft2020 -s '../../sche
 
 **`fe.workspace-shell` — original + references**
 - references：`frontend/src/App.tsx:1357`（36px 标题栏 → `sys.size.titleBar`）、`frontend/src/components/rules/RulesWorkspace.tsx`（三栏 slots）、`frontend/src/components/scopes/ScopesWorkspace.tsx`（多栏验收参考）、`frontend/src/index.css` 根 `html,body,#root {height:100%; overflow:hidden}`（**不复制**：Shell 只填满父容器，[A] §3）。
-- 结构：`titleBar` / `rail` / `ResizableSplit(sidebar | main | inspector)` / `statusBar`；区域 landmark：rail 由 ActivityRail 自带 `<nav>`，sidebar `<aside>`，inspector `<aside>`，main 按 `mainAs`。各 pane 独立滚动，`scrollbar-width: thin; scrollbar-color: var(--ob-sys-border-control) transparent`。
+- 结构：`titleBar` / `rail` / `ResizableSplit(sidebar | main | inspector)` / `statusBar`；区域 landmark：rail 由 ActivityRail 自带 `<nav>`，sidebar `<aside>`，inspector `<aside>`，main 按 `mainAs`。各 pane 独立滚动，`scrollbar-width: thin; scrollbar-color: var(--ac-sys-border-control) transparent`。
 - 窄屏（容器宽 < `narrowBreakpoint`）：只显示 `narrowPane` 指定的一个 pane，titleBar 提供 `showSidebar`/`showInspector`/`backToMain` 按钮；切换后焦点移到目标 pane 首个可聚焦元素（无则 pane 容器 `tabIndex=-1`），返回时还原到触发按钮。v0.1 为**非模态**切换；模态抽屉属 1b Overlay。
 - `theme`/`density` 只写 Shell 根元素的 `data-*`，绝不修改 `document.documentElement`。
 - 测试：嵌套两个 Shell 分别 dark/light 互不影响；容器 767/768/769px 边界；焦点往返；`mainAs="div"` 时页面不出现两个 `main` landmark。
@@ -462,22 +447,22 @@ pnpm --filter ./tooling/catalog exec ajv compile --spec=draft2020 -s '../../sche
 
 **拥有**：`examples/consumers/{vite-tw3-react18,next-tw4-react19}/**`、`examples/consumers/run.mjs`。
 
-1. **`vite-tw3-react18`**（复刻 [A] §2 基线，不引用源仓）：React 18.3.1、Vite 6.4.x、Tailwind 3.4.19、PostCSS、Autoprefixer、`darkMode: 'class'`、preflight 开启；`tailwind.config.js` 使用 `@ob-foundry/tokens/tailwind-v3` preset；入口按序引入 `@ob-foundry/tokens/css`、`@ob-foundry/tokens/css/compat-dark-class.css`、`@ob-foundry/ui/styles.unlayered.css`、`@ob-foundry/workspace/styles.unlayered.css`、自身 `index.css`（含 `@tailwind base/components/utilities`）。页面：`WorkspaceShell` + `ActivityRail` + `Table` + `Button` + `StatusBadge` + 一个用 `bg-ob-panel` 的自有 div + 一个 `.dark` 切换按钮。
-2. **`next-tw4-react19`**：Next.js（App Router，`output: 'export'`）+ React 19 + Tailwind v4；`globals.css` 为 `@layer theme, base, ob, components, utilities;` + `@import "tailwindcss";` + `@import "@ob-foundry/tokens/css";` + `@import "@ob-foundry/tokens/tailwind-v4.css";` + `@import "@ob-foundry/ui/styles.css";` + workspace 同理（包 CSS 自带 `@layer ob.reset, ob.components`，**不要**再用 `layer(ob)` 包一层，否则会嵌套成 `ob.ob.*`）。页面同上，另加嵌套 `data-theme="light"` 预览块。
+1. **`vite-tw3-react18`**（复刻 [A] §2 基线，不引用源仓）：React 18.3.1、Vite 6.4.x、Tailwind 3.4.19、PostCSS、Autoprefixer、`darkMode: 'class'`、preflight 开启；`tailwind.config.js` 使用 `@ancrel/tokens/tailwind-v3` preset；入口按序引入 `@ancrel/tokens/css`、`@ancrel/tokens/css/compat-dark-class.css`、`@ancrel/ui/styles.unlayered.css`、`@ancrel/workspace/styles.unlayered.css`、自身 `index.css`（含 `@tailwind base/components/utilities`）。页面：`WorkspaceShell` + `ActivityRail` + `Table` + `Button` + `StatusBadge` + 一个用 `bg-ac-panel` 的自有 div + 一个 `.dark` 切换按钮。
+2. **`next-tw4-react19`**：Next.js（App Router，`output: 'export'`）+ React 19 + Tailwind v4；`globals.css` 为 `@layer theme, base, ac, components, utilities;` + `@import "tailwindcss";` + `@import "@ancrel/tokens/css";` + `@import "@ancrel/tokens/tailwind-v4.css";` + `@import "@ancrel/ui/styles.css";` + workspace 同理（包 CSS 自带 `@layer ac.reset, ac.components`，**不要**再用 `layer(ac)` 包一层，否则会嵌套成 `ac.ac.*`）。页面同上，另加嵌套 `data-theme="light"` 预览块。
 3. **`run.mjs`**：`pnpm pack:all` 生成 `.release/tarballs/*.tgz` → 将两个 fixture 复制到系统临时目录 → 以 `file:` 指向 tarball 安装（**不是** workspace 链接）→ `typecheck`、`build` → 启动预览 → Playwright 断言。
 
 **断言（两个 fixture 都跑）**
-- [ ] `Button[data-variant=primary]` 的 computed `background-color` 等于当前上下文 `--ob-sys-action-accent` 解析值（v3：切换 `.dark` 前后两值；v4：外层 dark、嵌套块 light）；
-- [ ] Tailwind preflight 未把 ob 按钮背景重置为透明；消费方 `className="mt-4"` 生效且不影响 ob 颜色；
-- [ ] `bg-ob-panel` 自有 div 与 `Table` 背景一致；
+- [ ] `Button[data-variant=primary]` 的 computed `background-color` 等于当前上下文 `--ac-sys-action-accent` 解析值（v3：切换 `.dark` 前后两值；v4：外层 dark、嵌套块 light）；
+- [ ] Tailwind preflight 未把 ac 按钮背景重置为透明；消费方 `className="mt-4"` 生效且不影响 ac 颜色；
+- [ ] `bg-ac-panel` 自有 div 与 `Table` 背景一致；
 - [ ] `pnpm why react` / `npm ls react` 只有一份 React；
-- [ ] 消费方 Tailwind `content` 未包含 `node_modules/@ob-foundry`（脚本检查配置）而样式完整；
+- [ ] 消费方 Tailwind `content` 未包含 `node_modules/@ancrel`（脚本检查配置）而样式完整；
 - [ ] `publint` 与 `attw --pack` 对三包 0 error。
 
 **M2 出口命令**
 ```sh
 pnpm build && pnpm lint && pnpm typecheck && pnpm api:check
-pnpm --filter @ob-foundry/ui --filter @ob-foundry/workspace test -- --coverage
+pnpm --filter @ancrel/ui --filter @ancrel/workspace test -- --coverage
 pnpm test:e2e --project=examples          # Playwright 跑全部 examples/fe.*（键盘、指针、焦点、axe）
 pnpm pack:all && pnpm test:consumers
 ```
@@ -491,12 +476,14 @@ pnpm pack:all && pnpm test:consumers
 
 ### W3a `docs-shell`
 
+在 docs manifest 加入 catalog workspace 构建依赖，令 `^registry:build` 在静态导出前生成模型。
+
 **拥有**：`apps/docs/**`，**除** `apps/docs/app/{playground,tokens,showcase}/**`、`apps/docs/components/{playground,tokens,showcase}/**`（归 W3b）。
 
 **实现**
-1. Next.js App Router + `fumadocs-core`（headless）+ `fumadocs-mdx`；`next.config.mjs`：`output: 'export'`、`basePath: '/v/' + process.env.FOUNDRY_RELEASE`、`trailingSlash: true`、`images.unoptimized: true`。不安装 `fumadocs-ui`。
-2. 站点外壳 = `WorkspaceShell` + `ActivityRail`（Docs / Catalog / Tokens / Playground / Showcase）+ `ResizableSplit`（`persistKey="ob-docs:split"`）；`ob-no-deep-import` 生效，所有 `@ob-foundry/*` 只经 `exports` 导入。
-3. 主题：`<html data-theme>` 由内联阻塞脚本在首帧前根据 `localStorage['ob-docs:theme']` → `prefers-color-scheme` 设置（站点策略，**不进包**）；密度切换写 `data-density`。Geist 经 `next/font/local` 自托管。
+1. Next.js App Router + `fumadocs-core`（headless）+ `fumadocs-mdx`；`next.config.mjs`：`output: 'export'`、`basePath: '/v/' + process.env.ANCREL_RELEASE`、`trailingSlash: true`、`images.unoptimized: true`。不安装 `fumadocs-ui`。
+2. 站点外壳 = `WorkspaceShell` + `ActivityRail`（Docs / Catalog / Tokens / Playground / Showcase）+ `ResizableSplit`（`persistKey="ac-docs:split"`）；`ac/no-deep-import` 生效，所有 `@ancrel/*` 只经 `exports` 导入。
+3. 主题：`<html data-theme>` 由内联阻塞脚本在首帧前根据 `localStorage['ac-docs:theme']` → `prefers-color-scheme` 设置（站点策略，**不进包**）；密度切换写 `data-density`。Geist 经 `next/font/local` 自托管。
 4. 路由：`/`、`/docs/[...slug]`（`generateStaticParams` 从 release model 枚举，`dynamicParams = false`）、`/docs/catalog`、`/docs/frontend/[slug]`。条目页右侧 inspector：owner、stability、provenance、package@version、复制 import、`raw` 与 `registry/<id>.json` 链接。
 5. MDX 组件（HTML 端）：`<Demo id>`（client island，从 `examples/<id>/App.tsx` 动态导入；旁边始终 SSR 渲染源码块 + `expected.md`）、`<Props item>`（读 release model 的 `api.props`）、`<StateMatrix item>`（静态表；交互版在 playground）、`<TokenRef path>`。
 6. 搜索：Fumadocs static search，构建期导出索引；中文用 `@orama/tokenizers/mandarin`；⌘K / Ctrl+K 打开，↑↓ 浏览，Enter 跳转，Esc 关闭并还原焦点。
@@ -521,14 +508,14 @@ pnpm pack:all && pnpm test:consumers
 
 **M3 出口**
 ```sh
-FOUNDRY_RELEASE=0.1.0 pnpm docs:build
+ANCREL_RELEASE=0.1.0 pnpm docs:build
 pnpm test:e2e --project=docs
 ```
 - [ ] 宽窗（1440）三栏、窄窗（375、767）单 pane 切换；键盘完成：打开搜索→选中结果→打开 inspector→关闭→焦点回到触发点；
 - [ ] Playwright `javaScriptEnabled: false`：所有 `/docs/**` 页可读到正文、示例源码、Props 表与 raw/JSON 链接；
 - [ ] 中文查询（如"分栏"）与英文查询（"ResizableSplit"）都命中 `fe.resizable-split`；
 - [ ] axe：0 serious/critical（两主题 × 两密度）；
-- [ ] 站点构建产物 grep 不到 `@ob-foundry/*/src` 或 `dist/` 深路径。
+- [ ] 站点构建产物 grep 不到 `@ancrel/*/src` 或 `dist/` 深路径。
 
 ---
 
@@ -536,13 +523,13 @@ pnpm test:e2e --project=docs
 
 ### W4a `registry-publish`
 
-**拥有**：`tooling/catalog/**`（除 `src/verify/**`）、`skills/ob-foundry/SKILL.md`。可在 M2 出口后提前开工。
+**拥有**：`tooling/catalog/src/{project,publish}/**`、`tooling/catalog/src/assemble.ts`、`skills/ancrel/SKILL.md`。可在 M2 出口后提前开工。
 
 1. **投影器** `src/project/`：unified + `remark-mdx`；注册表 `{ Demo, Props, StateMatrix, TokenRef, Include }` → Markdown（RFC §4.3 规则）；遇到未注册 JSX/MDX 元素、残留 `import`/`export`、表达式节点 ⇒ 抛错并指出文件:行。
-2. **生成** `.release/<ver>/`：`registry.json`（按 id 排序，`sha256` = 详情文件最终字节摘要，排除 `unlisted`）、`registry/<id>.json`、`raw/<section>/<slug>.md`、`llms.txt`、`llms-full.txt`（>1 MiB 按 layer 分卷，不截断）、`schemas/*.v1.json`、`tokens.json` + `tokens/index.json` + `tokens/<theme>/<density>.json`、`skills/ob-foundry/SKILL.md`、`examples/<id>/**`、`release.json`、`mime.json`。
+2. **生成** `.release/<ver>/`：`registry.json`（按 id 排序，`sha256` = 详情文件最终字节摘要，排除 `unlisted`）、`registry/<id>.json`、`raw/<section>/<slug>.md`、`llms.txt`、`llms-full.txt`（>1 MiB 按 layer 分卷，不截断）、`schemas/*.v1.json`、`tokens.json` + `tokens/index.json` + `tokens/<theme>/<density>.json`、`skills/ancrel/SKILL.md`、`examples/<id>/**`、`release.json`、`mime.json`。
 3. **组装** `src/assemble.ts`：`apps/docs/out/` + `.release/<ver>/` → `.release/site/v/<ver>/**`；根别名 = 机器文件字节拷贝 + HTML 跳转页。
 4. **确定性**：JSON 稳定键序 + 2 空格 + 末尾换行；无时间戳；路径 POSIX；`release.json.builtAt = null`。
-5. `SKILL.md`：按 [Z] §3.4 模板，补充 `.ob-foundry.json` 配置、"以 lockfile 版本选 release"、"不抓 HTML"、缺口上报格式。
+5. `SKILL.md`：按 [Z] §3.4 模板，补充 `.ancrel.json` 配置、"以 lockfile 版本选 release"、"不抓 HTML"、缺口上报格式。
 6. **发布门禁**：任何 item 的 `provenance.rights` 含 `PENDING` ⇒ `registry:build --release` 失败（开发模式仅警告）。
 
 ### W4b `release-verify`
@@ -572,8 +559,8 @@ pnpm test:e2e --project=docs
 
 **M4 出口**
 ```sh
-FOUNDRY_RELEASE=0.1.0 FOUNDRY_ORIGIN=http://127.0.0.1:4173 pnpm registry:build
-FOUNDRY_RELEASE=0.1.0 pnpm docs:build && pnpm verify:release
+ANCREL_RELEASE=0.1.0 ANCREL_ORIGIN=http://127.0.0.1:4173 pnpm registry:build
+ANCREL_RELEASE=0.1.0 pnpm docs:build && pnpm verify:release
 pnpm test:negative                     # N01–N20 全部按预期失败
 curl -sI http://127.0.0.1:4173/v/0.1.0/raw/frontend/resizable-split.md | grep -i 'content-type: text/markdown'
 curl -s  http://127.0.0.1:4173/registry.json | jq -e '.baseUrl=="http://127.0.0.1:4173/v/0.1.0/" and (.items|length)==14'
@@ -588,9 +575,9 @@ curl -s  http://127.0.0.1:4173/registry.json | jq -e '.baseUrl=="http://127.0.0.
 
 **拥有**：`examples/consumers/agent-smoke/**`、`research/acceptance/v0.1-agent-smoke.md`。
 
-1. **fixture 仓**：`agent-smoke/` 为一个只含 Vite + React 18 + Tailwind 3 最小脚手架的空白项目，已安装 `@ob-foundry/{tokens,ui}@0.1.0` tarball，`AGENTS.md` 含一行"使用组织 UI 前读 ob-foundry skill"，`.ob-foundry.json = {"catalogBase":"http://127.0.0.1:4173","release":"0.1.0"}`，`.agents/skills/ob-foundry/SKILL.md` 为发布版拷贝。仓内**没有**任何 ob-foundry 示例代码。
+1. **fixture 仓**：`agent-smoke/` 为一个只含 Vite + React 18 + Tailwind 3 最小脚手架的空白项目，已安装 `@ancrel/{tokens,ui}@0.1.0` tarball，`AGENTS.md` 含一行"使用组织 UI 前读 ancrel skill"，`.ancrel.json = {"catalogBase":"http://127.0.0.1:4173","release":"0.1.0"}`，`.agents/skills/ancrel/SKILL.md` 为发布版拷贝。仓内**没有**任何 ancrel 示例代码。
 2. **协议回放**（CI 可重复）`agent-smoke/replay/replay.ts`：模拟代理按 `SKILL.md` 步骤 GET `/v/0.1.0/llms.txt` → `registry.json` → `registry/fe.status-badge.json`（校验 sha256 与 schema）→ `raw/frontend/status-badge.md` → `examples/fe.status-badge/App.tsx`；记录 URL 清单；断言**未请求任何 `.html`**、总请求 ≤ 6。
-3. **任务**："显示一个'通过'状态，支持亮暗主题切换"。回放脚本写入参考实现后运行 fixture 的 `typecheck`、`lint`（含 `@ob-foundry/eslint-plugin` 规则）、`test`（断言 `StatusBadge` 可见文本、无新颜色字面量、无硬编码间距、只从 `@ob-foundry/ui` 导入、`package.json` 版本精确为 `0.1.0`）。
+3. **任务**："显示一个'通过'状态，支持亮暗主题切换"。回放脚本写入参考实现后运行 fixture 的 `typecheck`、`lint`（含 `@ancrel/eslint-plugin` 规则）、`test`（断言 `StatusBadge` 可见文本、无新颜色字面量、无硬编码间距、只从 `@ancrel/ui` 导入、`package.json` 版本精确为 `0.1.0`）。
 4. **缺口路径**：请求 `registry/fe.nonexistent.json` ⇒ 404 且 SKILL 指示的缺口报告格式被产出；把 fixture 的已装版本改成 `0.0.9` ⇒ 回放报告"release 与 lockfile 不匹配"并 exit 2。
 5. **版本演练**：生成 `0.1.1-rc` 快照并切换根别名 → 切回 `0.1.0` → 重跑第 2–3 步结果不变。
 6. **真实代理试验**（一次，无额外提示）：由 Stage 4 评审指派一个独立 Astra 6.2 编码代理，只给 fixture 仓与上述任务句。记录：模型与宿主版本、抓取的 URL 列表、是否抓取 HTML、最终 diff、检查结果。写入 `research/acceptance/v0.1-agent-smoke.md`。
@@ -624,19 +611,19 @@ pnpm verify:release && pnpm test:agent-replay
 
 | # | 条目 / 包入口 | 源（`$SRC_SHA`） | 剥离 | 必须保留 / 新增 | 依赖 | 出口 |
 |---|---|---|---|---|---|---|
-| B1 | `fe.overlay` 基础：`Portal`、`FocusScope`、`useDismiss`、`LayerStack`（`@ob-foundry/ui`） | `components/common/RewindConfirmModal.tsx:34–70`（dismiss、层壳）；`components/runtime/AgentChatHeaderControls.tsx:91–103,200–203,290–292`（外点检测、锚定） | 回退/fork 业务、profile/分支策略 | 焦点进入/陷获/还原；Escape **只关闭最上层**；嵌套靠 portal 顺序而非 z 递增（RFC T8）；portal 继承 `data-theme/density`（负例：portal 丢主题） | v0.1 | 键盘全流程 + 嵌套 3 层 Escape 测试 |
+| B1 | `fe.overlay` 基础：`Portal`、`FocusScope`、`useDismiss`、`LayerStack`（`@ancrel/ui`） | `components/common/RewindConfirmModal.tsx:34–70`（dismiss、层壳）；`components/runtime/AgentChatHeaderControls.tsx:91–103,200–203,290–292`（外点检测、锚定） | 回退/fork 业务、profile/分支策略 | 焦点进入/陷获/还原；Escape **只关闭最上层**；嵌套靠 portal 顺序而非 z 递增（RFC T8）；portal 继承 `data-theme/density`（负例：portal 丢主题） | v0.1 | 键盘全流程 + 嵌套 3 层 Escape 测试 |
 | B2 | `fe.dialog`、`fe.drawer` | `RewindConfirmModal.tsx`（210 LOC，busy 时禁止关闭）；`components/presets/PresetDetailDrawer.tsx:107–121`（遮罩 30%、580px 上限） | `PresetDraftChange`、`RewindStrategy`、presetRef、中文风险提示 | `busy` 禁关；`role=dialog`+`aria-modal`+可访问名；Drawer 宽度 → `comp.drawer.maxWidth`；`WorkspaceShell` 窄屏可切换为模态抽屉 | B1 | axe + 焦点还原 |
 | B3 | `fe.popover`、`fe.tooltip`、`fe.toast` | `AgentChatHeaderControls.tsx`（锚定菜单）；`App.tsx:119–126,1368–1383`（单条通知、4.5s 定时） | 运行时菜单内容 | Toast 以 **ID** 管理定时器（修复"同文案定时器提前清除后来消息"，[A] Tier 2 Toast 行）、卸载清理、`aria-live`；Tooltip 不承载唯一信息 | B1 | 并发 toast 与卸载测试 |
-| B4 | `fe.chat-composer`（`@ob-foundry/workspace`） | `components/common/ChatComposer.tsx`（215 LOC，L26；L55–103 键盘） | `useUiPreferences`、`send_shortcut` 偏好来源、中文文案、**全局 Escape**（→ 组件作用域） | 受控 textarea、发送/中断、compact、slot；复用 `fe.ime`；局部 Escape 不同时关闭弹层与中断发送（[A] §5 P1a 出口） | v0.1 `fe.ime` | IME 序列测试复用 |
-| B5 | `fe.simple-markdown`（`@ob-foundry/workspace/markdown`） | `components/common/SimpleMarkdown.tsx`（1,115 LOC；`sanitizeHref` L57、`SCALES` L743、renderBlocks L865–1086、`SimpleMarkdown` L1088） | `PRESET.md` frontmatter（改为可选 `frontmatter: 'strip'|'ignore'`）、Tailwind 密度类 → token | `sanitizeHref` 危险协议过滤与允许列表；转义管道；未闭合围栏/表格的流式中间态；流式输入时表格延后；React 节点输出（无 `dangerouslySetInnerHTML`） | v0.1 | 长输入/恶意链接/流式快照测试 |
-| B6 | `fe.unified-diff-block`（`@ob-foundry/workspace/diff`） | `components/presets/PresetDraftDiffPanel.tsx:148–188`（`UnifiedDiffBlock`，41 行）；`computeUnifiedDiffText` L32（仅预览） | `PresetFileDiff`、修订历史、保存状态 | 文件头/hunk/增删行识别；符号+颜色双编码（`sys.diff.*`）；直接接收服务端 unified 文本；本地算法标注"仅预览，非权威补丁"（≤5 行前瞻） | v0.1 | Showcase 右栏替换；大 diff 实测 |
+| B4 | `fe.chat-composer`（`@ancrel/workspace`） | `components/common/ChatComposer.tsx`（215 LOC，L26；L55–103 键盘） | `useUiPreferences`、`send_shortcut` 偏好来源、中文文案、**全局 Escape**（→ 组件作用域） | 受控 textarea、发送/中断、compact、slot；复用 `fe.ime`；局部 Escape 不同时关闭弹层与中断发送（[A] §5 P1a 出口） | v0.1 `fe.ime` | IME 序列测试复用 |
+| B5 | `fe.simple-markdown`（`@ancrel/workspace/markdown`） | `components/common/SimpleMarkdown.tsx`（1,115 LOC；`sanitizeHref` L57、`SCALES` L743、renderBlocks L865–1086、`SimpleMarkdown` L1088） | `PRESET.md` frontmatter（改为可选 `frontmatter: 'strip'|'ignore'`）、Tailwind 密度类 → token | `sanitizeHref` 危险协议过滤与允许列表；转义管道；未闭合围栏/表格的流式中间态；流式输入时表格延后；React 节点输出（无 `dangerouslySetInnerHTML`） | v0.1 | 长输入/恶意链接/流式快照测试 |
+| B6 | `fe.unified-diff-block`（`@ancrel/workspace/diff`） | `components/presets/PresetDraftDiffPanel.tsx:148–188`（`UnifiedDiffBlock`，41 行）；`computeUnifiedDiffText` L32（仅预览） | `PresetFileDiff`、修订历史、保存状态 | 文件头/hunk/增删行识别；符号+颜色双编码（`sys.diff.*`）；直接接收服务端 unified 文本；本地算法标注"仅预览，非权威补丁"（≤5 行前瞻） | v0.1 | Showcase 右栏替换；大 diff 实测 |
 | B7 | `fe.filter-bar`、`fe.data-table`（分页 + 行选择模型） | `components/reflux/RefluxFilterBar.tsx`（291）；`RefluxTable.tsx`（496，L135–172、L434–496）；`useRefluxData.ts`（搜索防抖 260ms、请求序号丢弃过期响应） | `RefluxFilterParams`、跨筛选选中、回归套件、ZIP 上限 | 受控筛选 + slots；分页参数与选择模型在 workspace，数据加载留调用方；防抖/过期丢弃作为可注入 loader 机制 | v0.1 `fe.table`、`fe.checkbox` | 两种实体类型复用同组件 |
 | B8 | `fe.tabs`（roving focus、`aria-selected`） | `components/rules/RulesWorkspace.tsx:180–225`；`components/SettingsView.tsx:395` 附近 | 规则子标签业务 | 区分导航链接与局部 tabs | v0.1 | 键盘测试 |
 | B9 | `fe.progress`、`fe.error-card`、`fe.disclosure` | `components/tasks/TaskDetailDrawer.tsx:1068–1077`（progressbar）；`components/tasks/TaskErrorCard.tsx`（665，L147）；`components/ChatWorkspace.tsx:88–122`（`CollapsibleToolTrace`） | 重试/重登/切换 agent 等错误→动作映射 | 只暴露 title/value/detail/action slot | v0.1 | — |
-| B10 | `@ob-foundry/client-core` | `api/client.ts`（`ApiError` L92、`ChatStreamError` L102、`requestJson` L139、`streamMessage` L1960）；`api/rsiClient.ts`（`RsiApiError` L41、`rsiFetchJson` L52、`rsiFetchText` L85、`subscribeTaskEvents` L1306） | 全部端点、normalize*、mock 分支、`uiPreferences` 间接 React 依赖 | 见下方契约与保留行为 | 无（孤立包） | Node 无 DOM 环境测试全过 |
-| B11 | `fe.event-list` / `fe.transcript`（`@ob-foundry/workspace/transcript`） | `components/tasks/taskFormatters.ts`（`groupTaskEvents` L448、`extractRunProgress` L117）；`TaskDetailDrawer.tsx`（seq Map + rAF 合并、初始展开 50）；`ChatWorkspace.tsx`（728，L124） | 任务状态映射、重试、产物类型 | 首 seq 稳定 key；同 run/item 连续 delta 保序；rAF 批量；先测后决定虚拟化（[A] §5-4） | B10（经消费应用适配，**不**直接依赖） | 重复/乱序/长文本/跨 run fixture |
+| B10 | `@ancrel/client-core` | `api/client.ts`（`ApiError` L92、`ChatStreamError` L102、`requestJson` L139、`streamMessage` L1960）；`api/rsiClient.ts`（`RsiApiError` L41、`rsiFetchJson` L52、`rsiFetchText` L85、`subscribeTaskEvents` L1306） | 全部端点、normalize*、mock 分支、`uiPreferences` 间接 React 依赖 | 见下方契约与保留行为 | 无（孤立包） | Node 无 DOM 环境测试全过 |
+| B11 | `fe.event-list` / `fe.transcript`（`@ancrel/workspace/transcript`） | `components/tasks/taskFormatters.ts`（`groupTaskEvents` L448、`extractRunProgress` L117）；`TaskDetailDrawer.tsx`（seq Map + rAF 合并、初始展开 50）；`ChatWorkspace.tsx`（728，L124） | 任务状态映射、重试、产物类型 | 首 seq 稳定 key；同 run/item 连续 delta 保序；rAF 批量；先测后决定虚拟化（[A] §5-4） | B10（经消费应用适配，**不**直接依赖） | 重复/乱序/长文本/跨 run fixture |
 
-**B10 `@ob-foundry/client-core` 契约草案**
+**B10 `@ancrel/client-core` 契约草案**
 
 ```ts
 export interface HttpClientOptions { baseUrl: string; fetch?: typeof globalThis.fetch; headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>) }
@@ -666,9 +653,9 @@ export function postStream(url: string, body: unknown, options?: { client?: Http
 
 | 检查 | 结果 |
 |---|---|
-| 包名与入口 | RFC §3.2 ↔ 本计划 §3：`@ob-foundry/{tokens,ui,workspace}`，`workspace/keyboard` 子路径，client-core 为 1b |
-| v0.1 条目 | RFC §8 D3 Recommended ↔ 本计划 §1 表：14 个条目，4 个 extracted（`fe.safe-image`、`fe.resizable-split`、`fe.ime`、`fe.activity-rail`） |
-| CSS 变量命名 | RFC T3 全路径 `--ob-sys-*` / `--ob-comp-*` ↔ §3.1 `cssVarName`、W1a 产物 |
+| 包名与入口 | RFC §3.2 ↔ 本计划 §3：`@ancrel/{tokens,ui,workspace}`，`workspace/keyboard` 子路径，client-core 为 1b |
+| v0.1 条目 | RFC §8 D3 Accepted ↔ 本计划 §1 表：14 个条目，4 个 extracted（`fe.safe-image`、`fe.resizable-split`、`fe.ime`、`fe.activity-rail`） |
+| CSS 变量命名 | RFC T3 全路径 `--ac-sys-*` / `--ac-comp-*` ↔ §3.1 `cssVarName`、W1a 产物 |
 | 主题作用域 | RFC §2.5 ↔ W1a 验证项、W2e 断言 |
 | Lint 规则 ID | RFC §2.6 ↔ W1b 负例 N01–N05、N09、N15a–d |
 | Registry schema 修订 | RFC §3.5 ↔ W1c 实现第 1 条与反例 |

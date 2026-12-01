@@ -1,0 +1,13 @@
+{
+  "name": "@ancrel/docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "docs:build": "node scripts/build-stub.mjs"
+  },
+  "dependencies": {
+    "@ancrel/tokens": "workspace:*",
+    "@ancrel/ui": "workspace:*",
+    "@ancrel/workspace": "workspace:*"
+  }
+}

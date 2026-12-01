@@ -1,0 +1,127 @@
+{
+  "W0": [
+    "README.md",
+    "docs/rfcs/0001-ob-foundry-ecosystem.md",
+    "docs/plans/wave1-frontend-execution-plan.md",
+    "package.json",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    "tsconfig.base.json",
+    ".nvmrc",
+    ".npmrc",
+    ".gitignore",
+    ".changeset/config.json",
+    ".github/workflows/ci.yml",
+    "eslint.config.js",
+    "stylelint.config.js",
+    ".dependency-cruiser.cjs",
+    "scripts/{api-check,build-styles}.mjs",
+    "packages/frontend/{tokens,ui,workspace}/{package.json,tsconfig.json,tsup.config.ts,vitest.config.ts}",
+    "packages/frontend/tokens/{src/{index,types}.ts,scripts/build-assets.mjs,test/tokens.test.ts}",
+    "packages/frontend/{ui,workspace}/src/{index.ts,styles.css}",
+    "packages/frontend/ui/src/{button,icon-button,badge,status-badge,field,text-input,select,checkbox,table,state,safe-image}/{index.tsx,types.ts}",
+    "packages/frontend/workspace/src/{rail,shell,split}/{index.tsx,types.ts}",
+    "packages/frontend/ui/src/button/button.css",
+    "packages/frontend/ui/src/icon-button/icon-button.css",
+    "packages/frontend/ui/src/badge/badge.css",
+    "packages/frontend/ui/src/status-badge/status-badge.css",
+    "packages/frontend/ui/src/field/field.css",
+    "packages/frontend/ui/src/text-input/text-input.css",
+    "packages/frontend/ui/src/select/select.css",
+    "packages/frontend/ui/src/checkbox/checkbox.css",
+    "packages/frontend/ui/src/table/table.css",
+    "packages/frontend/ui/src/state/state.css",
+    "packages/frontend/ui/src/safe-image/safe-image.css",
+    "packages/frontend/workspace/src/rail/rail.css",
+    "packages/frontend/workspace/src/shell/shell.css",
+    "packages/frontend/workspace/src/split/split.css",
+    "packages/frontend/workspace/src/keyboard/{index,types}.ts",
+    "packages/frontend/client-core/README.md",
+    "packages/backend/{go,python,ts,rust}/README.md",
+    "etc/{tokens,ui,workspace}.api.md",
+    "tooling/lint/ownership/{ownership.json,check.mjs,check.test.mjs}",
+    "apps/docs/{package.json,next.config.mjs}",
+    "apps/docs/scripts/build-stub.mjs",
+    "content/adr/{0001-docs-stack,0002-token-scoping-and-tailwind-compat,0003-registry-schema-v1-amendments}.md"
+  ],
+  "W1a": [
+    "packages/frontend/tokens/**",
+    "catalog/items/fe.tokens.json",
+    "content/components/tokens.mdx",
+    "examples/fe.tokens/**"
+  ],
+  "W1b": [
+    "tooling/lint/**",
+    "!tooling/lint/ownership/**",
+    "eslint.config.js",
+    "stylelint.config.js",
+    ".dependency-cruiser.cjs"
+  ],
+  "W1c": [
+    "schemas/**",
+    "tooling/catalog/**",
+    "!tooling/catalog/src/{publish,project}/**",
+    "!tooling/catalog/src/assemble.ts",
+    "!tooling/catalog/src/verify/**",
+    "!tooling/catalog/fixtures/negative/**"
+  ],
+  "W2a": [
+    "packages/frontend/ui/src/{button,icon-button,badge,status-badge}/**",
+    "!packages/frontend/ui/src/{button,icon-button,badge,status-badge}/types.ts",
+    "catalog/items/fe.{button,icon-button,badge,status-badge}.json",
+    "content/components/{button,icon-button,badge,status-badge}.mdx",
+    "examples/fe.{button,icon-button,badge,status-badge}/**"
+  ],
+  "W2b": [
+    "packages/frontend/ui/src/{field,text-input,select,checkbox,table,state,safe-image}/**",
+    "!packages/frontend/ui/src/{field,text-input,select,checkbox,table,state,safe-image}/types.ts",
+    "catalog/items/fe.{field,select,checkbox,table,safe-image}.json",
+    "content/components/{field,select,checkbox,table,safe-image}.mdx",
+    "examples/fe.{field,select,checkbox,table,safe-image}/**"
+  ],
+  "W2c": [
+    "packages/frontend/workspace/src/{split,keyboard}/**",
+    "!packages/frontend/workspace/src/{split,keyboard}/types.ts",
+    "catalog/items/fe.{resizable-split,ime}.json",
+    "content/components/{resizable-split,ime}.mdx",
+    "examples/fe.{resizable-split,ime}/**"
+  ],
+  "W2d": [
+    "packages/frontend/workspace/src/{shell,rail}/**",
+    "!packages/frontend/workspace/src/{shell,rail}/types.ts",
+    "catalog/items/fe.{workspace-shell,activity-rail}.json",
+    "content/components/{workspace-shell,activity-rail}.mdx",
+    "examples/fe.{workspace-shell,activity-rail}/**"
+  ],
+  "W2e": [
+    "examples/consumers/{vite-tw3-react18,next-tw4-react19}/**",
+    "examples/consumers/run.mjs"
+  ],
+  "W3a": [
+    "apps/docs/**",
+    "!apps/docs/{app,components}/{playground,tokens,showcase}/**"
+  ],
+  "W3b": [
+    "apps/docs/{app,components}/{playground,tokens,showcase}/**",
+    "examples/showcase-build-log/**"
+  ],
+  "W3c": [
+    "content/{guides,recipes,rfc,start,adr}/**",
+    "!content/adr/{0001-docs-stack,0002-token-scoping-and-tailwind-compat,0003-registry-schema-v1-amendments}.md",
+    "content/index.mdx"
+  ],
+  "W4a": [
+    "tooling/catalog/src/{project,publish}/**",
+    "tooling/catalog/src/assemble.ts",
+    "skills/ancrel/SKILL.md"
+  ],
+  "W4b": [
+    "tooling/catalog/src/verify/**",
+    "tooling/catalog/fixtures/negative/**",
+    ".github/workflows/ci.yml"
+  ],
+  "W5": [
+    "examples/consumers/agent-smoke/**",
+    "research/acceptance/v0.1-agent-smoke.md"
+  ]
+}

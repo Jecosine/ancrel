@@ -1,0 +1,38 @@
+{
+  "name": "@ancrel/tokens",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./css": "./dist/css/tokens.css",
+    "./css/compat-dark-class.css": "./dist/css/compat-dark-class.css",
+    "./tailwind-v4.css": "./dist/tailwind/v4.css",
+    "./tailwind-v3": {
+      "import": {
+        "types": "./dist/tailwind/v3-preset.d.ts",
+        "default": "./dist/tailwind/v3-preset.js"
+      },
+      "require": {
+        "types": "./dist/tailwind/v3-preset.d.cts",
+        "default": "./dist/tailwind/v3-preset.cjs"
+      }
+    },
+    "./dtcg/*.json": "./dist/dtcg/*.json",
+    "./allowlist.json": "./dist/allowlist.json"
+  },
+  "scripts": {
+    "build": "tsup && tsc --emitDeclarationOnly && node scripts/build-assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "pack:all": "pnpm pack --pack-destination ../../../.release/tarballs"
+  }
+}

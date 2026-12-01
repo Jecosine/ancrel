@@ -1,0 +1,49 @@
+{
+  "name": "ancrel",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test:negative": "turbo run test:negative",
+    "test:e2e": "turbo run test:e2e",
+    "test:consumers": "turbo run test:consumers",
+    "pack:all": "turbo run pack:all",
+    "registry:build": "turbo run registry:build",
+    "docs:build": "turbo run docs:build",
+    "dev:docs": "turbo run dev:docs",
+    "verify:release": "turbo run verify:release",
+    "test:agent-replay": "turbo run test:agent-replay",
+    "lint": "eslint . && stylelint \"packages/frontend/*/src/**/*.css\" && depcruise apps packages tooling --config .dependency-cruiser.cjs && turbo run lint",
+    "test": "node --test tooling/lint/ownership/check.test.mjs && turbo run test",
+    "api:check": "turbo run build && node scripts/api-check.mjs",
+    "check:ownership": "node tooling/lint/ownership/check.mjs"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@axe-core/playwright": "4.10.2",
+    "@changesets/cli": "2.29.7",
+    "@eslint/js": "9.39.1",
+    "@microsoft/api-extractor": "7.58.0",
+    "@playwright/test": "1.56.1",
+    "@testing-library/react": "16.3.0",
+    "@types/node": "22.19.1",
+    "dependency-cruiser": "17.3.1",
+    "eslint": "9.39.1",
+    "globals": "16.5.0",
+    "jsdom": "26.1.0",
+    "lightningcss": "1.30.2",
+    "picomatch": "4.0.3",
+    "publint": "0.3.15",
+    "stylelint": "16.25.0",
+    "tsup": "8.5.1",
+    "turbo": "2.6.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.46.4",
+    "vitest": "3.2.4"
+  }
+}

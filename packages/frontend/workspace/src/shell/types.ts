@@ -1,0 +1,27 @@
+import type { ReactNode } from 'react'
+import type { Theme, Density } from '@ancrel/tokens'
+import type { ResizableSplitProps } from '../split/types.js'
+
+export type ShellPane = 'main' | 'sidebar' | 'inspector'
+
+export interface WorkspaceShellProps {
+  titleBar?: ReactNode
+  rail?: ReactNode
+  sidebar?: ReactNode
+  children: ReactNode
+  inspector?: ReactNode
+  statusBar?: ReactNode
+  theme?: Theme
+  density?: Density
+  split?: Pick<
+    ResizableSplitProps,
+    'leftConfig' | 'rightConfig' | 'minCenterWidth' | 'persistKey' | 'storage' | 'labels' | 'onWidthsChange'
+  >
+  narrowBreakpoint?: number
+  narrowPane?: ShellPane
+  defaultNarrowPane?: ShellPane
+  onNarrowPaneChange?(pane: ShellPane): void
+  mainAs?: 'main' | 'div'
+  labels?: Partial<{ showSidebar: string; showInspector: string; backToMain: string }>
+  className?: string
+}

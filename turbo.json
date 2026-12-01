@@ -1,0 +1,89 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    "tsconfig.base.json"
+  ],
+  "globalEnv": [
+    "ANCREL_RELEASE",
+    "ANCREL_ORIGIN"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/scripts/build-styles.mjs"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "test:negative": {},
+    "test:e2e": {},
+    "test:consumers": {},
+    "pack:all": {
+      "dependsOn": [
+        "build"
+      ],
+      "cache": false
+    },
+    "registry:build": {
+      "dependsOn": [
+        "^build",
+        "@ancrel/tokens#build",
+        "@ancrel/ui#build",
+        "@ancrel/workspace#build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/catalog/**",
+        "$TURBO_ROOT$/content/**",
+        "$TURBO_ROOT$/examples/**",
+        "$TURBO_ROOT$/skills/**",
+        "$TURBO_ROOT$/schemas/**"
+      ],
+      "outputs": [
+        "$TURBO_ROOT$/.release/model/**",
+        "$TURBO_ROOT$/.release/[0-9]*/**"
+      ]
+    },
+    "docs:build": {
+      "dependsOn": [
+        "registry:build",
+        "^registry:build"
+      ],
+      "outputs": [
+        "out/**"
+      ]
+    },
+    "dev:docs": {
+      "cache": false,
+      "persistent": true
+    },
+    "verify:release": {
+      "dependsOn": [
+        "docs:build",
+        "pack:all",
+        "@ancrel/docs#docs:build",
+        "@ancrel/tokens#pack:all",
+        "@ancrel/ui#pack:all",
+        "@ancrel/workspace#pack:all"
+      ],
+      "cache": false
+    },
+    "test:agent-replay": {},
+    "test": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "lint": {}
+  }
+}
