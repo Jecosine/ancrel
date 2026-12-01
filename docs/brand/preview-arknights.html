@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand Candidates · Round 2 (Arknights / Endfield Conceptual Ties)</title>
+<style>
+  :root {
+    /* Strictly namespaced tokens (RFC-0001 sys.* zeron.sh-derived palette) — never overrides host :root vars */
+    --ak-d-page: #08080a;
+    --ak-d-canvas: #0c0c10;
+    --ak-d-chrome: #111115;
+    --ak-d-panel: #16161a;
+    --ak-d-raised: #212127;
+    --ak-d-sunken: #0a0a0d;
+    --ak-d-ink: #ededef;
+    --ak-d-ink2: #c0c0c9;
+    --ak-d-muted: #a5a5b0;
+    --ak-d-border: #292930;
+    --ak-d-border2: #373740;
+    --ak-d-accent: #b9a3d2;
+
+    --ak-l-canvas: #f5f5f7;
+    --ak-l-chrome: #f0f0f3;
+    --ak-l-panel: #ffffff;
+    --ak-l-raised: #fafafd;
+    --ak-l-sunken: #f2f2f5;
+    --ak-l-ink: #202025;
+    --ak-l-ink2: #393941;
+    --ak-l-muted: #52525e;
+    --ak-l-border: #e6e6ea;
+    --ak-l-border2: #d2d2da;
+    --ak-l-accent: #684a84;
+
+    --ak-sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --ak-mono: "Geist Mono", "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--ak-d-page);
+    color: var(--ak-d-ink);
+    font: 14px/1.6 var(--ak-sans);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wrap { max-width: 1340px; margin: 0 auto; padding: 36px 24px 72px; }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--ak-d-border);
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+  }
+  .eyebrow {
+    font: 11px/1.4 var(--ak-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ak-d-accent);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+  }
+  .meta { font: 12px/1.5 var(--ak-mono); color: var(--ak-d-muted); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .controls {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--ak-d-canvas);
+    border: 1px solid var(--ak-d-border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .controls button {
+    font: 12px/1 var(--ak-mono);
+    color: var(--ak-d-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: background 120ms cubic-bezier(.2,0,0,1), color 120ms cubic-bezier(.2,0,0,1);
+  }
+  .controls button:hover { color: var(--ak-d-ink); }
+  .controls button[aria-pressed="true"] {
+    background: var(--ak-d-ink);
+    color: var(--ak-d-canvas);
+  }
+  .controls button:focus-visible { outline: 2px solid var(--ak-d-accent); outline-offset: 2px; }
+
+  h2 {
+    font: 12px/1.4 var(--ak-mono);
+    color: var(--ak-d-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 38px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--ak-d-border);
+  }
+
+  /* ---------- Section 1: Equal-Scale Silhouette & Size Ladder ---------- */
+  .strip {
+    border: 1px solid var(--ak-d-border);
+    border-radius: 10px;
+    overflow-x: auto;
+    background: var(--ak-d-canvas);
+  }
+  table { border-collapse: collapse; width: 100%; min-width: 860px; }
+  th, td {
+    padding: 13px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--ak-d-border);
+    vertical-align: middle;
+  }
+  th { font: 11px/1.4 var(--ak-mono); color: var(--ak-d-muted); font-weight: 400; }
+  tr:last-child td { border-bottom: 0; }
+  td.name-col { white-space: nowrap; }
+  .name-primary { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+  .name-sub { display: block; font: 11px/1.4 var(--ak-mono); color: var(--ak-d-muted); margin-top: 2px; }
+  td.sz, th.sz-h { text-align: center; }
+  td.sz svg { display: inline-block; vertical-align: middle; }
+  .grid-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+  }
+  body[data-grid="on"] .grid-box {
+    outline: 1px dashed rgba(185, 163, 210, 0.45);
+    background-image:
+      linear-gradient(to right, rgba(185, 163, 210, 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(185, 163, 210, 0.1) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  .on-light { background: var(--ak-l-panel); color: var(--ak-l-ink); border-left: 1px solid var(--ak-d-border); }
+  .on-light + .on-light { border-left: 0; }
+  th.on-light { color: var(--ak-l-muted); border-bottom-color: var(--ak-l-border); }
+  td.on-light { border-bottom-color: var(--ak-l-border); }
+
+  /* ---------- Section 2: Candidate Cards ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(410px, 100%), 1fr));
+    gap: 16px;
+  }
+  .card {
+    border: 1px solid var(--ak-d-border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--ak-d-canvas);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--ak-d-border);
+    background: var(--ak-d-chrome);
+    font: 11px/1.4 var(--ak-mono);
+    color: var(--ak-d-muted);
+  }
+  .card-title-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag {
+    flex: none;
+    border: 1px solid var(--ak-d-border2);
+    border-radius: 9999px;
+    padding: 2px 8px;
+    font: 11px/1.2 var(--ak-mono);
+    color: var(--ak-d-ink2);
+  }
+  .tag.rec {
+    background: var(--ak-d-ink);
+    color: var(--ak-d-canvas);
+    border-color: var(--ak-d-ink);
+    font-weight: 600;
+  }
+  .tag.alt {
+    border-color: var(--ak-d-accent);
+    color: var(--ak-d-accent);
+  }
+
+  .lore-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 14px;
+    border-bottom: 1px solid var(--ak-d-border);
+    background: var(--ak-d-sunken);
+    font: 10.5px/1.4 var(--ak-mono);
+    color: var(--ak-d-accent);
+    white-space: nowrap;
+  }
+  .lore-bar span { overflow: hidden; text-overflow: ellipsis; }
+  .lore-bar .root { color: var(--ak-d-muted); flex: none; }
+
+  .surfaces { display: grid; grid-template-columns: 1fr 1fr; flex: 1; }
+  .surf {
+    padding: 20px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .surf.dark { background: var(--ak-d-panel); color: var(--ak-d-ink); }
+  .surf.light { background: var(--ak-l-panel); color: var(--ak-l-ink); border-left: 1px solid var(--ak-d-border); }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 84px;
+    border-radius: 6px;
+  }
+  .surf.dark .hero { background: var(--ak-d-sunken); border: 1px solid var(--ak-d-border); }
+  .surf.light .hero { background: var(--ak-l-sunken); border: 1px solid var(--ak-l-border); }
+  .hero svg { width: 52px; height: 52px; display: block; }
+
+  .lockup { display: flex; align-items: center; gap: 8px; }
+  .lockup svg { width: 20px; height: 20px; flex: none; display: block; }
+  .word { font-size: 17px; font-weight: 600; letter-spacing: -0.025em; line-height: 1; white-space: nowrap; }
+
+  .mini-ladder { display: flex; align-items: flex-end; gap: 12px; }
+  .mini-ladder svg { display: block; }
+
+  .code {
+    font: 10.5px/1.7 var(--ak-mono);
+    padding: 8px 10px;
+    border-radius: 6px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .surf.dark .code { background: var(--ak-d-sunken); color: var(--ak-d-ink2); border: 1px solid var(--ak-d-border); }
+  .surf.light .code { background: var(--ak-l-sunken); color: var(--ak-l-ink2); border: 1px solid var(--ak-l-border); }
+  .code .p { opacity: 0.55; }
+  .code .hi { color: var(--ak-d-accent); }
+  .surf.light .code .hi { color: var(--ak-l-accent); }
+
+  .foot {
+    padding: 13px 15px;
+    border-top: 1px solid var(--ak-d-border);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ak-d-ink2);
+    background: var(--ak-d-canvas);
+  }
+  .foot b { color: var(--ak-d-ink); font-weight: 600; }
+  .foot code {
+    font: 11.5px var(--ak-mono);
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--ak-d-raised);
+    color: var(--ak-d-ink);
+  }
+  .foot .screen-pill {
+    display: block;
+    margin-top: 6px;
+    font: 11px/1.4 var(--ak-mono);
+    color: var(--ak-d-muted);
+  }
+
+  /* ---------- Section 3: In-Context Docs Header + Tab Favicon ---------- */
+  .navs { display: grid; gap: 8px; }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 14px;
+    background: var(--ak-d-canvas);
+    border: 1px solid var(--ak-d-border);
+    border-radius: 8px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .nav svg { width: 18px; height: 18px; flex: none; }
+  .nav .wm { font-weight: 600; letter-spacing: -0.02em; }
+  .nav .ver {
+    font: 11px/1 var(--ak-mono);
+    color: var(--ak-d-muted);
+    border: 1px solid var(--ak-d-border2);
+    border-radius: 4px;
+    padding: 3px 5px;
+  }
+  .nav .links { display: flex; gap: 16px; color: var(--ak-d-muted); margin-left: 12px; font-size: 12.5px; }
+  .nav .links .active { color: var(--ak-d-ink); }
+  .nav .kbd {
+    margin-left: auto;
+    font: 11px/1 var(--ak-mono);
+    color: var(--ak-d-muted);
+    background: var(--ak-d-panel);
+    border: 1px solid var(--ak-d-border2);
+    border-radius: 4px;
+    padding: 4px 7px;
+  }
+  .nav .tabfav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ak-d-raised);
+    border: 1px solid var(--ak-d-border2);
+    border-radius: 6px;
+    padding: 4px 9px 4px 7px;
+    font: 11.5px/1 var(--ak-sans);
+    color: var(--ak-d-ink2);
+  }
+  .nav .tabfav svg { width: 16px; height: 16px; }
+
+  .footnote {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--ak-d-border);
+    font: 12px/1.6 var(--ak-mono);
+    color: var(--ak-d-muted);
+  }
+
+  /* ---------- Surface Modes ---------- */
+  body[data-mode="dark"] .surf.light { display: none; }
+  body[data-mode="dark"] .surfaces { grid-template-columns: 1fr; }
+
+  body[data-mode="light"] { background: var(--ak-l-canvas); color: var(--ak-l-ink); }
+  body[data-mode="light"] .eyebrow { color: var(--ak-l-accent); }
+  body[data-mode="light"] .meta, body[data-mode="light"] h2, body[data-mode="light"] .footnote { color: var(--ak-l-muted); }
+  body[data-mode="light"] header, body[data-mode="light"] .footnote { border-color: var(--ak-l-border2); }
+  body[data-mode="light"] h2::after { background: var(--ak-l-border2); }
+  body[data-mode="light"] .controls { background: var(--ak-l-panel); border-color: var(--ak-l-border2); }
+  body[data-mode="light"] .controls button { color: var(--ak-l-muted); }
+  body[data-mode="light"] .controls button:hover { color: var(--ak-l-ink); }
+  body[data-mode="light"] .controls button[aria-pressed="true"] { background: var(--ak-l-ink); color: var(--ak-l-panel); }
+  body[data-mode="light"] .controls button:focus-visible { outline-color: var(--ak-l-accent); }
+  body[data-mode="light"] .surf.dark { display: none; }
+  body[data-mode="light"] .surfaces { grid-template-columns: 1fr; }
+  body[data-mode="light"] .surf.light { border-left: 0; }
+  body[data-mode="light"] .card, body[data-mode="light"] .strip, body[data-mode="light"] .nav {
+    border-color: var(--ak-l-border2);
+    background: var(--ak-l-panel);
+    color: var(--ak-l-ink);
+  }
+  body[data-mode="light"] .card-head { background: var(--ak-l-chrome); border-color: var(--ak-l-border); color: var(--ak-l-muted); }
+  body[data-mode="light"] .lore-bar { background: var(--ak-l-sunken); border-color: var(--ak-l-border); color: var(--ak-l-accent); }
+  body[data-mode="light"] .lore-bar .root { color: var(--ak-l-muted); }
+  body[data-mode="light"] .tag { border-color: var(--ak-l-border2); color: var(--ak-l-ink2); }
+  body[data-mode="light"] .tag.rec { background: var(--ak-l-ink); color: var(--ak-l-panel); border-color: var(--ak-l-ink); }
+  body[data-mode="light"] .tag.alt { border-color: var(--ak-l-accent); color: var(--ak-l-accent); }
+  body[data-mode="light"] .foot { background: var(--ak-l-raised); border-color: var(--ak-l-border); color: var(--ak-l-ink2); }
+  body[data-mode="light"] .foot b { color: var(--ak-l-ink); }
+  body[data-mode="light"] .foot code { background: var(--ak-l-chrome); color: var(--ak-l-ink); }
+  body[data-mode="light"] th, body[data-mode="light"] td { border-color: var(--ak-l-border); }
+  body[data-mode="light"] th, body[data-mode="light"] .name-sub { color: var(--ak-l-muted); }
+  body[data-mode="light"] .nav .links { color: var(--ak-l-muted); }
+  body[data-mode="light"] .nav .links .active { color: var(--ak-l-ink); }
+  body[data-mode="light"] .nav .ver, body[data-mode="light"] .nav .kbd {
+    background: var(--ak-l-sunken);
+    border-color: var(--ak-l-border2);
+    color: var(--ak-l-muted);
+  }
+  body[data-mode="light"] .nav .tabfav {
+    background: var(--ak-l-chrome);
+    border-color: var(--ak-l-border2);
+    color: var(--ak-l-ink2);
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 20px 14px 48px; }
+    .surfaces { grid-template-columns: 1fr; }
+    .surf.light { border-left: 0; border-top: 1px solid var(--ak-d-border); }
+    .nav .links, .nav .kbd { display: none; }
+    .nav .tabfav { margin-left: auto; }
+    .nav .tabfav span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body data-mode="both" data-grid="off">
+
+<!-- ============ Monochrome SVG Symbol Sources (24x24 Master + 16x16 Optical Variant, fill=currentColor) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 1. Ancrel: Split-Apex Industrial Relay Pylon + Anchored Core -->
+    <symbol id="ancrel-24" viewBox="0 0 24 24">
+      <path d="M11 3H8L3 21H7L11 9V3ZM13 3H16L21 21H17L13 9V3ZM10 15H14V21H10V15Z"/>
+    </symbol>
+    <symbol id="ancrel-16" viewBox="0 0 16 16">
+      <path d="M7 2H5L1 14H4L7 6V2ZM9 2H11L15 14H12L9 6V2ZM7 10H9V14H7V10Z"/>
+    </symbol>
+
+    <!-- 2. Obvel: Starpod Canopy Arch + Protected Core + Horizon Base -->
+    <symbol id="obvel-24" viewBox="0 0 24 24">
+      <path d="M3 14A9 9 0 0 1 21 14H18A6 6 0 0 0 6 14ZM10 10H14V14H10ZM3 17H21V20H3Z"/>
+    </symbol>
+    <symbol id="obvel-16" viewBox="0 0 16 16">
+      <path d="M1 10A7 7 0 0 1 15 10H12.5A4.5 4.5 0 0 0 3.5 10ZM7 7H9V10H7ZM1 12H15V14H1Z"/>
+    </symbol>
+
+    <!-- 3. Oricel: Split 45-deg Faceted Crystal Cell + Suspended Diamond Core -->
+    <symbol id="oricel-24" viewBox="0 0 24 24">
+      <path d="M11 2H8L3 7V17L8 22H11V19H9L6 16V8L9 5H11V2ZM13 2H16L21 7V17L16 22H13V19H15L18 16V8L15 5H13V2ZM12 8L15 12L12 16L9 12L12 8Z"/>
+    </symbol>
+    <symbol id="oricel-16" viewBox="0 0 16 16">
+      <path d="M7 1H5L1 5V11L5 15H7V13H6L3 10V6L6 3H7V1ZM9 1H11L15 5V11L11 15H9V13H10L13 10V6L10 3H9V1ZM8 5L10 8L8 11L6 8L8 5Z"/>
+    </symbol>
+
+    <!-- 4. Civern: Chamfered C-Vault + Projecting Twin Continuity Rails -->
+    <symbol id="civern-24" viewBox="0 0 24 24">
+      <path d="M6 3H19V6H7V18H19V21H6L3 18V6L6 3ZM10 9H21V11H10V9ZM10 13H21V15H10V13Z"/>
+    </symbol>
+    <symbol id="civern-16" viewBox="0 0 16 16">
+      <path d="M3 1H13V3H3V13H13V15H3L1 13V3L3 1ZM6 5H15V7H6V5ZM6 9H15V11H6V9Z"/>
+    </symbol>
+
+    <!-- 5. Arkel: Modular Ark Twin Bulkhead Decks + Interlocking Forward Prow -->
+    <symbol id="arkel-24" viewBox="0 0 24 24">
+      <path d="M3 4H12V11H3V4ZM3 13H12V20H3V13ZM14 4H16L21 12L16 20H14V4Z"/>
+    </symbol>
+    <symbol id="arkel-16" viewBox="0 0 16 16">
+      <path d="M2 2H8V7H2V2ZM2 9H8V14H2V9ZM10 2H11L15 8L11 14H10V2Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">RFC-0001 D1 · Round 2 · Arknights / Endfield Conceptual Ties</div>
+      <h1>明日方舟 / 终末地世界观品牌候选 · 单色同尺度对比板</h1>
+      <div class="meta">5 独立世界观改写造词（Transcael 范式 · 四大包库全 404）· 2026-12-01 · 详见 docs/brand/candidates-arknights.md</div>
+    </div>
+    <div class="toolbar">
+      <div class="controls" role="group" aria-label="表面模式">
+        <button type="button" data-mode="both" aria-pressed="true">dark + light</button>
+        <button type="button" data-mode="dark" aria-pressed="false">dark</button>
+        <button type="button" data-mode="light" aria-pressed="false">light</button>
+      </div>
+      <div class="controls" role="group" aria-label="构造网格">
+        <button type="button" data-grid-toggle aria-pressed="false">grid: off</button>
+      </div>
+    </div>
+  </header>
+
+  <h2>1 · 同尺度单色轮廓梯度（16 / 24 / 32 / 48 / 64 px；16px 使用独立光学变体）</h2>
+  <div class="strip">
+    <table id="ladder">
+      <thead>
+        <tr>
+          <th>候选名 · 世界观脉络</th>
+          <th class="sz-h">16</th>
+          <th class="sz-h">24</th>
+          <th class="sz-h">32</th>
+          <th class="sz-h">48</th>
+          <th class="sz-h">64</th>
+          <th class="sz-h on-light">16 · light</th>
+          <th class="sz-h on-light">24 · light</th>
+          <th class="sz-h on-light">48 · light</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2>2 · 候选应用卡片（世界观锚点 + 主标 + 字标 + 包作用域 + CLI；暗 / 亮表面）</h2>
+  <div class="grid" id="cards"></div>
+
+  <h2>3 · 文档站导航条与浏览器标签页 Favicon（实际尺寸预览）</h2>
+  <div class="navs" id="navs"></div>
+
+  <div class="footnote">
+    注：全部符号为原创 24×24 主网格与 16×16 光学变体单色矢量（<code>fill="currentColor"</code>），绝不复制游戏阵营徽标或商标。色值沿用 RFC-0001 §2.2 <code>sys.*</code> 提案（zeron.sh 暗/亮体系），无外链字体与外部网络请求。撞名筛查为 2026-12-01 公开注册表与 Web 快照，不构成商标法律确认。
+  </div>
+</div>
+
+<script>
+  const CANDIDATES = [
+    {
+      id: 'ancrel',
+      name: 'Ancrel',
+      scope: 'ancrel',
+      cli: 'ancrel',
+      pron: '/ˈæŋkrəl/ 安克雷尔',
+      lore: '终末地 · 协议核心 + 中继网',
+      roots: 'anc- + -rel',
+      prefix: '--ac-*（或保留 --ob-*）',
+      rank: '① 推荐 · 工业基建',
+      rankClass: 'rec',
+      idea: '斜撑中继塔架 + 底锚核心（隐含 A）：荒野建网与全栈协议基础设施 1:1 契合；顶部发射缝分隔人机通道，底核稳固承接高可用后端。',
+      screen: 'npm / PyPI / crates / brew 全 404 · 开发工具零冲突'
+    },
+    {
+      id: 'obvel',
+      name: 'Obvel',
+      scope: 'obvel',
+      cli: 'obvel',
+      pron: '/ˈɒbvɛl/ 奥布维尔',
+      lore: '本篇 · 天幕屏障 × 守望护栏',
+      roots: 'ob- + -vel',
+      prefix: '--ob-*（零返工保留）',
+      rank: '② 推荐 · 零返工',
+      rankClass: 'rec',
+      idea: '天幕穹弧 + 居中方核 + 地平线：与 <code>Transcael</code>（破天幕探索）成姊妹对仗；唯一完整保留 <code>--ob-*</code> 与 <code>ob/*</code> 零返工的 Round 2 候选。',
+      screen: 'npm / PyPI / crates / brew / GitHub 全五端 404'
+    },
+    {
+      id: 'oricel',
+      name: 'Oricel',
+      scope: 'oricel',
+      cli: 'oricel',
+      pron: '/ˈɔːrɪsəl/ 奥里塞尔',
+      lore: '本篇/终末地 · 源石信息晶格',
+      roots: 'ori- + -cel',
+      prefix: '--oc-*（或保留 --ob-*）',
+      rank: '③ 推荐 · 双读晶格',
+      rankClass: 'rec',
+      idea: '45° 双开切面晶体 + 悬浮菱镜核：左右解理壁映照人读与机读双投影，内腔核心锁定单一事实源（W3C Tokens / Release Model）。',
+      screen: 'npm / PyPI / crates / brew 全 404 · 开发工具零冲突'
+    },
+    {
+      id: 'civern',
+      name: 'Civern',
+      scope: 'civern',
+      cli: 'civern',
+      pron: '/ˈsɪvɜːrn/ 西弗恩',
+      lore: '本篇 · 文明存续 & 保存者',
+      roots: 'civ- + -ern',
+      prefix: '--cv-*（或保留 --ob-*）',
+      rank: '备选 · 永恒档案',
+      rankClass: 'alt',
+      idea: '倒角 C 形档案金库 + 向右探出的双延续轨：直指只读出处血统（I1）、不可变快照（I7）与跨代际兼容的长期主义基建。',
+      screen: 'npm / PyPI / crates / brew / GitHub 全五端 404'
+    },
+    {
+      id: 'arkel',
+      name: 'Arkel',
+      scope: 'arkel',
+      cli: 'arkel',
+      pron: '/ˈɑːrkəl/ 阿克尔',
+      lore: '本篇/终末地 · 方舟模块基建',
+      roots: 'ark- + -el',
+      prefix: '--ak-*（或保留 --ob-*）',
+      rank: '备选 · 模块舱壁',
+      rankClass: 'alt',
+      idea: '上下水密双舱 + 前向咬合舰首：直观呈现 FE/BE 零交叉硬隔离（I2）与统一版本总成。注意前端圈已有近音 <code>Ark UI</code>。',
+      screen: 'npm / PyPI / crates / brew 全 404 · 近音 Ark UI'
+    }
+  ];
+
+  const useMark = (id, px) => {
+    const variant = px <= 16 ? '16' : '24';
+    return `<span class="grid-box" style="width:${px}px;height:${px}px"><svg width="${px}" height="${px}" fill="currentColor" aria-hidden="true"><use href="#${id}-${variant}"/></svg></span>`;
+  };
+
+  document.querySelector('#ladder tbody').innerHTML = CANDIDATES.map(c => `
+    <tr>
+      <td class="name-col">
+        <span class="name-primary">${c.name}</span>
+        <span class="name-sub">${c.lore}</span>
+      </td>
+      ${[16, 24, 32, 48, 64].map(s => `<td class="sz">${useMark(c.id, s)}</td>`).join('')}
+      ${[16, 24, 48].map(s => `<td class="sz on-light">${useMark(c.id, s)}</td>`).join('')}
+    </tr>
+  `).join('');
+
+  const renderSurface = (c, tone) => `
+    <div class="surf ${tone}">
+      <div class="hero">
+        <span class="grid-box" style="width:52px;height:52px"><svg width="52" height="52" fill="currentColor" aria-hidden="true"><use href="#${c.id}-24"/></svg></span>
+      </div>
+      <div class="lockup">
+        <svg fill="currentColor" aria-hidden="true"><use href="#${c.id}-24"/></svg>
+        <span class="word">${c.name.toLowerCase()}</span>
+      </div>
+      <div class="mini-ladder" aria-label="16px 24px 32px">
+        ${useMark(c.id, 16)}${useMark(c.id, 24)}${useMark(c.id, 32)}
+      </div>
+      <div class="code">
+        <div><span class="p">from</span> <span class="hi">'@${c.scope}/ui'</span></div>
+        <div><span class="p">$</span> ${c.cli} check</div>
+        <div><span class="p">→</span> skills/${c.scope}/SKILL.md</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('cards').innerHTML = CANDIDATES.map(c => `
+    <article class="card">
+      <div class="card-head">
+        <span class="card-title-meta">${c.name} · ${c.pron}</span>
+        <span class="tag ${c.rankClass}">${c.rank}</span>
+      </div>
+      <div class="lore-bar">
+        <span>${c.lore}</span>
+        <span class="root">${c.roots}</span>
+      </div>
+      <div class="surfaces">
+        ${renderSurface(c, 'dark')}
+        ${renderSurface(c, 'light')}
+      </div>
+      <div class="foot">
+        <b>${c.name}</b> — ${c.idea}
+        <span class="screen-pill">前缀：${c.prefix} ｜ 筛查：${c.screen}</span>
+      </div>
+    </article>
+  `).join('');
+
+  document.getElementById('navs').innerHTML = CANDIDATES.map(c => `
+    <div class="nav">
+      <svg fill="currentColor" aria-hidden="true"><use href="#${c.id}-24"/></svg>
+      <span class="wm">${c.name.toLowerCase()}</span>
+      <span class="ver">v0.1.0</span>
+      <span class="links">
+        <span class="active">Docs</span>
+        <span>Catalog</span>
+        <span>Tokens</span>
+        <span>Playground</span>
+        <span>llms.txt</span>
+      </span>
+      <span class="kbd">⌘K</span>
+      <span class="tabfav">${useMark(c.id, 16)}<span>${c.name.toLowerCase()} — docs</span></span>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.controls button[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.body.dataset.mode = btn.dataset.mode;
+      document.querySelectorAll('.controls button[data-mode]').forEach(x => {
+        x.setAttribute('aria-pressed', String(x === btn));
+      });
+    });
+  });
+
+  const gridBtn = document.querySelector('[data-grid-toggle]');
+  gridBtn.addEventListener('click', () => {
+    const next = document.body.dataset.grid === 'on' ? 'off' : 'on';
+    document.body.dataset.grid = next;
+    gridBtn.setAttribute('aria-pressed', String(next === 'on'));
+    gridBtn.textContent = `grid: ${next}`;
+  });
+</script>
+</body>
+</html>
