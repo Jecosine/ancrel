@@ -1,0 +1,43 @@
+{
+  "name": "agent-smoke",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --max-warnings=0",
+    "test": "vitest run --environment jsdom"
+  },
+  "dependencies": {
+    "@ancrel/tokens": "0.1.0",
+    "@ancrel/ui": "0.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@ancrel/eslint-plugin": "0.1.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.0",
+    "@types/react": "18.3.27",
+    "@types/react-dom": "18.3.7",
+    "@typescript-eslint/parser": "8.46.4",
+    "autoprefixer": "10.4.27",
+    "eslint": "9.39.1",
+    "jsdom": "26.1.0",
+    "postcss": "8.5.6",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vitest": "3.2.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "@ancrel/tokens@0.1.0": "file:artifacts/ancrel-tokens-0.1.0.tgz",
+      "@ancrel/ui@0.1.0": "file:artifacts/ancrel-ui-0.1.0.tgz",
+      "@ancrel/eslint-plugin@0.1.0": "file:artifacts/ancrel-eslint-plugin-0.1.0.tgz",
+      "@ancrel/ui>@ancrel/tokens": "~0.1.0"
+    }
+  }
+}

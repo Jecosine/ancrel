@@ -3,5 +3,4 @@ packages:
   - 'packages/frontend/*'
   - '!packages/frontend/client-core'
   - 'tooling/*'
-  - 'examples/consumers/*'
   - 'examples/fe.*'
