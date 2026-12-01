@@ -30,9 +30,10 @@
     "./allowlist.json": "./dist/allowlist.json"
   },
   "scripts": {
-    "build": "tsup && tsc --emitDeclarationOnly && node scripts/build-assets.mjs",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
-    "pack:all": "pnpm pack --pack-destination ../../../.release/tarballs"
+    "build": "tsc --emitDeclarationOnly && node scripts/build.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json",
+    "test": "pnpm build && vitest run",
+    "pack:all": "pnpm pack --pack-destination ../../../.release/tarballs",
+    "test:negative": "node --test test/negative.mjs"
   }
 }

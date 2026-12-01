@@ -1,0 +1,66 @@
+{
+  "sys": {
+    "space": {
+      "hair": {
+        "$type": "dimension",
+        "$value": "{ref.space.px2}"
+      },
+      "tight": {
+        "$type": "dimension",
+        "$value": "{ref.space.px4}"
+      },
+      "snug": {
+        "$type": "dimension",
+        "$value": "{ref.space.px8}"
+      },
+      "inset": {
+        "$type": "dimension",
+        "$value": "{ref.space.px12}"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "{ref.space.px12}"
+      },
+      "section": {
+        "$type": "dimension",
+        "$value": "{ref.space.px32}"
+      }
+    },
+    "size": {
+      "control": {
+        "$type": "dimension",
+        "$value": "{ref.space.px32}"
+      },
+      "row": {
+        "$type": "dimension",
+        "$value": "{ref.space.px40}"
+      },
+      "icon": {
+        "$type": "dimension",
+        "$value": "{ref.space.px16}"
+      },
+      "hitTarget": {
+        "$type": "dimension",
+        "$value": "{ref.space.px40}"
+      },
+      "titleBar": {
+        "$type": "dimension",
+        "$value": "{ref.space.px40}"
+      }
+    },
+    "type": {
+      "ui": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{ref.space.px13}"
+        }
+      },
+      "code": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{ref.space.px13}"
+        }
+      }
+    }
+  }
+}

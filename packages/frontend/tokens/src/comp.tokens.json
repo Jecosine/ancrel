@@ -1,0 +1,22 @@
+{
+  "comp": {
+    "rail": {
+      "width": {
+        "$type": "dimension",
+        "$value": "{sys.internal.railWidth}"
+      }
+    },
+    "split": {
+      "handle": {
+        "size": {
+          "$type": "dimension",
+          "$value": "{sys.space.hair}"
+        },
+        "hitArea": {
+          "$type": "dimension",
+          "$value": "{sys.size.hitTarget}"
+        }
+      }
+    }
+  }
+}

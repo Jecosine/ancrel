@@ -1,0 +1,28 @@
+'use client'
+
+import { useState } from 'react'
+import { cssVar, type Theme } from '@ancrel/tokens'
+import '@ancrel/tokens/css'
+
+const panel = {
+  backgroundColor: cssVar('sys.surface.panel'),
+  color: cssVar('sys.ink.primary'),
+  padding: cssVar('sys.space.inset'),
+  fontFamily: cssVar('sys.type.family.sans'),
+}
+
+export default function App() {
+  const [theme, setTheme] = useState<Theme>('dark')
+  return (
+    <section aria-label="Workspace" data-theme="light" data-density="comfortable" style={panel}>
+      <h2>Workspace</h2>
+      <section aria-label="Local preview" data-theme={theme} data-density="compact" style={panel}>
+        <h3>Local preview</h3>
+        <p>Preview theme: {theme}</p>
+        <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          Switch preview theme
+        </button>
+      </section>
+    </section>
+  )
+}
