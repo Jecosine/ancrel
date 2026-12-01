@@ -1,0 +1,77 @@
+import { evaluate } from '@mdx-js/mdx'
+import * as runtime from 'react/jsx-runtime'
+import type { ReactNode } from 'react'
+import remarkGfm from 'remark-gfm'
+import { posix } from 'node:path'
+import { docHref, releaseHref } from '@/lib/paths'
+import { getDocument, getExample, getInclude, getItem, getRawMarkdown, getReleaseModel, type NavPage } from '@/lib/release'
+import { LiveDemo } from './LiveDemo'
+import { Mark } from '../shell/Mark'
+
+export function Props({ item }: { item: string }) {
+  const entry = getItem(item)
+  if (entry.kind !== 'react-component') return null
+  return <section><h2>Props</h2><div className="ac-docs-table-scroll">
+    <table aria-label={entry.api.symbol + ' props'}><thead><tr>{['Prop', 'Type', 'Required', 'Default'].map(name => <th key={name}>{name}</th>)}</tr></thead>
+      <tbody>{entry.api.props.map(prop => <tr key={prop.name}><th scope="row"><code>{prop.name}</code></th>
+        <td><code>{prop.type.replace(/import\("(?:\/|[A-Z]:)[^"]+"\)\.(?=[\w$])/g, '')}</code></td><td>{prop.required ? 'Yes' : 'No'}</td><td>{prop.default ?? '—'}</td></tr>)}</tbody>
+    </table></div></section>
+}
+
+async function Demo({ id }: { id: string }) {
+  const { code, expected } = getExample(id)
+  const { default: Expected } = await evaluate(expected, { ...runtime, format: 'md', remarkPlugins: [remarkGfm] })
+  return <section className="ac-docs-example"><header><h2>Live example</h2><a href={releaseHref('playground/' + id + '/')}>Open playground ↗</a></header>
+    <LiveDemo id={id} /><h3>App.tsx</h3><pre tabIndex={0}><code>{code}</code></pre>
+    <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4' }} />
+  </section>
+}
+
+function StateMatrix({ item }: { item: string }) {
+  // The publisher derives supported states from the component recipe. Reuse its snapshot.
+  const page = getReleaseModel().nav.find(p => p.itemId === item)!
+  const raw = getRawMarkdown(page)
+  const rows = [...raw.matchAll(/^\* ([\w-]+) — (dark\/compact, dark\/comfortable, light\/compact, light\/comfortable)$/gm)]
+  if (!rows.length) throw new Error('Missing published state matrix for ' + item)
+  return <section><h2>State matrix</h2><table aria-label="State matrix"><thead><tr><th>State</th><th>Theme / density</th></tr></thead>
+    <tbody>{rows.map(([, state, contexts]) => <tr key={state}><th scope="row">{state}</th><td>{contexts}</td></tr>)}</tbody></table></section>
+}
+
+function TokenRef({ path }: { path: string }) {
+  const token = getReleaseModel().tokens.find(token => token.path === path)
+  if (!token) throw new Error('Unknown token ' + path)
+  return <a href={releaseHref('tokens/?token=' + encodeURIComponent(path))}><code>{token.cssVar}</code></a>
+}
+
+function linkTo(href: string, source: string) {
+  if (/^(?:[a-z]+:|#|\/\/)/i.test(href)) return href
+  if (['/llms.txt', '/registry.json', '/skills/ancrel/SKILL.md'].includes(href)) return href
+  if (href.startsWith('/')) {
+    const path = href.replace(/^\/(?:v\/[^/]+\/)?/, '')
+    return /^docs\/(rfcs|plans)\//.test(path) ? undefined : releaseHref(path)
+  }
+  const [target, suffix = ''] = href.split(/(?=[?#])/, 2)
+  const path = posix.join(posix.dirname(source), target)
+  if (/^docs\/(rfcs|plans)\//.test(path)) return undefined
+  const destination = getReleaseModel().nav.find(page => page.source === path)
+  return destination ? docHref(destination.slug) + suffix : releaseHref(path) + suffix
+}
+export async function Markdown({ page }: { page: NavPage }) {
+  const doc = getDocument(page)
+  const { default: Content } = await evaluate(doc.body, { ...runtime, remarkPlugins: [remarkGfm],
+    format: page.source.endsWith('.mdx') ? 'mdx' : 'md' })
+  return <Content components={{
+    Demo, Props, StateMatrix, TokenRef,
+    pre: ({ children }: { children?: ReactNode }) => <pre tabIndex={0}>{children}</pre>,
+    Include: ({ path }: { path: string }) => <pre tabIndex={0}><code>{getInclude(path)}</code></pre>,
+    table: ({ children }: { children?: ReactNode }) => <div className="ac-docs-table-scroll"><table>{children}</table></div>,
+    li: ({ className, children }: { className?: string; children?: ReactNode }) => <li className={className}>
+      {className === 'task-list-item' ? <label>{children}</label> : children}</li>,
+    a: ({ href = '', children }: { href?: string; children?: ReactNode }) => {
+      const target = linkTo(href, page.source)
+      return target ? <a href={target}>{children}</a> : <cite>{children}</cite>
+    },
+    h1: ({ children }: { children?: ReactNode }) => page.slug === 'index' ? <header className="ac-docs-hero">
+      <div><div className="ac-docs-label">Documentation</div><h1>{children}</h1></div><div className="ac-docs-blueprint"><Mark /></div></header> : <h1>{children}</h1>,
+  }} />
+}

@@ -1,0 +1,146 @@
+import { test, expect } from '@playwright/test'
+import type { ReleaseModel } from '@ancrel/catalog'
+import AxeBuilder from '@axe-core/playwright'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+const reference = 'docs/frontend/resizable-split/'
+const release = process.env.ANCREL_RELEASE || '0.1.0'
+const { nav }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
+const quickStart = 'docs/start/vite-tailwind-v3/'
+const pane = (name: string) => '.ac-docs-shell > .ac-WorkspaceShell-body .ac-WorkspaceShell-pane[data-pane="' + name + '"]'
+
+test('wide workspace supports keyboard resizing and retains the committed width', async ({ page }) => {
+  await page.goto(reference)
+  for (const name of ['main', 'sidebar', 'inspector']) await expect(page.locator(pane(name))).toBeVisible()
+  const separator = page.getByRole('separator', { name: 'Resize left panel' })
+  const initial = Number(await separator.getAttribute('aria-valuenow'))
+  await separator.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 16))
+  await page.reload()
+  await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 16))
+})
+
+for (const width of [375, 767]) test('switches between single panes at ' + width, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 })
+  await page.goto(reference)
+  await expect(page.getByRole('button', { name: 'Contents', exact: true })).toBeVisible()
+  await expect(page.locator(pane('sidebar'))).toHaveCount(0)
+  await page.getByRole('button', { name: 'Contents', exact: true }).click()
+  await expect(page.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
+  await expect(page.locator(pane('main'))).toHaveCount(0)
+  await page.getByRole('button', { name: 'Back to page' }).click()
+  await page.getByRole('button', { name: 'Details', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Registry JSON' })).toBeVisible()
+  await page.getByRole('button', { name: 'Back to page' }).click()
+  await expect(page.getByRole('heading', { name: 'Resizable split', exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+})
+
+test('finds a component in either language, navigates by keyboard and restores focus', async ({ page }) => {
+  await page.goto('./')
+  const trigger = page.getByRole('button', { name: 'Search documentation' })
+  await trigger.click()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await page.keyboard.press('Control+k')
+  const input = page.getByRole('combobox', { name: 'Search pages' })
+  await expect(input).toBeFocused()
+  await input.fill('分栏')
+  const result = page.getByRole('option', { name: /ResizableSplit/ })
+  await expect(result).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowUp')
+  await expect(result).toHaveAttribute('aria-selected', 'true')
+  await input.fill('ResizableSplit')
+  await expect(result).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(new RegExp(reference + '$'))
+  await expect(trigger).toBeEnabled()
+  await page.keyboard.press('Meta+k')
+  await expect(input).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+})
+
+test('filters the catalog by URL and updates the query in place', async ({ page }) => {
+  await page.goto('docs/catalog/?owner=frontend-infra&q=ResizableSplit')
+  await expect(page.getByRole('status').first()).toHaveText('1 of 14 items')
+  await expect(page.getByRole('table').getByRole('link')).toHaveText('ResizableSplit')
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page.getByRole('table').getByRole('link')).toHaveCount(14)
+  for (const [field, value] of Object.entries({ kind: 'react-component', language: 'typescript', layer: 'frontend', stability: 'experimental', owner: 'frontend-infra' })) {
+    await page.getByRole('combobox', { name: field, exact: true }).selectOption(value)
+    expect(new URL(page.url()).searchParams.get(field)).toBe(value)
+  }
+  await page.getByLabel('Find an item').fill('Resize')
+  await page.reload()
+  await expect(page.getByLabel('Find an item')).toHaveValue('Resize')
+  await expect(page.getByRole('table').getByRole('link')).toHaveText('ResizableSplit')
+})
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  for (const path of [reference, quickStart]) test('renders readable static docs at ' + path, async ({ page, request }) => {
+    await page.goto(path)
+    const article = page.locator('main > article')
+    await expect(article.locator('h1')).toBeVisible()
+    await expect(article.locator('p').first()).toBeVisible()
+    await expect(article.locator('pre code').first()).toContainText(/import|pnpm|npm/)
+    if (path === quickStart) await article.locator('summary', { hasText: 'WorkspaceShell API reference' }).click()
+    else await expect(article.getByText(/Focus “Resize contents”/)).toBeVisible()
+    await expect(article.getByRole('table', { name: / props$/ })).toBeVisible()
+    for (const label of ['Raw Markdown', 'Registry JSON']) {
+      const link = page.getByRole('link', { name: new RegExp(label) })
+      await expect(link).toBeVisible()
+      expect((await request.get((await link.getAttribute('href'))!)).ok()).toBeTruthy()
+    }
+  })
+})
+
+for (const theme of ['dark', 'light']) test('has no serious or critical accessibility violations in ' + theme, async ({ page }) => {
+  test.setTimeout(180000)
+  await page.addInitScript(theme => localStorage.setItem('ac-docs:theme', theme), theme)
+  const failures = []
+  for (const path of ['docs/catalog/', ...nav.map(page => page.slug === 'index' ? './' : 'docs/' + page.slug + '/')]) {
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+    const report = await new AxeBuilder({ page }).analyze()
+    const violations = report.violations.filter(issue => issue.impact === 'serious' || issue.impact === 'critical')
+    if (violations.length) failures.push({ path, issues: violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]) })
+  }
+  expect(failures).toEqual([])
+})
+
+test('runs the released button example alongside its static source', async ({ page }) => {
+  await page.goto('docs/frontend/button/')
+  await page.getByRole('button', { name: 'Save draft' }).click()
+  await expect(page.getByText('Draft saved', { exact: true })).toBeVisible()
+  await expect(page.locator('.ac-docs-example > pre code')).toContainText("from '@ancrel/ui'")
+})
+
+test('theme and density survive a reload', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Light theme' }).click()
+  await page.getByRole('button', { name: 'Compact density' }).click()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'compact')
+})
+
+test('exported assets contain only public package imports', () => {
+  function scan(directory: string) {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name)
+      if (entry.isDirectory()) scan(path)
+      else if (/\.(?:html|js|css|txt|json|map)$/.test(path)) {
+        const content = readFileSync(path, 'utf8')
+        expect(content, path).not.toContain('/Users/')
+        expect(content, path).not.toMatch(/@ancrel\/[\w-]+\/(?:src|dist)(?:\/|\b)/)
+      }
+    }
+  }
+  scan('out')
+})
