@@ -1,5 +1,4 @@
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { loadGoExport } from '../src/adapters/go.js'
@@ -19,7 +18,10 @@ describe('source catalog to release model', () => {
     await writeFile(file, typeof data === 'string' ? data : JSON.stringify(data))
   }
   beforeAll(async () => {
-    repo = await mkdtemp(join(tmpdir(), 'ancrel-model-'))
+    // Vite resolves the dynamically imported token module within its workspace filesystem boundary.
+    const cache = join(root, '.turbo')
+    await mkdir(cache, { recursive: true })
+    repo = await mkdtemp(join(cache, 'ancrel-model-'))
     for (const name of ['tokens', 'ui', 'workspace']) {
       const pkg = 'packages/frontend/' + name
       await cp(join(root, pkg, 'dist'), join(repo, pkg, 'dist'), { recursive: true })

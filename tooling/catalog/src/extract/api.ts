@@ -59,7 +59,8 @@ function propsOf(checker: ts.TypeChecker, symbol: ts.Symbol, decl: ts.Declaratio
       const raw = node && within(dist, node.getSourceFile().fileName) && ts.isPropertySignature(node) && node.type
       const type = raw ? raw.getText() : checker.typeToString(checker.getTypeOfSymbolAtLocation(prop, decl),
         decl, ts.TypeFormatFlags.NoTruncation)
-      entry.types.add(type)
+      // The checker can qualify an inferred type with the absolute declaration path.
+      entry.types.add(type.replace(/\bimport\((["'])(?:\/|[A-Za-z]:[\\/])[^"']*\1\)\./g, ''))
       if (!(prop.flags & ts.SymbolFlags.Optional)) entry.requiredIn++
       const tag = prop.getJsDocTags(checker).find(tag => tag.name === 'default')
       if (tag) entry.default = ts.displayPartsToString(tag.text)

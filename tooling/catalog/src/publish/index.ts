@@ -54,11 +54,11 @@ async function publishDocs(root: string, model: ReleaseModel, write: Write) {
   await write('llms-full.txt', index.join('\n') + '\n')
 }
 
-export async function publish(root: string, strict: boolean) {
+export async function publish(root: string, strict: boolean, output = join(root, '.release')) {
   const release = releaseVersion()
   const model = await buildReleaseModel({ root, release, origin: process.env.ANCREL_ORIGIN ?? 'http://127.0.0.1:4173' })
   checkRights(model, strict)
-  await replaceTree(join(root, '.release', release), async stage => {
+  await replaceTree(join(output, release), async stage => {
     const write: Write = async (path, data) => {
       const target = join(stage, path)
       await mkdir(dirname(target), { recursive: true })
@@ -83,7 +83,6 @@ export async function publish(root: string, strict: boolean) {
     await write('mime.json', json(mime))
     for (const schema of await readdir(join(root, 'schemas'))) if (schema.endsWith('.v1.json')) await copy('schemas/' + schema)
     await copy('skills/ancrel/SKILL.md')
-    for (const file of await files(join(root, 'docs/rfcs'))) await copy('docs/rfcs/' + file)
     const packages = new Set(model.items.filter(i => i.layer === 'frontend').map(i => i.package.name.split('/')[1]))
     for (const pkg of packages) {
       const dist = 'packages/frontend/' + pkg + '/dist/'

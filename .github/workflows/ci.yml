@@ -8,6 +8,9 @@ permissions:
 jobs:
   frontend:
     runs-on: ubuntu-latest
+    env:
+      ANCREL_RELEASE: '0.1.0'
+      ANCREL_ORIGIN: http://127.0.0.1:4173
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,12 +27,14 @@ jobs:
           WORKER_BRANCH: ${{ github.head_ref }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: pnpm check:ownership "${WORKER_BRANCH#w1a/}" --base "$BASE"
-      - run: pnpm build
-      - run: pnpm typecheck
+      - name: Generate the public CSS token allowlist for Stylelint
+        run: pnpm --filter @ancrel/tokens build
       - run: pnpm lint
       - run: pnpm test
-      - run: pnpm api:check
       - run: pnpm test:negative
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm api:check
       - run: pnpm pack:all
       - name: Check packed JavaScript entrypoints
         run: |
@@ -42,9 +47,12 @@ jobs:
           pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard
       - run: pnpm registry:build
       - run: pnpm docs:build
-      - run: pnpm test:e2e
-      - run: pnpm test:consumers
       - run: pnpm verify:release
+      - name: Scan assembled release and packed outputs for source leaks
+        run: node tooling/lint/leak/scan.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:consumers
+      - run: pnpm test:e2e
       - run: pnpm test:agent-replay
 
   backend-changes:

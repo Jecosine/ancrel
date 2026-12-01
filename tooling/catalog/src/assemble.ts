@@ -4,10 +4,10 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { files, isMain, releaseVersion, replaceTree } from './publish/files.js'
 
-export async function assemble(root: string) {
+export async function assemble(root: string, output = join(root, '.release')) {
   const release = releaseVersion()
-  const source = join(root, '.release', release)
-  const site = join(root, '.release/site')
+  const source = join(output, release)
+  const site = join(output, 'site')
   const out = join(root, 'apps/docs/out')
   await replaceTree(site, async stage => {
     const snapshot = join(stage, 'v', release)
@@ -21,11 +21,11 @@ export async function assemble(root: string) {
     if (existsSync(out)) await cp(out, snapshot, { recursive: true })
     await cp(source, snapshot, { recursive: true })
     for (const name of await readdir(source)) {
-      if (/^(?:llms(?:-full(?:\.[a-z]+)?)?\.txt|registry\.json|tokens\.json|raw|schemas|skills|mime\.json)$/.test(name)) {
+      if (/^(?:llms(?:-full(?:\.[a-z]+)?)?\.txt|registry(?:\.json)?|tokens(?:\.json)?|raw|schemas|skills|mime\.json)$/.test(name)) {
         await cp(join(source, name), join(stage, name), { recursive: true })
       }
     }
-    const redirects = new Set(['index.html', 'docs/index.html'])
+    const redirects = new Set(['index.html'])
     if (existsSync(join(out, 'docs'))) {
       for (const file of await files(join(out, 'docs'))) if (file.endsWith('.html')) redirects.add('docs/' + file)
     }

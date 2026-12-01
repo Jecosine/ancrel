@@ -16,8 +16,8 @@
     "check:schemas": "ajv compile --spec=draft2020 -c ./node_modules/ajv-formats -s ../../schemas/registry-item.v1.json -s '../../schemas/{backend-export,catalog-descriptor,dtcg-profile,registry-index}.v1.json'",
     "registry:build": "pnpm run build && node dist/publish/index.js",
     "release:assemble": "node scripts/run-stage.mjs assemble",
-    "verify:release": "node scripts/run-stage.mjs verify/index",
-    "test:negative": "vitest run test/schemas.test.ts && node scripts/run-stage.mjs verify/negative"
+    "verify:release": "pnpm run build && node dist/verify/index.js",
+    "test:negative": "vitest run test/schemas.test.ts && pnpm run build && node dist/verify/negative.js"
   },
   "dependencies": {
     "@ancrel/tokens": "workspace:*",

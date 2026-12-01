@@ -89,11 +89,14 @@ export async function projectMarkdown(root: string, file: string, source: string
       const suffix = node.url.slice(path.length)
       const route = path.replace(/^\/(?:v\/[^/]+\/)?/, '')
       const destination = posix.normalize(posix.join(posix.dirname(file), path))
+      if (/^docs\/(?:rfcs|plans)\//.test(path.startsWith('/') ? route : destination)) {
+        if (node.type === 'link') return node.children
+        return []
+      }
       const page = model.nav.find(p => p.source === destination ||
         (path.startsWith('/') && route === 'docs/' + p.slug + '/'))
       if (page) node.url = model.baseUrl + page.raw + suffix
       else if (path.startsWith('/')) node.url = model.baseUrl + route + suffix
-      else if (destination.startsWith('docs/rfcs/')) node.url = model.baseUrl + destination + suffix
     }
     if ('children' in node) {
       const trailing: RootContent[] = []

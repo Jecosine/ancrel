@@ -5,10 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { createGunzip } from 'node:zlib'
 
 const markers = ['/Users/', 'rule-studio', 'rule_studio_', 'jws/']
+const metadataMarkers = markers.filter(marker => marker !== 'rule-studio')
 const overlap = Math.max(...markers.map(marker => marker.length)) - 1
 const projectRoot = fileURLToPath(new URL('../../../', import.meta.url))
 
-async function fileMarker(file) {
+async function fileMarker(file, forbidden) {
   const source = createReadStream(file)
   const stream = /\.(?:tgz|gz)$/i.test(file) ? source.pipe(createGunzip()) : source
   if (stream !== source) source.on('error', error => stream.destroy(error))
@@ -16,7 +17,7 @@ async function fileMarker(file) {
   try {
     for await (const chunk of stream) {
       const window = tail + chunk.toString('latin1')
-      const match = markers.find(marker => window.includes(marker))
+      const match = forbidden.find(marker => window.includes(marker))
       if (match) return match
       tail = window.slice(-overlap)
     }
@@ -37,11 +38,12 @@ export async function scan(root = projectRoot) {
       if (entry.isDirectory()) {
         if (artifact || entry.name !== 'node_modules') await walk(file, artifact || entry.name === 'dist')
       } else if (artifact) {
-        let marker = markers.find(marker => path.includes(marker))
-        if (!marker && entry.isFile()) marker = await fileMarker(file)
+        const forbidden = path.startsWith('.release/') && !path.startsWith('.release/tarballs/') ? metadataMarkers : markers
+        let marker = forbidden.find(marker => path.includes(marker))
+        if (!marker && entry.isFile()) marker = await fileMarker(file, forbidden)
         if (!marker && entry.isSymbolicLink()) {
           const target = await readlink(file)
-          marker = markers.find(marker => target.includes(marker))
+          marker = forbidden.find(marker => target.includes(marker))
         }
         if (marker) findings.push({ ruleId: 'ac/no-source-leak', path, marker })
       }

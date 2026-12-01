@@ -1,0 +1,206 @@
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { loadDescriptors } from '../descriptor.js'
+import { digest, files, isMain, releaseVersion } from '../publish/files.js'
+import { schemaNames, validateSchema } from '../schemas.js'
+import type { RegistryItem } from '../types.js'
+import { markdownLinks, parseHtml } from './markup.js'
+import { repoRoot, serve, siteRoot } from './serve.js'
+
+const jsonMime = 'application/json; charset=utf-8'
+const mdMime = 'text/markdown; charset=utf-8'
+const txtMime = 'text/plain; charset=utf-8'
+const htmlMime = 'text/html; charset=utf-8'
+const schemaMime = 'application/schema+json; charset=utf-8'
+const utf8 = new TextDecoder('utf-8', { fatal: true })
+
+interface IndexEntry {
+  id: string
+  href: string
+  sha256: string
+  version: string
+}
+interface Context { theme: string; density: string; file: string }
+
+export async function checks(site = siteRoot, root = repoRoot, allowMachineOnly = false) {
+  const server = await serve(site)
+  try {
+    await checkSite(site, root, server.baseUrl, allowMachineOnly)
+  } finally {
+    await server.close()
+  }
+}
+
+async function checkSite(site: string, root: string, local: string, allowMachineOnly: boolean) {
+  const version = releaseVersion()
+  const prefix = '/v/' + version + '/'
+  const origin = new URL(process.env.ANCREL_ORIGIN ?? 'http://127.0.0.1:4173').origin
+  const base = origin + prefix
+  const snapshot = join(site, prefix)
+  const paths = await files(snapshot)
+  const rawFiles = paths.filter(p => p.startsWith('raw/') && p.endsWith('.md'))
+  const checked = new Set<string>()
+  async function get(path: string, mime: string) {
+    const response = await fetch(local + path, { redirect: 'manual' })
+    assert.equal(response.status, 200, path + ' HTTP ' + response.status)
+    assert.equal(response.headers.get('content-type'), mime, path + ' MIME mismatch')
+    const bytes = Buffer.from(await response.arrayBuffer())
+    const text = utf8.decode(bytes)
+    checked.add(path)
+    return { bytes, text }
+  }
+  async function machine(path: string, mime: string) {
+    const file = await get(prefix + path, mime)
+    const alias = await get('/' + path, mime)
+    assert(alias.bytes.equals(file.bytes), 'Root alias differs from snapshot: ' + path)
+    return file
+  }
+  const index = JSON.parse((await machine('registry.json', jsonMime)).text)
+  validateSchema('registry-index', index)
+  assert.equal(index.baseUrl, base)
+  assert.equal(index.release, version)
+  const items: IndexEntry[] = index.items
+  const descriptors = (await loadDescriptors(root)).filter(d => !d.unlisted)
+  const ids = descriptors.map(d => d.id).sort()
+  assert.equal(ids.length, 14, 'Wave 1 published descriptor count')
+  assert.deepEqual(items.map(i => i.id), ids, 'Registry IDs differ from the published catalog')
+  assert.deepEqual(paths.filter(p => p.startsWith('registry/')), ids.map(id => 'registry/' + id + '.json'))
+  const itemDocs: string[] = []
+  for (const entry of items) {
+    assert.equal(entry.href, 'registry/' + entry.id + '.json')
+    const file = await get(prefix + entry.href, jsonMime)
+    assert.equal(digest(file.bytes), entry.sha256, 'SHA-256 mismatch: ' + entry.href)
+    assert.equal(digest((await get('/' + entry.href, jsonMime)).bytes), entry.sha256, 'Root SHA-256 mismatch: ' + entry.href)
+    const item: RegistryItem = JSON.parse(file.text)
+    validateSchema('registry-item', item, entry.href)
+    assert.equal(item.id, entry.id)
+    assert(!item.unlisted && item.id !== 'be.example-queue', 'Unlisted item: ' + item.id)
+    assert.equal(item.package.version, entry.version)
+    assert.equal(item.docs, 'raw/' + item.layer + '/' + item.id.slice(3) + '.md')
+    itemDocs.push(item.docs)
+  }
+  assert.deepEqual(rawFiles.filter(p => /^raw\/(?:frontend|backend)\//.test(p)), itemDocs.sort())
+  for (const path of ['registry/fe.nonexistent.json', 'registry/be.example-queue.json']) {
+    for (const route of ['/', prefix]) {
+      const response = await fetch(local + route + path, { method: 'HEAD' })
+      assert.equal(response.status, 404, route + path)
+    }
+  }
+
+  const home = existsSync(join(snapshot, 'index.html')) ? (await get(prefix, htmlMime)).text : ''
+  assert(home || allowMachineOnly, 'Missing documentation snapshot home page')
+  // These authored links target later milestones. Only the identified M0 export may omit them.
+  const stub = !home || home.includes('The documentation site is scheduled for milestone M3.')
+  const planned = new Set(['docs/catalog/', 'tokens/', 'playground/fe.button/', 'showcase/build-log/'])
+  async function link(href: string, source: string, discovery = false) {
+    const url = new URL(href, origin + source)
+    if (discovery) assert(href.startsWith(base), source + ' requires an absolute snapshot URL: ' + href)
+    if (url.origin !== origin) return
+    assert(url.pathname.startsWith(prefix), source + ' cross-version link: ' + href)
+    const path = url.pathname
+    if (checked.has(path)) return
+    if (stub && !discovery && planned.has(path.slice(prefix.length))) return
+    const response = await fetch(local + path, { method: 'HEAD', redirect: 'manual' })
+    assert.equal(response.status, 200, source + ' links to ' + path + ' (HTTP ' + response.status + ')')
+    checked.add(path)
+  }
+  const listing = (await machine('llms.txt', txtMime)).text
+  const urls = markdownLinks(listing, 'llms.txt')
+  for (const href of urls) await link(href, prefix + 'llms.txt', true)
+  let full = (await machine('llms-full.txt', txtMime)).text
+  if (!full.includes('\nSource: ')) {
+    const volumes = markdownLinks(full, 'llms-full.txt')
+    full = ''
+    for (const href of volumes) {
+      await link(href, prefix + 'llms-full.txt', true)
+      const name = href.slice(base.length)
+      assert(/^llms-full\.[a-z]+\.txt$/.test(name), 'Unexpected llms-full volume: ' + href)
+      full += (await machine(name, txtMime)).text
+    }
+  }
+  for (const path of rawFiles) {
+    const file = await get(prefix + path, mdMime)
+    const raw = file.text
+    for (const href of markdownLinks(raw, path, true)) await link(href, prefix + path)
+    assert((await get('/' + path, mdMime)).bytes.equals(file.bytes), 'Root raw alias mismatch: ' + path)
+    assert(urls.includes(base + path), 'Missing llms.txt entry: ' + path)
+    assert(full.includes('Source: ' + base + path + '\nRelease: ' + version + '\n\n' + raw),
+      'Incomplete llms-full chapter: ' + path)
+  }
+
+  const manifest = JSON.parse((await machine('tokens/index.json', jsonMime)).text)
+  assert.equal(manifest.version, items.find(i => i.id === 'fe.tokens')?.version)
+  assert.equal(manifest.default, 'dark/comfortable')
+  assert.deepEqual([...manifest.axes.theme].sort(), ['dark', 'light'])
+  assert.deepEqual([...manifest.axes.density].sort(), ['comfortable', 'compact'])
+  const contexts: Context[] = manifest.contexts
+  assert.deepEqual(contexts.map(c => c.theme + '/' + c.density).sort(),
+    ['dark/comfortable', 'dark/compact', 'light/comfortable', 'light/compact'])
+  const defaults = await machine('tokens.json', jsonMime)
+  validateSchema('dtcg-profile', JSON.parse(defaults.text), 'tokens.json')
+  for (const context of contexts) {
+    assert.equal(context.file, context.theme + '/' + context.density + '.json')
+    const path = 'tokens/' + context.file
+    const document = await machine(path, jsonMime)
+    validateSchema('dtcg-profile', JSON.parse(document.text), path)
+    if (context.file === manifest.default + '.json') assert(defaults.bytes.equals(document.bytes), 'Default token alias differs')
+  }
+  for (const name of schemaNames) {
+    const path = 'schemas/' + name + '.v1.json'
+    const schema = await machine(path, schemaMime)
+    assert(schema.bytes.equals(await readFile(join(root, path))), 'Published schema differs: ' + path)
+  }
+  await machine('skills/ancrel/SKILL.md', mdMime)
+  await machine('mime.json', jsonMime)
+
+  const pages = paths.filter(p => p.endsWith('.html')).map(path => prefix + path)
+  if (home) {
+    pages.push('/index.html')
+    for (const path of paths.filter(p => p.startsWith('docs/') && p.endsWith('.html'))) pages.push('/' + path)
+  }
+  for (const path of pages) {
+    const page = path.replace(/(?:^|(?<=\/))index\.html$/, '')
+    const document = parseHtml((await get(page, htmlMime)).text)
+    const baseHref = document.querySelector('base[href]')?.getAttribute('href')
+    const pageUrl = new URL(baseHref ?? '', origin + page)
+    const anchors = new Set(Array.from(document.querySelectorAll('a[href]'), anchor =>
+      new URL(anchor.getAttribute('href')!, pageUrl).href))
+    if (!path.startsWith(prefix)) {
+      assert(anchors.has(base + page.slice(1)), 'Missing versioned redirect link: ' + page)
+    } else {
+      const slug = /^docs\/frontend\/([^/]+)\/index\.html$/.exec(path.slice(prefix.length))?.[1]
+      if (slug && ids.includes('fe.' + slug)) {
+        for (const target of ['raw/frontend/' + slug + '.md', 'registry/fe.' + slug + '.json']) {
+          assert(anchors.has(base + target), page + ' missing link to ' + target)
+        }
+      }
+    }
+    for (const element of document.querySelectorAll('[href], [src]')) {
+      for (const attr of ['href', 'src']) {
+        const href = element.getAttribute(attr)
+        if (href !== null) await link(new URL(href, pageUrl).href, page)
+      }
+    }
+  }
+  // Check the machine manifest last so a corrupt payload gets its most specific error first.
+  const release = JSON.parse((await get(prefix + 'release.json', jsonMime)).text)
+  assert.equal(release.release, version)
+  assert.equal(release.builtAt, null)
+  assert.match(release.sourceSha, /^[a-f0-9]{40}$/)
+  const listed = new Set<string>()
+  for (const entry of release.files) {
+    assert(paths.includes(entry.path) && !listed.has(entry.path), 'Invalid release manifest path: ' + entry.path)
+    listed.add(entry.path)
+    const data = await readFile(join(snapshot, entry.path))
+    assert.equal(data.length, entry.bytes, 'Manifest byte count: ' + entry.path)
+    assert.equal(digest(data), entry.sha256, 'Manifest SHA-256 mismatch: ' + entry.path)
+  }
+  for (const path of paths.filter(p => /^(?:raw|api|schemas|registry|examples|skills)\//.test(p) ||
+    /^(?:model|mime|registry|tokens)\.json$|^tokens\/.*\.json$|^llms.*\.txt$/.test(p))) {
+    assert(listed.has(path), 'Missing release manifest entry: ' + path)
+  }
+}
+
+if (isMain(import.meta.url)) await checks()
