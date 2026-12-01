@@ -1,0 +1,15 @@
+import { useState } from 'react'
+import { StatusBadge } from '@ancrel/ui'
+
+export default function App() {
+  const [dark, setDark] = useState(false)
+  function toggleTheme() {
+    setDark(document.documentElement.classList.toggle('dark'))
+  }
+  return (
+    <main>
+      <StatusBadge status="success" label="通过" />
+      <button type="button" aria-pressed={dark} onClick={toggleTheme}>深色主题</button>
+    </main>
+  )
+}

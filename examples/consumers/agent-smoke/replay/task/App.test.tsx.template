@@ -1,0 +1,48 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+import { fireEvent, isInaccessible, render, screen } from '@testing-library/react'
+import { expect, test } from 'vitest'
+import App from '../src/App'
+
+test('通过 is visible in light, dark and restored light themes', () => {
+  const style = document.head.appendChild(document.createElement('style'))
+  const require = createRequire(import.meta.url)
+  style.textContent = readFileSync(require.resolve('@ancrel/tokens/css/compat-dark-class.css'), 'utf8')
+  try {
+    render(<App />)
+    const button = screen.getByRole('button', { name: '深色主题' })
+    for (const [index, theme] of ['light', 'dark', 'light'].entries()) {
+      if (index > 0) fireEvent.click(button)
+      expect(getComputedStyle(document.documentElement).colorScheme).toBe(theme)
+      const label = screen.getByText('通过', { exact: true })
+      expect(label.closest('[data-ac="StatusBadge"]')?.getAttribute('data-status')).toBe('success')
+      expect(isInaccessible(label)).toBe(false)
+      expect(button.getAttribute('aria-pressed')).toBe(String(theme === 'dark'))
+    }
+  } finally {
+    style.remove()
+    document.documentElement.classList.remove('dark')
+  }
+})
+
+test('consumer uses public exports and supplies no raw colors or spacing', () => {
+  const sources = readdirSync('src', { recursive: true, encoding: 'utf8' })
+    .filter(path => /\.(tsx?|css)$/.test(path))
+    .map(path => readFileSync(join('src', path), 'utf8')).join('\n')
+  const imports = [...sources.matchAll(/['"](@ancrel\/[^'"]+)['"]/g)].map(match => match[1])
+  expect(new Set(imports)).toEqual(new Set([
+    '@ancrel/ui', '@ancrel/ui/styles.unlayered.css', '@ancrel/tokens/css',
+    '@ancrel/tokens/css/compat-dark-class.css',
+  ]))
+  expect(sources).not.toMatch(/#[\da-f]{3,8}\b|\b\d*\.?\d+(?:(?:px|rem|em|vh|vw)\b|%)/i)
+  expect(sources).not.toMatch(/\b(?:p[trblxy]?|m[trblxy]?|gap(?:-[xy])?|space-[xy])-(?:\d|\[)/)
+})
+
+test('both public packages are pinned and installed at 0.1.0', () => {
+  const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
+  for (const name of ['@ancrel/ui', '@ancrel/tokens']) {
+    expect(manifest.dependencies[name]).toBe('0.1.0')
+    expect(JSON.parse(readFileSync(join('node_modules', name, 'package.json'), 'utf8')).version).toBe('0.1.0')
+  }
+})
