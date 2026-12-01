@@ -1,0 +1,11 @@
+{
+  "id": "be.example-queue",
+  "ecosystem": "go",
+  "language": "go",
+  "unlisted": true,
+  "name": "example.org/ancrel/queue",
+  "version": "0.0.1",
+  "entrypoint": "example.org/ancrel/queue",
+  "contractRef": "raw/backend/example-queue.md",
+  "testCommand": "go test -race ./..."
+}

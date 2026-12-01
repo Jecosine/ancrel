@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "registry-item.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "kind", "layer", "language", "owner", "summary", "stability", "package", "constraints", "antiPatterns", "examples", "docs", "provenance", "api"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^(fe|be)\\.[a-z][a-z0-9-]*$"
+    },
+    "kind": {
+      "enum": ["react-component", "library", "design-tokens", "service-template", "api-contract"]
+    },
+    "layer": {
+      "enum": ["frontend", "backend"]
+    },
+    "language": {
+      "enum": ["typescript", "go", "python", "rust"]
+    },
+    "owner": { "$ref": "#/$defs/text" },
+    "summary": { "$ref": "#/$defs/text" },
+    "stability": {
+      "enum": ["experimental", "stable", "deprecated"]
+    },
+    "compatibility": { "$ref": "#/$defs/text" },
+    "deprecation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "migration", "removeIn"],
+      "properties": {
+        "reason": { "$ref": "#/$defs/text" },
+        "replacementId": {
+          "type": "string",
+          "pattern": "^(fe|be)\\.[a-z][a-z0-9-]*$"
+        },
+        "migration": { "$ref": "#/$defs/text" },
+        "removeIn": { "$ref": "#/$defs/text" }
+      }
+    },
+    "unlisted": {
+      "type": "boolean",
+      "default": false
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ecosystem", "name", "version"],
+      "properties": {
+        "ecosystem": { "$ref": "#/$defs/ecosystem" },
+        "name": { "$ref": "#/$defs/text" },
+        "version": { "$ref": "#/$defs/text" }
+      }
+    },
+    "api": { "type": "object" },
+    "tokenDependencies": { "$ref": "#/$defs/list" },
+    "constraints": { "$ref": "#/$defs/list" },
+    "antiPatterns": { "$ref": "#/$defs/list" },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "entry", "fixture", "command", "code"],
+        "properties": {
+          "id": { "$ref": "#/$defs/text" },
+          "entry": { "$ref": "#/$defs/text" },
+          "fixture": { "$ref": "#/$defs/text" },
+          "command": { "$ref": "#/$defs/text" },
+          "code": { "$ref": "#/$defs/text" }
+        }
+      },
+      "minItems": 1
+    },
+    "docs": { "$ref": "#/$defs/text" },
+    "provenance": { "$ref": "#/$defs/provenance" }
+  },
+  "allOf": [
+    { "$ref": "#/$defs/stabilityRules" }
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "kind": {
+          "enum": ["react-component"]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^fe\\."
+        },
+        "layer": { "const": "frontend" },
+        "language": { "const": "typescript" },
+        "api": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["importPath", "symbol", "typeRef", "props"],
+          "properties": {
+            "importPath": { "$ref": "#/$defs/text" },
+            "symbol": { "$ref": "#/$defs/text" },
+            "typeRef": { "$ref": "#/$defs/text" },
+            "props": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "type", "required"],
+                "properties": {
+                  "name": { "$ref": "#/$defs/text" },
+                  "type": { "$ref": "#/$defs/text" },
+                  "required": { "type": "boolean" },
+                  "default": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": ["tokenDependencies"]
+    },
+    {
+      "properties": {
+        "kind": {
+          "enum": ["library", "design-tokens"]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^fe\\."
+        },
+        "layer": { "const": "frontend" },
+        "language": { "const": "typescript" },
+        "api": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["importPath", "symbols", "typeRef"],
+          "properties": {
+            "importPath": { "$ref": "#/$defs/text" },
+            "symbols": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/text" },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "typeRef": { "$ref": "#/$defs/text" }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "enum": ["library", "service-template", "api-contract"]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^be\\."
+        },
+        "layer": { "const": "backend" },
+        "api": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entrypoint", "contractRef"],
+          "properties": {
+            "entrypoint": { "$ref": "#/$defs/text" },
+            "contractRef": { "$ref": "#/$defs/text" }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "list": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/text" },
+      "uniqueItems": true
+    },
+    "ecosystem": {
+      "enum": ["npm", "go", "pypi", "cargo", "git"]
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "entry", "fixture", "command"],
+      "properties": {
+        "id": { "$ref": "#/$defs/text" },
+        "entry": { "$ref": "#/$defs/text" },
+        "fixture": { "$ref": "#/$defs/text" },
+        "command": { "$ref": "#/$defs/text" }
+      }
+    },
+    "stabilityRules": {
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "stability": { "const": "stable" }
+            }
+          },
+          "then": {
+            "required": ["compatibility"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stability": { "const": "deprecated" }
+            }
+          },
+          "then": {
+            "required": ["deprecation"]
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "origin"],
+          "properties": {
+            "mode": { "const": "original" },
+            "origin": { "$ref": "#/$defs/text" },
+            "references": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["repo", "commit", "path", "note"],
+                "properties": {
+                  "repo": { "$ref": "#/$defs/text" },
+                  "commit": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "path": { "$ref": "#/$defs/text" },
+                  "note": { "$ref": "#/$defs/text" }
+                }
+              },
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "origin", "commit", "path", "rights", "changes"],
+          "properties": {
+            "mode": { "const": "extracted" },
+            "origin": { "$ref": "#/$defs/text" },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "path": { "$ref": "#/$defs/text" },
+            "rights": {
+              "type": "string",
+              "pattern": "^org-internal; approved-by=[^;]+; ref=.+$"
+            },
+            "changes": { "$ref": "#/$defs/text" }
+          }
+        }
+      ]
+    }
+  }
+}

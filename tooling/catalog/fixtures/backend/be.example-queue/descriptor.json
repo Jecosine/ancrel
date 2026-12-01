@@ -1,0 +1,33 @@
+{
+  "id": "be.example-queue",
+  "kind": "library",
+  "layer": "backend",
+  "language": "go",
+  "package": {
+    "name": "example.org/ancrel/queue",
+    "ecosystem": "go"
+  },
+  "owner": "catalog",
+  "summary": "Go queue contract fixture for the backend adapter.",
+  "stability": "experimental",
+  "unlisted": true,
+  "constraints": [
+    "Use this synthetic export for catalog tests."
+  ],
+  "antiPatterns": [
+    "Publishing the example module."
+  ],
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  },
+  "docs": "tooling/catalog/fixtures/backend/be.example-queue/contract.md",
+  "examples": [
+    {
+      "id": "inspect",
+      "entry": "tooling/catalog/fixtures/backend/be.example-queue/inspect.mjs",
+      "fixture": "tooling/catalog/fixtures/backend/be.example-queue/",
+      "command": "node inspect.mjs"
+    }
+  ]
+}

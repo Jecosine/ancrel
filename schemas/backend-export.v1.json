@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "backend-export.v1.json",
+  "description": "Native packages export ancrel.export.json. Language and unlisted are optional catalog hints. Benchmarks identify the measured revision and its raw results.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "ecosystem", "name", "version", "entrypoint", "contractRef", "testCommand"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^be\\.[a-z][a-z0-9-]*$"
+    },
+    "ecosystem": { "$ref": "registry-item.v1.json#/$defs/ecosystem" },
+    "name": { "$ref": "registry-item.v1.json#/$defs/text" },
+    "version": { "$ref": "registry-item.v1.json#/$defs/text" },
+    "entrypoint": { "$ref": "registry-item.v1.json#/$defs/text" },
+    "contractRef": { "$ref": "registry-item.v1.json#/$defs/text" },
+    "testCommand": { "$ref": "registry-item.v1.json#/$defs/text" },
+    "language": { "$ref": "registry-item.v1.json#/properties/language" },
+    "unlisted": { "$ref": "registry-item.v1.json#/properties/unlisted" },
+    "benchmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["commit", "hardware", "runtime", "concurrency", "warmup", "rawResultsRef"],
+        "properties": {
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "hardware": { "$ref": "registry-item.v1.json#/$defs/text" },
+          "runtime": { "$ref": "registry-item.v1.json#/$defs/text" },
+          "concurrency": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "warmup": {
+            "anyOf": [
+              { "$ref": "registry-item.v1.json#/$defs/text" },
+              {
+                "type": "number",
+                "minimum": 0
+              }
+            ]
+          },
+          "rawResultsRef": { "$ref": "registry-item.v1.json#/$defs/text" }
+        }
+      }
+    }
+  }
+}

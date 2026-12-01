@@ -1,0 +1,35 @@
+{
+  "name": "@ancrel/catalog",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/model.d.ts",
+      "import": "./dist/model.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "vitest run",
+    "check:schemas": "ajv compile --spec=draft2020 -c ./node_modules/ajv-formats -s ../../schemas/registry-item.v1.json -s '../../schemas/{backend-export,catalog-descriptor,dtcg-profile,registry-index}.v1.json'",
+    "registry:build": "node scripts/run-stage.mjs publish/index",
+    "release:assemble": "node scripts/run-stage.mjs assemble",
+    "verify:release": "node scripts/run-stage.mjs verify/index",
+    "test:negative": "vitest run test/schemas.test.ts && node scripts/run-stage.mjs verify/negative"
+  },
+  "dependencies": {
+    "@ancrel/tokens": "workspace:*",
+    "ajv": "8.18.0",
+    "ajv-formats": "3.0.1",
+    "postcss": "8.5.34",
+    "postcss-value-parser": "4.2.0",
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@ancrel/ui": "workspace:*",
+    "@ancrel/workspace": "workspace:*",
+    "ajv-cli": "5.0.0"
+  }
+}

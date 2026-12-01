@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "registry-index.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "release", "baseUrl", "items"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "release": { "$ref": "registry-item.v1.json#/$defs/text" },
+    "baseUrl": {
+      "type": "string",
+      "pattern": "^https?://.+/$",
+      "format": "uri"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "layer", "language", "stability", "summary", "package", "version", "href", "sha256"],
+        "properties": {
+          "id": { "$ref": "registry-item.v1.json#/properties/id" },
+          "kind": { "$ref": "registry-item.v1.json#/properties/kind" },
+          "layer": { "$ref": "registry-item.v1.json#/properties/layer" },
+          "language": { "$ref": "registry-item.v1.json#/properties/language" },
+          "stability": { "$ref": "registry-item.v1.json#/properties/stability" },
+          "summary": { "$ref": "registry-item.v1.json#/properties/summary" },
+          "package": { "$ref": "registry-item.v1.json#/$defs/text" },
+          "version": { "$ref": "registry-item.v1.json#/$defs/text" },
+          "href": {
+            "type": "string",
+            "pattern": "^registry/(fe|be)\\.[a-z][a-z0-9-]*\\.json$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "unlisted": {
+            "type": "boolean",
+            "const": false,
+            "default": false
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "catalog-descriptor.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "layer", "language", "owner", "summary", "stability", "package", "constraints", "antiPatterns", "examples", "docs", "provenance"],
+  "properties": {
+    "id": { "$ref": "registry-item.v1.json#/properties/id" },
+    "kind": { "$ref": "registry-item.v1.json#/properties/kind" },
+    "layer": { "$ref": "registry-item.v1.json#/properties/layer" },
+    "language": { "$ref": "registry-item.v1.json#/properties/language" },
+    "owner": { "$ref": "registry-item.v1.json#/properties/owner" },
+    "summary": { "$ref": "registry-item.v1.json#/properties/summary" },
+    "stability": { "$ref": "registry-item.v1.json#/properties/stability" },
+    "compatibility": { "$ref": "registry-item.v1.json#/properties/compatibility" },
+    "deprecation": { "$ref": "registry-item.v1.json#/properties/deprecation" },
+    "unlisted": { "$ref": "registry-item.v1.json#/properties/unlisted" },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ecosystem", "name"],
+      "properties": {
+        "ecosystem": { "$ref": "registry-item.v1.json#/$defs/ecosystem" },
+        "name": { "$ref": "registry-item.v1.json#/$defs/text" }
+      }
+    },
+    "api": { "type": "object" },
+    "editableProps": { "$ref": "registry-item.v1.json#/$defs/list" },
+    "constraints": { "$ref": "registry-item.v1.json#/properties/constraints" },
+    "antiPatterns": { "$ref": "registry-item.v1.json#/properties/antiPatterns" },
+    "docs": { "$ref": "registry-item.v1.json#/properties/docs" },
+    "provenance": { "$ref": "registry-item.v1.json#/properties/provenance" },
+    "examples": {
+      "type": "array",
+      "items": { "$ref": "registry-item.v1.json#/$defs/example" },
+      "minItems": 1
+    }
+  },
+  "allOf": [
+    { "$ref": "registry-item.v1.json#/$defs/stabilityRules" }
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "kind": {
+          "enum": ["react-component"]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^fe\\."
+        },
+        "layer": { "const": "frontend" },
+        "language": { "const": "typescript" },
+        "api": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["importPath", "symbol"],
+          "properties": {
+            "importPath": { "$ref": "registry-item.v1.json#/$defs/text" },
+            "symbol": { "$ref": "registry-item.v1.json#/$defs/text" }
+          }
+        }
+      },
+      "required": ["api"]
+    },
+    {
+      "properties": {
+        "kind": {
+          "enum": ["library", "design-tokens"]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^fe\\."
+        },
+        "layer": { "const": "frontend" },
+        "language": { "const": "typescript" },
+        "api": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["importPath", "symbols"],
+          "properties": {
+            "importPath": { "$ref": "registry-item.v1.json#/$defs/text" },
+            "symbols": {
+              "type": "array",
+              "items": { "$ref": "registry-item.v1.json#/$defs/text" },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        }
+      },
+      "required": ["api"]
+    },
+    {
+      "properties": {
+        "kind": {
+          "enum": ["library", "service-template", "api-contract"]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^be\\."
+        },
+        "layer": { "const": "backend" },
+        "api": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
