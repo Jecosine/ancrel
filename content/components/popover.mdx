@@ -1,0 +1,22 @@
+---
+title: Popover · 锚定面板
+description: 为可操作的辅助内容提供锚点、触发按钮和非模态面板。
+---
+
+# Popover · 锚定面板
+
+把按钮传入 `trigger`，把复选框、简短表单等内容放入面板。使用自定义触发组件时，需将事件与 ARIA 属性传到实际的按钮上。触发按钮通过 `aria-expanded` 表明状态，展开时通过 `aria-controls` 关联面板。面板默认沿用按钮名称，也可传入 `aria-label`。
+
+<Demo id="fe.popover" />
+
+## 定位与状态
+
+`placement` 支持 `top`、`bottom`、`left`、`right`，默认在按钮下方。支持原生 CSS 锚点定位的浏览器会将面板挂到页面浮层；较旧的浏览器使用触发按钮的容器定位，因此父容器的溢出裁剪可能影响显示。
+
+不传 `open` 时，面板自行切换，可通过 `defaultOpen` 设置初始状态。若传入 `open`，由调用方在 `onOpenChange` 中更新状态。外部按下和 Escape 只作用于最上层。点击面板内的控件可以继续操作。
+
+<TokenRef path="sys.layer.popover" />
+
+<Props item="fe.popover" />
+
+<StateMatrix item="fe.popover" />

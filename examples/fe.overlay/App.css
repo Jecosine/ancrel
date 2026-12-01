@@ -1,0 +1,16 @@
+.ac-PreviewBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ac-sys-layer-modal);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ac-sys-surface-canvas) 40%, transparent);
+}
+
+.ac-PreviewPanel {
+  padding: var(--ac-sys-space-section);
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-surface-panel);
+  border-radius: var(--ac-sys-radius-md);
+  box-shadow: var(--ac-sys-elevation-overlay);
+}

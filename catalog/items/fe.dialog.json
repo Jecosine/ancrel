@@ -1,0 +1,48 @@
+{
+  "id": "fe.dialog",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A controlled modal dialog with named content, keyboard containment, focus restoration, and a busy dismissal guard.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Dialog"
+  },
+  "editableProps": [
+    "open",
+    "busy",
+    "title",
+    "description"
+  ],
+  "constraints": [
+    "Provide a meaningful title and update open in onOpenChange.",
+    "Bind busy to the operation that must finish before dismissal."
+  ],
+  "antiPatterns": [
+    "Closing the parent dialog when a nested layer handles Escape.",
+    "Putting all dismissal controls behind a permanently busy state."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.dialog/App.tsx",
+      "fixture": "examples/fe.dialog/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/dialog.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/common/RewindConfirmModal.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Adapted the modal frame and guarded dismissal in lines 24–100. Shared portal and focus primitives handle nesting, accessible naming and restoration. Title, description, children and footer replace application-specific content."
+  }
+}

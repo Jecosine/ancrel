@@ -1,1 +1,24 @@
-/* Dialog styles. */
+.ac-DialogBackdrop {
+  z-index: var(--ac-sys-layer-modal);
+  background: color-mix(in srgb, var(--ac-sys-surface-canvas) 40%, transparent);
+  align-items: center;
+  justify-content: center;
+  padding: var(--ac-sys-space-inset);
+}
+
+.ac-Dialog {
+  appearance: none;
+  box-sizing: border-box;
+  max-block-size: 100%;
+  max-inline-size: 100%;
+  inline-size: calc(var(--ac-sys-space-section) * 16);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--ac-sys-space-inset);
+  font: inherit;
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-surface-panel);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-md);
+  box-shadow: var(--ac-sys-elevation-overlay);
+}

@@ -1,1 +1,12 @@
-/* Tooltip styles. */
+.ac-Tooltip {
+  z-index: var(--ac-sys-layer-popover);
+  appearance: none;
+  margin: 0;
+  font: inherit;
+  padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-surface-overlay);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-md);
+  box-shadow: var(--ac-sys-elevation-raised);
+}

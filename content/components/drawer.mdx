@@ -1,0 +1,22 @@
+---
+title: Drawer · 模态抽屉
+description: 由屏幕边缘展开详情或表单，保留模态层的焦点、层级与忙碌状态。
+---
+
+# Drawer · 模态抽屉
+
+将 `side` 设置为 `left` 或 `right` 选择边缘，默认从右侧显示。抽屉在窄屏适应可用宽度，在宽屏受 `comp.drawer.maxWidth` 限制，默认最大宽度为 580px。较长的内容可在抽屉内滚动。
+
+<Demo id="fe.drawer" />
+
+## 命名与关闭
+
+给 `title` 提供能识别当前任务的文字，`description` 可补充一句操作说明。应用通过 `open` 和 `onOpenChange` 管理可见性。完成编辑可由页脚按钮直接更新应用状态。请求进行中设置 `busy`，关闭按钮、Escape 与外部按下都将等待。
+
+在抽屉中打开下一层后，先关闭内层会回到抽屉内的触发按钮，再关闭抽屉会回到页面上的原始位置。
+
+<TokenRef path="comp.drawer.maxWidth" />
+
+<Props item="fe.drawer" />
+
+<StateMatrix item="fe.drawer" />

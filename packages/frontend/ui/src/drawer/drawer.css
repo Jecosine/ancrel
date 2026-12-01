@@ -1,1 +1,27 @@
-/* Drawer styles. */
+.ac-DrawerBackdrop {
+  justify-content: right;
+  z-index: var(--ac-sys-layer-modal);
+  background: color-mix(in srgb, var(--ac-sys-surface-canvas) 30%, transparent);
+}
+
+.ac-DrawerBackdrop[data-side="left"] { justify-content: left; }
+
+.ac-Drawer {
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--ac-comp-drawer-maxWidth);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--ac-sys-space-inset);
+  font: inherit;
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-surface-panel);
+  border-left: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  box-shadow: var(--ac-sys-elevation-overlay);
+}
+
+.ac-Drawer[data-side="left"] {
+  border-left: 0;
+  border-right: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+}

@@ -1,0 +1,57 @@
+{
+  "id": "fe.overlay",
+  "kind": "library",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Compose portaled layers with scoped theme and density, top-layer dismissal, and keyboard focus management.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbols": [
+      "Portal",
+      "FocusScope",
+      "useDismiss",
+      "LayerStack"
+    ]
+  },
+  "constraints": [
+    "Put each nested layer inside a LayerStack and pass the content ref to useDismiss.",
+    "Use a trigger ref when pointer activity on the opening control should be ignored."
+  ],
+  "antiPatterns": [
+    "Installing an Escape handler for every open layer.",
+    "Incrementing z-index for each nested dialog."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.overlay/App.tsx",
+      "fixture": "examples/fe.overlay/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/overlay.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/common/RewindConfirmModal.tsx",
+        "note": "Lines 34–70 motivate a common layer and keyboard lifecycle."
+      },
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/runtime/AgentChatHeaderControls.tsx",
+        "note": "Lines 91–103 motivate treating the trigger and floating panel as inside a layer."
+      }
+    ]
+  }
+}
