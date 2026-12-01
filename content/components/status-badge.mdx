@@ -1,0 +1,11 @@
+# StatusBadge · 状态标签
+
+用 `status` 选择通用状态，并通过 `label` 写出该状态在当前界面中的含义，例如“已完成”或“待确认”。成功、警告、失败、提示和中性状态分别使用对勾、三角叹号、叉号、圆圈信息符号和圆点。灰阶与强制颜色模式下仍可根据形状和文字判断状态。
+
+<Demo id="fe.status-badge" />
+
+图形默认跟随文字颜色，例如警告状态使用 <TokenRef path="sys.status.warning.fg" />。传入自定义 `icon` 时，应保留可辨认的轮廓。屏幕阅读器读取可见标签，跳过装饰图形。
+
+<Props item="fe.status-badge" />
+
+<StateMatrix item="fe.status-badge" />

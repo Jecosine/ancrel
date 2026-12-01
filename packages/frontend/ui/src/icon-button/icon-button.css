@@ -1,3 +1,102 @@
+:where(.ac-IconButton) {
+  margin: 0;
+}
+
 .ac-IconButton {
   box-sizing: border-box;
+  appearance: none;
+  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  font-weight: var(--ac-sys-type-ui-weight);
+  line-height: var(--ac-sys-type-ui-lineHeight);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+  border-radius: var(--ac-sys-radius-md);
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  min-block-size: var(--ac-sys-size-hitTarget);
+  min-inline-size: var(--ac-sys-size-hitTarget);
+  padding: var(--ac-sys-space-tight);
+  color: var(--ac-sys-ink-primary);
+  background-color: var(--ac-sys-surface-raised);
+  cursor: pointer;
+  transition-property: background-color, color, border-color;
+  transition-duration: var(--ac-sys-motion-fast);
+}
+
+.ac-IconButton[data-variant="ghost"] {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.ac-IconButton:enabled:hover {
+  color: var(--ac-sys-ink-primary);
+  background-color: var(--ac-sys-action-hover);
+  border-color: var(--ac-sys-border-control);
+}
+
+.ac-IconButton:enabled:active {
+  color: var(--ac-sys-ink-primary);
+  background-color: var(--ac-sys-action-pressed);
+}
+
+.ac-IconButton[aria-pressed="true"]:enabled {
+  background-color: var(--ac-sys-action-selected);
+  border-color: var(--ac-sys-action-accent);
+}
+
+.ac-IconButton:disabled {
+  cursor: default;
+  color: var(--ac-sys-ink-disabled);
+  background-color: var(--ac-sys-surface-panel);
+  border-color: var(--ac-sys-border-default);
+}
+
+.ac-IconButton [data-slot="icon"] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--ac-sys-size-icon);
+  block-size: var(--ac-sys-size-icon);
+}
+
+.ac-IconButton [data-slot="icon"] > :first-child {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.ac-IconButton[data-size="sm"] [data-slot="icon"] {
+  inline-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  block-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+}
+
+.ac-IconButton:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: var(--ac-sys-space-hair);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-IconButton {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ac-IconButton[data-variant] {
+    border-color: ButtonText;
+  }
+
+  .ac-IconButton:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .ac-IconButton[aria-pressed="true"]:enabled {
+    border-color: Highlight;
+    border-block-end-width: var(--ac-sys-space-tight);
+  }
+
+  .ac-IconButton[data-variant]:disabled {
+    border-color: GrayText;
+  }
 }

@@ -1,0 +1,50 @@
+{
+  "id": "fe.badge",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "An inline category label with six semantic tones and soft or outline styling.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Badge"
+  },
+  "editableProps": [
+    "tone",
+    "variant"
+  ],
+  "constraints": [
+    "Include visible text that identifies the category.",
+    "Use a short label suitable for inline metadata."
+  ],
+  "antiPatterns": [
+    "Conveying a category through color alone.",
+    "Using a passive label as a clickable filter."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.badge/App.tsx",
+      "fixture": "examples/fe.badge/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/badge.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/index.css",
+        "note": "Lines 51–69 show compact, rounded inline labels and status colors."
+      }
+    ]
+  }
+}

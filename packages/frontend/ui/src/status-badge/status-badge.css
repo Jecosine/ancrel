@@ -1,3 +1,75 @@
+:where(.ac-StatusBadge) {
+  margin: 0;
+}
+
 .ac-StatusBadge {
   box-sizing: border-box;
+  appearance: none;
+  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-meta-size);
+  font-weight: var(--ac-sys-type-meta-weight);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-md);
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  padding: var(--ac-sys-space-hair) var(--ac-sys-space-snug);
+  gap: var(--ac-sys-space-tight);
+  color: var(--ac-sys-ink-secondary);
+  background-color: var(--ac-sys-surface-raised);
+}
+
+.ac-StatusBadge[data-status="success"] {
+  color: var(--ac-sys-status-success-fg);
+  background-color: var(--ac-sys-status-success-bg);
+  border-color: var(--ac-sys-status-success-border);
+}
+
+.ac-StatusBadge[data-status="warning"] {
+  color: var(--ac-sys-status-warning-fg);
+  background-color: var(--ac-sys-status-warning-bg);
+  border-color: var(--ac-sys-status-warning-border);
+}
+
+.ac-StatusBadge[data-status="danger"] {
+  color: var(--ac-sys-status-danger-fg);
+  background-color: var(--ac-sys-status-danger-bg);
+  border-color: var(--ac-sys-status-danger-border);
+}
+
+.ac-StatusBadge[data-status="info"] {
+  color: var(--ac-sys-status-info-fg);
+  background-color: var(--ac-sys-status-info-bg);
+  border-color: var(--ac-sys-status-info-border);
+}
+
+.ac-StatusBadge [data-slot="icon"] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--ac-sys-size-icon);
+  block-size: var(--ac-sys-size-icon);
+}
+
+.ac-StatusBadge [data-slot="icon"] > :first-child {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.ac-StatusBadge:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: var(--ac-sys-space-hair);
+}
+
+@media (forced-colors: active) {
+  .ac-StatusBadge {
+    border-color: CanvasText;
+  }
+
+  .ac-StatusBadge:focus-visible {
+    outline-color: Highlight;
+  }
 }

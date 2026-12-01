@@ -1,0 +1,15 @@
+# Button · 操作按钮
+
+在同一组操作中，用 `primary` 表示主要操作，`danger` 表示破坏性操作。表单中的普通按钮默认不会提交。需要提交表单时显式传入 `type="submit"`。
+
+<Demo id="fe.button" />
+
+## 等待操作完成
+
+将 `loading` 绑定到请求状态，并用 `loadingLabel` 提供界面语言的进度文字。按钮会禁用重复提交，显示进度文字，并预留两种文字所需的宽度。减少动态效果时文字仍然可见。两侧图标都是装饰，操作名称应写在按钮文字中。
+
+键盘焦点环使用 <TokenRef path="sys.action.focus" />。
+
+<Props item="fe.button" />
+
+<StateMatrix item="fe.button" />

@@ -1,0 +1,53 @@
+{
+  "id": "fe.icon-button",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A named icon control with independent glyph and hit-target sizes and an optional controlled pressed state.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "IconButton"
+  },
+  "editableProps": [
+    "variant",
+    "size",
+    "pressed",
+    "disabled",
+    "aria-label"
+  ],
+  "constraints": [
+    "Provide a descriptive aria-label in the interface language.",
+    "For toggles keep the action name stable and pass the current boolean pressed state."
+  ],
+  "antiPatterns": [
+    "Using an icon title as the only accessible name.",
+    "Shrinking the clickable area to the glyph bounds."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.icon-button/App.tsx",
+      "fixture": "examples/fe.icon-button/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/icon-button.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/ActivityRail.tsx",
+        "note": "Lines 79 and 114 show stroke-based toolbar icons inside separate controls."
+      }
+    ]
+  }
+}

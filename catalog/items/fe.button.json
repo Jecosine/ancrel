@@ -1,0 +1,53 @@
+{
+  "id": "fe.button",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A native text button for primary, secondary, quiet, and destructive actions, with a width-stable busy state.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Button"
+  },
+  "editableProps": [
+    "variant",
+    "size",
+    "loading",
+    "loadingLabel",
+    "disabled"
+  ],
+  "constraints": [
+    "Use type=\"submit\" explicitly for form submission.",
+    "Supply loadingLabel in the interface language. Loading disables activation and reserves room for both labels."
+  ],
+  "antiPatterns": [
+    "Putting essential instructions in a decorative icon.",
+    "Starting an action a second time while its first request is pending."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.button/App.tsx",
+      "fixture": "examples/fe.button/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/button.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/index.css",
+        "note": "Lines 51–69 show compact controls and hover and disabled treatments."
+      }
+    ]
+  }
+}

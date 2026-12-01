@@ -1,0 +1,56 @@
+{
+  "id": "fe.status-badge",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "An inline status label paired with one of five distinct monochrome glyphs.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "StatusBadge"
+  },
+  "editableProps": [
+    "status",
+    "label"
+  ],
+  "constraints": [
+    "Supply visible, localized label text for every status.",
+    "An icon override must preserve a recognizable shape when color is unavailable."
+  ],
+  "antiPatterns": [
+    "Using the same unlabeled colored dot for all statuses.",
+    "Passing an interactive control as the decorative icon."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.status-badge/App.tsx",
+      "fixture": "examples/fe.status-badge/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/status-badge.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/reflux/formatters.tsx",
+        "note": "Lines 88–124 associate visible labels with state-specific styling."
+      },
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/index.css",
+        "note": "Lines 64–69 distinguish states across dark and light themes."
+      }
+    ]
+  }
+}
