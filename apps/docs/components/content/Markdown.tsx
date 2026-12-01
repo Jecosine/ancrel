@@ -45,7 +45,6 @@ function TokenRef({ path }: { path: string }) {
 
 function linkTo(href: string, source: string) {
   if (/^(?:[a-z]+:|#|\/\/)/i.test(href)) return href
-  if (['/llms.txt', '/registry.json', '/skills/ancrel/SKILL.md'].includes(href)) return href
   if (href.startsWith('/')) {
     const path = href.replace(/^\/(?:v\/[^/]+\/)?/, '')
     return /^docs\/(rfcs|plans)\//.test(path) ? undefined : releaseHref(path)
