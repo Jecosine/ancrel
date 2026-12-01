@@ -1,0 +1,25 @@
+.ac-token-page { max-width: 100%; }
+.ac-token-controls, .ac-token-consumers { display: flex; flex-wrap: wrap; gap: var(--ac-sys-space-inset); }
+.ac-token-controls label { display: grid; gap: var(--ac-sys-space-tight); max-width: 100%; }
+.ac-token-meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--ac-sys-space-snug); }
+.ac-token-meta dd { margin: 0; }
+.ac-token-swatch { display: inline-block; vertical-align: middle; width: var(--ac-sys-size-icon); height: var(--ac-sys-size-icon);
+  border-radius: var(--ac-sys-radius-sm); border: var(--ac-sys-space-hair) solid var(--ac-sys-border-control); margin-inline-end: var(--ac-sys-space-tight); }
+.ac-token-consumers, .ac-token-pairs { list-style: none; padding: 0; }
+.ac-token-pairs li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ac-sys-space-gap);
+  padding-block: var(--ac-sys-space-snug); border-block-end: var(--ac-sys-space-hair) solid var(--ac-sys-border-subtle); }
+.ac-token-type { font: var(--ac-sys-type-heading-2-weight) var(--ac-sys-type-heading-2-size)/var(--ac-sys-type-heading-2-lineHeight) var(--ac-sys-type-family-sans); }
+.ac-token-specimen pre code { font-family: var(--ac-sys-type-family-mono); }
+.ac-token-rulers > div, .ac-token-motion > div { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--ac-sys-space-inset); margin-block: var(--ac-sys-space-snug); }
+.ac-token-rulers span { height: var(--ac-sys-size-icon); background: var(--ac-sys-action-accent); }
+.ac-token-track { background: var(--ac-sys-surface-raised); border-radius: var(--ac-sys-radius-pill); }
+.ac-token-track span { display: block; position: relative; left: 0; transition-property: left; width: var(--ac-sys-size-icon);
+  height: var(--ac-sys-size-icon); background: var(--ac-sys-action-accent); border-radius: var(--ac-sys-radius-pill); }
+.ac-token-motion[data-end="true"] .ac-token-track span { left: calc(100% - var(--ac-sys-size-icon)); }
+.ac-token-reduced { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ac-token-reduced { display: inline; }
+  .ac-token-duration { display: none; }
+}
+.ac-token-page > details { margin-top: var(--ac-sys-space-section); }

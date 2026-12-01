@@ -1,0 +1,124 @@
+'use client'
+
+import { createContext, useContext, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react'
+import { DENSITIES, THEMES } from '@ancrel/tokens'
+import { Checkbox, Select, TextInput } from '@ancrel/ui'
+import { releaseHref } from '@/lib/paths'
+import { contexts, matrixView, readSettings, sampleControls, sampleProps, type Control, type Settings } from './settings'
+import { Sample as ActivityRailSample } from './samples/activity-rail'
+import { Sample as BadgeSample } from './samples/badge'
+import { Sample as ButtonSample } from './samples/button'
+import { Sample as CheckboxSample } from './samples/checkbox'
+import { Sample as FieldSample } from './samples/field'
+import { Sample as IconButtonSample } from './samples/icon-button'
+import { Sample as ImeSample } from './samples/ime'
+import { Sample as ResizableSplitSample } from './samples/resizable-split'
+import { Sample as SafeImageSample } from './samples/safe-image'
+import { Sample as SelectSample } from './samples/select'
+import { Sample as StatusBadgeSample } from './samples/status-badge'
+import { Sample as TableSample } from './samples/table'
+import { Sample as TokensSample } from './samples/tokens'
+import { Sample as WorkspaceShellSample } from './samples/workspace-shell'
+
+const samples = {
+  'fe.activity-rail': ActivityRailSample,
+  'fe.badge': BadgeSample,
+  'fe.button': ButtonSample,
+  'fe.checkbox': CheckboxSample,
+  'fe.field': FieldSample,
+  'fe.icon-button': IconButtonSample,
+  'fe.ime': ImeSample,
+  'fe.resizable-split': ResizableSplitSample,
+  'fe.safe-image': SafeImageSample,
+  'fe.select': SelectSample,
+  'fe.status-badge': StatusBadgeSample,
+  'fe.table': TableSample,
+  'fe.tokens': TokensSample,
+  'fe.workspace-shell': WorkspaceShellSample,
+}
+const Playground = createContext<{
+  id: keyof typeof samples; fields: Control[]; settings: Settings; update: (name: string, value: string) => void
+} | null>(null)
+
+export function PlaygroundProvider({ id, editable, children }: { id: string; editable: string[]; children: ReactNode }) {
+  const fields = useMemo(() => sampleControls(id, editable), [id, editable])
+  const all = useMemo(() => [...contexts, ...fields, matrixView], [fields])
+  const [settings, setSettings] = useState(() => readSettings(all, new URLSearchParams()))
+  useEffect(() => {
+    const sync = () => setSettings(readSettings(all, new URLSearchParams(location.search)))
+    sync()
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [all])
+  function update(name: string, value: string) {
+    const url = new URL(location.href)
+    url.searchParams.set(name, value)
+    history.replaceState(history.state, '', url)
+    setSettings(readSettings(all, url.searchParams))
+  }
+  return <Playground.Provider value={{ id: id as keyof typeof samples, fields, settings, update }}>{children}</Playground.Provider>
+}
+
+function Editor({ fields }: { fields: Control[] }) {
+  const { settings, update } = useContext(Playground)!
+  return <div className="ac-play-fields">{fields.map(({ name, options, toggle }) => toggle
+    ? <Checkbox key={name} label={name} checked={settings[name] === 'true'} onCheckedChange={next => update(name, String(next))} />
+    : <label key={name}>{name}{options
+      ? <Select value={settings[name]} onChange={e => update(name, e.target.value)}
+        options={options.map(value => ({ value, label: value }))} />
+      : <TextInput value={settings[name]} onChange={e => update(name, e.target.value)} />}</label>)}</div>
+}
+
+function Specimen({ settings }: { settings: Settings }) {
+  const { id, fields } = useContext(Playground)!
+  const Sample = samples[id] as ComponentType<Record<string, unknown>>
+  const props = sampleProps(fields, settings)
+  return <div className="ac-play-specimen" data-theme={settings.theme} data-density={settings.density}>
+    <Sample key={JSON.stringify(props)} {...props} />
+  </div>
+}
+
+function StateMatrix() {
+  const { id, fields, settings, update } = useContext(Playground)!
+  const axes = ['variant', 'tone', 'status', 'size', 'checked'].filter(key => fields.some(f => f.name === key))
+  const variants = axes.reduce<Settings[]>((rows, name) =>
+    rows.flatMap(row => fields.find(field => field.name === name)!.options!.map(value => ({ ...row, [name]: value }))), [{}])
+  const interactive = ['fe.button', 'fe.icon-button', 'fe.select', 'fe.checkbox', 'fe.field', 'fe.activity-rail',
+    'fe.ime', 'fe.resizable-split', 'fe.workspace-shell'].includes(id)
+  const states = ['Default', ...(interactive ? ['Hover', 'Focus-visible', 'Active'] : []),
+    ...(fields.some(field => field.name === 'disabled') ? ['Disabled'] : []), ...(id === 'fe.button' ? ['Loading'] : [])]
+  const scopes = settings.matrix === 'all' ? THEMES.flatMap(theme => DENSITIES.map(density => ({ theme, density })))
+    : [{ theme: settings.theme, density: settings.density }]
+  return <section><h2>State matrix</h2>
+    <label>Matrix contexts <Select value={settings.matrix} onChange={e => update('matrix', e.target.value)} options={[
+      { value: 'selected', label: 'Selected context' }, { value: 'all', label: 'All four contexts' },
+    ]} /></label>
+    {interactive && <p>Hover a specimen, Tab to focus, or hold the pointer down to inspect its native state.</p>}
+    <div className="ac-play-scroll" tabIndex={0} role="region" aria-label="State matrix specimens">
+      {scopes.map(scope => <table key={scope.theme + scope.density}><caption>{scope.theme} / {scope.density}</caption>
+        <thead><tr><th scope="col">Variant</th>{states.map(state => <th scope="col" key={state}>{state}</th>)}</tr></thead>
+        <tbody>{variants.map(variant => <tr key={JSON.stringify(variant)}><th scope="row">{Object.values(variant).join(' / ') || 'Sample'}</th>
+          {states.map(state => <td key={state}><Specimen settings={{ ...settings, ...scope, ...variant, disabled: String(state === 'Disabled'),
+            ...(id === 'fe.button' ? { loading: String(state === 'Loading') } : {}) }} /></td>)}</tr>)}</tbody></table>)}
+    </div></section>
+}
+
+export function Preview({ hasEditable }: { hasEditable: boolean }) {
+  const { settings, fields } = useContext(Playground)!
+  return <><h2>Preview</h2><Editor fields={contexts} /><Specimen settings={settings} />
+    <h2>{hasEditable ? 'Props editor' : 'Example controls'}</h2><Editor fields={fields} /><StateMatrix /></>
+}
+
+export function LiveSource({ source }: { source: string }) {
+  const { fields, settings, id } = useContext(Playground)!
+  const attributes = Object.entries(sampleProps(fields, settings)).map(([name, value]) =>
+    name + '={' + JSON.stringify(value) + '}').join('\n        ')
+  const styles = ["import '@ancrel/tokens/css'"]
+  if (id !== 'fe.tokens') styles.push("import '@ancrel/ui/styles.css'")
+  if (source.includes("from '@ancrel/workspace'")) styles.push("import '@ancrel/workspace/styles.css'")
+  const call = 'export default function Preview() {\n  return (\n    <div data-theme="' +
+    settings.theme + '" data-density="' + settings.density + '">\n      <Sample\n        ' + attributes + '\n      />\n    </div>\n  )\n}'
+  const code = ["'use client'", styles.join('\n'), source.trimEnd().replace('export function Sample', () => call + '\n\nexport function Sample')].join('\n\n')
+  return <><h3>Live source</h3><pre aria-label="Live source"><code>{code}</code></pre>
+    <a href={releaseHref('playground/')}>All playgrounds</a></>
+}
