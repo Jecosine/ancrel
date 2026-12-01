@@ -1,3 +1,60 @@
+.ac-TextInputFrame {
+  box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--ac-sys-size-control);
+  gap: var(--ac-sys-space-snug);
+  padding-inline: var(--ac-sys-space-snug);
+  background-color: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-primary);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+  border-radius: var(--ac-sys-radius-sm);
+}
+
+.ac-TextInputFrame[data-size="sm"] {
+  min-block-size: calc(var(--ac-sys-size-icon) + 3 * var(--ac-sys-space-tight));
+}
+
 .ac-TextInput {
   box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  appearance: none;
+  flex: 1;
+  align-self: stretch;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+}
+
+.ac-TextInputFrame:has(.ac-TextInput:focus-visible) {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: var(--ac-sys-space-hair);
+}
+
+.ac-TextInput:focus-visible {
+  outline: none;
+}
+
+.ac-TextInputFrame[data-invalid="true"] {
+  border-color: var(--ac-sys-status-danger-border);
+}
+
+.ac-TextInputFrame[data-disabled="true"], .ac-TextInput:disabled {
+  color: var(--ac-sys-ink-disabled);
+}
+
+.ac-TextInput::placeholder, .ac-TextInputAdornment {
+  color: var(--ac-sys-ink-muted);
+}
+
+@media (forced-colors: active) {
+  .ac-TextInputFrame { border-color: ButtonText; }
+  .ac-TextInputFrame:has(.ac-TextInput:focus-visible) { outline-color: Highlight; }
+  .ac-TextInputFrame[data-disabled="true"] { border-color: GrayText; }
 }

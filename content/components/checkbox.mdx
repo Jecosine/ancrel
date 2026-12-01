@@ -1,0 +1,19 @@
+# 复选框
+
+用 `label` 扩大可点击区域。对于独立选项，可以设置 `defaultChecked`，由浏览器保存后续选择。若控件在 `Field` 内，字段标签也会与复选框关联。
+
+<Demo id="fe.checkbox" />
+
+## 部分选中
+
+当一组项目中仅有部分被选中时，把汇总控件的 `checked` 设为 `mixed`。点击后，`onCheckedChange` 会收到 `true` 及原生输入对应的 React 事件。由调用方更新选中集合，再从集合计算汇总状态。禁用控件会同时禁用标签激活。
+
+<StateMatrix item="fe.checkbox" />
+
+## 设计令牌
+
+<TokenRef path="sys.action.accent" />
+
+## 接口
+
+<Props item="fe.checkbox" />

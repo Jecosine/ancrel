@@ -1,0 +1,50 @@
+{
+  "id": "fe.checkbox",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A native checkbox with checked, unchecked and mixed states.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Checkbox"
+  },
+  "editableProps": [
+    "checked",
+    "disabled"
+  ],
+  "constraints": [
+    "Provide a visible label, a Field label or an accessible name.",
+    "Use checked with onCheckedChange for controlled selection."
+  ],
+  "antiPatterns": [
+    "Storing mixed as a submitted form value.",
+    "Combining defaultChecked with a controlled checked value."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.checkbox/App.tsx",
+      "fixture": "examples/fe.checkbox/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/checkbox.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/reflux/RefluxTable.tsx",
+        "note": "Lines 135–151 show partial and complete selection."
+      }
+    ]
+  }
+}

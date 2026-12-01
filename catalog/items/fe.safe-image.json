@@ -1,0 +1,46 @@
+{
+  "id": "fe.safe-image",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "An image with an accessible fallback that retries when its source changes.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "SafeImage"
+  },
+  "editableProps": [
+    "alt",
+    "loading"
+  ],
+  "constraints": [
+    "Provide meaningful alt text for informative images or an empty string for decoration.",
+    "Keep a custom fallback descriptive and noninteractive."
+  ],
+  "antiPatterns": [
+    "Using the file name as the only image description.",
+    "Remounting the entire view to recover from a failed image."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.safe-image/App.tsx",
+      "fixture": "examples/fe.safe-image/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/safe-image.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/reflux/formatters.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-15",
+    "changes": "Adapted SafeImage from lines 126–150. Replaced Lucide and Tailwind classes with an inline SVG, visible alt text and token-based CSS. Keyed each image source to reset error state and added ref forwarding, asynchronous decoding, a custom fallback and an error callback."
+  }
+}

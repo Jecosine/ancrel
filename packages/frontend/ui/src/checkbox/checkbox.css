@@ -1,3 +1,36 @@
 .ac-Checkbox {
   box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  appearance: auto;
+  accent-color: var(--ac-sys-action-accent);
+  inline-size: var(--ac-sys-size-icon);
+  block-size: var(--ac-sys-size-icon);
+}
+
+.ac-CheckboxLabel {
+  box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+  min-block-size: var(--ac-sys-size-hitTarget);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-CheckboxLabel:has(.ac-Checkbox:disabled) { color: var(--ac-sys-ink-disabled); }
+
+.ac-Checkbox[aria-invalid="true"] {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-status-danger-border);
+}
+
+.ac-Checkbox:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: var(--ac-sys-space-hair);
+}
+
+@media (forced-colors: active) {
+  .ac-Checkbox:focus-visible { outline-color: Highlight; }
+  .ac-CheckboxLabel:has(.ac-Checkbox:disabled) { color: GrayText; }
 }

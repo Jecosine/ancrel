@@ -1,0 +1,49 @@
+{
+  "id": "fe.field",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A label, help text and validation message linked to one native form control.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Field"
+  },
+  "editableProps": [
+    "required"
+  ],
+  "constraints": [
+    "Use one TextInput, Select or Checkbox as the field control.",
+    "Set required on Field to announce the native requirement and show the visible marker."
+  ],
+  "antiPatterns": [
+    "Using a placeholder as the only label.",
+    "Repeating error text in a separate unlinked message."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.field/App.tsx",
+      "fixture": "examples/fe.field/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/field.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/reflux/RefluxFilterBar.tsx",
+        "note": "Lines 99–169 show labeled filter controls."
+      }
+    ]
+  }
+}

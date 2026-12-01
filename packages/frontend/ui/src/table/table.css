@@ -1,3 +1,57 @@
 .ac-Table {
   box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--ac-sys-surface-panel);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-TableCaption {
+  text-align: start;
+  padding-block: var(--ac-sys-space-snug);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-TableHead, .ac-TableCell {
+  box-sizing: border-box;
+  height: var(--ac-sys-size-row);
+  padding: var(--ac-sys-space-tight) var(--ac-sys-space-inset);
+  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-subtle);
+  text-align: start;
+}
+
+.ac-TableHeader {
+  background-color: var(--ac-sys-surface-raised);
+}
+
+.ac-Table[data-sticky-header="true"] > .ac-TableHeader {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--ac-sys-layer-sticky);
+}
+
+.ac-TableHead[data-numeric="true"], .ac-TableCell[data-numeric="true"] {
+  font-variant-numeric: var(--ac-sys-type-numeric);
+  text-align: right;
+}
+
+.ac-TableCell[data-mono="true"] {
+  font-family: var(--ac-sys-type-family-mono);
+}
+
+.ac-TableRow[data-selected="true"] {
+  background-color: var(--ac-sys-action-selected);
+}
+
+.ac-TableRow:focus-visible, .ac-Table:focus-visible, .ac-TableCell:focus-visible, .ac-TableHead:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: var(--ac-sys-space-hair);
+}
+
+@media (forced-colors: active) {
+  .ac-TableHead, .ac-TableCell { border-color: CanvasText; }
+  .ac-TableRow[data-selected="true"] { outline: var(--ac-sys-space-hair) solid Highlight; }
 }

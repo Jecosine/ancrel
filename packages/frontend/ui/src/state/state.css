@@ -1,3 +1,55 @@
-.ac-EmptyState {
+.ac-EmptyState, .ac-LoadingState {
   box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  padding: var(--ac-sys-space-section) var(--ac-sys-space-inset);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-EmptyState {
+  display: grid;
+  justify-items: center;
+  gap: var(--ac-sys-space-snug);
+  text-align: center;
+}
+
+.ac-EmptyStateDescription, .ac-EmptyStateIcon {
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-EmptyStateTitle {
+  font-weight: var(--ac-sys-type-heading-3-weight);
+}
+
+.ac-LoadingState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ac-sys-space-snug);
+}
+
+.ac-LoadingState[data-inline="true"] {
+  display: inline-flex;
+  padding: 0;
+}
+
+.ac-LoadingStateSpinner {
+  box-sizing: border-box;
+  inline-size: var(--ac-sys-size-icon);
+  block-size: var(--ac-sys-size-icon);
+  border: var(--ac-sys-space-hair) solid var(--ac-sys-border-control);
+  border-block-start-color: var(--ac-sys-action-accent);
+  border-radius: var(--ac-sys-radius-pill);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ac-LoadingStateSpinner { animation: ac-loading-turn calc(3 * var(--ac-sys-motion-slow)) linear infinite; }
+}
+
+@keyframes ac-loading-turn {
+  to { transform: rotate(1turn); }
+}
+
+@media (forced-colors: active) {
+  .ac-LoadingStateSpinner { border-color: GrayText; border-block-start-color: Highlight; }
 }

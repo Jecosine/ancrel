@@ -1,0 +1,19 @@
+# 数据表格
+
+用 `caption` 为表格命名，在列标题上使用 `TableHead`，在行标题上设置 `scope="row"`。数量列的标题和单元格都可以设置 `numeric`，使数字右对齐并使用等宽数字。`mono` 则切换整个单元格的字体。
+
+<Demo id="fe.table" />
+
+## 滚动、排序与状态
+
+把表格放入可滚动容器后，`stickyHeader` 让表头停留在容器顶部。`sort` 向读屏软件描述当前顺序，调用方负责排列数据。用 `selected` 表示已选行。首次加载时可显示带可见文字的 `LoadingState`，读屏软件会礼貌播报。加载完成且没有记录时，`EmptyState` 可以提供说明和下一步操作。将状态置于表格内部时，用一个跨列的 `TableCell` 包住它。
+
+<StateMatrix item="fe.table" />
+
+## 设计令牌
+
+<TokenRef path="sys.type.numeric" />
+
+## 接口
+
+<Props item="fe.table" />
