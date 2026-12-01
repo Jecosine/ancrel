@@ -1,0 +1,5 @@
+{
+  "tool": "eslint",
+  "ruleId": "ac/no-domain-terms",
+  "exitCode": 1
+}

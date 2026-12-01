@@ -1,0 +1,5 @@
+{
+  "tool": "eslint",
+  "ruleId": "ac/no-literal-style",
+  "exitCode": 1
+}

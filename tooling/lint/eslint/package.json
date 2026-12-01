@@ -1,0 +1,6 @@
+{
+  "name": "@ancrel/eslint-plugin",
+  "private": true,
+  "type": "module",
+  "exports": "./index.js"
+}

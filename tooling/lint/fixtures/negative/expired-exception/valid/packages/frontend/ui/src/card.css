@@ -1,0 +1,4 @@
+.ac-card {
+  /* ac-lint-allow ac/no-raw-color -- reason: legacy skin owner: ui expires: 0.2.0 */
+  color: red;
+}

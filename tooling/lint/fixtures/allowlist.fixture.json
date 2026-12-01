@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0",
+  "vars": [
+    "--ac-sys-space-inset",
+    "--ac-sys-surface-panel",
+    "--ac-comp-split-handle-size"
+  ],
+  "tailwind": {
+    "v3": [
+      "bg-ac-panel",
+      "p-ac-inset"
+    ],
+    "v4": [
+      "bg-ac-panel",
+      "p-ac-inset"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "tool": "depcruise",
+  "ruleId": "no-ui-client-core",
+  "exitCode": 1
+}

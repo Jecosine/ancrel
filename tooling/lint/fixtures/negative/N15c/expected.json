@@ -1,0 +1,5 @@
+{
+  "tool": "leak",
+  "ruleId": "ac/no-source-leak",
+  "exitCode": 1
+}

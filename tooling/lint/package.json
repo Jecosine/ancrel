@@ -1,0 +1,11 @@
+{
+  "name": "@ancrel/lint",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "node exception-report.mjs && node leak/scan.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:negative": "node fixtures/run-negative.mjs"
+  }
+}
