@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { once } from 'node:events'
+import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { basename, extname, join, resolve, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { chromium, expect } from '@playwright/test'
+
+const fixtures = import.meta.dirname
+const root = resolve(fixtures, '../..')
+const destination = join(root, '.release/tarballs')
+const packages = ['tokens', 'ui', 'workspace']
+const vite = 'vite-tw3-react18'
+const next = 'next-tw4-react19'
+
+function run(cwd, ...args) {
+  console.log('>', ...args)
+  execFileSync('pnpm', args, {
+    cwd, stdio: 'inherit', env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
+  })
+}
+
+async function pack() {
+  await mkdir(destination, { recursive: true })
+  run(root, ...packages.flatMap(name => ['--filter', '@ancrel/' + name]), 'run', 'build')
+  const tarballs = {}
+  for (const name of packages) {
+    const dir = join(root, 'packages/frontend', name)
+    const manifest = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'))
+    run(dir, 'pack', '--pack-destination', destination)
+    const archive = join(destination, 'ancrel-' + name + '-' + manifest.version + '.tgz')
+    tarballs[manifest.name] = 'file:' + archive
+    run(root, 'exec', 'publint', archive)
+    // Match the published JS contract: ESM packages plus the dual-format v3 preset.
+    run(root, 'exec', 'attw', '--pack', archive, '--profile', 'esm-only', '--entrypoints',
+      '.', ...(name === 'workspace' ? ['./keyboard'] : []))
+    if (name === 'tokens') {
+      run(root, 'exec', 'attw', '--pack', archive, '--profile', 'node16', '--entrypoints', './tailwind-v3')
+    }
+  }
+  return tarballs
+}
+
+async function install(dir, name, tarballs) {
+  const generated = new Set(['node_modules', '.turbo', 'dist', '.next', 'out', 'next-env.d.ts'])
+  await cp(join(fixtures, name), dir, {
+    recursive: true, filter: path => !generated.has(basename(path)) && !path.endsWith('.tsbuildinfo'),
+  })
+  const file = join(dir, 'package.json')
+  const manifest = JSON.parse(await readFile(file, 'utf8'))
+  Object.assign(manifest.dependencies, tarballs)
+  manifest.pnpm = { overrides: { '@ancrel/workspace>@ancrel/ui': tarballs['@ancrel/ui'] } }
+  await writeFile(file, JSON.stringify(manifest, null, 2))
+  run(dir, 'install', '--ignore-workspace', '--no-frozen-lockfile', '--strict-peer-dependencies')
+  run(dir, 'why', 'react')
+
+  const consumer = createRequire(file)
+  const graph = execFileSync('pnpm', ['list', 'react', '--depth', 'Infinity', '--parseable'], {
+    cwd: dir, encoding: 'utf8',
+  })
+  const copies = graph.trim().split(/\r?\n/).filter(path => basename(path) === 'react')
+  assert.equal(new Set(await Promise.all(copies.map(path => realpath(path)))).size, 1,
+    'expected one installed copy of React in the entire dependency graph')
+  const react = await realpath(consumer.resolve('react'))
+  assert.equal(consumer('react').version, manifest.dependencies.react)
+  for (const dependency of ['react-dom', '@ancrel/ui', '@ancrel/workspace']) {
+    const installed = await realpath(join(dir, 'node_modules', dependency, 'package.json'))
+    assert.ok(installed.startsWith(dir + sep), dependency + ' must be installed in the isolated fixture')
+    assert.equal(await realpath(createRequire(installed).resolve('react')), react, dependency + ' React copy')
+  }
+  if (name === vite) {
+    const { default: config } = await import(pathToFileURL(join(dir, 'tailwind.config.js')))
+    assert.deepEqual(config.content, ['./index.html', './src/**/*.{ts,tsx}'])
+    assert.equal(config.corePlugins.preflight, true)
+  } else {
+    const css = await readFile(join(dir, 'app/globals.css'), 'utf8')
+    assert.doesNotMatch(css, /@(?:source|config)\b|node_modules/)
+    assert.match(css, /@import\s+"tailwindcss";/)
+  }
+  run(dir, 'run', 'typecheck')
+  run(dir, 'run', 'build')
+}
+
+async function serve(directory) {
+  const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }
+  const server = createServer(async (req, res) => {
+    try {
+      const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
+      const file = resolve(directory, '.' + (path === '/' ? '/index.html' : path))
+      assert.ok(file.startsWith(directory + sep))
+      const data = await readFile(file)
+      res.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream' }).end(data)
+    } catch {
+      res.writeHead(404).end()
+    }
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  return server
+}
+
+async function checkScope(scope, theme) {
+  const colors = await scope.evaluate((el) => {
+    // Resolve custom properties to the browser's canonical computed color syntax.
+    const probe = el.appendChild(document.createElement('span'))
+    function resolveColor(property) {
+      probe.style.backgroundColor = 'var(' + property + ')'
+      return getComputedStyle(probe).backgroundColor
+    }
+    try {
+      return { accent: resolveColor('--ac-sys-action-accent'), panel: resolveColor('--ac-sys-surface-panel') }
+    } finally {
+      probe.remove()
+    }
+  })
+  await expect(scope).toHaveCSS('color-scheme', theme)
+  for (const color of Object.values(colors)) assert.match(color, /^rgb\(/, 'expected opaque theme color')
+  const button = scope.locator('button.ac-Button[data-variant="primary"]')
+  await expect(button).toHaveCSS('background-color', colors.accent)
+  await expect(button).toHaveCSS('margin-top', '16px')
+  await expect(scope.locator('div.bg-ac-panel')).toHaveCSS('background-color', colors.panel)
+  await expect(scope.getByRole('table')).toHaveCSS('background-color', colors.panel)
+  const badge = scope.locator('[data-ac="StatusBadge"]')
+  await expect(badge.getByText('Passed', { exact: true })).toBeVisible()
+  await expect(badge.locator('svg')).toBeVisible()
+  return colors
+}
+
+async function inspect(browser, dir, name) {
+  const server = await serve(join(dir, name === vite ? 'dist' : 'out'))
+  try {
+    const page = await browser.newPage()
+    try {
+      await page.goto('http://127.0.0.1:' + server.address().port)
+      await expect(page.locator('[data-ac="ActivityRail"]')).toBeVisible()
+      const outer = page.locator('#checks')
+      const first = await checkScope(outer, name === vite ? 'light' : 'dark')
+      let second
+      if (name === vite) {
+        await page.getByRole('button', { name: 'Toggle dark mode' }).click()
+        await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+        second = await checkScope(outer, 'dark')
+      } else {
+        second = await checkScope(page.locator('[data-theme="dark"] [data-theme="light"]'), 'light')
+      }
+      assert.notEqual(first.accent, second.accent)
+      assert.notEqual(first.panel, second.panel)
+      console.log(name, 'passed both theme scopes', first, second)
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await new Promise(resolve => server.close(resolve))
+  }
+}
+
+const tarballs = await pack()
+const browser = await chromium.launch()
+try {
+  for (const name of [vite, next]) {
+    const dir = await realpath(await mkdtemp(join(tmpdir(), name + '-')))
+    try {
+      assert.ok(!dir.startsWith(root + sep), 'fixture must be outside the repository')
+      await install(dir, name, tarballs)
+      await inspect(browser, dir, name)
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
+  }
+} finally {
+  await browser.close()
+}
