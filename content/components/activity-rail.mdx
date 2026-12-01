@@ -1,0 +1,15 @@
+# ActivityRail
+
+Use the rail for a short list of peer destinations. Give the navigation landmark an `aria-label`, supply a stable `id`, `label` and decorative `icon` per item, and set `selectedId` when navigation completes.
+
+<Demo id="fe.activity-rail" />
+
+Tab enters the item list once. Up and Down wrap through enabled destinations. Home and End jump to either end. Enter or Space activates the focused destination. The current page carries `aria-current="page"`; moving focus alone preserves selection. The footer accepts independently focusable controls.
+
+An item with `href` renders a link. For a router, pass `renderLink` and forward its props, including children and keyboard handler, to the focusable link. Setting `showLabels={false}` hides the visible labels while preserving accessible names. A numeric badge displays at most 99+ and announces the exact count. A dot adds “new” to the name. Return the complete localized name from `formatBadgeLabel`.
+
+The width comes from <TokenRef path="comp.rail.width" />. Labels use <TokenRef path="sys.type.meta.size" />. Import `@ancrel/tokens/css` and `@ancrel/workspace/styles.css` in the application entry point.
+
+<Props item="fe.activity-rail" />
+
+<StateMatrix item="fe.activity-rail" />

@@ -1,0 +1,15 @@
+# WorkspaceShell
+
+Give the parent a definite height. Place page content in `children`, side panels in `sidebar` and `inspector`, and navigation in `rail`. The optional title bar uses <TokenRef path="sys.size.titleBar" />. The status bar stays beneath the pane area.
+
+<Demo id="fe.workspace-shell" />
+
+At container widths of 768px and above, the shell passes its panes and `split` options to ResizableSplit. Each pane scrolls independently. Use `mainAs="div"` inside an existing main landmark. Theme and density apply to this shell and its descendants, so nested previews can set either axis independently.
+
+Below `narrowBreakpoint`, the title bar provides buttons for the available side panes. Opening a pane focuses its first available control or the pane itself. Returning to the main pane restores focus to the corresponding title-bar button. Supply `labels` to translate those buttons.
+
+For local state, choose the starting pane with `defaultNarrowPane`. For controlled navigation, pass `narrowPane` and update it in `onNarrowPaneChange`. Install the appearance with `@ancrel/tokens/css` and `@ancrel/workspace/styles.css`.
+
+<Props item="fe.workspace-shell" />
+
+<StateMatrix item="fe.workspace-shell" />

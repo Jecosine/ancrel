@@ -1,0 +1,1 @@
+A light, compact workspace shows Contents, Overview and Revision 2 in separate wide panes. Below 768px the title bar offers Show sidebar and Show inspector. Show sidebar focuses Contents. Back to main restores focus to Show sidebar.
