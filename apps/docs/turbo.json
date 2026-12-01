@@ -1,0 +1,12 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "docs:build": {
+      "cache": false
+    },
+    "test:e2e": {
+      "dependsOn": ["docs:build"],
+      "cache": false
+    }
+  }
+}

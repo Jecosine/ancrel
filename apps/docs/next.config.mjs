@@ -1,4 +1,9 @@
+const release = process.env.ANCREL_RELEASE || '0.1.0'
+
 export default {
   output: 'export',
-  basePath: process.env.ANCREL_RELEASE ? `/v/${process.env.ANCREL_RELEASE}` : '',
+  basePath: '/v/' + release,
+  trailingSlash: true,
+  images: { unoptimized: true },
+  env: { NEXT_PUBLIC_ANCREL_RELEASE: release },
 }

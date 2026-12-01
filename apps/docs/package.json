@@ -3,11 +3,33 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "docs:build": "node scripts/build-stub.mjs"
+    "docs:build": "node scripts/search-index.mjs && next build && pnpm --filter @ancrel/catalog release:assemble",
+    "dev:docs": "pnpm -w registry:build && node scripts/search-index.mjs && next dev",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ancrel/catalog": "workspace:*",
     "@ancrel/tokens": "workspace:*",
     "@ancrel/ui": "workspace:*",
-    "@ancrel/workspace": "workspace:*"
+    "@ancrel/workspace": "workspace:*",
+    "@mdx-js/mdx": "3.1.1",
+    "@orama/orama": "3.1.18",
+    "@orama/tokenizers": "3.1.18",
+    "fumadocs-core": "16.0.8",
+    "geist": "1.4.2",
+    "next": "16.2.6",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remark-gfm": "4.0.1",
+    "yaml": "2.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "@types/react": "19.1.16",
+    "@types/react-dom": "19.1.9",
+    "@playwright/test": "1.56.1",
+    "@axe-core/playwright": "4.10.2",
+    "typescript": "5.9.3"
   }
 }

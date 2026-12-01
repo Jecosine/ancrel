@@ -1,0 +1,52 @@
+import { readFileSync, realpathSync } from 'node:fs'
+import { dirname, isAbsolute, relative, resolve } from 'node:path'
+import { cache } from 'react'
+import type { RegistryItem, ReleaseModel } from '@ancrel/catalog'
+import { readContent } from './content.mjs'
+import { release } from './paths'
+
+export type { RegistryItem, ReleaseModel }
+export type NavPage = ReleaseModel['nav'][number]
+export type RegistryIndex = {
+  release: string
+  baseUrl: string
+  schemaVersion: number
+  items: (Pick<RegistryItem, 'id' | 'summary' | 'layer' | 'language' | 'kind' | 'stability'> & {
+    package: string; version: string; sha256: string; href: string
+  })[]
+}
+export type TokenContext = `${'dark' | 'light'}/${'compact' | 'comfortable'}`
+export type TokenGroup = { [key: string]: TokenGroup | { $type: string; $value: unknown } }
+export type ContrastPair = {
+  context: TokenContext; fg: string; bg: string; kind: string
+  ratio: number; required: number; pass: boolean
+}
+export type ContrastReport = { passed: number; pairs: ContrastPair[]; failures: ContrastPair[] }
+
+const root = resolve(process.cwd(), '../..')
+const snapshot = resolve(root, '.release', release)
+
+function read(rootPath: string, path: string) {
+  const file = realpathSync(resolve(rootPath, path))
+  const local = relative(realpathSync(rootPath), file)
+  if (local === '..' || local.startsWith('../') || isAbsolute(local)) throw new Error('Outside documentation root: ' + path)
+  return readFileSync(file, 'utf8')
+}
+
+export const getReleaseModel = cache((): ReleaseModel => JSON.parse(read(snapshot, 'model.json')))
+export const getRegistry = cache((): RegistryIndex => JSON.parse(read(snapshot, 'registry.json')))
+export const getItem = cache((id: string): RegistryItem => JSON.parse(read(snapshot, 'registry/' + id + '.json')))
+export const getTokens = cache((context?: TokenContext): TokenGroup => JSON.parse(read(snapshot, context ? 'tokens/' + context + '.json' : 'tokens.json')))
+export const getContrastReport = cache((): ContrastReport => JSON.parse(read(root, 'packages/frontend/tokens/dist/reports/contrast.json')))
+export const getDocument = cache((page: NavPage) => readContent(read(root, page.source)))
+export const getRawMarkdown = (page: NavPage) => read(snapshot, page.raw)
+export const getInclude = (path: string) => read(root, path)
+export const getExample = cache((id: string) => {
+  const { entry } = getItem(id).examples[0]
+  return { entry, code: read(snapshot, entry), expected: read(snapshot, dirname(entry) + '/expected.md') }
+})
+
+export function itemName(item: RegistryItem) {
+  if (item.kind === 'react-component') return item.api.symbol
+  return item.id.slice(3)
+}
