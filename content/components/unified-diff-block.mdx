@@ -1,0 +1,26 @@
+---
+title: Unified diff block
+description: Read server-generated unified diffs and build lightweight local previews.
+---
+
+# Unified diff block
+
+Pass unified diff text directly to `UnifiedDiffBlock` from `@ancrel/workspace/diff`. File and hunk headers stay visible. Each hunk starts its own old and new line numbers. The left gutter advances on removals, the right gutter advances on additions, and context advances both. Literal plus, minus and space prefixes identify the operation when colors are unavailable.
+
+<Demo id="fe.unified-diff-block" />
+
+## Local previews
+
+Use `computeUnifiedDiffText(before, after, path?)` to preview edits to a single text file. It looks ahead at most five lines, includes two lines of context around each change and merges overlapping context. Identical strings produce an empty preview.
+
+Use `computeClientFileDiffs(before, after)` for two maps of path to text. It returns changed paths in sorted order, each with a change kind and a preview produced by the same bounded algorithm. Both helpers are preview-only. Repeated lines or moves beyond the lookahead can produce a different alignment from a version-control tool. Generate authoritative patches on the server and pass that text to the component for review.
+
+## Presentation
+
+Supply a descriptive `label` when a page contains several diffs. Each region supports horizontal scrolling and keyboard focus. Load the token and workspace stylesheets to apply the mono font, tabular line numbers and change colors.
+
+<TokenRef path="sys.diff.add.bg" />
+
+<TokenRef path="sys.diff.remove.bg" />
+
+<Props item="fe.unified-diff-block" />

@@ -1,0 +1,40 @@
+{
+  "id": "fe.chat-composer",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Compose a controlled message with an IME-safe send shortcut and a focused Escape interrupt.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "ChatComposer"
+  },
+  "constraints": [
+    "Keep the draft controlled and set busy while a send is in progress."
+  ],
+  "antiPatterns": [
+    "Installing a second global Escape listener to stop sending."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.chat-composer/App.tsx",
+      "fixture": "examples/fe.chat-composer/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/chat-composer.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/common/ChatComposer.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Replaced preference storage, global Escape handling and icons with controlled callbacks, a bubbling focus-scoped interrupt, accessible action labels and footer slots. Reused the keyboard adapter for composition-safe submission."
+  }
+}

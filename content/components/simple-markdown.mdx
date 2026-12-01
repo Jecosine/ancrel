@@ -1,0 +1,26 @@
+---
+title: Simple Markdown
+description: Render links, lists, tables and streaming Markdown in a React view.
+---
+
+# Simple Markdown
+
+Import `SimpleMarkdown` from `@ancrel/workspace/markdown` and pass a Markdown string as `source`. Headings, blockquotes, code spans and fences, nested lists, task lists, tables and inline emphasis render as React elements. HTML in the source remains visible as text.
+
+<Demo id="fe.simple-markdown" />
+
+## Streaming and frontmatter
+
+Pass the accumulated text with `streaming` enabled while chunks arrive. An open code fence shows all code received so far. A trailing table stays readable as plain text until a blank line or following block closes it. Set `streaming` to false on the final update to render the table immediately. A backslash escapes a literal pipe in a cell, and pipes inside code spans stay together.
+
+The default `frontmatter="ignore"` renders the input as ordinary Markdown. Use `frontmatter="strip"` to remove a leading block delimited by two lines of three hyphens. An unfinished block stays visible.
+
+## Links and typography
+
+The subpath also exports `sanitizeHref(href)`. It returns an accepted destination or `null`. HTTP, HTTPS, mail, relative paths, queries and fragments are supported. Links with a rejected destination retain their label. External HTTP links open with opener isolation.
+
+Load `@ancrel/tokens/css` and `@ancrel/workspace/styles.css`. The default scale is `md`. Set `className` to `ac-Markdown-sm` for smaller body text or `ac-Markdown-compact` for a tighter line height and block spacing. `ac-Markdown-md` selects the default scale explicitly.
+
+<TokenRef path="sys.surface.sunken" />
+
+<Props item="fe.simple-markdown" />

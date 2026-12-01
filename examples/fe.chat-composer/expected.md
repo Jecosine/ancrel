@@ -1,0 +1,1 @@
+Type a message and press Enter. The message appears below the composer and the delivery status changes to Sending. Focus the textarea and press Escape to return to Idle. Shift+Enter inserts a newline.

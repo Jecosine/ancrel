@@ -1,0 +1,17 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snapshots the rendered structure and text of a long document 1`] = `
+{
+  "completeMarkupSha256": "2f00811d7985d44d0d1f4b0b5865ba519971b05fc9686439ee7165841c20221e",
+  "counts": {
+    "blockquote": 120,
+    "code": 120,
+    "h2": 120,
+    "input": 120,
+    "table": 120,
+    "ul": 240,
+  },
+  "first": "<h2 class="ac-Markdown-heading" data-level="2">Chapter 1</h2>",
+  "last": "<ul class="ac-Markdown-list"><li class="ac-Markdown-item" data-task="true"><label><input type="checkbox" disabled="" checked=""> Review</label><ul class="ac-Markdown-list"><li class="ac-Markdown-item">Detail 119</li></ul></li></ul>",
+}
+`;

@@ -1,1 +1,50 @@
-/* diff styles. */
+.ac-UnifiedDiffBlock {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: auto;
+  margin: 0;
+  padding: var(--ac-sys-space-inset);
+  background: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-primary);
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-code-size);
+  line-height: var(--ac-sys-type-code-lineHeight);
+}
+
+.ac-Diff-lines {
+  display: table;
+  min-width: 100%;
+  font: inherit;
+  border-collapse: collapse;
+}
+
+.ac-Diff-row { display: table-row; }
+.ac-Diff-text { display: table-cell; white-space: pre; }
+.ac-Diff-gutter {
+  display: table-cell;
+  width: 0;
+  padding-inline: var(--ac-sys-space-tight);
+  color: var(--ac-sys-diff-gutter);
+  background: var(--ac-sys-surface-sunken);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.ac-Diff-gutter::before { content: attr(data-line); }
+
+.ac-Diff-row[data-kind="add"] {
+  background: var(--ac-sys-diff-add-bg);
+  color: var(--ac-sys-diff-add-fg);
+}
+.ac-Diff-row[data-kind="remove"] {
+  background: var(--ac-sys-diff-remove-bg);
+  color: var(--ac-sys-diff-remove-fg);
+}
+.ac-Diff-row[data-kind="file"], .ac-Diff-row[data-kind="hunk"] {
+  color: var(--ac-sys-ink-secondary);
+  font-weight: var(--ac-sys-type-heading-3-weight);
+}
+.ac-UnifiedDiffBlock:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+}

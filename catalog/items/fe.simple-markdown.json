@@ -1,0 +1,40 @@
+{
+  "id": "fe.simple-markdown",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Render Markdown as React nodes while text arrives, with safe link destinations and stable table previews.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/markdown",
+    "symbol": "SimpleMarkdown"
+  },
+  "constraints": [
+    "Pass the entire accumulated source on each streaming update."
+  ],
+  "antiPatterns": [
+    "Passing HTML output from a separate parser into the DOM."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.simple-markdown/App.tsx",
+      "fixture": "examples/fe.simple-markdown/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/simple-markdown.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/common/SimpleMarkdown.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Generalized frontmatter stripping, validated absolute and relative links, and replaced utility classes with tokenized text scales. Rendered semantic headings, tables, nested lists, task labels, quotes and streaming code directly as React nodes."
+  }
+}
