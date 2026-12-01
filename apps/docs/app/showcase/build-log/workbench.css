@@ -1,0 +1,32 @@
+.ac-build-page { display: flex; flex-direction: column; height: 100dvh; background: var(--ac-sys-surface-canvas); }
+.ac-build-header, .ac-build-toolbar, .ac-build-stream, .ac-build-filters { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ac-sys-space-inset); }
+.ac-build-header { padding: var(--ac-sys-space-inset); }
+.ac-build-header h1 { margin: 0; font-size: var(--ac-sys-type-heading-2-size); line-height: var(--ac-sys-type-heading-2-lineHeight); }
+.ac-build-shell { flex: 1; }
+.ac-build-shell .ac-WorkspaceShell-title { height: auto; flex-wrap: wrap; padding: var(--ac-sys-space-snug) var(--ac-sys-space-inset); }
+.ac-build-toolbar label { white-space: nowrap; }
+.ac-build-shell .ac-WorkspaceShell-content > .ac-ResizableSplit { height: 100%; }
+.ac-build-shell .ac-WorkspaceShell-pane { width: 100%; }
+.ac-build-pane { padding: var(--ac-sys-space-inset); }
+.ac-build-pane h2 { font-size: var(--ac-sys-type-heading-3-size); margin: 0 0 var(--ac-sys-space-inset); }
+.ac-build-pane h3 { font-size: var(--ac-sys-type-body-size); }
+.ac-build-link { color: var(--ac-sys-action-accent); background: none; border: none; padding: 0; cursor: pointer; font: inherit; text-align: start; }
+.ac-build-link:hover, .ac-build-link[aria-pressed="true"] { text-decoration: underline; }
+.ac-build-files { padding-inline-start: var(--ac-sys-space-inset); }
+.ac-build-filters label { display: grid; gap: var(--ac-sys-space-tight); max-width: 100%; }
+.ac-build-log, .ac-build-diff { padding: var(--ac-sys-space-inset); background: var(--ac-sys-surface-sunken);
+  font: var(--ac-sys-type-code-size)/var(--ac-sys-type-code-lineHeight) var(--ac-sys-type-family-mono);
+  border-radius: var(--ac-sys-radius-md); font-variant-numeric: var(--ac-sys-type-numeric); }
+.ac-build-log { list-style: none; min-height: calc(var(--ac-sys-size-row) * 3); }
+.ac-build-log li { padding-block: var(--ac-sys-space-tight); }
+.ac-build-log time, .ac-build-level, .ac-build-footer { color: var(--ac-sys-ink-secondary); }
+.ac-build-level { text-transform: uppercase; }
+.ac-build-diff { overflow: auto; }
+.ac-build-footer { padding: var(--ac-sys-space-tight) var(--ac-sys-space-inset); }
+@media (max-width: 58em) {
+  .ac-build-shell .ac-WorkspaceShell-body { flex-direction: column; }
+  .ac-build-shell .ac-ActivityRail { width: 100%; }
+  .ac-build-shell .ac-ActivityRail-list { flex-direction: row; }
+  .ac-build-shell .ac-WorkspaceShell-content > .ac-ResizableSplit { display: block; overflow: auto; }
+  .ac-build-shell .ac-ResizeHandle { display: none; }
+}

@@ -1,0 +1,15 @@
+.ac-play-page { max-width: 100%; }
+.ac-play-fields { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ac-sys-space-inset); margin-block: var(--ac-sys-space-inset); }
+.ac-play-fields > label { display: flex; align-items: center; gap: var(--ac-sys-space-tight); }
+.ac-play-fields input { max-width: 100%; }
+.ac-play-specimen { padding: var(--ac-sys-space-inset); border: var(--ac-sys-space-hair) solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-md); background: var(--ac-sys-surface-panel); color: var(--ac-sys-ink-primary); }
+.ac-play-scroll { overflow: auto; max-height: 65vh; }
+.ac-play-scroll th { white-space: nowrap; }
+.ac-play-scroll caption { text-align: start; padding: var(--ac-sys-space-snug); color: var(--ac-sys-ink-secondary); }
+.ac-play-scroll .ac-play-specimen { width: max-content; min-width: 100%; }
+.ac-play-specimen .ac-ResizableSplit { min-height: calc(var(--ac-sys-size-row) * 3); }
+.ac-play-specimen > :is(.ac-ResizableSplit, .ac-WorkspaceShell) { min-width: min(100%, calc(var(--ac-sys-size-row) * 8)); }
+.ac-play-scroll .ac-play-specimen > :is(.ac-ResizableSplit, .ac-WorkspaceShell) { width: calc(var(--ac-sys-size-row) * 10); }
+.ac-play-specimen > .ac-WorkspaceShell { height: calc(var(--ac-sys-size-row) * 5); }
+.ac-play-specimen textarea { font: inherit; max-width: 100%; }

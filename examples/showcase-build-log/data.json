@@ -1,0 +1,133 @@
+[
+  {
+    "id": "core-gateway",
+    "run": 4821,
+    "status": "Running",
+    "seconds": 38,
+    "initialLines": 4,
+    "log": [
+      {
+        "time": "09:42:00",
+        "level": "info",
+        "message": "Checked out commit 71cd8e4"
+      },
+      {
+        "time": "09:42:02",
+        "level": "info",
+        "message": "Restored dependency cache"
+      },
+      {
+        "time": "09:42:09",
+        "level": "info",
+        "message": "Compiled 18 modules"
+      },
+      {
+        "time": "09:42:16",
+        "level": "warn",
+        "message": "Optional trace exporter is disabled"
+      },
+      {
+        "time": "09:42:23",
+        "level": "info",
+        "message": "Passed 24 unit tests"
+      },
+      {
+        "time": "09:42:32",
+        "level": "info",
+        "message": "Wrote gateway archive"
+      },
+      {
+        "time": "09:42:38",
+        "level": "info",
+        "message": "Published build artifacts"
+      }
+    ],
+    "files": [
+      {
+        "path": "src/gateway.ts",
+        "diff": "--- a/src/gateway.ts\n+++ b/src/gateway.ts\n@@ -1 +1 @@\n-export const timeout = 1500\n+export const timeout = 2400"
+      },
+      {
+        "path": "build.config.json",
+        "diff": "--- a/build.config.json\n+++ b/build.config.json\n@@ -1 +1 @@\n-  \"emitTrace\": true\n+  \"emitTrace\": false"
+      }
+    ]
+  },
+  {
+    "id": "edge-proxy",
+    "run": 4819,
+    "status": "Passed",
+    "seconds": 24,
+    "log": [
+      {
+        "time": "09:35:00",
+        "level": "info",
+        "message": "Started edge build"
+      },
+      {
+        "time": "09:35:10",
+        "level": "info",
+        "message": "Checked route configuration"
+      },
+      {
+        "time": "09:35:24",
+        "level": "info",
+        "message": "Published signed archive"
+      }
+    ],
+    "files": [
+      {
+        "path": "config/edge.yaml",
+        "diff": "--- a/config/edge.yaml\n+++ b/config/edge.yaml\n@@ -1 +1 @@\n-workers: 2\n+workers: 4"
+      }
+    ]
+  },
+  {
+    "id": "metrics-collector",
+    "run": 4817,
+    "status": "Failed",
+    "seconds": 19,
+    "log": [
+      {
+        "time": "09:21:00",
+        "level": "info",
+        "message": "Started collector build"
+      },
+      {
+        "time": "09:21:08",
+        "level": "warn",
+        "message": "Retrying fixture import"
+      },
+      {
+        "time": "09:21:19",
+        "level": "error",
+        "message": "Snapshot mismatch in counter test"
+      }
+    ],
+    "files": [
+      {
+        "path": "tests/counter.ts",
+        "diff": "--- a/tests/counter.ts\n+++ b/tests/counter.ts\n@@ -1 +1 @@\n-expect(total).toBe(8)\n+expect(total).toBe(9)"
+      }
+    ]
+  },
+  {
+    "id": "asset-worker",
+    "run": 4822,
+    "status": "Queued",
+    "seconds": 0,
+    "log": [
+      {
+        "time": "09:42:04",
+        "level": "info",
+        "message": "Queued for the next available runner"
+      }
+    ],
+    "files": [
+      {
+        "path": "pipeline.yaml",
+        "diff": "--- a/pipeline.yaml\n+++ b/pipeline.yaml\n@@ -1 +1 @@\n-queue: default\n+queue: assets"
+      }
+    ]
+  }
+]
