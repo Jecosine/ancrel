@@ -1,0 +1,40 @@
+{
+  "id": "fe.unified-diff-block",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Read a unified diff with line numbers, literal operation signs and theme-aware change colors.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/diff",
+    "symbol": "UnifiedDiffBlock"
+  },
+  "constraints": [
+    "Use authoritative unified diff text for saved or reviewed patches."
+  ],
+  "antiPatterns": [
+    "Applying the bounded-lookahead preview as a repository patch."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.unified-diff-block/App.tsx",
+      "fixture": "examples/fe.unified-diff-block/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/unified-diff-block.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/presets/PresetDraftDiffPanel.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-19",
+    "changes": "Separated the display and bounded preview helpers from history and saving. Added two hunk-aware line-number gutters, semantic change tokens, missing-final-newline handling and a sorted file comparison model."
+  }
+}

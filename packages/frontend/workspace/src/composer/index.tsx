@@ -1,8 +1,56 @@
 import * as React from 'react'
+import { Button } from '@ancrel/ui'
+import { formatSendShortcutDisplay, isImeComposing, isMacPlatform, useImeSafeSubmit } from '../keyboard/index.js'
 import type { ChatComposerProps } from './types.js'
 
 export type * from './types.js'
 
-export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerProps>(function ChatComposer(_props, _ref) {
-  return null
+export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerProps>(function ChatComposer(
+  { value, onValueChange, onSend, onInterrupt, busy = false, disabled = false, compact = false,
+    shortcut = 'enter', placeholder, label, sendLabel = 'Send', interruptLabel = 'Stop',
+    leading, trailing, className },
+  ref,
+) {
+  const canSend = !disabled && !busy && value.trim().length > 0
+  const interrupt = busy && !disabled ? onInterrupt : undefined
+  const submit = () => { if (canSend) onSend(value) }
+  const keyboard = useImeSafeSubmit(shortcut, submit)
+  const composing = React.useRef(false)
+  const [isMac, setIsMac] = React.useState(false)
+  React.useEffect(() => setIsMac(isMacPlatform()), [])
+
+  function handleEscape(event: React.KeyboardEvent<HTMLDivElement>) {
+    const root = event.currentTarget
+    const focusRoot = root.getRootNode() as Document | ShadowRoot
+    if (event.key !== 'Escape' || event.defaultPrevented || !interrupt || composing.current ||
+        isImeComposing(event) || !root.contains(focusRoot.activeElement) ||
+        !root.contains(event.target as Node)) return
+    event.preventDefault()
+    event.stopPropagation()
+    interrupt()
+  }
+
+  return (
+    <div className={className ? `ac-ChatComposer ${className}` : 'ac-ChatComposer'}
+      data-ac="ChatComposer" data-compact={compact || undefined} onKeyDown={handleEscape}
+      onCompositionStart={() => { composing.current = true }}
+      onCompositionEnd={() => { composing.current = false }}
+      onBlur={() => { composing.current = false }}>
+      <textarea ref={ref} className="ac-ChatComposer-input" rows={compact ? 1 : 2}
+        aria-label={label} placeholder={placeholder} disabled={disabled} value={value}
+        onChange={event => onValueChange(event.currentTarget.value)} {...keyboard} />
+      <div className="ac-ChatComposer-footer">
+        {leading}
+        <span className="ac-ChatComposer-shortcut">
+          {busy && onInterrupt ? 'Esc' : formatSendShortcutDisplay(shortcut, { isMac })}
+        </span>
+        {trailing}
+        {busy && onInterrupt
+          ? <Button variant="danger" size={compact ? 'sm' : 'md'} disabled={disabled}
+              onClick={() => onInterrupt()}>{interruptLabel}</Button>
+          : <Button variant="primary" size={compact ? 'sm' : 'md'} disabled={!canSend}
+              onClick={submit}>{sendLabel}</Button>}
+      </div>
+    </div>
+  )
 })
