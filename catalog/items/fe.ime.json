@@ -1,0 +1,51 @@
+{
+  "id": "fe.ime",
+  "kind": "library",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Recognize composition and platform modifiers before submitting a text input from Enter.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/keyboard",
+    "symbols": [
+      "isImeComposing",
+      "guardImeEnter",
+      "isMacPlatform",
+      "shouldSubmit",
+      "formatSendShortcutDisplay",
+      "useImeSafeSubmit",
+      "KeyEventLike",
+      "SendShortcut"
+    ]
+  },
+  "constraints": [
+    "Attach all three useImeSafeSubmit handlers to the input receiving composition events.",
+    "Use mod-enter for Command+Enter on Apple platforms or Ctrl+Enter elsewhere."
+  ],
+  "antiPatterns": [
+    "Submitting on key identity alone while a candidate list is open.",
+    "Preventing the browser default for a candidate-confirming Enter."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.ime/App.tsx",
+      "fixture": "examples/fe.ime/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/ime.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/utils/ime.ts",
+    "rights": "org-internal; approved-by=owner; ref=item-15",
+    "changes": "Separated DOM-compatible composition and platform checks from the React adapter. Preserved native and legacy composition signals and the trailing Enter guard used by the composer. Added platform-specific submission matching, SSR-safe platform detection and language-neutral shortcut display."
+  }
+}

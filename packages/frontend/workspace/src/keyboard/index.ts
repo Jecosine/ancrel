@@ -1,35 +1,10 @@
 import type * as React from 'react'
-import type { KeyEventLike, SendShortcut } from './types.js'
+import { useRef } from 'react'
+import { isImeComposing, shouldSubmit } from './core.js'
+import type { SendShortcut } from './types.js'
+
 export type { KeyEventLike, SendShortcut } from './types.js'
-
-export function isImeComposing(event: KeyEventLike): boolean {
-  void event
-  throw new Error('isImeComposing is scheduled for M2')
-}
-
-export function guardImeEnter<E extends KeyEventLike>(handler: (event: E) => void): (event: E) => void {
-  void handler
-  throw new Error('guardImeEnter is scheduled for M2')
-}
-
-export function isMacPlatform(nav?: {
-  platform?: string
-  userAgent?: string
-  userAgentData?: { platform?: string }
-}): boolean {
-  void nav
-  throw new Error('isMacPlatform is scheduled for M2')
-}
-
-export function shouldSubmit(event: KeyEventLike, mode: SendShortcut, opts?: { isMac?: boolean }): boolean {
-  void [event, mode, opts]
-  throw new Error('shouldSubmit is scheduled for M2')
-}
-
-export function formatSendShortcutDisplay(mode: SendShortcut, opts?: { isMac?: boolean }): string {
-  void [mode, opts]
-  throw new Error('formatSendShortcutDisplay is scheduled for M2')
-}
+export * from './core.js'
 
 export function useImeSafeSubmit(
   mode: SendShortcut,
@@ -39,6 +14,32 @@ export function useImeSafeSubmit(
   onCompositionStart: React.CompositionEventHandler
   onCompositionEnd: React.CompositionEventHandler
 } {
-  void [mode, onSubmit]
-  throw new Error('useImeSafeSubmit is scheduled for M2')
+  const composing = useRef(false)
+  const sawCandidateEnter = useRef(false)
+  const endedAt = useRef(-Infinity)
+  return {
+    onCompositionStart() {
+      composing.current = true
+      sawCandidateEnter.current = false
+      endedAt.current = -Infinity
+    },
+    onCompositionEnd() {
+      composing.current = false
+      endedAt.current = sawCandidateEnter.current ? -Infinity : Date.now()
+    },
+    onKeyDown(event) {
+      if (event.key !== 'Enter') return
+      // WebKit may deliver the candidate-confirming Enter just after compositionend.
+      const trailingEnter = Date.now() - endedAt.current < 30
+      endedAt.current = -Infinity
+      if (composing.current || isImeComposing(event)) {
+        sawCandidateEnter.current = true
+        return
+      }
+      if (!trailingEnter && shouldSubmit(event, mode)) {
+        event.preventDefault()
+        onSubmit()
+      }
+    },
+  }
 }
