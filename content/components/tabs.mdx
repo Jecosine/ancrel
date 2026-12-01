@@ -1,0 +1,24 @@
+---
+title: 局部标签页 · Tabs
+description: 在同一页面内用鼠标或键盘选择一个内容面板。
+---
+
+同一文档的预览和源码可以放在一组标签页里。给 `TabList` 加上 `aria-label` 或 `aria-labelledby`，为每个 `Tab` 和对应的 `TabPanel` 设置相同的 `value`。同组标签的值须唯一。若每一项都有独立地址，或需要在新窗口打开页面，请使用 `ActivityRail` 的导航链接。
+
+<Demo id="fe.tabs" />
+
+## 键盘操作
+
+Tab 键进入标签列表。横向排列时用左右方向键移动焦点，纵向排列时设置 `orientation="vertical"` 并使用上下方向键。方向键循环移动，Home 和 End 分别移到首尾可用标签，都会跳过禁用项。
+
+焦点移动时仍可阅读原面板。按 Enter、空格或直接点击后才切换内容。再次按 Tab 可以进入面板。
+
+## 选择状态
+
+用 `defaultValue` 指定初始面板，省略时组件会在挂载后选择首个可用标签。受控用法传入 `value`，并在 `onValueChange` 中更新它。切换时，隐藏面板中的输入值会保留。
+
+<Props item="fe.tabs" />
+
+<StateMatrix item="fe.tabs" />
+
+<TokenRef path="sys.action.focus" />

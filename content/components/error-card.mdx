@@ -1,0 +1,18 @@
+---
+title: 错误提示卡 · ErrorCard
+description: 呈现可恢复的问题，在同一处提供说明、错误码和后续操作。
+---
+
+用 `title` 指出哪个操作遇到了什么问题。需要更多上下文时，用 `detail` 说明用户可以怎样继续。可选的 `code` 使用等宽字体，方便核对或抄录。
+
+<Demo id="fe.error-card" />
+
+## 选择语气和操作
+
+错误默认使用 `danger`，可继续处理的提醒可设置为 `warning`。卡片以 `alert` 区域播报内容，标题提供可访问名称。用文字说明严重程度，方便高对比度模式下的阅读。
+
+通过 `actions` 传入带有明确标签的按钮或链接，点击后的行为由调用方实现。若用户只需阅读说明，可以省略操作区域。
+
+<Props item="fe.error-card" />
+
+<TokenRef path="sys.status.warning.fg" />

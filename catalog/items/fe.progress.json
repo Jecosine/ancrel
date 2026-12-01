@@ -1,0 +1,47 @@
+{
+  "id": "fe.progress",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Display a named native progress bar with a bounded value or indeterminate state.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Progress"
+  },
+  "editableProps": [
+    "value",
+    "max",
+    "indeterminate"
+  ],
+  "constraints": [
+    "Use a visible label describing the work.",
+    "Supply a positive finite max in the same units as value."
+  ],
+  "antiPatterns": [
+    "Reporting zero while the amount completed is unknown.",
+    "Passing a rounded percentage as value when max counts individual units."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.progress/App.tsx",
+      "fixture": "examples/fe.progress/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/progress.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/tasks/TaskDetailDrawer.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-15",
+    "changes": "Generalized the bounded progress indicator at lines 1065–1082 into a labeled native progress element. Added clamping, an indeterminate state and token-based styling."
+  }
+}

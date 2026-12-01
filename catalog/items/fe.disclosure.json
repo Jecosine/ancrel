@@ -1,0 +1,45 @@
+{
+  "id": "fe.disclosure",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Reveal or collapse supplemental content with a keyboard-operable summary button.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Disclosure"
+  },
+  "editableProps": [
+    "defaultOpen"
+  ],
+  "constraints": [
+    "Give summary a short label that identifies the details.",
+    "Use open with onOpenChange when another control also changes visibility."
+  ],
+  "antiPatterns": [
+    "Nesting links or additional buttons in the summary.",
+    "Hiding information required to understand the summary."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.disclosure/App.tsx",
+      "fixture": "examples/fe.disclosure/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/disclosure.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+    "path": "frontend/src/components/ChatWorkspace.tsx",
+    "rights": "org-internal; approved-by=owner; ref=item-15",
+    "changes": "Generalized the collapsible trace at lines 88–125. Exposed a summary and children, an optional controlled state, native details visibility and an inline chevron."
+  }
+}
