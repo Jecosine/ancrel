@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 
-const release = process.env.ANCREL_RELEASE || '0.2.0'
-const { items }: { items: { id: string }[] } = JSON.parse(readFileSync('../../.release/' + release + '/registry.json', 'utf8'))
-const playgrounds = items.map(item => 'playground/' + item.id + '/')
+const release = process.env.ANCREL_RELEASE || '0.3.0'
+const { items }: { items: { id: string; layer: string }[] } = JSON.parse(readFileSync('../../.release/' + release + '/registry.json', 'utf8'))
+const playgrounds = items.filter(item => item.layer === 'frontend').map(item => 'playground/' + item.id + '/')
 
 test('edits live props, restores a shared URL, and exercises native states', async ({ page }) => {
   await page.goto('playground/fe.button/?variant=primary&theme=light&density=compact')
@@ -133,7 +133,7 @@ test.describe('static export', () => {
   test.use({ javaScriptEnabled: false })
   test('exposes the index, sources, context values, records and diff before hydration', async ({ page }) => {
     await page.goto('playground/')
-    await expect(page.locator('article li a')).toHaveCount(32)
+    await expect(page.locator('article li a')).toHaveCount(playgrounds.length)
     for (const path of playgrounds) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

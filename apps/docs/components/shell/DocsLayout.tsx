@@ -8,7 +8,7 @@ function Tree({ nodes, current }: { nodes: Node[]; current?: string }) {
   return <ul>{nodes.map(node => {
     if (node.type === 'folder') return <li key={node.$id ?? String(node.name)}>
       <details open={node.children.some(child => child.type === 'page' && child.url + '/' === current) ||
-        ['start', 'frontend'].includes(String(node.name).toLowerCase())}><summary>{['Adr', 'Rfc'].includes(String(node.name)) ? String(node.name).toUpperCase() : node.name}</summary>
+        ['start', 'frontend', 'backend'].includes(String(node.name).toLowerCase())}><summary>{['Adr', 'Rfc'].includes(String(node.name)) ? String(node.name).toUpperCase() : node.name}</summary>
         <Tree nodes={node.children} current={current} /></details></li>
     if (node.type !== 'page') return null
     const href = node.url.replace(/\/?$/, '/')
@@ -20,7 +20,7 @@ export function DocsLayout({ children, inspector, section = 'Docs', slug, sideba
   children: ReactNode; inspector?: ReactNode; section?: Section; slug?: string; sidebar?: ReactNode
 }) {
   const tree = getNavigation()
-  const groups = ['start', 'frontend', 'guides', 'recipes', 'adr', 'rfc']
+  const groups = ['start', 'frontend', 'backend', 'guides', 'recipes', 'adr', 'rfc']
   const nodes = [...tree.children].sort((a, b) => groups.indexOf(String(a.name).toLowerCase()) - groups.indexOf(String(b.name).toLowerCase()))
   return <Shell section={section} sidebar={sidebar ?? <nav className="ac-docs-sidebar" aria-label="Page tree">
     <h2 className="ac-docs-label">Documentation</h2><a href={releaseHref()} aria-current={slug === 'index' ? 'page' : undefined}>Overview</a>

@@ -17,9 +17,17 @@ export function Props({ item }: { item: string }) {
     </table></div></section>
 }
 
-function Demo({ id }: { id: string }) {
-  const { code, expectedPath } = getExample(id)
+export function Demo({ id }: { id: string }) {
+  const item = getItem(id)
+  const { entry, code, expectedPath } = getExample(id)
   const Expected = getExpectedBehavior(expectedPath)
+  if (item.layer === 'backend') return <section className="ac-docs-example">
+    <h2>Runnable example</h2><p><a href={releaseHref(entry)}>{entry}</a></p>
+    <pre tabIndex={0}><code>{code}</code></pre>
+    <h3>Command</h3><pre tabIndex={0}><code>{item.examples[0].command}</code></pre>
+    <a href={releaseHref(item.api.contractRef)}>Wire contract</a>
+    <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4' }} />
+  </section>
   return <section className="ac-docs-example"><header><h2>Live example</h2><a href={releaseHref('playground/' + id + '/')}>Open playground ↗</a></header>
     <LiveDemo id={id} /><h3>App.tsx</h3><pre tabIndex={0}><code>{code}</code></pre>
     <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4' }} />

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
@@ -107,11 +108,20 @@ async function checkSite(site: string, root: string, local: string, allowMachine
       assert(Object.hasOwn(mime, key), 'Unknown contract MIME: ' + contract)
       await get(prefix + contract, mime[key as keyof typeof mime])
       targets.push(contract)
+      const sourcePaths = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard',
+        '--', 'examples/' + item.id + '/'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean)
+      for (const path of sourcePaths) {
+        assert((await readFile(join(snapshot, path))).equals(await readFile(join(root, path))), 'Published example differs: ' + path)
+      }
+      for (const example of item.examples) {
+        const type = mime[extname(example.entry) as keyof typeof mime]
+        assert.equal((await get(prefix + example.entry, type)).text, example.code)
+      }
     }
     pageLinks.set('docs/' + item.layer + '/' + item.id.slice(3) + '/index.html', targets)
   }
   assert.deepEqual(rawFiles.filter(p => /^raw\/(?:frontend|backend)\//.test(p)), itemDocs.sort())
-  for (const path of ['registry/fe.nonexistent.json', 'registry/be.example-queue.json']) {
+  for (const path of ['registry/fe.nonexistent.json', 'registry/be.example-queue.json', 'raw/backend/example-queue.md', 'docs/backend/example-queue/', 'playground/be.example-queue/']) {
     for (const route of ['/', prefix]) {
       const response = await fetch(local + route + path, { method: 'HEAD' })
       assert.equal(response.status, 404, route + path)
@@ -190,7 +200,8 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   await machine('skills/ancrel/SKILL.md', mdMime)
   await machine('mime.json', jsonMime)
 
-  const pages = paths.filter(p => p.endsWith('.html')).map(path => prefix + path)
+  // Example fixtures contain unbuilt HTML entrypoints for their own dev servers.
+  const pages = paths.filter(p => p.endsWith('.html') && !p.startsWith('examples/')).map(path => prefix + path)
   if (home) {
     pages.push('/index.html')
     for (const path of paths.filter(p => p.startsWith('docs/') && p.endsWith('.html'))) pages.push('/' + path)

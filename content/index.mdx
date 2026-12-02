@@ -9,13 +9,23 @@ Ancrel 受《明日方舟：终末地》（Endfield）启发，取 Protocol Anch
 
 ## Frontend · Wave 1
 
-0.2.0 发布 32 个公开条目，涵盖设计令牌、React 控件、工作台组件，以及独立的 HTTP 与 SSE 客户端 `@ancrel/client-core`。首次接入可按现有技术栈选择 Quick Start。
+0.3.0 快照收录 32 个前端条目，涵盖设计令牌、React 控件、工作台组件，以及独立的 HTTP 与 SSE 客户端 `@ancrel/client-core`。首次接入可按现有技术栈选择 Quick Start。
 
-- **Quick Start**　[Vite + Tailwind v3](/v/0.2.0/docs/start/vite-tailwind-v3/) · [Next.js + Tailwind v4](/v/0.2.0/docs/start/next-tailwind-v4/)
-- 查找组件、公开导入路径与键盘行为。[Catalog](/v/0.2.0/docs/catalog/)
-- 查看同一角色在两种主题、两种密度下的值与对比度。[Tokens](/v/0.2.0/tokens/)
-- 切换按钮属性并试用焦点和加载状态。[Playground](/v/0.2.0/playground/fe.button/)
-- 选择构建记录和文件，查看日志与统一差异。[Showcase](/v/0.2.0/showcase/build-log/)
+- **Quick Start**　[Vite + Tailwind v3](/docs/start/vite-tailwind-v3/) · [Next.js + Tailwind v4](/docs/start/next-tailwind-v4/)
+- 查找组件、公开导入路径与键盘行为。[Catalog](/docs/catalog/)
+- 查看同一角色在两种主题、两种密度下的值与对比度。[Tokens](/tokens/)
+- 切换按钮属性并试用焦点和加载状态。[Playground](/playground/fe.button/)
+- 选择构建记录和文件，查看日志与统一差异。[Showcase](/showcase/build-log/)
+
+## Backend / RSI Template · Wave 2
+
+0.3.0 收录三个 Python 3.12 后端条目。用 `uv sync --locked` 安装工作区，通过版本化 JSON Schema 对接前端与代理。
+
+- [Task Runtime · 租约与事件流](/docs/backend/task-runtime/) 管理任务恢复、租约和 SSE 游标。
+- [RSI Kernel · 草稿与审批](/docs/backend/rsi-kernel/) 将评估证据、人工审批和写回绑定到同一修订。
+- [Prompt Studio · 参考宿主](/docs/backend/rsi-studio-template/) 使用合成数据演示从草稿到发布的完整流程。
+
+[RFC-0002 · 三平面架构](/docs/rfc/0002-backend-and-rsi-template/) 说明部署边界以及各平面的职责。
 
 ## 代理入口
 
@@ -24,7 +34,3 @@ Ancrel 受《明日方舟：终末地》（Endfield）启发，取 Protocol Anch
 - 获取阅读索引。[/llms.txt](/llms.txt)
 - 按条目 ID 找到包版本、接口及内容摘要。[/registry.json](/registry.json)
 - 按发现、实现、验证步骤接入。[/skills/ancrel/SKILL.md](/skills/ancrel/SKILL.md)
-
-## Backend · Wave 2+
-
-Go、Python、TypeScript 和 Rust 包将沿用各自的构建与测试工具，通过导出清单接入同一个 registry。0.2.0 预留协议，首批后端库仍待提案与验收。[后端边界提案](/v/0.2.0/docs/rfc/wave2-backend-boundary/)

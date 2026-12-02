@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 
 export const fixture = resolve(import.meta.dirname, '..')
 export const root = resolve(fixture, '../../..')
-export const release = '0.2.0'
+export const release = process.env.ANCREL_RELEASE ?? '0.3.0'
 export const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
 export const writeJson = (path, value) => writeFile(path, JSON.stringify(value, null, 2) + '\n')
 
@@ -20,7 +20,8 @@ export async function packArtifacts(destination) {
   pnpm(root, 'pack:all')
   await mkdir(destination, { recursive: true })
   for (const pkg of ['ui', 'tokens']) {
-    const archive = 'ancrel-' + pkg + '-' + release + '.tgz'
+    const { version } = await readJson(join(root, 'packages/frontend', pkg, 'package.json'))
+    const archive = 'ancrel-' + pkg + '-' + version + '.tgz'
     await cp(join(root, '.release/tarballs', archive), join(destination, archive))
   }
   // The internal plugin reads its exception policy and domain dictionary from

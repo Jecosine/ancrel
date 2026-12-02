@@ -114,6 +114,17 @@ export async function projectMarkdown(root: string, file: string, source: string
   }
   const projected: RootContent[] = []
   for (const node of tree.children) projected.push(...await expand(node, []))
+  const itemId = model.nav.find(page => page.source === file)?.itemId
+  const pageItem = model.items.find(item => item.id === itemId)
+  if (pageItem?.layer === 'backend') {
+    const example = pageItem.examples[0]
+    const contract = model.baseUrl + pageItem.api.contractRef
+    projected.push(...markdown.parse('## Wire contract\n\n[Schema](' + contract + ') · [Example](' +
+      model.baseUrl + example.entry + ')\n').children, code(example.command, 'sh'))
+    if (!projected.some(node => node.type === 'code' && node.value === example.code.trimEnd())) {
+      projected.push(code(example.code, extname(example.entry).slice(1)))
+    }
+  }
   tree.children = projected
   const body = markdown.stringify(tree)
   return { title: title ?? /^# (.+)$/m.exec(body)?.[1] ?? posix.basename(file, extname(file)), body }

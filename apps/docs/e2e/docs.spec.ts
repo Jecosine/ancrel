@@ -6,8 +6,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const reference = 'docs/frontend/resizable-split/'
-const release = process.env.ANCREL_RELEASE || '0.2.0'
-const { nav }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
+const release = process.env.ANCREL_RELEASE || '0.3.0'
+const { nav, items }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
 const quickStart = 'docs/start/vite-tailwind-v3/'
 const pane = (name: string) => '.ac-docs-shell > .ac-WorkspaceShell-body .ac-WorkspaceShell-pane[data-pane="' + name + '"]'
 
@@ -68,8 +68,10 @@ test('finds a component in either language, navigates by keyboard and restores f
 test('indexes every published item and the bilingual release guides', async ({ baseURL }) => {
   const find: (query: string) => { url: string }[] = await openSearchIndex(new URL('search-index.json', baseURL).href)
   const terms = nav.filter(page => page.itemId).map(page => [page.itemId!.slice(3), page.slug])
-  expect(terms).toHaveLength(32)
+  expect(terms).toHaveLength(items.length)
   for (const [query, slug] of [...terms, ['对话框', 'frontend/dialog'], ['统一差异', 'frontend/unified-diff-block'],
+    ['任务运行时', 'backend/task-runtime'], ['内核', 'backend/rsi-kernel'],
+    ['提示词', 'backend/rsi-studio-template'], ['Prompt Studio', 'backend/rsi-studio-template'],
     ['事件流', 'frontend/client-core'], ['架构', 'guides/architecture'], ['architecture', 'guides/architecture'],
     ['Wave 1b', 'adr/0006-wave-1b-components-and-client-core'], ['快速开始', 'start/vite-tailwind-v3'],
     ['Next.js', 'start/next-tailwind-v4']]) {
@@ -79,10 +81,10 @@ test('indexes every published item and the bilingual release guides', async ({ b
 
 test('filters the catalog by URL and updates the query in place', async ({ page }) => {
   await page.goto('docs/catalog/?owner=frontend-infra&q=ResizableSplit')
-  await expect(page.getByRole('status').first()).toHaveText('1 of 32 items')
+  await expect(page.getByRole('status').first()).toHaveText('1 of ' + items.length + ' items')
   await expect(page.getByRole('table').getByRole('link')).toHaveText('ResizableSplit')
   await page.getByRole('button', { name: 'Clear filters' }).click()
-  await expect(page.getByRole('table').getByRole('link')).toHaveCount(32)
+  await expect(page.getByRole('table').getByRole('link')).toHaveCount(items.length)
   for (const [field, value] of Object.entries({ kind: 'react-component', language: 'typescript', layer: 'frontend', stability: 'experimental', owner: 'frontend-infra' })) {
     await page.getByRole('combobox', { name: field, exact: true }).selectOption(value)
     expect(new URL(page.url()).searchParams.get(field)).toBe(value)
@@ -93,8 +95,30 @@ test('filters the catalog by URL and updates the query in place', async ({ page 
   await expect(page.getByRole('table').getByRole('link')).toHaveText('ResizableSplit')
 })
 
+test('filters the catalog to the published backend items', async ({ page }) => {
+  await page.goto('docs/catalog/?layer=backend')
+  const links = page.getByRole('table').getByRole('link')
+  await expect(links).toHaveText(items.filter(i => i.layer === 'backend').map(i => i.id.slice(3)))
+})
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
+  for (const item of items) {
+    if (item.layer !== 'backend') continue
+    test('reads ' + item.id + ' and its contracts', async ({ page, request }) => {
+      await page.goto('docs/backend/' + item.id.slice(3) + '/')
+      const article = page.locator('main > article')
+      await expect(article.locator('h1').first()).toBeVisible()
+      await expect(article.getByRole('heading', { name: 'Expected behavior' })).toBeVisible()
+      await expect(article.locator('.ac-docs-example pre code').first()).toHaveText(item.examples[0].code)
+      await expect(article.locator('.ac-docs-demo')).toHaveCount(0)
+      for (const target of [item.docs, 'registry/' + item.id + '.json', item.api.contractRef]) {
+        const href = '/v/' + release + '/' + target
+        await expect(page.locator('a[href="' + href + '"]').first()).toBeVisible()
+        expect((await request.get(href)).status()).toBe(200)
+      }
+    })
+  }
   test('pins discovery links to the release and renders repository citations as text', async ({ page }) => {
     await page.goto('./')
     const article = page.locator('main > article')

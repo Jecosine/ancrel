@@ -3,11 +3,11 @@ name: ancrel
 description: Find and use version-matched Ancrel components, design tokens and infrastructure contracts when implementing or migrating a consumer application.
 ---
 
-1. Read `origin` (or `catalogBase`) and `release` from the consumer's `.ancrel.json`. For the active workspace importer, resolve each installed `@ancrel/*` dependency to its exact lockfile version. If the configuration and lockfile disagree, stop and report the mismatch. Never silently upgrade a dependency or switch releases.
+1. Read `origin` (or `catalogBase`) and `release` from the consumer's `.ancrel.json`. Read the active importer's exact npm versions from `pnpm-lock.yaml`, or the Python package records for the active environment from `uv.lock`. Check any configured package pins against the lock. The catalog snapshot can contain packages with different versions. Never silently upgrade a dependency or switch releases.
 2. GET `<catalogBase>/v/<release>/registry.json`. The snapshot's `llms.txt` also provides an overview. Use these machine endpoints exclusively for discovery. Never scrape HTML. Confirm the index's `release` and `baseUrl` match the requested snapshot. Select a listed item by layer, summary, package and stability.
-3. Resolve its `href` (`registry/<id>.json`) against `baseUrl`. Compare the SHA-256 of the downloaded bytes with the index entry's lowercase hexadecimal `sha256` before parsing. Verify the item ID and package version. GET its `docs` (`raw/<section>/<slug>.md`) and the selected `examples[].entry` from the same base. Check the example against `examples[].code`.
-4. Implement through the public package exports named by the item. Use the example's imports and behavior, satisfy `constraints`, avoid `antiPatterns` and consult `tokenDependencies` and the snapshot's four token contexts when styling the consumer.
-5. Run the consumer's typecheck, lint (including its token rules) and relevant tests. Record the item ID, pinned version and check results. If discovery fails, the digest differs or versions disagree, stop implementation and return the gap report below. For automated replay, return exit code 2 for a release/lockfile mismatch.
+3. Resolve its `href` (`registry/<id>.json`) against `baseUrl`. Compare the SHA-256 of the downloaded bytes with the index entry's lowercase hexadecimal `sha256` before parsing. Verify the item ID and compare `package.name` and `package.version` with the index entry and the lockfile. GET its `docs` (`raw/<section>/<slug>.md`) and the selected `examples[].entry` from the same base. Check the example against `examples[].code`.
+4. For `layer: backend`, select a listed `be.*` ID and resolve `api.contractRef` inside the snapshot. For example, follow `registry/be.rsi-studio-template.json` to `raw/backend/rsi-studio-template.md` and `schemas/cli-envelope.v1.json`. Verify the Python distribution name and exact version in `uv.lock`, run `uv sync --locked`, then use the declared `api.entrypoint` and example command. For frontend items, implement through the public package exports named by the item. Use the example's imports and behavior, satisfy `constraints`, avoid `antiPatterns` and consult `tokenDependencies` and the snapshot's four token contexts when styling the consumer.
+5. Run the consumer's typecheck, lint and relevant tests, including frontend token checks or Python contract tests as applicable. Record the item ID, pinned version and check results. If discovery fails, the digest differs or versions disagree, stop implementation and return the gap report below. For automated replay, return exit code 2 for a release/lockfile mismatch.
 
 ## CLI accelerator
 
@@ -15,6 +15,8 @@ When available, use the version-matched `@ancrel/cli` for discovery and consumer
 
 ```sh
 ancrel list --layer frontend --json
+ancrel list --layer backend --json
+ancrel show be.rsi-studio-template --json
 ancrel show fe.button --json
 ancrel tokens comp.drawer --theme light --json
 ancrel check --project . --json

@@ -1,6 +1,6 @@
 import { createMDX } from 'fumadocs-mdx/next'
 
-const release = process.env.ANCREL_RELEASE || '0.2.0'
+const release = process.env.ANCREL_RELEASE || '0.3.0'
 
 const withMDX = createMDX({ outDir: 'dist/.source' })
 

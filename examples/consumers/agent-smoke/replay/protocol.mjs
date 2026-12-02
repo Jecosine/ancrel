@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
@@ -28,7 +29,7 @@ export class Gap extends Error {
 }
 
 export async function readContext(directory, id = capability) {
-  const { catalogBase, release } = await readJson(join(directory, '.ancrel.json'))
+  const { catalogBase, release, packageVersions = {} } = await readJson(join(directory, '.ancrel.json'))
   const lock = parse(await readFile(join(directory, 'pnpm-lock.yaml'), 'utf8'))
   const importer = lock.importers['.']
   const context = { id, release, snapshot: new URL('/v/' + release + '/', catalogBase).href, versions: {} }
@@ -43,8 +44,8 @@ export async function readContext(directory, id = capability) {
     context.versions[name] = pkg.version
   }
   for (const [name, version] of Object.entries(context.versions)) {
-    if (version !== release) throw new Gap(context, 'release/lockfile mismatch',
-      name + ' lockfile ' + version + ', configured release ' + release, 'Confirm the intended release.', 2)
+    if (packageVersions[name] && version !== packageVersions[name]) throw new Gap(context, 'release/lockfile mismatch',
+      name + ' lockfile ' + version + ', configured package ' + packageVersions[name], 'Confirm the intended release.', 2)
   }
   return context
 }
@@ -70,6 +71,36 @@ export function snapshotClient(context, requests) {
   }
 }
 
+export async function discoverBackend(context, validate) {
+  const id = 'be.rsi-studio-template'
+  const requests = []
+  const get = snapshotClient({ ...context, id }, requests)
+  const index = JSON.parse(await get('registry.json', 'application/json'))
+  validate('registry-index', index)
+  assert.equal(index.release, context.release)
+  assert.equal(index.baseUrl, context.snapshot)
+  const entry = index.items.find(i => i.id === id)
+  assert.equal(entry?.layer, 'backend')
+  const bytes = await get(entry.href, 'application/json')
+  assert.equal(digest(bytes), entry.sha256)
+  const item = JSON.parse(bytes)
+  validate('registry-item', item)
+  assert.equal(item.id, id)
+  assert.equal(item.package.name, entry.package)
+  assert.equal(item.package.version, entry.version)
+  const locked = JSON.parse(execFileSync('python3', ['-c',
+    'import json,sys,tomllib; print(json.dumps(tomllib.load(sys.stdin.buffer)["package"]))',
+  ], { input: await readFile(join(root, 'packages/backend/python/uv.lock')), encoding: 'utf8' }))
+  assert.deepEqual(locked.filter(pkg => pkg.name === entry.package).map(pkg => pkg.version), [entry.version])
+  const raw = await get(item.docs, 'text/markdown')
+  assert.ok(raw.toString().includes(context.snapshot + item.api.contractRef))
+  const schema = JSON.parse(await get(item.api.contractRef, 'application/schema+json'))
+  assert.equal(schema.$id, 'cli-envelope.v1.json')
+  assert.deepEqual(requests, ['registry.json', 'registry/' + id + '.json', 'raw/backend/rsi-studio-template.md',
+    'schemas/cli-envelope.v1.json'].map(path => context.snapshot + path))
+  return { requests, sha256: entry.sha256, version: entry.version }
+}
+
 export async function discover(context, validate) {
   const requests = []
   const get = snapshotClient(context, requests)
@@ -79,7 +110,6 @@ export async function discover(context, validate) {
   const index = JSON.parse(await get(indexUrl, 'application/json'))
   validate('registry-index', index)
   assert.equal(index.release, context.release)
-  assert.equal(index.items.length, 32)
   assert.equal(index.baseUrl, context.snapshot)
   const entry = index.items.find(i => i.id === context.id)
   const bytes = await get(entry?.href ?? 'registry/' + context.id + '.json', 'application/json')

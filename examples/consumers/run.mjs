@@ -12,7 +12,7 @@ import { chromium, expect } from '@playwright/test'
 const fixtures = import.meta.dirname
 const root = resolve(fixtures, '../..')
 const destination = join(root, '.release/tarballs')
-const release = process.env.ANCREL_RELEASE || '0.2.0'
+const versions = new Map()
 const packages = ['tokens', 'ui', 'workspace', 'client-core']
 const vite = 'vite-tw3-react18'
 const next = 'next-tw4-react19'
@@ -31,7 +31,7 @@ async function pack() {
   for (const name of packages) {
     const dir = join(root, 'packages/frontend', name)
     const manifest = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'))
-    assert.equal(manifest.version, release, manifest.name + ' release version')
+    versions.set(manifest.name, manifest.version)
     run(dir, 'pack', '--pack-destination', destination)
     const archive = join(destination, 'ancrel-' + name + '-' + manifest.version + '.tgz')
     tarballs[manifest.name] = 'file:' + archive
@@ -53,7 +53,7 @@ async function install(dir, name, tarballs) {
   })
   const file = join(dir, 'package.json')
   const manifest = JSON.parse(await readFile(file, 'utf8'))
-  for (const pkg of Object.keys(tarballs)) assert.equal(manifest.dependencies[pkg], release, name + ' pin for ' + pkg)
+  for (const pkg of Object.keys(tarballs)) assert.equal(manifest.dependencies[pkg], versions.get(pkg), name + ' pin for ' + pkg)
   Object.assign(manifest.dependencies, tarballs)
   manifest.pnpm = { overrides: { '@ancrel/workspace>@ancrel/ui': tarballs['@ancrel/ui'] } }
   await writeFile(file, JSON.stringify(manifest, null, 2))
@@ -63,7 +63,7 @@ async function install(dir, name, tarballs) {
   for (const pkg of Object.keys(tarballs)) {
     const installed = await realpath(join(dir, 'node_modules', pkg, 'package.json'))
     assert.ok(installed.startsWith(dir + sep), 'Expected isolated tarball for ' + pkg)
-    assert.equal(JSON.parse(await readFile(installed, 'utf8')).version, release)
+    assert.equal(JSON.parse(await readFile(installed, 'utf8')).version, versions.get(pkg))
   }
   const consumer = createRequire(file)
   const graph = execFileSync('pnpm', ['list', 'react', '--depth', 'Infinity', '--parseable'], {
@@ -176,6 +176,11 @@ try {
     try {
       assert.ok(!dir.startsWith(root + sep), 'fixture must be outside the repository')
       await install(dir, name, tarballs)
+      if (name === vite) {
+        execFileSync('pnpm', ['exec', 'vitest', 'run', '--config', 'examples/consumers/rsi-vectors/vitest.config.ts'], {
+          cwd: root, stdio: 'inherit', env: { ...process.env, ANCREL_CONSUMER_DIR: dir },
+        })
+      }
       await inspect(browser, dir, name)
     } finally {
       await rm(dir, { recursive: true, force: true })

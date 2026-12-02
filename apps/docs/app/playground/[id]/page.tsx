@@ -6,7 +6,7 @@ import { docHref, releaseHref } from '@/lib/paths'
 import '../playground.css'
 
 export const dynamicParams = false
-export function generateStaticParams() { return getReleaseModel().items.map(({ id }) => ({ id })) }
+export function generateStaticParams() { return getReleaseModel().items.filter(item => item.layer === 'frontend').map(({ id }) => ({ id })) }
 type Props = { params: Promise<{ id: string }> }
 export async function generateMetadata({ params }: Props) { return { title: (await params).id + ' playground' } }
 

@@ -11,7 +11,7 @@ const temp = await realpath(await mkdtemp(join(tmpdir(), 'ancrel-agent-smoke-'))
 const site = join(temp, 'site')
 const artifacts = join(temp, 'artifacts')
 const catalog = '../../../../tooling/catalog/dist/'
-const candidate = '0.2.1-rc'
+const candidate = release + '-rc.1'
 
 async function implement(directory) {
   const source = join(directory, 'src')
@@ -44,8 +44,8 @@ async function installOlderUi(directory) {
   await writeJson(join(stage, 'package.json'), { ...await readJson(join(installed, 'package.json')), version: '0.0.9' })
   pnpm(stage, 'pack', '--pack-destination', join(directory, 'artifacts'))
   const manifest = await readJson(join(directory, 'package.json'))
+  delete manifest.pnpm.overrides['@ancrel/ui@' + manifest.dependencies['@ancrel/ui']]
   manifest.dependencies['@ancrel/ui'] = '0.0.9'
-  delete manifest.pnpm.overrides['@ancrel/ui@' + release]
   manifest.pnpm.overrides['@ancrel/ui@0.0.9'] = 'file:artifacts/ancrel-ui-0.0.9.tgz'
   await writeJson(join(directory, 'package.json'), manifest)
   pnpm(directory, 'install', '--ignore-workspace', '--offline', '--no-frozen-lockfile', '--strict-peer-dependencies')
@@ -61,7 +61,7 @@ async function run() {
   const { digest, files, mime } = await import(catalog + 'publish/files.js')
   const { compileSchemas } = await import(catalog + 'schemas.js')
   const { serve } = await import(catalog + 'verify/serve.js')
-  const { capability, discover, Gap, readContext, snapshotClient } = await import('./protocol.mjs')
+  const { capability, discover, discoverBackend, Gap, readContext, snapshotClient } = await import('./protocol.mjs')
   // Bind the origin before generating the first immutable snapshot for this replay.
   await mkdir(site)
   await writeJson(join(site, 'mime.json'), mime)
@@ -84,9 +84,11 @@ async function run() {
       assert.equal(JSON.parse(alias).baseUrl, server.baseUrl + '/v/' + version + '/')
       const index = JSON.parse(alias)
       assert.equal(index.release, version)
-      assert.equal(index.items.length, 32)
+      assert.equal(index.items.filter(item => item.layer === 'frontend').length, 32)
+      assert.equal(index.items.filter(item => item.layer === 'backend').length, 3)
       assert.deepEqual(new Set(index.items.map(item => item.package)), new Set([
         '@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace', '@ancrel/client-core',
+        'ancrel-task-runtime', 'ancrel-rsi-kernel', 'ancrel-rsi-studio-template',
       ]))
       console.log('Root registry alias', version, 'SHA-256', digest(alias))
       return digest(alias)
@@ -94,7 +96,9 @@ async function run() {
     async function pass(directory) {
       await prepareConsumer(directory, artifacts, server.baseUrl)
       const context = await readContext(directory)
-      const discovery = await discover(context, compileSchemas(pathToFileURL(schemaDir + '/')))
+      const validate = compileSchemas(pathToFileURL(schemaDir + '/'))
+      const discovery = await discover(context, validate)
+      const backend = await discoverBackend(context, validate)
       const paths = ['llms.txt', 'registry.json', 'registry/fe.status-badge.json',
         'raw/frontend/status-badge.md', 'examples/fe.status-badge/App.tsx']
       assert.deepEqual(discovery.requests, paths.map(path => context.snapshot + path))
@@ -104,7 +108,7 @@ async function run() {
       const dist = join(directory, 'dist')
       const build = {}
       for (const file of await files(dist)) build[file] = digest(await readFile(join(dist, file)))
-      return { discovery, build, versions: context.versions }
+      return { discovery, backend, build, versions: context.versions }
     }
 
     // Publish with the bound origin so absolute links and baseUrl are really followed over HTTP.
@@ -128,7 +132,7 @@ async function run() {
       assert.equal(error.stdout, '', 'Version mismatch must stop before discovery')
       assert.match(error.stderr, /Installed versions: .*@ancrel\/ui@0\.0\.9/)
       checkReport(error.stderr, skill, { ...missing, id: capability, reason: 'release/lockfile mismatch',
-        evidence: '@ancrel/ui lockfile 0.0.9, configured release ' + release })
+        evidence: '@ancrel/ui lockfile 0.0.9, configured package ' + before.versions['@ancrel/ui'] })
       console.log('Version mismatch exit', error.code, '(0 requests)')
       return true
     })
