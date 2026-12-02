@@ -68,6 +68,7 @@ COMMANDS = {
     "intervention.respond": ("POST", "interventions/{id}/respond"),
     "release.preview": ("POST", "releases/preview"),
     "release.publish": ("POST", "releases/publish"),
+    "release.status": ("GET", "releases/{id}/journal"),
     "release.rollback": ("POST", "releases/rollback"),
     "task.events": ("GET", "tasks/{id}/events"),
     **{
@@ -110,6 +111,7 @@ def parser() -> Parser:
     p.add_argument("--if-match")
     p.add_argument("--body", default="{}", help="Command payload as a JSON object")
     p.add_argument("--json", action="store_true", help="JSON is the default output format")
+    p.add_argument("--no-wait", action="store_true", help="Return the queued evaluation receipt")
     p.add_argument("--follow", action="store_true")
     p.add_argument("--after-seq", type=int, default=0)
     p.add_argument("--port", type=int, default=8765)
@@ -240,6 +242,10 @@ def execute(argv: Sequence[str], client: httpx.Client | None = None) -> dict[str
         body = json.loads(args.body)
         if not isinstance(body, dict):
             raise Usage("--body expects a JSON object")
+        if args.no_wait:
+            if command != "eval.run":
+                raise Usage("--no-wait requires eval run")
+            body["wait"] = False
         for key in (
             "draft_id",
             "base_revision",

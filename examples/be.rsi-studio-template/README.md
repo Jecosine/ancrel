@@ -26,18 +26,29 @@ The walkthrough acts as both participants and publishes one synthetic file insid
 
 From `examples/be.rsi-studio-template/console`, run `./install.sh` in a checkout with root dependencies installed via `pnpm install --frozen-lockfile`. The script builds and packs the four frontend packages and installs their tarballs locally. Run `pnpm dev` and open the printed local URL. Vite proxies `/api` to the loopback host. The console submits the same HTTP commands as the CLI and follows task events over SSE.
 
-## Verify this phase
+## Verify the integration
 
-From `packages/backend/python`, run `uv run pytest rsi-studio-template/tests`. For strict type checks against the frozen sibling sources, run `MYPYPATH=task-runtime/src:rsi-kernel/src uv run mypy rsi-studio-template/src`. This checkout predates the sibling distributions' typing markers.
+From `packages/backend/python`, run `uv run pytest` for the runtime, kernel, Studio and Python wire-vector suites. The Studio tests include two socket-level host restarts, an expired lease, and process termination immediately after file replacement. From the console directory, `pnpm test:sse` interrupts two live event responses and checks that the client replays each event exactly once.
 
-The FastAPI factory accepts `store`, `event_log`, `notifier`, and an optional `handler`. A trusted runtime can pass the same handler to `ScopedMCP(handler, binding)` and dispatch embedded MCP `tools/list` and `tools/call` requests. The binding supplies the scope, actor and allowed tools.
+## State and recovery
 
-## State, identity and capabilities
+The default **Single-Node Durable Profile** stores its state under `$PROMPT_STUDIO_WORKSPACE/data`. The default workspace is `.prompt-studio` relative to the host working directory.
 
-The Phase 1a host identifies itself as `volatile` at `/api/v1/health`. Drafts, receipts, questions, evidence and approvals live for the current process. Published bytes survive in `$PROMPT_STUDIO_WORKSPACE/prompts/support-summary.yaml`, defaulting to `.prompt-studio/prompts/support-summary.yaml` relative to the server working directory. Use a fresh workspace for each demonstration. Restarting the process starts a new review history. The default policy is strict. Inject `PromptApprovalPolicy("allow_unverified_with_ack")` to exercise explicit acknowledgment.
+| Path under the workspace | Contents |
+| --- | --- |
+| `data/tasks.sqlite3` | Task inputs, runs, fenced leases, events, questions and operation receipts |
+| `data/kernel.sqlite3` | Revisions, evaluations' preview bindings, decisions, command receipts, approvals, writeback journal and audit records |
+| `data/artifacts/` and `data/drafts/` | Immutable content and managed draft files |
+| `prompts/support-summary.yaml` | The published external file |
 
-The **Single-Node Durable Profile** targets one host, a local SQLite WAL database and local artifacts. Process recovery requires persisted leases, event cursors and writeback reconciliation. A machine or volume failure affects all three planes. The Phase 1b factory will supply that runtime and kernel through `create_app`. Phase 1a demonstrates the API in one process and cannot establish crash recovery or multi-host availability.
+Restart with the same workspace to resume parked questions and recover expired leases. The startup reconciler compares unfinished writes to the observed target. A matching post-image completes the release. A third digest holds the conflict and preserves the external edit. Inspect the record with `ancrel-prompt-studio release status PREVIEW`. Both SQLite databases use WAL on local storage. The databases, artifacts and target share the host and volume failure domain.
 
-`X-Actor` is a trusted loopback caller assertion. A local human selects `reviewer` to answer a question, authorize a write or roll it back. Treat the host and Vite proxy as private to one trusted workstation. A shared deployment must authenticate principals before assigning capabilities. In-process tools receive a host-supplied scope and capability binding.
+## Identity and execution
 
-The offline agent needs no API keys. It renders templates in-process with one active command, starts zero subprocesses, and makes no model calls. The sandbox declares unrestricted network policy, no OS isolation, and no enforced CPU, memory or output quota. Requests to launch processes fail closed. Conditional writeback takes a directory lock for cooperating writers, checks the target digest, flushes the staged bytes, replaces the target, and syncs the directory. Uncoordinated external writers must honor the same lock to serialize concurrent changes.
+`X-Actor` identifies a caller trusted on the loopback interface. A local human selects `reviewer` to answer a question, publish, or roll back. Shared deployments must authenticate principals before deriving capabilities. Embedded MCP tools receive a host-supplied scope and capability binding. The offline agent obtains an expiring single-use grant for its domain tool.
+
+The default policy requires verified evidence. An injected `PromptApprovalPolicy("allow_unverified_with_ack")` permits an explicitly acknowledged unverified preview. The approval records the reviewer and policy version. Internal rollback appends a new revision referencing the prior content. External revert checks the published digest and restores the original workspace bytes or original file absence.
+
+The evaluator runs a fixed Python renderer with a pinned artifact, a 20-second deadline, one subprocess slot and a 64 KiB combined output limit. The POSIX runner creates a temporary working directory and process group. Network access is unrestricted. OS isolation and CPU and memory quotas are unavailable. Incompatible requirements return HTTP 503. Cooperating target writers serialize on the workspace directory lock.
+
+`create_app` accepts a clock, commit adapter, worker hook, store, event log, notifier and command handler for integration and fault testing. Inject secret literals through `secrets` to redact command output, audit fields and task events.

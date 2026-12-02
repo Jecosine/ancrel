@@ -4,10 +4,10 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Literal
 
+from ancrel_rsi_kernel.evaluation import EvalGate
 from ancrel_rsi_kernel.models import (
     EvaluationRun,
     EvaluationSuite,
-    EvaluationTierSummary,
     FrozenEvalContext,
     PerCaseOutcome,
     TrustLevel,
@@ -65,11 +65,12 @@ class PromptEvidenceEvaluator:
         self.profile = profile
 
     def select_suites(self, scope_id: str, target_ref: str) -> list[EvaluationSuite]:
+        corpus = digest(canonical([asdict(case) for case in CASES]))
         return [
             EvaluationSuite(
-                suite_id=f"support-{tier}",
+                suite_id=f"support-v1-{tier}-{self.profile}-{corpus}",
                 tier=tier,
-                case_ids=[c.case_id for c in CASES if c.tier == tier],
+                case_ids=sorted(c.case_id for c in CASES if c.tier == tier),
             )
             for tier in TIERS
         ]
@@ -77,21 +78,12 @@ class PromptEvidenceEvaluator:
     def freeze_inputs(
         self, suites: list[EvaluationSuite], candidate_digest: str
     ) -> FrozenEvalContext:
-        fingerprint = digest(
-            canonical(
-                {
-                    "suites": [s.model_dump() for s in suites],
-                    "cases": [asdict(INDEX[i]) for s in suites for i in s.case_ids],
-                    "renderer": "support-v1",
-                    "profile": self.profile,
-                }
-            )
-        )
-        return FrozenEvalContext(
-            suites=suites, candidate_digest=candidate_digest, input_fingerprint=fingerprint
-        )
+        return EvalGate.freeze_inputs(suites, candidate_digest)
 
     async def evaluate(self, ctx: FrozenEvalContext, sandbox: SandboxRunner) -> EvaluationRun:
+        return self.render_cases(ctx)
+
+    def render_cases(self, ctx: FrozenEvalContext) -> EvaluationRun:
         if self.freeze_inputs(ctx.suites, ctx.candidate_digest) != ctx:
             raise ValueError("Frozen evaluation inputs changed")
         candidate = self.load_candidate(ctx.candidate_digest)
@@ -124,28 +116,6 @@ class PromptEvidenceEvaluator:
             )
         if not outcomes:
             raise ValueError("No evidence cases selected")
-        total: Verdict = (
-            self.profile
-            if self.profile != "verified"
-            else "failed"
-            if any(o.verdict == "failed" for o in outcomes.values())
-            else "passed"
-        )
-        return EvaluationRun(
-            eval_run_id="eval-" + digest(canonical(ctx.model_dump())),
-            candidate_digest=ctx.candidate_digest,
-            input_fingerprint=ctx.input_fingerprint,
-            verdict=total,
-            trust_level=trust,
-            unique_case_count=len(outcomes),
-            tiers=[
-                EvaluationTierSummary(
-                    tier=s.tier,
-                    case_ids=s.case_ids,
-                    coverage=0.0 if total == "not_evaluated" else 1.0,
-                )
-                for s in ctx.suites
-            ],
-            outcomes=list(outcomes.values()),
-            violations=sorted({v for o in outcomes.values() for v in o.violations}),
+        return EvalGate.summarize(
+            ctx, outcomes.values(), eval_run_id="eval-" + digest(canonical(ctx.model_dump()))
         )

@@ -22,4 +22,6 @@ Start `uv run ancrel-prompt-studio serve` from `packages/backend/python`. Run `u
 
 ## Runtime profile
 
-Phase 1a stores review state in memory and writes the approved bundle under the local workspace. The durable integration uses the task store, event log, notifier and command-handler injection points in `create_app`. Both the CLI and event viewer resume using the task cursor. The example README describes the single-node failure domain and the trusted local reviewer role.
+The default host runs a fenced SQLite task worker and stores accepted revisions, command receipts and release approvals in a local kernel database. The evaluator processes a pinned artifact in a bounded subprocess. Restart with the same workspace to resume questions or reconcile a file write interrupted before its database commit.
+
+Inspect `release status PREVIEW` after a restart. A reconciled release retains its original approval. A held conflict preserves the third-party target for review. The reference console follows the durable task cursor across disconnects. The example README lists storage paths, the loopback actor convention and enforceable sandbox limits.

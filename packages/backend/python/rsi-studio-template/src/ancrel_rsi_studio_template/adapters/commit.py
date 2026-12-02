@@ -5,13 +5,18 @@ from pathlib import Path
 from typing import Literal
 
 from ancrel_rsi_kernel.errors import WritebackConflictHeldError
+from ancrel_rsi_kernel.evaluation import evaluation_digest
 from ancrel_rsi_kernel.models import EvaluationRun, ExternalRevert, ReleasePreview
 from ancrel_rsi_kernel.ports.commit import ApplyResult, PolicyDecision, TargetSnapshot
 
 from .evidence import CASES
-from .ontology import canonical, digest
+from .ontology import digest
 
 TARGET = "prompts/support-summary.yaml"
+
+
+class AbsentPreimage(bytes):
+    """An absent file has the empty byte digest but must be removed on revert."""
 
 
 class WorkspaceFileCommitAdapter:
@@ -72,7 +77,11 @@ class WorkspaceFileCommitAdapter:
     def revert_external(
         self, request: ExternalRevert, previous_payload: bytes | None
     ) -> ApplyResult:
-        return self._replace(request.target_uri, request.expected_target_digest, previous_payload)
+        return self._replace(
+            request.target_uri,
+            request.expected_target_digest,
+            None if isinstance(previous_payload, AbsentPreimage) else previous_payload,
+        )
 
 
 class PromptApprovalPolicy:
@@ -92,7 +101,7 @@ class PromptApprovalPolicy:
             preview.material_sha256 != eval_result.candidate_digest
             or preview.eval_run_id != eval_result.eval_run_id
             or preview.eval_verdict != eval_result.verdict
-            or preview.eval_verdict_digest != digest(canonical(eval_result.model_dump()))
+            or preview.eval_verdict_digest != evaluation_digest(eval_result)
         ):
             return PolicyDecision(allowed=False, reason="Evidence does not match the preview")
         if eval_result.verdict == "passed":

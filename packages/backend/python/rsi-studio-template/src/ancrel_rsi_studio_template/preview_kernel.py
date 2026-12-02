@@ -10,6 +10,7 @@ from ancrel_rsi_kernel.errors import (
     UnverifiedReleaseBlockedError,
     WritebackConflictHeldError,
 )
+from ancrel_rsi_kernel.evaluation import evaluation_digest
 from ancrel_rsi_kernel.models import (
     ApprovalRecord,
     CommandContext,
@@ -25,7 +26,7 @@ from ancrel_rsi_kernel.models import (
 from ancrel_task_runtime.models import JsonObject
 
 from .adapters.commit import TARGET, PromptApprovalPolicy, WorkspaceFileCommitAdapter
-from .adapters.ontology import PromptOntologyAdapter, canonical, digest, initial_bundle
+from .adapters.ontology import PromptOntologyAdapter, digest, initial_bundle
 from .preview_runtime import uid
 
 SCOPE = "support-summary"
@@ -131,7 +132,7 @@ class PreviewKernel:
             base_revision=draft.base_revision,
             eval_run_id=evaluation.eval_run_id,
             eval_verdict=evaluation.verdict,
-            eval_verdict_digest=digest(canonical(evaluation.model_dump())),
+            eval_verdict_digest=evaluation_digest(evaluation),
             diff_digest=digest(str(diff["diff"]).encode()),
             target_uri=TARGET,
             target_pre_sha256=digest(previous or b""),

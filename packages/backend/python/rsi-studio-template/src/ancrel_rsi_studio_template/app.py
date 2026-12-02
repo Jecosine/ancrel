@@ -4,22 +4,29 @@ import asyncio
 import os
 import re
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import suppress
-from datetime import UTC, datetime
+from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
 from ancrel_rsi_kernel.errors import CapabilityUnauthorizedError, HumanApprovalRequiredError
 from ancrel_rsi_kernel.models import CommandContext
+from ancrel_rsi_kernel.redaction import RedactionPolicy
+from ancrel_rsi_kernel.storage import now
 from ancrel_task_runtime.errors import TaskRuntimeError
 from ancrel_task_runtime.models import JsonObject
-from ancrel_task_runtime.ports import EventLog, EventNotifier, TaskStore
+from ancrel_task_runtime.ports import EventLog, EventNotifier, RunContextProtocol, TaskStore
+from ancrel_task_runtime.redaction import SecretRedactor
+from ancrel_task_runtime.sqlite_store import SQLiteTaskStore
+from ancrel_task_runtime.sse import stream_task_events
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from .adapters.commit import PromptApprovalPolicy, WorkspaceFileCommitAdapter
 from .adapters.ontology import canonical
 from .adapters.verbs import PromptDomainVerbs
 from .commands import CommandHandler, PromptCommands
+from .durable import DurableStudio
 from .offline_agent import OfflinePromptAgentExecutor
 from .preview_kernel import SCOPE, PreviewKernel
 from .preview_runtime import PreviewRuntime, uid
@@ -35,6 +42,7 @@ AGENT = [
     "draft.diff",
     "eval.run",
     "release.preview",
+    "release.status",
     *DOMAIN,
 ]
 HUMAN = ["intervention.respond", "release.publish", "release.rollback"]
@@ -103,43 +111,15 @@ class ScopedMCP:
 async def event_frames(
     log: EventLog, notifier: EventNotifier, task_id: str, cursor: int, poll_seconds: float
 ) -> AsyncIterator[str]:
-    notifications = notifier.subscribe(task_id)
-    wakeup = asyncio.ensure_future(anext(notifications))
-    try:
-        while True:
-            head = log.get_task_head(task_id)
-            batch = log.list_events(task_id, cursor)
-            for event in batch:
-                cursor = event.seq
-                yield (
-                    f"id: {cursor}\nevent: {event.type}\n"
-                    f"data: {canonical(event.model_dump(mode='json')).decode()}\n\n"
-                )
-                if event.type == "terminal":
-                    return
-            if batch:
-                continue
-            if (
-                head.status in ("succeeded", "failed", "cancelled")
-                and cursor >= head.last_event_seq
-            ):
-                return
-            done, _ = await asyncio.wait({wakeup}, timeout=poll_seconds)
-            if done:
-                try:
-                    wakeup.result()
-                except StopAsyncIteration:
-                    await asyncio.sleep(poll_seconds)
-                wakeup = asyncio.ensure_future(anext(notifications))
-            else:
-                yield f'event: heartbeat\ndata: {{"ts":"{datetime.now(UTC).isoformat()}"}}\n\n'
-    finally:
-        wakeup.cancel()
-        with suppress(asyncio.CancelledError, StopAsyncIteration):
-            await wakeup
-        close = getattr(notifications, "aclose", None)
-        if close:
-            await close()
+    async for frame in stream_task_events(
+        log,
+        task_id,
+        notifier=notifier,
+        after_seq=cursor,
+        poll_seconds=poll_seconds,
+        heartbeat_seconds=poll_seconds,
+    ):
+        yield frame
 
 
 def create_app(
@@ -152,18 +132,52 @@ def create_app(
     agent: OfflinePromptAgentExecutor | None = None,
     workspace: Path | None = None,
     policy: PromptApprovalPolicy | None = None,
-    poll_seconds: float = 1.0,
+    poll_seconds: float = 0.05,
+    clock: Callable[[], datetime] = now,
+    data_dir: Path | None = None,
+    secrets: tuple[str, ...] = (),
+    commit_adapter: WorkspaceFileCommitAdapter | None = None,
+    before_execute: Callable[[RunContextProtocol], Awaitable[None]] | None = None,
+    lease_seconds: int = 30,
 ) -> FastAPI:
-    if store is None and event_log is None and notifier is None:
-        runtime = PreviewRuntime()
-        store, event_log, notifier = runtime, runtime, runtime
-    if store is None or event_log is None or notifier is None:
-        raise ValueError("Supply the task store, event log and notifier together")
     if poll_seconds <= 0:
         raise ValueError("Expected positive poll interval")
-    store.migrate()
+    workspace = workspace or Path(os.getenv("PROMPT_STUDIO_WORKSPACE", ".prompt-studio"))
+    root = data_dir or workspace / "data"
+    redaction = RedactionPolicy(secrets)
+    owned = store is None
+    durable = None
+    if store is None and kernel is None and handler is None:
+        root.mkdir(parents=True, exist_ok=True)
+        store = SQLiteTaskStore(
+            root / "tasks.sqlite3", clock=clock, redactor=SecretRedactor(secrets)
+        )
+    elif store is None:
+        runtime = PreviewRuntime()
+        store, event_log, notifier = runtime, runtime, runtime
+    if isinstance(store, SQLiteTaskStore):
+        event_log = event_log or store
+        notifier = notifier or store.notifier
+        if handler is None and kernel is None:
+            root.mkdir(parents=True, exist_ok=True)
+            durable = DurableStudio(
+                root,
+                store,
+                commit_adapter or WorkspaceFileCommitAdapter(workspace),
+                policy or PromptApprovalPolicy(),
+                agent or OfflinePromptAgentExecutor(),
+                clock,
+                redaction,
+                before_execute,
+                lease_seconds,
+                poll_seconds,
+            )
+            handler = durable
+    if event_log is None or notifier is None:
+        raise ValueError("Supply the task store, event log and notifier together")
+    if durable is None:
+        store.migrate()
     if handler is None:
-        workspace = workspace or Path(os.getenv("PROMPT_STUDIO_WORKSPACE", ".prompt-studio"))
         kernel = kernel or PreviewKernel(
             WorkspaceFileCommitAdapter(workspace), policy or PromptApprovalPolicy()
         )
@@ -173,19 +187,47 @@ def create_app(
     commands: CommandHandler = handler
     log: EventLog = event_log
     signals: EventNotifier = notifier
-    app = FastAPI(title="Prompt Studio", version="0.3.0")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if durable is None:
+            yield
+            return
+        stop = asyncio.Event()
+        try:
+            durable.startup()
+            worker = asyncio.create_task(durable.runner.serve_forever(stop))
+            try:
+                yield
+            finally:
+                stop.set()
+                await worker
+        finally:
+            if owned:
+                durable.store.close()
+
+    app = FastAPI(title="Prompt Studio", version="0.3.0", lifespan=lifespan)
     app.state.command_handler = commands
+    app.state.studio = durable
 
     @app.exception_handler(TaskRuntimeError)
     async def runtime_error(request: Request, exc: TaskRuntimeError) -> JSONResponse:
         return JSONResponse(
-            {"code": exc.code, "message": str(exc), "details": exc.details},
+            redaction.object({"code": exc.code, "message": str(exc), "details": exc.details}),
             status_code=exc.http_status,
         )
 
     @app.exception_handler(ValueError)
     async def invalid(request: Request, exc: ValueError) -> JSONResponse:
-        return JSONResponse({"code": "VALIDATION_ERROR", "message": str(exc)}, status_code=422)
+        return JSONResponse(
+            {"code": "VALIDATION_ERROR", "message": redaction.text(str(exc))}, status_code=422
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_body(request: Request, exc: RequestValidationError) -> JSONResponse:
+        return JSONResponse(
+            {"code": "VALIDATION_ERROR", "message": "Invalid request body"}, status_code=422
+        )
 
     @app.exception_handler(KeyError)
     async def missing(request: Request, exc: KeyError) -> JSONResponse:
@@ -212,12 +254,19 @@ def create_app(
             else uid("trace")
         )
         base_revision = body.get("base_revision")
+        draft_id = body.get("draft_id")
         ctx = CommandContext(
             command_id=uid("cmd"),
             trace_id=trace_id,
             scope_id=request.headers.get("X-Scope", SCOPE),
             actor=actor,
-            capabilities=AGENT + (HUMAN if actor == "reviewer" else []),
+            capabilities=AGENT
+            + (
+                HUMAN + ["human", "release.rollback_internal", "release.revert_external"]
+                if actor == "reviewer"
+                else []
+            ),
+            draft_id=draft_id if isinstance(draft_id, str) else None,
             idempotency_key=request.headers.get("Idempotency-Key"),
             base_revision=base_revision if isinstance(base_revision, str) else None,
         )
@@ -274,6 +323,10 @@ def create_app(
             release_endpoint("release." + action)
         )
 
+    @app.get(PREFIX + "/releases/{preview_id}/journal")
+    async def journal(request: Request, preview_id: str) -> JsonObject:
+        return await dispatch(request, "release.status", {"preview_id": preview_id})
+
     @app.get(PREFIX + "/tasks/{task_id}/events", response_model=None)
     async def events(
         request: Request, task_id: str, after_seq: int = 0
@@ -284,7 +337,9 @@ def create_app(
         cursor = max(0, after_seq, int(request.headers.get("Last-Event-ID", "0")))
         if "text/event-stream" in request.headers.get("Accept", ""):
             return StreamingResponse(
-                event_frames(log, signals, task_id, cursor, poll_seconds),
+                stream_task_events(
+                    log, task_id, notifier=signals, after_seq=cursor, poll_seconds=poll_seconds
+                ),
                 media_type="text/event-stream",
                 headers={"Cache-Control": "no-cache"},
             )

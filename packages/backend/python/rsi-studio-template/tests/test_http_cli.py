@@ -20,9 +20,10 @@ from ancrel_rsi_studio_template.export import manifest
 from ancrel_rsi_studio_template.preview_kernel import SCOPE
 from ancrel_rsi_studio_template.preview_runtime import PreviewRuntime
 from ancrel_task_runtime.models import CreateTaskRequest, TransitionCommand
-from conftest import ENVELOPE, REGISTRY, ROOT, SCHEMAS, SilentNotifier
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
+
+from .conftest import ENVELOPE, REGISTRY, ROOT, SCHEMAS, SilentNotifier
 
 API = "/api/v1"
 
