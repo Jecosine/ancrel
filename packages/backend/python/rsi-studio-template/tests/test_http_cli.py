@@ -2,7 +2,6 @@ import ast
 import asyncio
 import concurrent.futures
 import json
-import subprocess
 import time
 from importlib.resources import files
 from pathlib import Path
@@ -10,7 +9,7 @@ from typing import Any
 
 import httpx
 import pytest
-from ancrel_rsi_kernel.errors import CapabilityUnauthorizedError
+from ancrel_rsi_kernel.errors import CapabilityUnauthorizedError, HumanApprovalRequiredError
 from ancrel_rsi_kernel.models import CommandContext
 from ancrel_rsi_studio_template import cli
 from ancrel_rsi_studio_template.adapters.commit import TARGET
@@ -23,7 +22,7 @@ from ancrel_task_runtime.models import CreateTaskRequest, TransitionCommand
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
 
-from .conftest import ENVELOPE, REGISTRY, ROOT, SCHEMAS, SilentNotifier
+from .conftest import ENVELOPE, REGISTRY, ROOT, SCHEMAS, SilentNotifier, installed_cli
 
 API = "/api/v1"
 
@@ -320,20 +319,26 @@ def test_preview_expiry_and_first_publication_revert(client: TestClient, tmp_pat
 
 
 @pytest.mark.parametrize(
-    "args,code", [(["skill"], 0), (["draft"], 1), (["scope", "--url", "invalid"], 2)]
+    "args,code", [(["skill"], 0), (["draft"], 2), (["scope", "--url", "invalid"], 2)]
 )
 def test_installed_cli_exit_status(args: list[str], code: int) -> None:
-    proc = subprocess.run(
-        ["ancrel-prompt-studio", *args, "--json"],
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=10,
-    )
-    assert proc.returncode == code
-    output = json.loads(proc.stdout)
-    ENVELOPE.validate(output)
-    assert output["exitCode"] == code
+    installed_cli(*args, exit_code=code)
+
+
+@pytest.mark.parametrize(
+    "args,exit_code,code,retryable",
+    [
+        (["unknown"], 2, "USAGE", False),
+        (["scope", "--url", "http://127.0.0.1:1"], 1, "UNAVAILABLE", True),
+    ],
+)
+def test_installed_cli_structured_failure(
+    args: list[str], exit_code: int, code: str, retryable: bool
+) -> None:
+    result = installed_cli(*args, exit_code=exit_code)
+    assert result["ok"] is False
+    assert result["error"]["code"] == result["diagnostics"][0]["code"] == code
+    assert result["error"]["retryable"] is retryable
 
 
 def test_default_strict_policy_blocks_ack(tmp_path: Path) -> None:
@@ -395,9 +400,10 @@ def test_scoped_mcp_and_http_share_handler(client: TestClient) -> None:
             "shared",
         )["data"]
     )
-    for name, data in [("release.publish", {}), ("draft.patch", {**body, "draft_id": "other"})]:
-        with pytest.raises(CapabilityUnauthorizedError):
-            client.portal.call(mcp.call_tool, name, data, None)
+    with pytest.raises(HumanApprovalRequiredError):
+        client.portal.call(mcp.call_tool, "release.publish", {}, None)
+    with pytest.raises(CapabilityUnauthorizedError):
+        client.portal.call(mcp.call_tool, "draft.patch", {**body, "draft_id": "other"}, None)
 
 
 @pytest.mark.asyncio
@@ -432,12 +438,13 @@ async def test_sse_reads_after_lost_wakeup() -> None:
 
 def test_cli_failures_and_contract() -> None:
     def drop(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectError("Offline", request=request)
+        raise httpx.ConnectError("", request=request)
 
     with httpx.Client(transport=httpx.MockTransport(drop)) as c:
-        assert run(c, "unknown")["exitCode"] == 1
-        assert run(c, "scope")["exitCode"] == 2
+        assert run(c, "unknown")["exitCode"] == 2
+        assert run(c, "scope")["exitCode"] == 1
         assert run(c, "scope", "--url", "ftp://host")["exitCode"] == 2
+        assert run(c, "scope", "--url", "http://localhost:bad-port")["exitCode"] == 2
         assert run(c, "scope", "--body", "{")["exitCode"] == 2
     skill = (
         files("ancrel_rsi_studio_template").joinpath("skills/prompt-studio/SKILL.md").read_bytes()
@@ -507,7 +514,7 @@ def test_follow_reports_interrupted_stream() -> None:
 
     with httpx.Client(transport=httpx.MockTransport(fetch)) as c:
         result = run(c, "task", "events", "task", "--follow")
-        assert result["exitCode"] == 2
+        assert result["exitCode"] == 1
 
 
 def test_catalog_and_export_schema() -> None:

@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
-from ancrel_rsi_kernel.errors import CapabilityUnauthorizedError, HumanApprovalRequiredError
+from ancrel_rsi_kernel.errors import CapabilityUnauthorizedError
 from ancrel_rsi_kernel.models import CommandContext
 from ancrel_rsi_kernel.redaction import RedactionPolicy
 from ancrel_rsi_kernel.storage import now
@@ -25,7 +25,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from .adapters.commit import PromptApprovalPolicy, WorkspaceFileCommitAdapter
 from .adapters.ontology import canonical
 from .adapters.verbs import PromptDomainVerbs
-from .commands import CommandHandler, PromptCommands
+from .commands import HUMAN, CommandHandler, PromptCommands
 from .durable import DurableStudio
 from .offline_agent import OfflinePromptAgentExecutor
 from .preview_kernel import SCOPE, PreviewKernel
@@ -45,7 +45,6 @@ AGENT = [
     "release.status",
     *DOMAIN,
 ]
-HUMAN = ["intervention.respond", "release.publish", "release.rollback"]
 
 
 class ScopedMCP:
@@ -53,7 +52,9 @@ class ScopedMCP:
 
     def __init__(self, handler: CommandHandler, binding: CommandContext) -> None:
         self.handler = handler
-        self.binding = binding
+        self.binding = binding.model_copy(
+            update={"capabilities": [name for name in binding.capabilities if name in AGENT]}
+        )
 
     async def dispatch(self, message: JsonObject) -> JsonObject:
         """Dispatch an embedded MCP tools/list or tools/call JSON-RPC request."""
@@ -86,7 +87,17 @@ class ScopedMCP:
             return {**response, "error": {"code": -32602, "message": "Invalid tool arguments"}}
         try:
             result = await self.call_tool(name, arguments, key)
-        except (TaskRuntimeError, ValueError, KeyError) as exc:
+        except TaskRuntimeError as exc:
+            error: JsonObject = {"code": exc.code, "message": str(exc), "details": exc.details}
+            return {
+                **response,
+                "result": {
+                    "isError": True,
+                    "structuredContent": error,
+                    "content": [{"type": "text", "text": canonical(error).decode()}],
+                },
+            }
+        except (ValueError, KeyError) as exc:
             return {
                 **response,
                 "result": {"isError": True, "content": [{"type": "text", "text": str(exc)}]},
@@ -102,8 +113,6 @@ class ScopedMCP:
     async def call_tool(
         self, name: str, arguments: JsonObject, idempotency_key: str | None = None
     ) -> JsonObject:
-        if name in HUMAN or name not in self.binding.capabilities:
-            raise CapabilityUnauthorizedError("Tool outside session capabilities")
         ctx = self.binding.model_copy(update={"idempotency_key": idempotency_key})
         return await self.handler.dispatch(name, ctx, arguments)
 
@@ -165,7 +174,7 @@ def create_app(
                 store,
                 commit_adapter or WorkspaceFileCommitAdapter(workspace),
                 policy or PromptApprovalPolicy(),
-                agent or OfflinePromptAgentExecutor(),
+                agent,
                 clock,
                 redaction,
                 before_execute,
@@ -182,7 +191,7 @@ def create_app(
             WorkspaceFileCommitAdapter(workspace), policy or PromptApprovalPolicy()
         )
         handler = PromptCommands(
-            store, event_log, notifier, kernel, agent or OfflinePromptAgentExecutor()
+            store, event_log, notifier, kernel, agent or OfflinePromptAgentExecutor(data_dir=root)
         )
     commands: CommandHandler = handler
     log: EventLog = event_log
@@ -239,8 +248,6 @@ def create_app(
         actor = request.headers.get("X-Actor", "agent")
         if not actor.strip():
             raise ValueError("Expected X-Actor")
-        if command in HUMAN and actor != "reviewer":
-            raise HumanApprovalRequiredError("Use the local human reviewer")
         matching = request.headers.get("If-Match")
         if matching is not None:
             base = matching.strip('"')

@@ -36,12 +36,14 @@ export async function assemble(root: string, output = join(root, '.release')) {
       await cp(join(snapshot, file), join(stage, file))
     }
     const redirects = new Set(['index.html'])
+    if (candidate.has('playground/index.html')) redirects.add('playground/index.html')
     for (const file of candidate.keys()) if (file.startsWith('docs/') && file.endsWith('.html')) redirects.add(file)
     for (const file of redirects) {
       const path = file.split('/').map(encodeURIComponent).join('/').replace(/(?:^|(?<=\/))index\.html$/, '')
       const url = '/v/' + release + '/' + path
       const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ancrel</title>' +
-        '<meta http-equiv="refresh" content="0; url=' + url + '"><link rel="canonical" href="' + url +
+        '<script>window.location.replace(' + JSON.stringify(url) + ' + window.location.search + window.location.hash)</script>' +
+        '<noscript><meta http-equiv="refresh" content="0; url=' + url + '"></noscript><link rel="canonical" href="' + url +
         '"></head><body><a href="' + url + '">Open Ancrel documentation</a></body></html>\n'
       await mkdir(dirname(join(stage, file)), { recursive: true })
       await writeFile(join(stage, file), html)

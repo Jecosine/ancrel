@@ -37,23 +37,26 @@ def failure(
     command: str,
     code: str,
     message: str,
-    exit_code: int,
     *,
     details: object = None,
     action: str = "fix_input",
 ) -> dict[str, Any]:
     result = envelope(command)
+    message = message or code
+    exit_code = 2 if code in ("USAGE", "VALIDATION_ERROR", "VERSION_MISMATCH") else 1
     result.update(ok=False, exitCode=exit_code, next={"action": action})
-    # The frozen schema reserves structured VALIDATION_ERROR for exit 2 and
-    # structured runtime errors for exit 1. Other local failures use diagnostics.
-    if code in ("VALIDATION_ERROR", "VERSION_MISMATCH") or (exit_code == 1 and code != "USAGE"):
-        result["error"] = {
-            "code": code,
-            "message": message,
-            "retryable": code in ("WAITING_INPUT", "DELIVERY_UNKNOWN"),
-            "details": details or {},
-        }
-    else:
+    result["error"] = {
+        "code": code,
+        "message": message,
+        "retryable": code in (
+            "WAITING_INPUT",
+            "DELIVERY_UNKNOWN",
+            "UNAVAILABLE",
+            "SANDBOX_CAPABILITY_UNAVAILABLE",
+        ),
+        "details": details if isinstance(details, dict) else {},
+    }
+    if code != "WAITING_INPUT":
         result["diagnostics"] = [{"code": code, "severity": "error", "message": message}]
     return result
 
@@ -152,7 +155,7 @@ def from_response(command: str, response: httpx.Response) -> dict[str, Any]:
                 command,
                 code if code in DOMAIN_ERRORS else "UNAVAILABLE",
                 body.get("message") or "Host unavailable",
-                2,
+                details=body.get("details"),
                 action="retry_after",
             )
         if code not in DOMAIN_ERRORS and code not in ("VERSION_MISMATCH", "VALIDATION_ERROR"):
@@ -174,7 +177,6 @@ def from_response(command: str, response: httpx.Response) -> dict[str, Any]:
             command,
             code,
             body.get("message") or "Host rejected the request",
-            2 if config_error else 1,
             details=body.get("details"),
             action=action,
         )
@@ -187,7 +189,6 @@ def from_response(command: str, response: httpx.Response) -> dict[str, Any]:
             command,
             "WAITING_INPUT",
             data["prompt"],
-            1,
             details={"deadline_at": data["deadline_at"]},
             action="respond_intervention",
         )
@@ -228,7 +229,9 @@ def execute(argv: Sequence[str], client: httpx.Client | None = None) -> dict[str
                 )
             except SystemExit as exc:
                 if exc.code:
-                    return failure(command, "UNAVAILABLE", "Host startup failed", 2)
+                    return failure(
+                        command, "UNAVAILABLE", "Host startup failed", action="retry_after"
+                    )
             return envelope(command)
         if command not in COMMANDS:
             raise Usage("Unknown command")
@@ -315,7 +318,6 @@ def execute(argv: Sequence[str], client: httpx.Client | None = None) -> dict[str
                     command,
                     "UNAVAILABLE",
                     f"Event stream interrupted. Resume with --after-seq {last}.",
-                    2,
                     action="retry_after",
                 )
             params = {"after_seq": args.after_seq} if command == "task.events" else None
@@ -331,11 +333,11 @@ def execute(argv: Sequence[str], client: httpx.Client | None = None) -> dict[str
             if owned:
                 client.close()
     except Usage as exc:
-        return failure(command, "USAGE", str(exc), 1)
+        return failure(command, "USAGE", str(exc))
     except (httpx.HTTPError, OSError) as exc:
-        return failure(command, "UNAVAILABLE", str(exc), 2, action="retry_after")
-    except (ValueError, KeyError) as exc:
-        return failure(command, "VALIDATION_ERROR", str(exc), 2)
+        return failure(command, "UNAVAILABLE", str(exc), action="retry_after")
+    except (ValueError, KeyError, httpx.InvalidURL) as exc:
+        return failure(command, "VALIDATION_ERROR", str(exc))
 
 
 def main() -> int:

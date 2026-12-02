@@ -52,6 +52,7 @@
           "properties": {
             "code": {
               "enum": [
+                "USAGE",
                 "WAITING_INPUT",
                 "VALIDATION_ERROR",
                 "VERSION_MISMATCH",
@@ -137,7 +138,7 @@
       "then": {
         "if": {
           "properties": {
-            "error": {"type": "object", "properties": {"code": {"enum": ["VALIDATION_ERROR", "VERSION_MISMATCH"]}}}
+            "error": {"type": "object", "properties": {"code": {"enum": ["USAGE", "VALIDATION_ERROR", "VERSION_MISMATCH"]}}}
           }
         },
         "then": {"properties": {"exitCode": {"const": 2}}},

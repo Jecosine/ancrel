@@ -8,6 +8,7 @@ from ancrel_rsi_kernel.errors import CapabilityUnauthorizedError, WritebackConfl
 from ancrel_rsi_kernel.models import CommandContext, ExternalRevert
 from ancrel_rsi_kernel.ports import AgentExecutor, CommitAdapter, DomainVerbPlugin, OntologyAdapter
 from ancrel_rsi_kernel.ports.runtime import SessionBinding
+from ancrel_rsi_kernel.storage import KernelDatabase
 from ancrel_rsi_studio_template.adapters.commit import TARGET, WorkspaceFileCommitAdapter
 from ancrel_rsi_studio_template.adapters.evidence import Profile, PromptEvidenceEvaluator
 from ancrel_rsi_studio_template.adapters.ontology import (
@@ -161,8 +162,8 @@ def test_atomic_condition_and_revert(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
-async def test_offline_transport_reconciles_without_resending() -> None:
-    agent = OfflinePromptAgentExecutor(simulate_delivery_unknown=True)
+async def test_offline_transport_reconciles_without_resending(tmp_path: Path) -> None:
+    agent = OfflinePromptAgentExecutor(data_dir=tmp_path, simulate_delivery_unknown=True)
     executor: AgentExecutor = agent
     binding = SessionBinding(scope_id="scope", actor="agent", draft_id="draft", task_id="task")
     session = await executor.start_session(binding)
@@ -183,3 +184,23 @@ async def test_offline_transport_reconciles_without_resending() -> None:
         agent.deliver(session, "op3", prompt), agent.deliver(session, "op3", prompt)
     )
     assert agent.sessions[session].candidate == synthesize(initial_bundle())
+
+
+@pytest.mark.asyncio
+async def test_unknown_delivery_survives_reopening_workspace(tmp_path: Path) -> None:
+    path = tmp_path / "kernel.sqlite3"
+    binding = SessionBinding(scope_id="scope", actor="agent", draft_id="draft", task_id="task")
+    agent = OfflinePromptAgentExecutor(KernelDatabase(path), simulate_delivery_unknown=True)
+    session = await agent.start_session(binding)
+    assert await agent.send_turn(session, "op1", "question") == "delivery_unknown"
+    del agent  # KernelDatabase closes its connection at each transaction boundary.
+
+    fresh = OfflinePromptAgentExecutor(KernelDatabase(path))
+    assert await fresh.reconcile_operation(session, "op1") == "delivered"
+    assert await fresh.start_session(binding) == session
+    assert await fresh.send_turn(session, "op1", "question") == "delivered"
+    with pytest.raises(ValueError, match="another turn"):
+        await fresh.send_turn(session, "op1", "continue")
+    assert await fresh.send_turn(session, "op2", "continue") == "delivered"
+    other = await fresh.start_session(binding.model_copy(update={"task_id": "another"}))
+    assert await fresh.reconcile_operation(other, "op1") == "not_delivered"

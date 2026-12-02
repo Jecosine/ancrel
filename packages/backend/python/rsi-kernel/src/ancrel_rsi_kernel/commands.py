@@ -179,10 +179,12 @@ class CommandHandler:
             self.validate(spec.input_schema, payload)
         except ValueError as exc:
             raise InvalidRequestError("Command input failed validation") from exc
+        if spec.human_only and (
+            "human" not in ctx.capabilities or ctx.actor.partition(":")[0] == "agent"
+        ):
+            raise HumanApprovalRequiredError("Command requires a human actor")
         if spec.capability not in ctx.capabilities:
             raise CapabilityUnauthorizedError("Missing command capability")
-        if spec.human_only and ("human" not in ctx.capabilities or ctx.actor.startswith("agent:")):
-            raise HumanApprovalRequiredError("Command requires a human actor")
         if route.current_revision and not ctx.base_revision:
             raise InvalidRequestError("Command requires base_revision")
         for field, expected in (

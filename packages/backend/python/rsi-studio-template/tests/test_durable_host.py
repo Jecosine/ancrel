@@ -4,12 +4,13 @@ import asyncio
 import concurrent.futures
 import json
 import socket
+import sqlite3
 import subprocess
 import sys
 import threading
 import time
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -25,7 +26,7 @@ from ancrel_task_runtime.errors import StaleFenceError
 from ancrel_task_runtime.ports import RunContextProtocol
 from fastapi.testclient import TestClient
 
-from .conftest import ENVELOPE, SilentNotifier
+from .conftest import ENVELOPE, SilentNotifier, installed_cli
 
 API = "/api/v1"
 
@@ -131,6 +132,111 @@ def network_host(
         if proc.poll() is None:
             proc.terminate()
         proc.wait(timeout=10)
+
+
+def test_installed_cli_sandbox_unavailable(tmp_path: Path) -> None:
+    with network_host(tmp_path) as (client, _):
+        draft = success(client, "draft", "open")
+        result = installed_cli(
+            "eval",
+            "run",
+            "--draft-id",
+            draft["draft_id"],
+            "--body",
+            '{"sandbox":{"network_policy":"deny"}}',
+            "--url",
+            str(client.base_url),
+            exit_code=1,
+        )
+        assert result["ok"] is False
+        assert result["error"]["code"] == "SANDBOX_CAPABILITY_UNAVAILABLE"
+        assert result["diagnostics"][0]["code"] == result["error"]["code"]
+        assert result["error"]["retryable"] is True
+
+
+def test_denied_publish_audited_once_per_transport(tmp_path: Path) -> None:
+    path = tmp_path / "data/kernel.sqlite3"
+    code = "HUMAN_APPROVAL_REQUIRED"
+    payload = {"preview_id": "placeholder", "reason": "review requested"}
+
+    def count() -> int:
+        with closing(sqlite3.connect(path)) as db:
+            return db.execute("SELECT COUNT(*) FROM audit").fetchone()[0]
+
+    def check_denial(before: int) -> None:
+        assert count() == before + 1
+        with closing(sqlite3.connect(path)) as db:
+            row = db.execute("SELECT record FROM audit ORDER BY seq DESC LIMIT 1").fetchone()
+        record = json.loads(row[0])
+        assert (record["actor"], record["verb"], record["status"]) == (
+            "agent",
+            "release.publish",
+            code,
+        )
+
+    with network_host(tmp_path) as (client, _):
+        before = count()
+        response = client.post(
+            API + "/releases/publish", headers={"X-Actor": "agent"}, json=payload
+        )
+        assert response.status_code == 403
+        denial = response.json()
+        assert denial["code"] == code
+        check_denial(before)
+
+        before = count()
+        result = installed_cli(
+            "release",
+            "publish",
+            "--actor",
+            "agent",
+            "--body",
+            json.dumps(payload),
+            "--url",
+            str(client.base_url),
+            exit_code=1,
+        )
+        assert result["error"] == {**denial, "retryable": False}
+        check_denial(before)
+
+    app = create_app(workspace=tmp_path)
+    with TestClient(app) as embedded:
+        binding = CommandContext(
+            command_id="call",
+            trace_id="trace",
+            scope_id=SCOPE,
+            actor="agent",
+            capabilities=["release.publish", "human"],
+            idempotency_key=None,
+            base_revision=None,
+        )
+        mcp = ScopedMCP(app.state.command_handler, binding)
+        before = count()
+        result = embedded.portal.call(
+            mcp.dispatch,
+            {
+                "jsonrpc": "2.0",
+                "method": "tools/call",
+                "id": 1,
+                "params": {"name": "release.publish", "arguments": payload},
+            },
+        )["result"]
+        assert result["isError"] is True
+        assert result["structuredContent"] == denial
+        check_denial(before)
+
+
+def test_out_of_scope_command_denial_is_audited(tmp_path: Path) -> None:
+    app = create_app(workspace=tmp_path)
+    with TestClient(app) as client:
+        rejected = client.get(API + "/scopes", headers={"X-Actor": "agent", "X-Scope": "other"})
+        assert rejected.status_code == 403
+        assert rejected.json()["code"] == "CAPABILITY_UNAUTHORIZED"
+        with closing(sqlite3.connect(tmp_path / "data/kernel.sqlite3")) as db:
+            records = [json.loads(row[0]) for row in db.execute("SELECT record FROM audit")]
+        assert [(r["scope_id"], r["verb"], r["status"]) for r in records] == [
+            ("other", "scope", "CAPABILITY_UNAUTHORIZED")
+        ]
 
 
 def test_live_loop_restart_and_f4_cursor(tmp_path: Path) -> None:
@@ -334,7 +440,7 @@ def test_f6_actual_process_death_and_startup_reconciliation(tmp_path: Path, tamp
         p = preview(client, draft)
         args = [*publish_args(p), "--idempotency-key", "crashed"]
         result = invoke(client, *args)
-        assert result["exitCode"] == 2 and proc.wait(timeout=5) == 71
+        assert result["exitCode"] == 1 and proc.wait(timeout=5) == 71
         assert json.loads(target.read_bytes()) == draft["bundle"]
     if tamper:
         target.write_bytes(b"third party revision")
@@ -431,7 +537,7 @@ def test_f8_sandbox_external_edit_and_stream_redaction(tmp_path: Path) -> None:
             rejected.status_code == 503
             and rejected.json()["code"] == "SANDBOX_CAPABILITY_UNAVAILABLE"
         )
-        assert invoke(client, "eval", "run", body=body)["exitCode"] == 2
+        assert invoke(client, "eval", "run", body=body)["exitCode"] == 1
         bundle = {**draft["bundle"], "system.md": f"{{{{{sentinel}}}}}"}
         args = [
             "draft",

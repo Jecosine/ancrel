@@ -7,6 +7,7 @@ from typing import Protocol
 
 from ancrel_rsi_kernel.errors import (
     CapabilityUnauthorizedError,
+    HumanApprovalRequiredError,
     RevisionConflictError,
     SandboxCapabilityUnavailableError,
 )
@@ -34,6 +35,7 @@ from .offline_agent import OfflinePromptAgentExecutor
 from .preview_kernel import SCOPE, PreviewKernel, required
 from .preview_runtime import uid
 
+HUMAN = ["intervention.respond", "release.publish", "release.rollback"]
 EVIDENCE_PROFILE = TypeAdapter(Profile)
 
 
@@ -86,6 +88,8 @@ class PromptCommands:
         self.lock = asyncio.Lock()
 
     async def dispatch(self, command: str, ctx: CommandContext, body: JsonObject) -> JsonObject:
+        if command in HUMAN and ("human" not in ctx.capabilities or ctx.actor != "reviewer"):
+            raise HumanApprovalRequiredError("Command requires a human actor")
         if ctx.scope_id != SCOPE or command not in ctx.capabilities:
             raise CapabilityUnauthorizedError("Command outside the bound capabilities")
         if ctx.task_id and body.get("task_id") != ctx.task_id:

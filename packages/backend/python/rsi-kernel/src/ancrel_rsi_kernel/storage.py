@@ -50,7 +50,10 @@ class KernelDatabase:
 
     def __init__(self, path: Path) -> None:
         self.path = path
-        with closing(sqlite3.connect(path)) as db:
+        self.migrate()
+
+    def migrate(self) -> None:
+        with closing(sqlite3.connect(self.path)) as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS scopes (scope TEXT PRIMARY KEY, head TEXT NOT NULL);
@@ -76,6 +79,14 @@ class KernelDatabase:
                 CREATE TABLE IF NOT EXISTS commands (
                     scope TEXT, endpoint TEXT, key TEXT, digest TEXT NOT NULL, result TEXT,
                     PRIMARY KEY(scope,endpoint,key)
+                );
+                CREATE TABLE IF NOT EXISTS agent_sessions (
+                    session_id TEXT PRIMARY KEY, state TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS agent_operations (
+                    session_id TEXT NOT NULL REFERENCES agent_sessions(session_id),
+                    operation_id TEXT NOT NULL, payload_digest TEXT NOT NULL,
+                    PRIMARY KEY(session_id,operation_id)
                 );
                 CREATE TABLE IF NOT EXISTS audit (seq INTEGER PRIMARY KEY, record TEXT NOT NULL);
             """)

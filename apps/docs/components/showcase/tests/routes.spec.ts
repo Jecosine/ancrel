@@ -132,8 +132,11 @@ test('streams records, filters severity, selects files and isolates workbench pr
 test.describe('static export', () => {
   test.use({ javaScriptEnabled: false })
   test('exposes the index, sources, context values, records and diff before hydration', async ({ page }) => {
-    await page.goto('playground/')
-    await expect(page.locator('article li a')).toHaveCount(playgrounds.length)
+    await page.goto('/playground/')
+    const links = page.locator('article a[href^="/v/' + release + '/playground/"]')
+    await expect(links).toHaveCount(playgrounds.length)
+    expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))))
+      .toEqual(playgrounds.map(path => '/v/' + release + '/' + path))
     for (const path of playgrounds) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

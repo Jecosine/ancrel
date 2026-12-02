@@ -87,6 +87,10 @@
         "^build"
       ]
     },
-    "lint": {}
+    "lint": {
+      "dependsOn": [
+        "@ancrel/tokens#build"
+      ]
+    }
   }
 }

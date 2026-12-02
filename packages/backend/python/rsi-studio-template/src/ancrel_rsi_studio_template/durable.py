@@ -44,6 +44,7 @@ from .adapters.commit import (
 )
 from .adapters.ontology import PromptOntologyAdapter, digest, initial_bundle
 from .adapters.verbs import PromptDomainVerbs
+from .commands import HUMAN
 from .durable_tasks import EvaluationTasks
 from .offline_agent import OfflinePromptAgentExecutor
 from .preview_kernel import SCOPE, required
@@ -72,7 +73,7 @@ class DurableStudio:
         store: SQLiteTaskStore,
         commit: WorkspaceFileCommitAdapter,
         policy: PromptApprovalPolicy,
-        agent: OfflinePromptAgentExecutor,
+        agent: OfflinePromptAgentExecutor | None,
         clock: Callable[[], datetime],
         redaction: RedactionPolicy,
         before_execute: Callable[[RunContextProtocol], Awaitable[None]] | None,
@@ -94,7 +95,13 @@ class DurableStudio:
         self.commands = CommandHandler(self.db, validate_input, redaction)
         self.gateway = HostToolGateway(self.commands, clock)
         self.tasks = EvaluationTasks(
-            store, self.artifacts, self.gateway, agent, clock, redaction, before_execute
+            store,
+            self.artifacts,
+            self.gateway,
+            agent or OfflinePromptAgentExecutor(self.db),
+            clock,
+            redaction,
+            before_execute,
         )
         self.runner = TaskRunner(
             store,
@@ -121,7 +128,7 @@ class DurableStudio:
                 name=name,
                 capability=name,
                 input_schema={"type": "object"},
-                human_only=name in ("intervention.respond", "release.publish", "release.rollback"),
+                human_only=name in HUMAN,
                 idempotency_scope=SCOPE,
             )
             self.commands.register(spec, self._invoke)
@@ -145,7 +152,8 @@ class DurableStudio:
 
     async def dispatch(self, command: str, ctx: CommandContext, body: JsonObject) -> JsonObject:
         if ctx.scope_id != SCOPE:
-            raise CapabilityUnauthorizedError("Unknown scope")
+            # This host grants no capabilities outside its workspace. Audit the denial in dispatch.
+            ctx = ctx.model_copy(update={"capabilities": []})
         try:
             return await self.commands.dispatch(command, ctx, body)
         except DeliveryUnknownError:

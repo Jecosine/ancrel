@@ -1,7 +1,9 @@
 import asyncio
 import json
+import subprocess
 from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from ancrel_rsi_studio_template.adapters.commit import PromptApprovalPolicy
@@ -19,6 +21,17 @@ REGISTRY = Registry().with_resources(
 ENVELOPE = Draft202012Validator(
     SCHEMAS["cli-envelope.v1.json"], registry=REGISTRY, format_checker=FormatChecker()
 )
+
+
+def installed_cli(*args: str, exit_code: int) -> dict[str, Any]:
+    proc = subprocess.run(
+        ["ancrel-prompt-studio", *args, "--json"], capture_output=True, timeout=10, check=False
+    )
+    assert proc.returncode == exit_code, (proc.stdout, proc.stderr)
+    result: dict[str, Any] = json.loads(proc.stdout)
+    ENVELOPE.validate(result)
+    assert result["exitCode"] == exit_code
+    return result
 
 
 class SilentNotifier:

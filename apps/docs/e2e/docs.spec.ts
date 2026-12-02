@@ -101,6 +101,26 @@ test('filters the catalog to the published backend items', async ({ page }) => {
   await expect(links).toHaveText(items.filter(i => i.layer === 'backend').map(i => i.id.slice(3)))
 })
 
+test('preserves the catalog query and fragment through the public redirect', async ({ page, baseURL }) => {
+  const path = 'docs/catalog/?layer=backend#results'
+  await page.goto('/' + path)
+  await expect(page).toHaveURL(new URL(path, baseURL).href)
+  await expect(page.getByRole('status').first()).toHaveText('3 of 35 items')
+})
+
+test('lists frontend playgrounds and backend contracts at the public playground URL', async ({ page, baseURL }) => {
+  await page.goto('/playground/')
+  await expect(page).toHaveURL(new URL('playground/', baseURL).href)
+  const article = page.locator('main article')
+  await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(32)
+  const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
+  const links = section.getByRole('link')
+  await expect(links).toHaveCount(3)
+  for (const id of ['task-runtime', 'rsi-kernel', 'rsi-studio-template']) {
+    await expect(section.getByRole('link', { name: id, exact: true })).toHaveAttribute('href', '/v/' + release + '/docs/backend/' + id + '/')
+  }
+})
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   for (const item of items) {
