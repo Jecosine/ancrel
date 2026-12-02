@@ -47,6 +47,7 @@
         "$TURBO_ROOT$/catalog/**",
         "$TURBO_ROOT$/content/**",
         "$TURBO_ROOT$/examples/**",
+        "$TURBO_ROOT$/packages/backend/python/*/ancrel.export.json",
         "$TURBO_ROOT$/skills/**",
         "$TURBO_ROOT$/schemas/**"
       ],

@@ -74,10 +74,7 @@ async function lockVersions(project: string) {
   }
 }
 
-export async function checkVersions(project: string, config: Config) {
-  const mismatch = (name: string, source: string, value?: string) => fail('AC_VERSION_MISMATCH',
-    name + ' in ' + source + ': ' + (value ?? 'missing resolution') + ', pinned release ' + config.release,
-    'Align the declaration, lockfile and installed package with .ancrel.json.')
+export async function checkVersions(project: string, config: Config, packageVersions: ReadonlyMap<string, string>) {
   let manifest
   try { manifest = await json(join(project, 'package.json')) }
   catch { return fail('AC_CONFIG_INVALID', 'Cannot read package.json in ' + project) }
@@ -92,31 +89,35 @@ export async function checkVersions(project: string, config: Config) {
   catch (err) { return fail('AC_VERSION_MISMATCH', 'Cannot resolve lockfile: ' + (err as Error).message) }
   for (const lock of locks) for (const name of [...lock.versions.keys(), ...lock.peers.keys()]) names.add(name)
   for (const name of [...names].sort()) {
+    const expected = packageVersions.get(name) ?? config.release
+    const mismatch = (source: string, value?: string) => fail('AC_VERSION_MISMATCH',
+      name + ' in ' + source + ': ' + (value ?? 'missing resolution') + ', expected ' + expected + ' for release ' + config.release,
+      'Align the declaration, lockfile and installed package with the pinned catalog.')
     const file = join(project, 'node_modules', name, 'package.json')
     let installed: string | undefined
     if (existsSync(file)) {
       const pkg = await json(file)
       installed = pkg.version
-      if (pkg.name !== name || installed !== config.release) mismatch(name, 'node_modules', installed)
+      if (pkg.name !== name || installed !== expected) mismatch('node_modules', installed)
     }
     const specs = sections.filter(d => Object.hasOwn(d, name)).map(d => ({ source: 'package.json', spec: d[name] }))
     // Importers can declare a peer without materializing it (e.g. pnpm autoInstallPeers=false).
     const peerOnly = !declarations.some(d => Object.hasOwn(d, name)) &&
       (Object.hasOwn(peers, name) || locks.some(lock => lock.peers.has(name)))
     for (const lock of locks) {
-      if ((!peerOnly || lock.versions.has(name)) && lock.versions.get(name) !== config.release) mismatch(name, lock.file, lock.versions.get(name))
+      if ((!peerOnly || lock.versions.has(name)) && lock.versions.get(name) !== expected) mismatch(lock.file, lock.versions.get(name))
       for (const spec of [lock.specifiers.get(name), lock.peers.get(name)]) {
         if (spec !== undefined) specs.push({ source: lock.file, spec })
       }
     }
-    if (!specs.length && !installed && !locks.length) mismatch(name, 'package.json')
+    if (!specs.length && !installed && !locks.length) mismatch('package.json')
     for (const { source, spec } of specs) {
-      if (typeof spec !== 'string') mismatch(name, source)
+      if (typeof spec !== 'string') mismatch(source)
       const range = spec.replace(/^workspace:/, '')
-      if (range === config.release) continue
-      const resolved = installed === config.release || locks.some(lock => lock.versions.get(name) === config.release)
+      if (range === expected) continue
+      const resolved = installed === expected || locks.some(lock => lock.versions.get(name) === expected)
       const local = /^(file:|link:)/.test(spec) || /^workspace:([*^~])$/.test(spec)
-      if (!resolved || !(local || semver.satisfies(config.release, range))) mismatch(name, source, spec)
+      if (!resolved || !(local || semver.satisfies(expected, range))) mismatch(source, spec)
     }
   }
   return [...names].sort()

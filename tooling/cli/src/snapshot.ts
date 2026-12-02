@@ -8,6 +8,7 @@ import type { CliDiagnostic, CliSourceInfo } from './contract.js'
 export interface Item {
   id: string
   package: string
+  version?: string
   kind: string
   layer: string
   status: string
@@ -35,6 +36,7 @@ interface Options {
   cache: string
   offline: boolean
   item?: string
+  checkPackages?: boolean
 }
 type Hashes = Record<string, string>
 type Reader = (key: string) => Promise<Buffer>
@@ -79,22 +81,36 @@ function parseManifest(bytes: Buffer, release: string): Hashes {
   return manifest.files
 }
 
-async function decode(release: string, read: Reader, id?: string) {
+async function decode(release: string, read: Reader, options: Options) {
   const index: Catalog = JSON.parse((await read('index.json')).toString())
   const tokenFile = JSON.parse((await read('tokens.json')).toString())
   if (index.release !== release || tokenFile.release !== release || !Array.isArray(index.items) ||
     !Array.isArray(tokenFile.tokens) || !index.packages) throw new Error('Invalid catalog for ' + release)
-  const entry = index.items.find(i => i.id === id)
-  let detail
-  if (entry) {
+  async function readDetail(entry: Item) {
     if (!/^[a-z0-9][a-z0-9.-]*$/.test(entry.id)) throw new Error('Invalid item id in index')
     const key = 'items/' + entry.id + '.json'
     const bytes = await read(key)
     verify(key, bytes, entry.sha256, false)
-    detail = JSON.parse(bytes.toString())
+    const detail = JSON.parse(bytes.toString())
     if (detail.id !== entry.id || detail.package?.name !== entry.package) throw new Error('Item identity differs from index')
+    return detail
   }
-  return { index, tokens: tokenFile.tokens as Token[], detail }
+  const entry = index.items.find(i => i.id === options.item)
+  const detail = entry && await readDetail(entry)
+  const packageVersions = new Map<string, string>()
+  if (options.checkPackages) {
+    for (const item of index.items) {
+      if (item.version !== undefined) packageVersions.set(item.package, item.version)
+    }
+    // Older compact indexes keep the package version only in the verified item detail.
+    for (const item of index.items) {
+      if (item.package.startsWith('@ancrel/') && !packageVersions.has(item.package)) {
+        const version = (await readDetail(item)).package.version
+        if (version !== undefined) packageVersions.set(item.package, version)
+      }
+    }
+  }
+  return { index, tokens: tokenFile.tokens as Token[], detail, packageVersions }
 }
 
 async function cached(options: Options) {
@@ -131,7 +147,7 @@ async function cached(options: Options) {
     if (existsSync(items)) for (const name of await readdir(items)) {
       if (!name.endsWith('.tmp') && name !== options.item + '.json') await read('items/' + name)
     }
-    const data = await decode(release, read, options.item)
+    const data = await decode(release, read, options)
     return { ...data, release, source: { mode: 'cache', location: root, verifiedSha256: true } as CliSourceInfo }
   } catch (err) {
     if (err instanceof CliError && err.diagnostic.code !== 'AC_CATALOG_INTEGRITY_FAILED') throw err
@@ -192,7 +208,7 @@ async function upstream(options: Options) {
     verify(key, body, hashes[key], false)
     payloads.set(key, body)
     return body
-  }, options.item)
+  }, options)
   if (!options.dir) await persist(options, release, manifest, payloads, listing.latest === release)
   const source: CliSourceInfo = { mode: options.dir ? 'dir' : 'http', location: options.dir ?? location, verifiedSha256: true }
   return { ...data, source, release }

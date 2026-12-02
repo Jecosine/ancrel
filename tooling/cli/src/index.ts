@@ -99,10 +99,9 @@ export async function runCli(argv: readonly string[], io: CliIO = {}): Promise<C
       if (origin !== undefined && !validOrigin(origin)) usage('Expected an HTTP(S) --origin.')
       const dir = v['release-dir'] ?? env.ANCREL_RELEASE_DIR
       result.release = release
-      const packages = command === 'check' ? await (await import('./versions.js')).checkVersions(project, config!) : []
       const snapshot = await loadSnapshot({ release, origin: origin && new URL(origin).origin, dir: dir && resolve(cwd, dir),
         cache: resolve(cwd, v['cache-dir'] ?? env.ANCREL_CACHE_DIR ?? join(homedir(), '.cache/ancrel')),
-        offline: !!v.offline, item: command === 'show' ? args[0] : undefined }, result.diagnostics)
+        offline: !!v.offline, item: command === 'show' ? args[0] : undefined, checkPackages: command === 'check' }, result.diagnostics)
       result.source = snapshot.source
       result.release = snapshot.release
       const { index, tokens, detail } = snapshot
@@ -137,6 +136,7 @@ export async function runCli(argv: readonly string[], io: CliIO = {}): Promise<C
         result.data = { tokens: rows }
         human = rows.map(t => [t.id, t.cssVar, t.type, ...Object.entries(t.values).map(([k, value]) => k + '=' + value)].join('  ')).join('\n') || '0 tokens'
       } else {
+        const packages = await (await import('./versions.js')).checkVersions(project, config!, snapshot.packageVersions)
         const checked = await (await import('./check.js')).scan(project, index, tokens, config?.ignore ?? [], !!v.strict)
         result.data = { project, packages, files: checked.files }
         result.diagnostics.push(...checked.diagnostics)

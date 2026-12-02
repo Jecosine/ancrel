@@ -11,7 +11,9 @@ import { hasRawColorOverride } from '../src/raw-color.js'
 import { checkVersions } from '../src/versions.js'
 
 const repo = resolve(import.meta.dirname, '../../..')
-const release = '0.2.0'
+const release = '0.3.0'
+const uiVersion = '0.2.0'
+const packageVersions = new Map([['@ancrel/ui', uiVersion]])
 const dir = join(repo, '.release', release)
 const cli = join(repo, 'tooling/cli/dist/bin.js')
 const dirArgs = ['--release-dir', dir]
@@ -40,7 +42,7 @@ async function run(...args: string[]) {
 const writeJson = (file: string, value: unknown) => writeFile(join(project, file), JSON.stringify(value))
 async function setup() {
   await writeJson('.ancrel.json', { release })
-  await writeJson('package.json', { dependencies: { '@ancrel/ui': release } })
+  await writeJson('package.json', { dependencies: { '@ancrel/ui': uiVersion } })
 }
 function binaryCheck(releaseDir = dir) {
   const check = spawnSync(process.execPath, [cli, 'check', '--strict', '--json', '--release-dir', releaseDir], {
@@ -65,12 +67,15 @@ it.each([['show'], ['list', '--bogus'], ['list', '--theme', 'dark'], ['tokens', 
 it('lists the published IDs and applies all filters', async () => {
   const { data, source } = await run('list', ...dirArgs)
   const ids = data.items.map((i: { id: string }) => i.id)
-  expect(ids).toHaveLength(32)
+  expect(ids).toHaveLength(35)
+  expect(ids.filter((id: string) => id.startsWith('fe.'))).toHaveLength(32)
   expect(ids).toEqual([...ids].sort())
   expect(source.verifiedSha256).toBe(true)
   const filtered = await run('list', '--layer', 'frontend', '--kind', 'react-component', '--tag', 'typescript', '--query', 'fe.button', ...dirArgs)
   expect(filtered.data.items).toMatchObject([{ id: 'fe.button', package: '@ancrel/ui', exportPath: '@ancrel/ui' }])
-  expect((await run('list', '--layer', 'backend', ...dirArgs)).data.items).toEqual([])
+  expect((await run('list', '--layer', 'backend', ...dirArgs)).data.items).toMatchObject([
+    { id: 'be.rsi-kernel' }, { id: 'be.rsi-studio-template' }, { id: 'be.task-runtime' },
+  ])
 })
 it('shows the API, token and example contracts and suggests nearby IDs', async () => {
   const { data } = await run('show', 'fe.button', ...dirArgs)
@@ -121,6 +126,31 @@ it('populates the cache through the built binary, merges concurrent shows, and v
 })
 it('reports an absent offline cache', async () => {
   expect(await run('list', '--offline')).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_CACHE_MISSING' }] })
+})
+it('checks the published UI version against a verified release online and offline', async () => {
+  await setup()
+  const http = await server()
+  try {
+    expect(await run('check', '--origin', http.baseUrl)).toMatchObject({ exitCode: 0, release, diagnostics: [] })
+  } finally { await http.close() }
+  expect(await run('check', '--offline')).toMatchObject({ exitCode: 0, release, diagnostics: [], source: { mode: 'cache' } })
+})
+it.each(['0.1.0', '0.3.0'])('rejects UI %s for the mixed-version release', async version => {
+  await setup()
+  await writeJson('package.json', { dependencies: { '@ancrel/ui': version } })
+  expect(binaryCheck()).toMatchObject({ exitCode: 2, release, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
+})
+it('uses the release pin for packages absent from the index', async () => {
+  await setup()
+  await writeJson('package.json', { dependencies: { '@ancrel/extra': release } })
+  expect(await run('check', ...dirArgs)).toMatchObject({ exitCode: 0, diagnostics: [] })
+  await writeJson('package.json', { dependencies: { '@ancrel/extra': uiVersion } })
+  expect(await run('check', ...dirArgs)).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
+})
+it('requires the selected release to match the project pin', async () => {
+  await setup()
+  await writeJson('.ancrel.json', { release: '0.2.0' })
+  expect(await run('check', '--release', release, ...dirArgs)).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
 })
 it.each(['vite-tw3-react18', 'next-tw4-react19'])('checks a copy of the %s consumer with the built CLI', async fixture => {
   await cp(join(repo, 'examples/consumers', fixture), project, { recursive: true, filter: path => !['node_modules', '.next', 'out', 'dist'].includes(basename(path)) })
@@ -224,7 +254,7 @@ it('accepts --ac-fg-primary when declared in the verified catalog', async () => 
     return createHash('sha256').update(bytes).digest('hex')
   }
   const files = {
-    'index.json': await emit(join(snapshot, 'index.json'), { release, items: [], packages: {} }),
+    'index.json': await emit(join(snapshot, 'index.json'), { release, items: [{ id: 'fe.button', package: '@ancrel/ui', version: uiVersion }], packages: {} }),
     'tokens.json': await emit(join(snapshot, 'tokens.json'), { release, tokens: [{ cssVar: '--ac-fg-primary' }] }),
   }
   const digest = await emit(join(snapshot, 'manifest.json'), { release, files })
@@ -238,13 +268,13 @@ it.each([false, true])('rejects an optional dependency pin with installed packag
   const optional = (version: string) => writeJson('package.json', { optionalDependencies: { '@ancrel/ui': version } })
   if (installed) {
     await mkdir(join(project, 'node_modules/@ancrel/ui'), { recursive: true })
-    await writeJson('node_modules/@ancrel/ui/package.json', { name: '@ancrel/ui', version: release })
+    await writeJson('node_modules/@ancrel/ui/package.json', { name: '@ancrel/ui', version: uiVersion })
   }
   await optional('0.1.0')
-  await expect(checkVersions(project, { release })).rejects.toMatchObject({ exitCode: 2, diagnostic: { code: 'AC_VERSION_MISMATCH' } })
+  await expect(checkVersions(project, { release }, packageVersions)).rejects.toMatchObject({ exitCode: 2, diagnostic: { code: 'AC_VERSION_MISMATCH' } })
   expect(binaryCheck()).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
-  await optional(release)
-  await expect(checkVersions(project, { release })).resolves.toEqual(['@ancrel/ui'])
+  await optional(uiVersion)
+  await expect(checkVersions(project, { release }, packageVersions)).resolves.toEqual(['@ancrel/ui'])
 })
 it.each(['manifest', 'installed', 'npm', 'pnpm'])('aligns peer declarations from %s in the library and binary', async source => {
   await setup()
@@ -253,11 +283,11 @@ it.each(['manifest', 'installed', 'npm', 'pnpm'])('aligns peer declarations from
     const peerDependencies = { [name]: version }
     if (source === 'npm') {
       await writeJson('package-lock.json', { lockfileVersion: 3, packages: {
-        '': { dependencies: { [name]: release }, peerDependencies }, ['node_modules/' + name]: { version: release },
+        '': { dependencies: { [name]: uiVersion }, peerDependencies }, ['node_modules/' + name]: { version: uiVersion },
       } })
     } else if (source === 'pnpm') {
       await writeJson('pnpm-lock.yaml', { importers: { '.': {
-        dependencies: { [name]: { specifier: release, version: release } }, peerDependencies,
+        dependencies: { [name]: { specifier: uiVersion, version: uiVersion } }, peerDependencies,
       } } })
     } else {
       await writeJson('package.json', { peerDependencies })
@@ -265,30 +295,30 @@ it.each(['manifest', 'installed', 'npm', 'pnpm'])('aligns peer declarations from
   }
   if (source === 'installed') {
     await mkdir(join(project, 'node_modules', name), { recursive: true })
-    await writeJson('node_modules/' + name + '/package.json', { name, version: release })
+    await writeJson('node_modules/' + name + '/package.json', { name, version: uiVersion })
   }
   await declare('0.1.0')
-  await expect(checkVersions(project, { release })).rejects.toMatchObject({ exitCode: 2, diagnostic: { code: 'AC_VERSION_MISMATCH' } })
+  await expect(checkVersions(project, { release }, packageVersions)).rejects.toMatchObject({ exitCode: 2, diagnostic: { code: 'AC_VERSION_MISMATCH' } })
   expect(binaryCheck()).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
-  await declare(release)
-  await expect(checkVersions(project, { release })).resolves.toEqual([name])
+  await declare(uiVersion)
+  await expect(checkVersions(project, { release }, packageVersions)).resolves.toEqual([name])
   expect(binaryCheck()).toMatchObject({ exitCode: 0, data: { packages: [name] } })
 })
 it.each(['pnpm-lock.yaml', 'package-lock.json'])('allows an exact uninstalled peer declared only in %s', async file => {
   await setup()
   await writeJson('package.json', {})
-  const peerDependencies = { '@ancrel/ui': release }
+  const peerDependencies = { '@ancrel/ui': uiVersion }
   await writeJson(file, file.startsWith('pnpm') ? { importers: { '.': { peerDependencies } } } : { packages: { '': { peerDependencies } } })
   expect(binaryCheck()).toMatchObject({ exitCode: 0, data: { packages: ['@ancrel/ui'] } })
 })
 it('checks the resolved version of a pnpm peer alongside its declaration', async () => {
   await setup()
-  await writeJson('pnpm-lock.yaml', { importers: { '.': { peerDependencies: { '@ancrel/ui': { specifier: release, version: '0.1.0' } } } } })
+  await writeJson('pnpm-lock.yaml', { importers: { '.': { peerDependencies: { '@ancrel/ui': { specifier: uiVersion, version: '0.1.0' } } } } })
   expect(binaryCheck()).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
 })
 it.each(['pnpm-lock.yaml', 'package-lock.json'])('checks optional declarations and resolutions in %s', async file => {
   await setup()
-  await writeJson('package.json', { optionalDependencies: { '@ancrel/ui': release } })
+  await writeJson('package.json', { optionalDependencies: { '@ancrel/ui': uiVersion } })
   async function lock(specifier: string, version: string) {
     const optionalDependencies = { '@ancrel/ui': specifier }
     // JSON flow syntax is valid YAML too.
@@ -296,12 +326,12 @@ it.each(['pnpm-lock.yaml', 'package-lock.json'])('checks optional declarations a
       ? { importers: { '.': { optionalDependencies: { '@ancrel/ui': { specifier, version } } } } }
       : { packages: { '': { optionalDependencies }, 'node_modules/@ancrel/ui': { version, optional: true } } })
   }
-  for (const [specifier, version] of [['0.1.0', release], [release, '0.1.0']]) {
+  for (const [specifier, version] of [['0.1.0', uiVersion], [uiVersion, '0.1.0']]) {
     await lock(specifier, version)
-    await expect(checkVersions(project, { release })).rejects.toMatchObject({ exitCode: 2, diagnostic: { code: 'AC_VERSION_MISMATCH' } })
+    await expect(checkVersions(project, { release }, packageVersions)).rejects.toMatchObject({ exitCode: 2, diagnostic: { code: 'AC_VERSION_MISMATCH' } })
   }
-  await lock(release, release)
-  await expect(checkVersions(project, { release })).resolves.toEqual(['@ancrel/ui'])
+  await lock(uiVersion, uiVersion)
+  await expect(checkVersions(project, { release }, packageVersions)).resolves.toEqual(['@ancrel/ui'])
 })
 it('rejects missing and malformed configs, declared and installed drift before source errors', async () => {
   expect((await run('check')).diagnostics[0].code).toBe('AC_CONFIG_MISSING')
@@ -309,11 +339,11 @@ it('rejects missing and malformed configs, declared and installed drift before s
   expect((await run('check')).diagnostics[0].code).toBe('AC_CONFIG_INVALID')
   await setup()
   await writeJson('package.json', { devDependencies: { '@ancrel/ui': '0.1.0' } })
-  expect(await run('check')).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
+  expect(await run('check', ...dirArgs)).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
   await setup()
   await mkdir(join(project, 'node_modules/@ancrel/ui'), { recursive: true })
   await writeJson('node_modules/@ancrel/ui/package.json', { name: '@ancrel/ui', version: '0.1.0' })
-  expect((await run('check')).diagnostics[0].code).toBe('AC_VERSION_MISMATCH')
+  expect((await run('check', ...dirArgs)).diagnostics[0].code).toBe('AC_VERSION_MISMATCH')
 })
 it.each(['pnpm-lock.yaml', 'package-lock.json'])('uses the active resolution in %s', async lock => {
   await setup()
@@ -321,7 +351,7 @@ it.each(['pnpm-lock.yaml', 'package-lock.json'])('uses the active resolution in 
   await writeFile(file, lock.startsWith('pnpm') ?
     "importers:\n  .:\n    dependencies:\n      '@ancrel/ui':\n        version: 0.1.0(react@19.1.1)\n" :
     JSON.stringify({ packages: { '': {}, 'node_modules/@ancrel/ui': { version: '0.1.0' } } }))
-  expect(await run('check')).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
-  await writeFile(file, (await readFile(file, 'utf8')).replace('0.1.0', release))
+  expect(await run('check', ...dirArgs)).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
+  await writeFile(file, (await readFile(file, 'utf8')).replace('0.1.0', uiVersion))
   expect((await run('check', ...dirArgs)).exitCode).toBe(0)
 })
