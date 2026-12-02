@@ -1,0 +1,39 @@
+{
+  "id": "be.task-runtime",
+  "kind": "library",
+  "layer": "backend",
+  "language": "python",
+  "owner": "backend-infra",
+  "summary": "Run leased tasks on a single host and resume their durable event streams by cursor.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "pypi",
+    "name": "ancrel-task-runtime"
+  },
+  "constraints": [
+    "Run migrate() at startup and open a separate SQLite connection in each process.",
+    "Register executors by task type and fence every worker mutation.",
+    "Supply a host redactor for sensitive event payloads and a local durable disk for SQLite WAL."
+  ],
+  "antiPatterns": [
+    "Treating notification delivery as proof an event was committed.",
+    "Sharing a local SQLite file across hosts or assuming fencing covers external effects."
+  ],
+  "examples": [
+    {
+      "id": "demo",
+      "entry": "examples/be.task-runtime/demo.py",
+      "fixture": "examples/be.task-runtime/",
+      "command": "uv run --project packages/backend/python python examples/be.task-runtime/demo.py"
+    }
+  ],
+  "docs": "content/backend/task-runtime.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "cf2c47642e0bffc8fc52cf955dc34150a9cfa69e",
+    "path": "backend/app/task_runner.py",
+    "rights": "org-internal; approved-by=owner; ref=item-27",
+    "changes": "Reimplemented the lease and checkpoint lifecycle and the event-log and text-buffering patterns from tasks.py, db.py and task_deltas.py with explicit startup migrations, transaction-bound receipts and domain-independent executor and notifier interfaces."
+  }
+}

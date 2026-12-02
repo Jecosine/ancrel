@@ -1,0 +1,10 @@
+{
+  "id": "be.task-runtime",
+  "ecosystem": "pypi",
+  "name": "ancrel-task-runtime",
+  "version": "0.3.0",
+  "entrypoint": "ancrel_task_runtime",
+  "language": "python",
+  "contractRef": "/schemas/rsi-task.v1.json",
+  "testCommand": "cd packages/backend/python && uv run pytest task-runtime/tests"
+}
