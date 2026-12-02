@@ -1,0 +1,36 @@
+{
+  "name": "@ancrel/cli",
+  "version": "0.2.0",
+  "description": "Query and verify Ancrel release catalogs and check consumer projects.",
+  "type": "module",
+  "bin": {
+    "ancrel": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/bin.js",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "test": "vitest run",
+    "pack:all": "pnpm pack --pack-destination ../../.release/tarballs"
+  },
+  "dependencies": {
+    "@babel/parser": "7.28.5",
+    "postcss": "8.5.34",
+    "semver": "7.8.6",
+    "yaml": "2.8.2"
+  },
+  "devDependencies": {
+    "@types/semver": "7.7.1"
+  }
+}

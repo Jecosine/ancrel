@@ -1,4 +1,15 @@
 {
+  "CLI": [
+    "tooling/cli/**",
+    "tooling/catalog/src/publish/{cli,index}.ts",
+    "tooling/catalog/scripts/commit-site.py",
+    "tooling/lint/ownership/ownership.json",
+    "tooling/lint/leak/scan.mjs",
+    "content/guides/cli.mdx",
+    "skills/ancrel/SKILL.md",
+    "examples/consumers/agent-smoke/.agents/skills/ancrel/SKILL.md",
+    "package.json"
+  ],
   "W0": [
     "README.md",
     "docs/rfcs/0001-ob-foundry-ecosystem.md",

@@ -50,6 +50,7 @@ export async function scan(root = projectRoot) {
     }
   }
   await walk(join(root, 'packages'), false, true)
+  await walk(join(root, 'tooling/cli/dist'), true, true)
   await walk(join(root, '.release'), true, true)
   return findings
 }

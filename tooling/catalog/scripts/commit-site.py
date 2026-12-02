@@ -2,6 +2,7 @@
 
 import ctypes
 import fcntl
+import json
 import os
 from pathlib import Path
 import shutil
@@ -36,6 +37,20 @@ try:
     if archive.exists():
         for version in archive.iterdir():
             shutil.copytree(version, stage / "v" / version.name, copy_function=os.link, symlinks=True)
+    # Materialize the discovery view from the immutable versions under the same lock.
+    catalog = stage / "api/v1/catalog"
+    releases = {}
+    for version in sorted((stage / "v").iterdir()):
+        source = version / "api/v1/catalog"
+        if (source / "releases.json").is_file():
+            releases.update(json.loads((source / "releases.json").read_bytes())["releases"])
+            shutil.copytree(source / "r" / version.name, catalog / "r" / version.name, copy_function=os.link)
+    if release in releases:
+        (catalog / "releases.json").write_text(json.dumps({"latest": release, "releases": releases}, indent=2, sort_keys=True) + "\n")
+        # The build directory and served site expose the same atomically promoted API.
+        api_alias = site.parent / "api"
+        if not os.path.lexists(api_alias):
+            api_alias.symlink_to(Path(site.name) / "api", target_is_directory=True)
     if site.exists():
         exchange(stage, site)
     else:

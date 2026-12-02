@@ -1,0 +1,14 @@
+{
+  "extends": [
+    "//"
+  ],
+  "tasks": {
+    "test": {
+      "dependsOn": [
+        "build",
+        "@ancrel/catalog#registry:build"
+      ],
+      "cache": false
+    }
+  }
+}

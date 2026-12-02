@@ -7,6 +7,8 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "catalog:build": "pnpm docs:build",
+    "catalog:verify": "pnpm verify:release",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test:negative": "turbo run test:negative",

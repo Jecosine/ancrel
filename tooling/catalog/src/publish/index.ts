@@ -9,6 +9,7 @@ import type { RegistryItem, ReleaseModel } from '../model.js'
 import { projectMarkdown } from '../project/index.js'
 import { validateSchema } from '../schemas.js'
 import { digest, files, isMain, json, mime, releaseVersion, replaceTree } from './files.js'
+import { publishCli } from './cli.js'
 
 type Write = (path: string, data: Buffer | string) => Promise<void>
 
@@ -98,6 +99,7 @@ export async function publish(root: string, strict: boolean, output = join(root,
     }
     await write('tokens/index.json', json(contexts))
     await publishDocs(root, model, write)
+    await publishCli(root, model, write)
     const manifest = []
     for (const path of await files(stage)) {
       const data = await readFile(join(stage, path))
