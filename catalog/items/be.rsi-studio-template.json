@@ -1,0 +1,48 @@
+{
+  "id": "be.rsi-studio-template",
+  "kind": "service-template",
+  "layer": "backend",
+  "language": "python",
+  "package": {
+    "name": "ancrel-rsi-studio-template",
+    "ecosystem": "pypi"
+  },
+  "owner": "backend-infra",
+  "summary": "Run a synthetic support-summary review through an HTTP agent CLI, event stream and reviewer console.",
+  "stability": "experimental",
+  "constraints": [
+    "Run the offline demonstration on a trusted loopback host.",
+    "Pin the draft, evidence and target digest before reviewer approval."
+  ],
+  "antiPatterns": [
+    "Treating the caller-supplied actor label as shared-service authentication.",
+    "Treating skipped or untrusted evaluations as verified passes."
+  ],
+  "docs": "content/backend/rsi-studio-template.mdx",
+  "examples": [
+    {
+      "id": "walkthrough",
+      "entry": "examples/be.rsi-studio-template/walkthrough.sh",
+      "fixture": "examples/be.rsi-studio-template/",
+      "command": "sh examples/be.rsi-studio-template/walkthrough.sh"
+    }
+  ],
+  "provenance": {
+    "mode": "original",
+    "origin": "ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "cf2c47642e0bffc8fc52cf955dc34150a9cfa69e",
+        "path": "docs/PHASE1_RSI_CONTRACT.md",
+        "note": "Architecture reference for the revision and approval boundaries."
+      },
+      {
+        "repo": "rule-studio",
+        "commit": "cf2c47642e0bffc8fc52cf955dc34150a9cfa69e",
+        "path": "skills/rule-studio-optimization/SKILL.md",
+        "note": "Design reference for the agent-facing command workflow."
+      }
+    ]
+  }
+}

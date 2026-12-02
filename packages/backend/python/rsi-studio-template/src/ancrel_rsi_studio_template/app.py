@@ -1,0 +1,299 @@
+"""Loopback HTTP host and same-process MCP bridge for the prompt adapters."""
+
+import asyncio
+import os
+import re
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import suppress
+from datetime import UTC, datetime
+from pathlib import Path
+
+from ancrel_rsi_kernel.errors import CapabilityUnauthorizedError, HumanApprovalRequiredError
+from ancrel_rsi_kernel.models import CommandContext
+from ancrel_task_runtime.errors import TaskRuntimeError
+from ancrel_task_runtime.models import JsonObject
+from ancrel_task_runtime.ports import EventLog, EventNotifier, TaskStore
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, StreamingResponse
+
+from .adapters.commit import PromptApprovalPolicy, WorkspaceFileCommitAdapter
+from .adapters.ontology import canonical
+from .adapters.verbs import PromptDomainVerbs
+from .commands import CommandHandler, PromptCommands
+from .offline_agent import OfflinePromptAgentExecutor
+from .preview_kernel import SCOPE, PreviewKernel
+from .preview_runtime import PreviewRuntime, uid
+
+PREFIX = "/api/v1"
+DOMAIN = [v.name for v in PromptDomainVerbs().describe_verbs()]
+AGENT = [
+    "health",
+    "scope",
+    "draft.open",
+    "draft.show",
+    "draft.patch",
+    "draft.diff",
+    "eval.run",
+    "release.preview",
+    *DOMAIN,
+]
+HUMAN = ["intervention.respond", "release.publish", "release.rollback"]
+
+
+class ScopedMCP:
+    """Construct in the trusted host with a server-issued scope and capability binding."""
+
+    def __init__(self, handler: CommandHandler, binding: CommandContext) -> None:
+        self.handler = handler
+        self.binding = binding
+
+    async def dispatch(self, message: JsonObject) -> JsonObject:
+        """Dispatch an embedded MCP tools/list or tools/call JSON-RPC request."""
+        request_id = message.get("id")
+        response: JsonObject = {"jsonrpc": "2.0", "id": request_id}
+        if message.get("jsonrpc") != "2.0" or type(request_id) not in (int, str):
+            return {**response, "error": {"code": -32600, "message": "Invalid request"}}
+        method = message.get("method")
+        if method == "tools/list":
+            schemas = {s.name: s.input_schema for s in PromptDomainVerbs().describe_verbs()}
+            return {
+                **response,
+                "result": {
+                    "tools": [
+                        {"name": name, "inputSchema": schemas.get(name, {"type": "object"})}
+                        for name in AGENT
+                        if name in self.binding.capabilities
+                    ]
+                },
+            }
+        if method != "tools/call":
+            return {**response, "error": {"code": -32601, "message": "Unknown method"}}
+        params = message.get("params")
+        if not isinstance(params, dict) or not isinstance(name := params.get("name"), str):
+            return {**response, "error": {"code": -32602, "message": "Expected tool name"}}
+        arguments = params.get("arguments", {})
+        meta = params.get("_meta", {})
+        key = meta.get("idempotency_key") if isinstance(meta, dict) else None
+        if not isinstance(arguments, dict) or not (key is None or isinstance(key, str)):
+            return {**response, "error": {"code": -32602, "message": "Invalid tool arguments"}}
+        try:
+            result = await self.call_tool(name, arguments, key)
+        except (TaskRuntimeError, ValueError, KeyError) as exc:
+            return {
+                **response,
+                "result": {"isError": True, "content": [{"type": "text", "text": str(exc)}]},
+            }
+        return {
+            **response,
+            "result": {
+                "structuredContent": result,
+                "content": [{"type": "text", "text": canonical(result).decode()}],
+            },
+        }
+
+    async def call_tool(
+        self, name: str, arguments: JsonObject, idempotency_key: str | None = None
+    ) -> JsonObject:
+        if name in HUMAN or name not in self.binding.capabilities:
+            raise CapabilityUnauthorizedError("Tool outside session capabilities")
+        ctx = self.binding.model_copy(update={"idempotency_key": idempotency_key})
+        return await self.handler.dispatch(name, ctx, arguments)
+
+
+async def event_frames(
+    log: EventLog, notifier: EventNotifier, task_id: str, cursor: int, poll_seconds: float
+) -> AsyncIterator[str]:
+    notifications = notifier.subscribe(task_id)
+    wakeup = asyncio.ensure_future(anext(notifications))
+    try:
+        while True:
+            head = log.get_task_head(task_id)
+            batch = log.list_events(task_id, cursor)
+            for event in batch:
+                cursor = event.seq
+                yield (
+                    f"id: {cursor}\nevent: {event.type}\n"
+                    f"data: {canonical(event.model_dump(mode='json')).decode()}\n\n"
+                )
+                if event.type == "terminal":
+                    return
+            if batch:
+                continue
+            if (
+                head.status in ("succeeded", "failed", "cancelled")
+                and cursor >= head.last_event_seq
+            ):
+                return
+            done, _ = await asyncio.wait({wakeup}, timeout=poll_seconds)
+            if done:
+                try:
+                    wakeup.result()
+                except StopAsyncIteration:
+                    await asyncio.sleep(poll_seconds)
+                wakeup = asyncio.ensure_future(anext(notifications))
+            else:
+                yield f'event: heartbeat\ndata: {{"ts":"{datetime.now(UTC).isoformat()}"}}\n\n'
+    finally:
+        wakeup.cancel()
+        with suppress(asyncio.CancelledError, StopAsyncIteration):
+            await wakeup
+        close = getattr(notifications, "aclose", None)
+        if close:
+            await close()
+
+
+def create_app(
+    *,
+    store: TaskStore | None = None,
+    event_log: EventLog | None = None,
+    notifier: EventNotifier | None = None,
+    handler: CommandHandler | None = None,
+    kernel: PreviewKernel | None = None,
+    agent: OfflinePromptAgentExecutor | None = None,
+    workspace: Path | None = None,
+    policy: PromptApprovalPolicy | None = None,
+    poll_seconds: float = 1.0,
+) -> FastAPI:
+    if store is None and event_log is None and notifier is None:
+        runtime = PreviewRuntime()
+        store, event_log, notifier = runtime, runtime, runtime
+    if store is None or event_log is None or notifier is None:
+        raise ValueError("Supply the task store, event log and notifier together")
+    if poll_seconds <= 0:
+        raise ValueError("Expected positive poll interval")
+    store.migrate()
+    if handler is None:
+        workspace = workspace or Path(os.getenv("PROMPT_STUDIO_WORKSPACE", ".prompt-studio"))
+        kernel = kernel or PreviewKernel(
+            WorkspaceFileCommitAdapter(workspace), policy or PromptApprovalPolicy()
+        )
+        handler = PromptCommands(
+            store, event_log, notifier, kernel, agent or OfflinePromptAgentExecutor()
+        )
+    commands: CommandHandler = handler
+    log: EventLog = event_log
+    signals: EventNotifier = notifier
+    app = FastAPI(title="Prompt Studio", version="0.3.0")
+    app.state.command_handler = commands
+
+    @app.exception_handler(TaskRuntimeError)
+    async def runtime_error(request: Request, exc: TaskRuntimeError) -> JSONResponse:
+        return JSONResponse(
+            {"code": exc.code, "message": str(exc), "details": exc.details},
+            status_code=exc.http_status,
+        )
+
+    @app.exception_handler(ValueError)
+    async def invalid(request: Request, exc: ValueError) -> JSONResponse:
+        return JSONResponse({"code": "VALIDATION_ERROR", "message": str(exc)}, status_code=422)
+
+    @app.exception_handler(KeyError)
+    async def missing(request: Request, exc: KeyError) -> JSONResponse:
+        return JSONResponse(
+            {"code": "TASK_NOT_FOUND", "message": "Resource does not exist"}, status_code=404
+        )
+
+    async def dispatch(request: Request, command: str, body: JsonObject) -> JsonObject:
+        actor = request.headers.get("X-Actor", "agent")
+        if not actor.strip():
+            raise ValueError("Expected X-Actor")
+        if command in HUMAN and actor != "reviewer":
+            raise HumanApprovalRequiredError("Use the local human reviewer")
+        matching = request.headers.get("If-Match")
+        if matching is not None:
+            base = matching.strip('"')
+            if "base_revision" in body and body["base_revision"] != base:
+                raise ValueError("If-Match and base_revision differ")
+            body = {**body, "base_revision": base}
+        trace = request.headers.get("traceparent", "")
+        trace_id = (
+            trace.split("-")[1]
+            if re.fullmatch(r"00-[a-f0-9]{32}-[a-f0-9]{16}-[a-f0-9]{2}", trace)
+            else uid("trace")
+        )
+        base_revision = body.get("base_revision")
+        ctx = CommandContext(
+            command_id=uid("cmd"),
+            trace_id=trace_id,
+            scope_id=request.headers.get("X-Scope", SCOPE),
+            actor=actor,
+            capabilities=AGENT + (HUMAN if actor == "reviewer" else []),
+            idempotency_key=request.headers.get("Idempotency-Key"),
+            base_revision=base_revision if isinstance(base_revision, str) else None,
+        )
+        return await commands.dispatch(command, ctx, body)
+
+    @app.get(PREFIX + "/health")
+    async def health(request: Request) -> JsonObject:
+        return await dispatch(request, "health", {})
+
+    @app.get(PREFIX + "/scopes")
+    async def scopes(request: Request) -> JsonObject:
+        return await dispatch(request, "scope", {})
+
+    @app.post(PREFIX + "/drafts")
+    async def open_draft(request: Request, body: JsonObject | None = None) -> JsonObject:
+        return await dispatch(request, "draft.open", body or {})
+
+    @app.get(PREFIX + "/drafts/{draft_id}")
+    async def show(request: Request, draft_id: str) -> JsonObject:
+        return await dispatch(request, "draft.show", {"draft_id": draft_id})
+
+    @app.patch(PREFIX + "/drafts/{draft_id}")
+    async def patch(request: Request, draft_id: str, body: JsonObject) -> JsonObject:
+        return await dispatch(request, "draft.patch", {**body, "draft_id": draft_id})
+
+    @app.get(PREFIX + "/drafts/{draft_id}/diff")
+    async def diff(request: Request, draft_id: str) -> JsonObject:
+        return await dispatch(request, "draft.diff", {"draft_id": draft_id})
+
+    @app.post(PREFIX + "/evals")
+    async def evaluate(request: Request, body: JsonObject) -> JsonObject:
+        return await dispatch(request, "eval.run", body)
+
+    @app.post(PREFIX + "/interventions/{intervention_id}/respond")
+    async def respond(request: Request, intervention_id: str, body: JsonObject) -> JsonObject:
+        return await dispatch(
+            request, "intervention.respond", {**body, "intervention_id": intervention_id}
+        )
+
+    @app.post(PREFIX + "/verbs/{verb}")
+    async def verb(request: Request, verb: str, body: JsonObject) -> JsonObject:
+        if verb not in DOMAIN:
+            raise ValueError("Unknown prompt verb")
+        return await dispatch(request, verb, body)
+
+    def release_endpoint(command: str) -> Callable[[Request, JsonObject], Awaitable[JsonObject]]:
+        async def release(request: Request, body: JsonObject) -> JsonObject:
+            return await dispatch(request, command, body)
+
+        return release
+
+    for action in ("preview", "publish", "rollback"):
+        app.post(PREFIX + "/releases/" + action, name="release_" + action)(
+            release_endpoint("release." + action)
+        )
+
+    @app.get(PREFIX + "/tasks/{task_id}/events", response_model=None)
+    async def events(
+        request: Request, task_id: str, after_seq: int = 0
+    ) -> JSONResponse | StreamingResponse:
+        head = log.get_task_head(task_id)
+        if request.headers.get("X-Scope", SCOPE) != head.scope_id:
+            raise CapabilityUnauthorizedError("Task outside the bound scope")
+        cursor = max(0, after_seq, int(request.headers.get("Last-Event-ID", "0")))
+        if "text/event-stream" in request.headers.get("Accept", ""):
+            return StreamingResponse(
+                event_frames(log, signals, task_id, cursor, poll_seconds),
+                media_type="text/event-stream",
+                headers={"Cache-Control": "no-cache"},
+            )
+        return JSONResponse(
+            {
+                "events": [e.model_dump(mode="json") for e in log.list_events(task_id, cursor)],
+                "last_event_seq": head.last_event_seq,
+                "status": head.status,
+            }
+        )
+
+    return app

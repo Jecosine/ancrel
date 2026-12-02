@@ -1,0 +1,25 @@
+---
+title: Prompt Studio
+description: Evaluate, review and publish a synthetic prompt bundle through HTTP, CLI and a live console.
+---
+
+# Prompt Studio
+
+The reference host turns a support-summary template into an editable draft. A reviewer can inspect the unified diff, ask for a deterministic evaluation and publish the exact bytes tied to an approved preview. The CLI and reference console share the HTTP service. Same-process MCP tools receive a scoped command handler.
+
+## Run a review
+
+Start `uv run ancrel-prompt-studio serve` from `packages/backend/python`. Run `uv run ancrel-prompt-studio draft open` to open a draft, then use `prompt synthesize_candidate` with its bundle. The initial template fails six next-action checks. A revised draft can pass all twelve cases. The CLI exposes the complete workflow through `ancrel-prompt-studio skill`.
+
+## Adapt a new studio
+
+| Adapter | Responsibility |
+| --- | --- |
+| Ontology | Normalize files, validate references, hash material and produce a reviewable diff. |
+| Evidence and evaluator | Freeze cases and candidate digests, report verdict, trust and coverage. |
+| Domain verbs | Describe and authorize tools for inspecting and modifying a candidate. |
+| Commit and policy | Verify the external pre-image, authorize evidence and atomically replace the target. |
+
+## Runtime profile
+
+Phase 1a stores review state in memory and writes the approved bundle under the local workspace. The durable integration uses the task store, event log, notifier and command-handler injection points in `create_app`. Both the CLI and event viewer resume using the task cursor. The example README describes the single-node failure domain and the trusted local reviewer role.

@@ -1,0 +1,29 @@
+{
+  "name": "prompt-studio-console",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "@ancrel/tokens": "file:.packages/ancrel-tokens-0.2.0.tgz",
+    "@ancrel/ui": "file:.packages/ancrel-ui-0.2.0.tgz",
+    "@ancrel/workspace": "file:.packages/ancrel-workspace-0.2.0.tgz",
+    "@ancrel/client-core": "file:.packages/ancrel-client-core-0.2.0.tgz",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.27",
+    "@types/react-dom": "18.3.7",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  },
+  "pnpm": {
+    "overrides": {
+      "@ancrel/workspace>@ancrel/ui": "file:.packages/ancrel-ui-0.2.0.tgz"
+    }
+  }
+}

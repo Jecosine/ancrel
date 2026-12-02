@@ -1,0 +1,10 @@
+{
+  "id": "be.rsi-studio-template",
+  "ecosystem": "pypi",
+  "language": "python",
+  "name": "ancrel-rsi-studio-template",
+  "version": "0.3.0",
+  "entrypoint": "ancrel_rsi_studio_template.cli:main",
+  "contractRef": "/schemas/cli-envelope.v1.json",
+  "testCommand": "uv run pytest rsi-studio-template/tests"
+}

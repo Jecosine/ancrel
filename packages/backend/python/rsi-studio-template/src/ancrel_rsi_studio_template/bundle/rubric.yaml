@@ -1,0 +1,3 @@
+incremental: Include the next action when supplied.
+scope_guard: Preserve the topic and current state.
+historical_guard: Keep accents and punctuation.
