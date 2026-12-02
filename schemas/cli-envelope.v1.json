@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cli-envelope.v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "ok", "command", "data", "diagnostics", "exitCode"],
+  "properties": {
+    "schemaVersion": {"const": "ancrel.cli.v1"},
+    "ok": {"type": "boolean"},
+    "command": {"type": "string"},
+    "release": {"type": ["string", "null"]},
+    "source": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "location", "verifiedSha256"],
+          "properties": {
+            "mode": {"enum": ["dir", "http", "cache"]},
+            "location": {"type": "string"},
+            "verifiedSha256": {"type": "boolean"}
+          }
+        },
+        {"type": "null"}
+      ]
+    },
+    "data": {"description": "Command-specific JSON result, including null for commands without a result."},
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "severity", "message"],
+        "properties": {
+          "code": {"type": "string"},
+          "severity": {"enum": ["error", "warning"]},
+          "message": {"type": "string"},
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 1},
+          "hint": {"type": "string"},
+          "suggestions": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "exitCode": {"enum": [0, 1, 2]},
+    "error": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message", "retryable", "details"],
+          "properties": {
+            "code": {
+              "enum": [
+                "WAITING_INPUT",
+                "VALIDATION_ERROR",
+                "VERSION_MISMATCH",
+                "UNAVAILABLE",
+                "SANDBOX_CAPABILITY_UNAVAILABLE",
+                "TASK_FAILED",
+                "CONFLICT",
+                "IDEMPOTENCY_MISMATCH",
+                "REVISION_CONFLICT",
+                "PREVIEW_EXPIRED",
+                "UNAUTHORIZED",
+                "HUMAN_APPROVAL_REQUIRED",
+                "STALE_FENCE",
+                "ACTIVE_RUN_CONFLICT",
+                "INTERVENTION_EXPIRED",
+                "INVALID_STATE_TRANSITION",
+                "TASK_NOT_FOUND",
+                "EXTERNAL_DRAFT_MODIFIED",
+                "WRITEBACK_CONFLICT_HELD",
+                "UNVERIFIED_RELEASE_BLOCKED",
+                "CAPABILITY_UNAUTHORIZED",
+                "DELIVERY_UNKNOWN",
+                "KERNEL_ERROR"
+              ]
+            },
+            "message": {"type": "string", "minLength": 1},
+            "retryable": {"type": "boolean"},
+            "details": {"type": "object"}
+          }
+        },
+        {"type": "null"}
+      ]
+    },
+    "next": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "enum": [
+            "fix_input",
+            "respond_intervention",
+            "retry_after",
+            "inspect_events",
+            "refresh_and_recreate",
+            "request_human_approval"
+          ]
+        },
+        "hint": {"type": "string"},
+        "command_template": {"type": "string"}
+      }
+    },
+    "requestId": {"type": "string", "minLength": 1},
+    "traceId": {"type": "string", "minLength": 1},
+    "actor": {"type": "string", "minLength": 1},
+    "idempotencyKey": {"type": "string", "minLength": 1},
+    "receipt": {"anyOf": [{"$ref": "rsi-task.v1.json#/$defs/Receipt"}, {"type": "null"}]},
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host_version", "api_version", "elapsed_ms"],
+      "properties": {
+        "host_version": {"type": "string", "minLength": 1},
+        "api_version": {"type": "string", "minLength": 1},
+        "elapsed_ms": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"ok": {"const": true}}},
+      "then": {"properties": {"exitCode": {"const": 0}, "error": {"type": "null"}}},
+      "else": {
+        "properties": {"exitCode": {"enum": [1, 2]}},
+        "anyOf": [
+          {"required": ["error"], "properties": {"error": {"type": "object"}}},
+          {"properties": {"diagnostics": {"type": "array", "minItems": 1}}}
+        ]
+      }
+    },
+    {
+      "if": {"required": ["error"], "properties": {"error": {"type": "object"}}},
+      "then": {
+        "if": {
+          "properties": {
+            "error": {"type": "object", "properties": {"code": {"enum": ["VALIDATION_ERROR", "VERSION_MISMATCH"]}}}
+          }
+        },
+        "then": {"properties": {"exitCode": {"const": 2}}},
+        "else": {"properties": {"exitCode": {"const": 1}}}
+      }
+    }
+  ]
+}

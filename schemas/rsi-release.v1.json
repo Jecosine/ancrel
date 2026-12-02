@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rsi-release.v1.json",
+  "oneOf": [
+    {"$ref": "#/$defs/ReleasePreview"},
+    {"$ref": "#/$defs/ApprovalRecord"},
+    {"$ref": "#/$defs/WritebackJournalEntry"},
+    {"$ref": "#/$defs/ReleaseRecord"},
+    {"$ref": "#/$defs/RollbackRequest"}
+  ],
+  "$defs": {
+    "ReleasePreview": {
+      "additionalProperties": false,
+      "properties": {
+        "preview_id": {"minLength": 1, "type": "string"},
+        "scope_id": {"minLength": 1, "type": "string"},
+        "expires_at": {"format": "date-time", "type": "string"},
+        "material_sha256": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "base_revision": {"minLength": 1, "type": "string"},
+        "eval_run_id": {"minLength": 1, "type": "string"},
+        "eval_verdict": {"enum": ["passed", "failed", "not_evaluated", "untrusted"], "type": "string"},
+        "eval_verdict_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "diff_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "target_uri": {"minLength": 1, "type": "string"},
+        "target_pre_sha256": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "requires_unverified_ack": {"type": "boolean"}
+      },
+      "required": [
+        "preview_id",
+        "scope_id",
+        "expires_at",
+        "material_sha256",
+        "base_revision",
+        "eval_run_id",
+        "eval_verdict",
+        "eval_verdict_digest",
+        "diff_digest",
+        "target_uri",
+        "target_pre_sha256",
+        "requires_unverified_ack"
+      ],
+      "type": "object"
+    },
+    "ApprovalRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "approval_id": {"minLength": 1, "type": "string"},
+        "preview_id": {"minLength": 1, "type": "string"},
+        "actor": {"minLength": 1, "type": "string"},
+        "policy_version": {"minLength": 1, "type": "string"},
+        "approved_at": {"format": "date-time", "type": "string"},
+        "unverified_acknowledged_by": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "reason": {"minLength": 1, "type": "string"}
+      },
+      "required": [
+        "approval_id",
+        "preview_id",
+        "actor",
+        "policy_version",
+        "approved_at",
+        "unverified_acknowledged_by",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "WritebackJournalEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "journal_id": {"minLength": 1, "type": "string"},
+        "preview_id": {"minLength": 1, "type": "string"},
+        "approval_id": {"minLength": 1, "type": "string"},
+        "target_uri": {"minLength": 1, "type": "string"},
+        "state": {"enum": ["INTENT", "APPLIED", "COMMITTED", "RECONCILED", "CONFLICT_HELD"], "type": "string"},
+        "pre_target_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "post_target_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "observed_target_digest": {"anyOf": [{"pattern": "^[0-9a-f]{64}$", "type": "string"}, {"type": "null"}]},
+        "updated_at": {"format": "date-time", "type": "string"}
+      },
+      "required": [
+        "journal_id",
+        "preview_id",
+        "approval_id",
+        "target_uri",
+        "state",
+        "pre_target_digest",
+        "post_target_digest",
+        "observed_target_digest",
+        "updated_at"
+      ],
+      "type": "object"
+    },
+    "ReleaseRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "release_id": {"minLength": 1, "type": "string"},
+        "revision_id": {"minLength": 1, "type": "string"},
+        "approval_id": {"minLength": 1, "type": "string"},
+        "journal_id": {"minLength": 1, "type": "string"}
+      },
+      "required": ["release_id", "revision_id", "approval_id", "journal_id"],
+      "type": "object"
+    },
+    "InternalRollback": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "internal_rollback", "type": "string"},
+        "release_id": {"minLength": 1, "type": "string"},
+        "actor": {"minLength": 1, "type": "string"},
+        "base_revision": {"minLength": 1, "type": "string"}
+      },
+      "required": ["kind", "release_id", "actor", "base_revision"],
+      "type": "object"
+    },
+    "ExternalRevert": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"const": "external_revert", "type": "string"},
+        "release_id": {"minLength": 1, "type": "string"},
+        "actor": {"minLength": 1, "type": "string"},
+        "target_uri": {"minLength": 1, "type": "string"},
+        "expected_target_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"}
+      },
+      "required": ["kind", "release_id", "actor", "target_uri", "expected_target_digest"],
+      "type": "object"
+    },
+    "RollbackRequest": {"oneOf": [{"$ref": "#/$defs/InternalRollback"}, {"$ref": "#/$defs/ExternalRevert"}]}
+  }
+}

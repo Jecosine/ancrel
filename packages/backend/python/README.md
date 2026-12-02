@@ -1,7 +1,29 @@
-# Ancrel backend · python
+# Python backend workspace
 
-Wave 2 reserves this directory for `ancrel-<name>` distributions with `ancrel_<name>` imports. Use `pyproject.toml` with `[tool.uv.workspace]` and run `uv run pytest` in its native workspace. Frontend and backend packages have independent dependency graphs.
+Use Python 3.12 and uv from this directory. All three editable distributions share one lockfile.
 
-The language build emits `ancrel.export.json` for the catalog adapter. Include `id` (`be.*`), `ecosystem`, `name`, `version`, `entrypoint`, `contractRef` and `testCommand`. Each optional benchmark records commit, hardware, runtime, concurrency, warmup and raw results. The adapter reads the manifest and validates the export against `schemas/backend-export.v1.json`.
+```sh
+uv sync --locked
+uv run python --version
+uv run ruff check .
+uv run mypy task-runtime/src rsi-kernel/src rsi-studio-template/src
+uv run python -B -m pytest
+```
 
-Publish the design in `content/rfc/` and link its item ID and first release when shipped. A path-filtered CI job will run native tests and upload the export artifact. v0.1 reserves registry coverage for an unlisted backend fixture. See [RFC-0001 §3.4](../../../docs/rfcs/0001-ob-foundry-ecosystem.md).
+| Distribution | Public contracts |
+| --- | --- |
+| `ancrel-task-runtime` | Task and run records, fenced transitions, interventions, idempotency receipts, durable event log and wakeup protocols. |
+| `ancrel-rsi-kernel` | Ontology revisions, drafts, evaluation, preview and writeback records. The `ports` package defines the host adapter, executor, gateway, sandbox and secret boundaries. |
+| `ancrel-rsi-studio-template` | Reference host package. Phase 1 supplies the adapters, HTTP service and `ancrel-prompt-studio` command implementation. |
+
+### Single-Node Durable Profile
+
+The profile targets a single host with SQLite WAL and a local artifact volume. Competing workers claim a lease with an increasing fence. Each state transition, durable event and applicable idempotency receipt commits in one transaction. A reader resumes from the durable event sequence after a missed notification. Conditional external writes use a persistent journal so recovery can compare target digests after process failure.
+
+The deployment shares a host and disk failure domain. Multi-node availability requires separate worker and database failover tests, object-store recovery evidence and measured latency distributions.
+
+### Consuming the contracts
+
+Python types live in each SDK's `models`, `ports` and `errors` modules. CLI envelopes use camel case at the top level. RSI records use snake case. The ontology, task, evaluation and release schemas each validate a single record. To select a specific record, use its named schema definition. The interoperability vectors pair those records with their observable behavior. [Wire schemas and golden vectors](../../../schemas/)
+
+The three members, dependencies, shared schemas and public contract modules freeze together. Changes to these files go through the shared contract owner. Native export manifests identify the distribution, version, entrypoint, contract reference and test command for catalog publication.

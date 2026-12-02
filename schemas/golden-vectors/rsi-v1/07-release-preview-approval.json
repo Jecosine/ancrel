@@ -1,0 +1,28 @@
+{
+  "schema": "rsi-release.v1.json",
+  "records": [
+    {
+      "preview_id": "preview-1",
+      "scope_id": "demo",
+      "expires_at": "2026-11-01T09:00:55Z",
+      "material_sha256": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "base_revision": "rev-1",
+      "eval_run_id": "eval-4",
+      "eval_verdict": "untrusted",
+      "eval_verdict_digest": "40c75a2cf171038551558e63503155202ff77b0052d22a0f0650a4a086706f8e",
+      "diff_digest": "e68e4050eb11a19aaa88f7b2131193952e757c060b58c2bc670700ce04f5460d",
+      "target_uri": "summaries/current.txt",
+      "target_pre_sha256": "8d4777f43b6077c10254701f05a11452abcae31d4ac9808cc5a51f12e085fed7",
+      "requires_unverified_ack": true
+    },
+    {
+      "approval_id": "approval-1",
+      "preview_id": "preview-1",
+      "actor": "reviewer",
+      "policy_version": "review-1",
+      "approved_at": "2026-11-01T09:00:20Z",
+      "unverified_acknowledged_by": "reviewer",
+      "reason": "Reviewed all three cases manually."
+    }
+  ]
+}

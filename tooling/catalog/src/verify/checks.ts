@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { extname, join } from 'node:path'
+import { snapshotContractPath } from '../adapters/backend.js'
 import { loadDescriptors } from '../descriptor.js'
-import { digest, files, isMain, releaseVersion } from '../publish/files.js'
+import { digest, files, isMain, mime, releaseVersion } from '../publish/files.js'
 import { schemaNames, validateSchema } from '../schemas.js'
 import type { RegistryItem } from '../types.js'
 import { markdownLinks, parseHtml } from './markup.js'
@@ -75,10 +76,17 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   const items: IndexEntry[] = index.items
   const descriptors = (await loadDescriptors(root)).filter(d => !d.unlisted)
   const ids = descriptors.map(d => d.id).sort()
-  assert.equal(ids.length, 32, 'Wave 1b published descriptor count')
+  assert(descriptors.filter(d => d.layer === 'frontend').length >= 32, 'Missing Wave 1b frontend descriptors')
+  const [major, minor] = version.split('.').map(Number)
+  if (major > 0 || minor >= 3) {
+    for (const id of ['be.task-runtime', 'be.rsi-kernel', 'be.rsi-studio-template']) {
+      assert(ids.includes(id), 'Missing Wave 2 backend descriptor: ' + id)
+    }
+  }
   assert.deepEqual(items.map(i => i.id), ids, 'Registry IDs differ from the published catalog')
   assert.deepEqual(paths.filter(p => p.startsWith('registry/')), ids.map(id => 'registry/' + id + '.json'))
   const itemDocs: string[] = []
+  const pageLinks = new Map<string, string[]>()
   for (const entry of items) {
     assert.equal(entry.href, 'registry/' + entry.id + '.json')
     const file = await get(prefix + entry.href, jsonMime)
@@ -92,6 +100,15 @@ async function checkSite(site: string, root: string, local: string, allowMachine
     assert.equal(item.package.version, entry.version)
     assert.equal(item.docs, 'raw/' + item.layer + '/' + item.id.slice(3) + '.md')
     itemDocs.push(item.docs)
+    const targets = [item.docs, entry.href]
+    if (item.layer === 'backend') {
+      const contract = snapshotContractPath(item.api.contractRef)
+      const key = /^schemas\/[^/]+\.json$/.test(contract) ? 'schemas/*.json' : extname(contract)
+      assert(Object.hasOwn(mime, key), 'Unknown contract MIME: ' + contract)
+      await get(prefix + contract, mime[key as keyof typeof mime])
+      targets.push(contract)
+    }
+    pageLinks.set('docs/' + item.layer + '/' + item.id.slice(3) + '/index.html', targets)
   }
   assert.deepEqual(rawFiles.filter(p => /^raw\/(?:frontend|backend)\//.test(p)), itemDocs.sort())
   for (const path of ['registry/fe.nonexistent.json', 'registry/be.example-queue.json']) {
@@ -106,9 +123,9 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   // These authored links target later milestones. Only the identified M0 export may omit them.
   const stub = !home || home.includes('The documentation site is scheduled for milestone M3.')
   if (!stub) {
-    for (const id of ids) {
-      assert(paths.includes('docs/frontend/' + id.slice(3) + '/index.html'), 'Missing reference page: ' + id)
-      assert(paths.includes('playground/' + id + '/index.html'), 'Missing playground: ' + id)
+    for (const { layer, id } of descriptors) {
+      assert(paths.includes('docs/' + layer + '/' + id.slice(3) + '/index.html'), 'Missing reference page: ' + id)
+      if (layer === 'frontend') assert(paths.includes('playground/' + id + '/index.html'), 'Missing playground: ' + id)
     }
   }
   const planned = new Set(['docs/catalog/', 'tokens/', 'playground/fe.button/', 'showcase/build-log/'])
@@ -188,11 +205,8 @@ async function checkSite(site: string, root: string, local: string, allowMachine
     if (!path.startsWith(prefix)) {
       assert(anchors.has(base + page.slice(1)), 'Missing versioned redirect link: ' + page)
     } else {
-      const slug = /^docs\/frontend\/([^/]+)\/index\.html$/.exec(path.slice(prefix.length))?.[1]
-      if (slug && ids.includes('fe.' + slug)) {
-        for (const target of ['raw/frontend/' + slug + '.md', 'registry/fe.' + slug + '.json']) {
-          assert(anchors.has(base + target), page + ' missing link to ' + target)
-        }
+      for (const target of pageLinks.get(path.slice(prefix.length)) ?? []) {
+        assert(anchors.has(base + target), page + ' missing link to ' + target)
       }
     }
     for (const element of document.querySelectorAll('[href], [src]')) {

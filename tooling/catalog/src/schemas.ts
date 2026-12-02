@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 
-export const schemaNames = ['registry-item', 'registry-index', 'catalog-descriptor', 'dtcg-profile', 'backend-export'] as const
+export const schemaNames = [
+  'registry-item', 'registry-index', 'catalog-descriptor', 'dtcg-profile', 'backend-export',
+  'cli-envelope', 'rsi-task', 'rsi-ontology', 'rsi-eval', 'rsi-release',
+] as const
 export type SchemaName = (typeof schemaNames)[number]
 
 /** Load the complete offline bundle before compiling any cross-file references. */

@@ -178,5 +178,53 @@
     "content/index.mdx",
     "content/{index,guides,recipes,start,adr,rfc}/**",
     "tooling/catalog/**"
+  ],
+  "W2-0": [
+    "schemas/{cli-envelope,rsi-task,rsi-ontology,rsi-eval,rsi-release}.v1.json",
+    "schemas/golden-vectors/rsi-v1/**",
+    "packages/backend/python/{pyproject.toml,uv.lock,.python-version,README.md,.gitignore}",
+    "packages/backend/python/task-runtime/{pyproject.toml,src/ancrel_task_runtime/{__init__,models,ports,errors}.py}",
+    "packages/backend/python/rsi-kernel/{pyproject.toml,src/ancrel_rsi_kernel/{__init__,models,errors}.py,src/ancrel_rsi_kernel/ports/**}",
+    "packages/backend/python/rsi-studio-template/{pyproject.toml,src/ancrel_rsi_studio_template/__init__.py}",
+    "tooling/catalog/src/{schemas,model,adapters/backend,publish/files,verify/checks}.ts",
+    "tooling/catalog/test/**",
+    "tooling/lint/ownership/ownership.json",
+    "content/adr/{0007-rsi-wire-protocol-and-cli-envelope,0008-single-node-durable-profile-and-ha-gate,0009-catalog-backend-unlock-and-template-distribution}.md"
+  ],
+  "W2-1": [
+    "packages/backend/python/task-runtime/**",
+    "!packages/backend/python/task-runtime/pyproject.toml",
+    "!packages/backend/python/task-runtime/src/ancrel_task_runtime/{__init__,models,ports,errors}.py",
+    "catalog/items/be.task-runtime.json",
+    "content/backend/task-runtime.mdx",
+    "examples/be.task-runtime/**"
+  ],
+  "W2-2": [
+    "packages/backend/python/rsi-kernel/**",
+    "!packages/backend/python/rsi-kernel/pyproject.toml",
+    "!packages/backend/python/rsi-kernel/src/ancrel_rsi_kernel/{__init__,models,errors}.py",
+    "!packages/backend/python/rsi-kernel/src/ancrel_rsi_kernel/ports/**",
+    "catalog/items/be.rsi-kernel.json",
+    "content/backend/rsi-kernel.mdx",
+    "examples/be.rsi-kernel/**"
+  ],
+  "W2-3": [
+    "packages/backend/python/rsi-studio-template/**",
+    "!packages/backend/python/rsi-studio-template/pyproject.toml",
+    "!packages/backend/python/rsi-studio-template/src/ancrel_rsi_studio_template/__init__.py",
+    "catalog/items/be.rsi-studio-template.json",
+    "content/backend/rsi-studio-template.mdx",
+    "examples/be.rsi-studio-template/**"
+  ],
+  "W2-4": [
+    "apps/docs/**",
+    "content/rfc/0002-backend-and-rsi-template.mdx",
+    "content/index.mdx",
+    "skills/ancrel/SKILL.md",
+    "tooling/catalog/src/{publish,project,verify}/**",
+    "tooling/lint/leak/scan.mjs",
+    "examples/consumers/**",
+    ".github/workflows/ci.yml",
+    "packages/backend/python/*/ancrel.export.json"
   ]
 }

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rsi-eval.v1.json",
+  "oneOf": [
+    {"$ref": "#/$defs/EvaluationSuite"},
+    {"$ref": "#/$defs/EvaluationTierSummary"},
+    {"$ref": "#/$defs/PerCaseOutcome"},
+    {"$ref": "#/$defs/EvaluationRun"},
+    {"$ref": "#/$defs/ApprovalPolicy"}
+  ],
+  "$defs": {
+    "EvaluationSuite": {
+      "additionalProperties": false,
+      "properties": {
+        "suite_id": {"minLength": 1, "type": "string"},
+        "tier": {"minLength": 1, "type": "string", "examples": ["incremental", "scope_guard", "historical_guard"]},
+        "case_ids": {"items": {"minLength": 1, "type": "string"}, "type": "array"}
+      },
+      "required": ["suite_id", "tier", "case_ids"],
+      "type": "object"
+    },
+    "EvaluationTierSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "tier": {"minLength": 1, "type": "string"},
+        "case_ids": {"items": {"minLength": 1, "type": "string"}, "type": "array"},
+        "coverage": {"maximum": 1, "minimum": 0, "type": "number"}
+      },
+      "required": ["tier", "case_ids", "coverage"],
+      "type": "object"
+    },
+    "PerCaseOutcome": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {"minLength": 1, "type": "string"},
+        "verdict": {"$ref": "#/$defs/Verdict"},
+        "trust_level": {"enum": ["verified", "partial", "untrusted", "none"], "type": "string"},
+        "violations": {"items": {"type": "string"}, "type": "array"}
+      },
+      "required": ["case_id", "verdict", "trust_level", "violations"],
+      "type": "object"
+    },
+    "EvaluationRun": {
+      "additionalProperties": false,
+      "properties": {
+        "eval_run_id": {"minLength": 1, "type": "string"},
+        "candidate_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "input_fingerprint": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "verdict": {"$ref": "#/$defs/Verdict"},
+        "trust_level": {"enum": ["verified", "partial", "untrusted", "none"], "type": "string"},
+        "tiers": {"items": {"$ref": "#/$defs/EvaluationTierSummary"}, "type": "array"},
+        "outcomes": {"items": {"$ref": "#/$defs/PerCaseOutcome"}, "type": "array"},
+        "unique_case_count": {"minimum": 0, "type": "integer"},
+        "violations": {"items": {"type": "string"}, "type": "array"}
+      },
+      "required": [
+        "eval_run_id",
+        "candidate_digest",
+        "input_fingerprint",
+        "verdict",
+        "trust_level",
+        "tiers",
+        "outcomes",
+        "unique_case_count",
+        "violations"
+      ],
+      "type": "object"
+    },
+    "ApprovalPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "policy_version": {"minLength": 1, "type": "string"},
+        "min_coverage": {"maximum": 1, "minimum": 0, "type": "number"},
+        "max_failed_cases": {"minimum": 0, "type": "integer"},
+        "allow_unverified_with_ack": {"type": "boolean"}
+      },
+      "required": ["policy_version", "min_coverage", "max_failed_cases", "allow_unverified_with_ack"],
+      "type": "object"
+    },
+    "Verdict": {"enum": ["passed", "failed", "not_evaluated", "untrusted"], "type": "string"}
+  }
+}

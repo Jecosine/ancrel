@@ -1,0 +1,74 @@
+{
+  "schema": "rsi-release.v1.json",
+  "records": [
+    {
+      "journal_id": "journal-1",
+      "preview_id": "preview-1",
+      "approval_id": "approval-1",
+      "target_uri": "summaries/current.txt",
+      "state": "INTENT",
+      "pre_target_digest": "8d4777f43b6077c10254701f05a11452abcae31d4ac9808cc5a51f12e085fed7",
+      "post_target_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "observed_target_digest": null,
+      "updated_at": "2026-11-01T09:00:21Z"
+    },
+    {
+      "journal_id": "journal-1",
+      "preview_id": "preview-1",
+      "approval_id": "approval-1",
+      "target_uri": "summaries/current.txt",
+      "state": "APPLIED",
+      "pre_target_digest": "8d4777f43b6077c10254701f05a11452abcae31d4ac9808cc5a51f12e085fed7",
+      "post_target_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "observed_target_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "updated_at": "2026-11-01T09:00:22Z"
+    },
+    {
+      "journal_id": "journal-1",
+      "preview_id": "preview-1",
+      "approval_id": "approval-1",
+      "target_uri": "summaries/current.txt",
+      "state": "RECONCILED",
+      "pre_target_digest": "8d4777f43b6077c10254701f05a11452abcae31d4ac9808cc5a51f12e085fed7",
+      "post_target_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "observed_target_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "updated_at": "2026-11-01T09:00:23Z"
+    },
+    {
+      "journal_id": "journal-1",
+      "preview_id": "preview-1",
+      "approval_id": "approval-1",
+      "target_uri": "summaries/current.txt",
+      "state": "CONFLICT_HELD",
+      "pre_target_digest": "8d4777f43b6077c10254701f05a11452abcae31d4ac9808cc5a51f12e085fed7",
+      "post_target_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "observed_target_digest": "979cd896dc3f4aafb2f3a9ad176c014c2528a7fe8498b28d5d09f4cfac9884a0",
+      "updated_at": "2026-11-01T09:00:23Z"
+    },
+    {
+      "kind": "internal_rollback",
+      "release_id": "release-1",
+      "actor": "reviewer",
+      "base_revision": "rev-2"
+    },
+    {
+      "kind": "external_revert",
+      "release_id": "release-1",
+      "actor": "reviewer",
+      "target_uri": "summaries/current.txt",
+      "expected_target_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f"
+    }
+  ],
+  "recovery_paths": [
+    [
+      "INTENT",
+      "APPLIED",
+      "RECONCILED"
+    ],
+    [
+      "INTENT",
+      "APPLIED",
+      "CONFLICT_HELD"
+    ]
+  ]
+}

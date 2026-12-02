@@ -1,0 +1,48 @@
+{
+  "schema": "cli-envelope.v1.json",
+  "records": [
+    {
+      "schemaVersion": "ancrel.cli.v1",
+      "command": "draft.save",
+      "ok": false,
+      "exitCode": 1,
+      "data": null,
+      "diagnostics": [],
+      "requestId": "request-2",
+      "actor": "editor",
+      "idempotencyKey": "save-1",
+      "error": {
+        "code": "IDEMPOTENCY_MISMATCH",
+        "message": "Key already binds a different request.",
+        "retryable": false,
+        "details": {
+          "stored_digest": "8d4777f43b6077c10254701f05a11452abcae31d4ac9808cc5a51f12e085fed7",
+          "request_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f"
+        }
+      },
+      "next": {
+        "action": "refresh_and_recreate"
+      }
+    },
+    {
+      "schemaVersion": "ancrel.cli.v1",
+      "command": "draft.save",
+      "ok": false,
+      "exitCode": 1,
+      "data": null,
+      "diagnostics": [],
+      "error": {
+        "code": "REVISION_CONFLICT",
+        "message": "The accepted revision changed.",
+        "retryable": false,
+        "details": {
+          "expected_revision": "rev-1",
+          "actual_revision": "rev-2"
+        }
+      },
+      "next": {
+        "action": "refresh_and_recreate"
+      }
+    }
+  ]
+}

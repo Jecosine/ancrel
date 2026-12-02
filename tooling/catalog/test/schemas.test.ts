@@ -14,9 +14,8 @@ const indexEntry = { id: wire.id, kind: wire.kind, layer: wire.layer, language: 
 const index = { schemaVersion: 1, release: '0.2.0', baseUrl: 'https://example.org/v/0.2.0/', items: [indexEntry] }
 const schema = (name: string) => JSON.parse(readFileSync(join(root, 'schemas', name + '.v1.json'), 'utf8'))
 describe('offline schema bundle', () => {
-  it('compiles the five Draft 2020-12 resources and validates a snapshot', () => {
+  it('compiles the offline Draft 2020-12 resources and validates a snapshot', () => {
     const validate = compileSchemas()
-    expect(schemaNames).toHaveLength(5)
     for (const name of schemaNames) expect(schema(name).$schema).toBe('https://json-schema.org/draft/2020-12/schema')
     validate('registry-index', index)
     validate('registry-item', wire)

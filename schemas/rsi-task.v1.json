@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rsi-task.v1.json",
+  "oneOf": [
+    {"$ref": "#/$defs/Task"},
+    {"$ref": "#/$defs/Run"},
+    {"$ref": "#/$defs/TaskEvent"},
+    {"$ref": "#/$defs/Intervention"},
+    {"$ref": "#/$defs/Receipt"},
+    {"$ref": "#/$defs/IdempotencyReceipt"},
+    {"$ref": "#/$defs/IdempotencyError"}
+  ],
+  "$defs": {
+    "Task": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {"minLength": 1, "type": "string"},
+        "scope_id": {"minLength": 1, "type": "string"},
+        "task_type": {"minLength": 1, "type": "string"},
+        "status": {
+          "enum": ["draft", "queued", "running", "waiting_input", "cancelling", "succeeded", "failed", "cancelled"],
+          "type": "string"
+        },
+        "active_run_id": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "last_event_seq": {"minimum": 0, "type": "integer"},
+        "input_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "trace_id": {"minLength": 1, "type": "string"},
+        "created_by": {"minLength": 1, "type": "string"},
+        "created_at": {"format": "date-time", "type": "string"},
+        "updated_at": {"format": "date-time", "type": "string"}
+      },
+      "required": [
+        "task_id",
+        "scope_id",
+        "task_type",
+        "status",
+        "active_run_id",
+        "last_event_seq",
+        "input_digest",
+        "trace_id",
+        "created_by",
+        "created_at",
+        "updated_at"
+      ],
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Run": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {"minLength": 1, "type": "string"},
+        "task_id": {"minLength": 1, "type": "string"},
+        "attempt": {"exclusiveMinimum": 0, "type": "integer"},
+        "status": {
+          "enum": ["draft", "queued", "running", "waiting_input", "cancelling", "succeeded", "failed", "cancelled"],
+          "type": "string"
+        },
+        "lease_owner": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "fence": {"minimum": 0, "type": "integer"},
+        "lease_expires_at": {"anyOf": [{"format": "date-time", "type": "string"}, {"type": "null"}]},
+        "checkpoint_ref": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "error": {
+          "anyOf": [{"additionalProperties": {"$ref": "#/$defs/JsonValue"}, "type": "object"}, {"type": "null"}]
+        }
+      },
+      "required": [
+        "run_id",
+        "task_id",
+        "attempt",
+        "status",
+        "lease_owner",
+        "fence",
+        "lease_expires_at",
+        "checkpoint_ref",
+        "error"
+      ],
+      "type": "object"
+    },
+    "TaskEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {"minLength": 1, "type": "string"},
+        "run_id": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "seq": {"exclusiveMinimum": 0, "type": "integer"},
+        "type": {
+          "enum": [
+            "state_changed",
+            "progress",
+            "delta",
+            "artifact_emitted",
+            "intervention_opened",
+            "intervention_resolved",
+            "terminal"
+          ],
+          "type": "string"
+        },
+        "payload": {"additionalProperties": {"$ref": "#/$defs/JsonValue"}, "type": "object"},
+        "dedup_key": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "correlation_id": {"minLength": 1, "type": "string"},
+        "created_at": {"format": "date-time", "type": "string"}
+      },
+      "required": ["task_id", "run_id", "seq", "type", "payload", "dedup_key", "correlation_id", "created_at"],
+      "type": "object"
+    },
+    "Intervention": {
+      "additionalProperties": false,
+      "properties": {
+        "intervention_id": {"minLength": 1, "type": "string"},
+        "task_id": {"minLength": 1, "type": "string"},
+        "run_id": {"minLength": 1, "type": "string"},
+        "fence": {"exclusiveMinimum": 0, "type": "integer"},
+        "kind": {"enum": ["question", "runtime_permission", "publish_approval"], "type": "string"},
+        "target_revision": {"minLength": 1, "type": "string"},
+        "prompt": {"minLength": 1, "type": "string"},
+        "response_schema": {"additionalProperties": {"$ref": "#/$defs/JsonValue"}, "type": "object"},
+        "deadline_at": {"format": "date-time", "type": "string"},
+        "status": {"enum": ["pending", "answered", "expired", "cancelled"], "type": "string"},
+        "response": {"$ref": "#/$defs/JsonValue"},
+        "responded_by": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]}
+      },
+      "required": [
+        "intervention_id",
+        "task_id",
+        "run_id",
+        "fence",
+        "kind",
+        "target_revision",
+        "prompt",
+        "response_schema",
+        "deadline_at",
+        "status"
+      ],
+      "type": "object"
+    },
+    "Receipt": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {"const": 1},
+        "scope_id": {"minLength": 1, "type": "string"},
+        "task_id": {"minLength": 1, "type": "string"},
+        "run_id": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "state": {
+          "enum": ["draft", "queued", "running", "waiting_input", "cancelling", "succeeded", "failed", "cancelled"],
+          "type": "string"
+        },
+        "idempotency_key": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "result_digest": {"anyOf": [{"pattern": "^[0-9a-f]{64}$", "type": "string"}, {"type": "null"}]}
+      },
+      "required": ["scope_id", "task_id", "run_id", "state", "idempotency_key", "result_digest"],
+      "type": "object"
+    },
+    "IdempotencyReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {"minLength": 1, "type": "string"},
+        "endpoint": {"minLength": 1, "type": "string"},
+        "idempotency_key": {"minLength": 1, "type": "string"},
+        "request_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "http_status": {"maximum": 599, "minimum": 100, "type": "integer"},
+        "response_body": {"additionalProperties": {"$ref": "#/$defs/JsonValue"}, "type": "object"},
+        "created_at": {"format": "date-time", "type": "string"}
+      },
+      "required": [
+        "scope_id",
+        "endpoint",
+        "idempotency_key",
+        "request_digest",
+        "http_status",
+        "response_body",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "IdempotencyError": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {"const": "IDEMPOTENCY_MISMATCH", "type": "string"},
+        "message": {"minLength": 1, "type": "string"},
+        "idempotency_key": {"minLength": 1, "type": "string"},
+        "stored_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "request_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"}
+      },
+      "required": ["code", "message", "idempotency_key", "stored_digest", "request_digest"],
+      "type": "object"
+    }
+  }
+}

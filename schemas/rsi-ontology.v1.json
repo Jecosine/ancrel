@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rsi-ontology.v1.json",
+  "oneOf": [
+    {"$ref": "#/$defs/Scope"},
+    {"$ref": "#/$defs/ArtifactRef"},
+    {"$ref": "#/$defs/OntologyRevision"},
+    {"$ref": "#/$defs/Draft"},
+    {"$ref": "#/$defs/DraftChange"},
+    {"$ref": "#/$defs/UnifiedDiffPayload"}
+  ],
+  "$defs": {
+    "Scope": {
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {"minLength": 1, "type": "string"},
+        "accepted_revision": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]}
+      },
+      "required": ["scope_id", "accepted_revision"],
+      "type": "object"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {"minLength": 1, "type": "string"},
+        "parent_artifact_id": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "relative_uri": {"pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*/)*[A-Za-z0-9_-][A-Za-z0-9._-]*$", "type": "string"},
+        "sha256": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "bytes": {"minimum": 0, "type": "integer"},
+        "complete": {"type": "boolean"}
+      },
+      "required": ["artifact_id", "parent_artifact_id", "relative_uri", "sha256", "bytes", "complete"],
+      "type": "object"
+    },
+    "OntologyRevision": {
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {"minLength": 1, "type": "string"},
+        "revision_id": {"minLength": 1, "type": "string"},
+        "parent_revision": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "artifact": {"$ref": "#/$defs/ArtifactRef"},
+        "created_at": {"format": "date-time", "type": "string"}
+      },
+      "required": ["scope_id", "revision_id", "parent_revision", "artifact", "created_at"],
+      "type": "object"
+    },
+    "Draft": {
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {"minLength": 1, "type": "string"},
+        "draft_id": {"minLength": 1, "type": "string"},
+        "base_revision": {"minLength": 1, "type": "string"},
+        "draft_revision": {"exclusiveMinimum": 0, "type": "integer"},
+        "content_sha256": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "external_modified": {"type": "boolean"}
+      },
+      "required": ["scope_id", "draft_id", "base_revision", "draft_revision", "content_sha256", "external_modified"],
+      "type": "object"
+    },
+    "UnifiedDiffPayload": {
+      "additionalProperties": false,
+      "properties": {"diff": {"type": "string"}, "label": {"type": "string"}},
+      "required": ["diff"],
+      "type": "object"
+    },
+    "DraftChange": {
+      "additionalProperties": false,
+      "properties": {
+        "draft_id": {"minLength": 1, "type": "string"},
+        "base_revision": {"minLength": 1, "type": "string"},
+        "expected_draft_revision": {"exclusiveMinimum": 0, "type": "integer"},
+        "patch": {"$ref": "#/$defs/UnifiedDiffPayload"}
+      },
+      "required": ["draft_id", "base_revision", "expected_draft_revision", "patch"],
+      "type": "object"
+    }
+  }
+}

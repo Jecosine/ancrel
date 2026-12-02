@@ -51,7 +51,7 @@ async function contentPages(root: string, itemSources: Set<string>) {
     for (const entry of await readdir(join(root, directory), { withFileTypes: true })) {
       const source = directory + '/' + entry.name
       if (entry.isDirectory()) {
-        if (source !== 'content/components') await walk(source)
+        if (source !== 'content/components' && source !== 'content/backend') await walk(source)
       } else if (entry.isFile() && /\.mdx?$/.test(source) && !itemSources.has(source)) {
         const slug = source.slice('content/'.length).replace(/\.mdx?$/, '')
         pages.push({ slug, source, raw: `raw/${slug}.md` })
@@ -98,10 +98,12 @@ export async function buildReleaseModel(options: BuildOptions): Promise<ReleaseM
       if (artifact.id !== id || artifact.name !== descriptor.package.name || artifact.ecosystem !== descriptor.package.ecosystem) {
         throw new Error(`${id}: native export identity does not match descriptor`)
       }
+      if (artifact.unlisted !== undefined && artifact.unlisted !== Boolean(descriptor.unlisted)) {
+        throw new Error(`${id}: native export visibility does not match descriptor`)
+      }
       item = { ...common, kind: descriptor.kind, layer: descriptor.layer, language: descriptor.language,
         package: { ...descriptor.package, version: artifact.version },
-        api: { entrypoint: artifact.entrypoint, contractRef: artifact.contractRef },
-        ...(artifact.unlisted ? { unlisted: true } : {}) }
+        api: { entrypoint: artifact.entrypoint, contractRef: artifact.contractRef } }
     } else {
       const pkg = descriptor.package
       if (pkg.ecosystem !== 'npm' || !/^@ancrel\/[a-z][a-z0-9-]*$/.test(pkg.name) ||

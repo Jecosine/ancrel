@@ -1,0 +1,52 @@
+{
+  "schema": "rsi-ontology.v1.json",
+  "records": [
+    {
+      "scope_id": "demo",
+      "accepted_revision": "rev-1"
+    },
+    {
+      "artifact_id": "blob-1",
+      "parent_artifact_id": null,
+      "relative_uri": "artifacts/summary.txt",
+      "sha256": "8d4777f43b6077c10254701f05a11452abcae31d4ac9808cc5a51f12e085fed7",
+      "bytes": 17,
+      "complete": true
+    },
+    {
+      "scope_id": "demo",
+      "revision_id": "rev-1",
+      "parent_revision": null,
+      "artifact": {
+        "artifact_id": "blob-1",
+        "parent_artifact_id": null,
+        "relative_uri": "artifacts/summary.txt",
+        "sha256": "8d4777f43b6077c10254701f05a11452abcae31d4ac9808cc5a51f12e085fed7",
+        "bytes": 17,
+        "complete": true
+      },
+      "created_at": "2026-11-01T09:00:00Z"
+    },
+    {
+      "scope_id": "demo",
+      "draft_id": "draft-1",
+      "base_revision": "rev-1",
+      "draft_revision": 2,
+      "content_sha256": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "external_modified": false
+    },
+    {
+      "diff": "--- a/summary.txt\n+++ b/summary.txt\n@@ -1 +1 @@\n-Write a summary.\n+Write a concise summary.\n",
+      "label": "summary.txt"
+    },
+    {
+      "draft_id": "draft-1",
+      "base_revision": "rev-1",
+      "expected_draft_revision": 1,
+      "patch": {
+        "diff": "--- a/summary.txt\n+++ b/summary.txt\n@@ -1 +1 @@\n-Write a summary.\n+Write a concise summary.\n",
+        "label": "summary.txt"
+      }
+    }
+  ]
+}

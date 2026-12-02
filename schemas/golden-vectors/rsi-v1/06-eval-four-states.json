@@ -1,0 +1,274 @@
+{
+  "schema": "rsi-eval.v1.json",
+  "records": [
+    {
+      "suite_id": "suite-1",
+      "tier": "incremental",
+      "case_ids": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "suite_id": "suite-2",
+      "tier": "scope_guard",
+      "case_ids": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "suite_id": "suite-3",
+      "tier": "historical_guard",
+      "case_ids": [
+        "a"
+      ]
+    },
+    {
+      "eval_run_id": "eval-1",
+      "candidate_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "input_fingerprint": "ab0537cbb404b7606163818df9221b42902a3266aa3510068bd635ac25f59cac",
+      "verdict": "passed",
+      "trust_level": "verified",
+      "tiers": [
+        {
+          "tier": "incremental",
+          "case_ids": [
+            "a",
+            "b"
+          ],
+          "coverage": 1
+        },
+        {
+          "tier": "scope_guard",
+          "case_ids": [
+            "b",
+            "c"
+          ],
+          "coverage": 1
+        },
+        {
+          "tier": "historical_guard",
+          "case_ids": [
+            "a"
+          ],
+          "coverage": 1
+        }
+      ],
+      "outcomes": [
+        {
+          "case_id": "a",
+          "verdict": "passed",
+          "trust_level": "verified",
+          "violations": []
+        },
+        {
+          "case_id": "b",
+          "verdict": "passed",
+          "trust_level": "verified",
+          "violations": []
+        },
+        {
+          "case_id": "c",
+          "verdict": "passed",
+          "trust_level": "verified",
+          "violations": []
+        }
+      ],
+      "unique_case_count": 3,
+      "violations": []
+    },
+    {
+      "eval_run_id": "eval-2",
+      "candidate_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "input_fingerprint": "ab0537cbb404b7606163818df9221b42902a3266aa3510068bd635ac25f59cac",
+      "verdict": "failed",
+      "trust_level": "verified",
+      "tiers": [
+        {
+          "tier": "incremental",
+          "case_ids": [
+            "a",
+            "b"
+          ],
+          "coverage": 1
+        },
+        {
+          "tier": "scope_guard",
+          "case_ids": [
+            "b",
+            "c"
+          ],
+          "coverage": 1
+        },
+        {
+          "tier": "historical_guard",
+          "case_ids": [
+            "a"
+          ],
+          "coverage": 1
+        }
+      ],
+      "outcomes": [
+        {
+          "case_id": "a",
+          "verdict": "failed",
+          "trust_level": "verified",
+          "violations": [
+            "length"
+          ]
+        },
+        {
+          "case_id": "b",
+          "verdict": "failed",
+          "trust_level": "verified",
+          "violations": [
+            "length"
+          ]
+        },
+        {
+          "case_id": "c",
+          "verdict": "failed",
+          "trust_level": "verified",
+          "violations": [
+            "length"
+          ]
+        }
+      ],
+      "unique_case_count": 3,
+      "violations": [
+        "length"
+      ]
+    },
+    {
+      "eval_run_id": "eval-3",
+      "candidate_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "input_fingerprint": "ab0537cbb404b7606163818df9221b42902a3266aa3510068bd635ac25f59cac",
+      "verdict": "not_evaluated",
+      "trust_level": "none",
+      "tiers": [
+        {
+          "tier": "incremental",
+          "case_ids": [
+            "a",
+            "b"
+          ],
+          "coverage": 0
+        },
+        {
+          "tier": "scope_guard",
+          "case_ids": [
+            "b",
+            "c"
+          ],
+          "coverage": 0
+        },
+        {
+          "tier": "historical_guard",
+          "case_ids": [
+            "a"
+          ],
+          "coverage": 0
+        }
+      ],
+      "outcomes": [
+        {
+          "case_id": "a",
+          "verdict": "not_evaluated",
+          "trust_level": "none",
+          "violations": [
+            "evaluation_skipped"
+          ]
+        },
+        {
+          "case_id": "b",
+          "verdict": "not_evaluated",
+          "trust_level": "none",
+          "violations": [
+            "evaluation_skipped"
+          ]
+        },
+        {
+          "case_id": "c",
+          "verdict": "not_evaluated",
+          "trust_level": "none",
+          "violations": [
+            "evaluation_skipped"
+          ]
+        }
+      ],
+      "unique_case_count": 3,
+      "violations": [
+        "evaluation_skipped"
+      ]
+    },
+    {
+      "eval_run_id": "eval-4",
+      "candidate_digest": "fd0ce941dada9fcb858da3c167489199704e3472a9bd0739df5ab22333e0d25f",
+      "input_fingerprint": "ab0537cbb404b7606163818df9221b42902a3266aa3510068bd635ac25f59cac",
+      "verdict": "untrusted",
+      "trust_level": "untrusted",
+      "tiers": [
+        {
+          "tier": "incremental",
+          "case_ids": [
+            "a",
+            "b"
+          ],
+          "coverage": 1
+        },
+        {
+          "tier": "scope_guard",
+          "case_ids": [
+            "b",
+            "c"
+          ],
+          "coverage": 1
+        },
+        {
+          "tier": "historical_guard",
+          "case_ids": [
+            "a"
+          ],
+          "coverage": 1
+        }
+      ],
+      "outcomes": [
+        {
+          "case_id": "a",
+          "verdict": "untrusted",
+          "trust_level": "untrusted",
+          "violations": [
+            "unverified_evidence"
+          ]
+        },
+        {
+          "case_id": "b",
+          "verdict": "untrusted",
+          "trust_level": "untrusted",
+          "violations": [
+            "unverified_evidence"
+          ]
+        },
+        {
+          "case_id": "c",
+          "verdict": "untrusted",
+          "trust_level": "untrusted",
+          "violations": [
+            "unverified_evidence"
+          ]
+        }
+      ],
+      "unique_case_count": 3,
+      "violations": [
+        "unverified_evidence"
+      ]
+    },
+    {
+      "policy_version": "review-1",
+      "min_coverage": 1,
+      "max_failed_cases": 0,
+      "allow_unverified_with_ack": true
+    }
+  ]
+}

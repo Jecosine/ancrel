@@ -1,0 +1,73 @@
+{
+  "schema": "rsi-task.v1.json",
+  "records": [
+    {
+      "task_id": "task-2",
+      "run_id": "run-2",
+      "seq": 1,
+      "type": "state_changed",
+      "payload": {
+        "status": "running"
+      },
+      "dedup_key": "run-2-1",
+      "correlation_id": "trace-1",
+      "created_at": "2026-11-01T09:00:01Z"
+    },
+    {
+      "task_id": "task-2",
+      "run_id": "run-2",
+      "seq": 2,
+      "type": "progress",
+      "payload": {
+        "percent": 50
+      },
+      "dedup_key": "run-2-2",
+      "correlation_id": "trace-1",
+      "created_at": "2026-11-01T09:00:02Z"
+    },
+    {
+      "task_id": "task-2",
+      "run_id": "run-2",
+      "seq": 3,
+      "type": "terminal",
+      "payload": {
+        "status": "succeeded"
+      },
+      "dedup_key": "run-2-3",
+      "correlation_id": "trace-1",
+      "created_at": "2026-11-01T09:00:03Z"
+    }
+  ],
+  "connections": [
+    {
+      "after_seq": 0,
+      "headers": {},
+      "frames": [
+        "id: 1\nevent: state_changed\ndata: {\"correlation_id\":\"trace-1\",\"created_at\":\"2026-11-01T09:00:01Z\",\"dedup_key\":\"run-2-1\",\"payload\":{\"status\":\"running\"},\"run_id\":\"run-2\",\"seq\":1,\"task_id\":\"task-2\",\"type\":\"state_changed\"}\n\n",
+        "event: heartbeat\ndata: {\"ts\":\"2026-11-01T09:00:01Z\"}\n\n"
+      ],
+      "close": "disconnect"
+    },
+    {
+      "after_seq": 0,
+      "headers": {
+        "Last-Event-ID": "1"
+      },
+      "frames": [
+        "id: 2\nevent: progress\ndata: {\"correlation_id\":\"trace-1\",\"created_at\":\"2026-11-01T09:00:02Z\",\"dedup_key\":\"run-2-2\",\"payload\":{\"percent\":50},\"run_id\":\"run-2\",\"seq\":2,\"task_id\":\"task-2\",\"type\":\"progress\"}\n\n",
+        "id: 3\nevent: terminal\ndata: {\"correlation_id\":\"trace-1\",\"created_at\":\"2026-11-01T09:00:03Z\",\"dedup_key\":\"run-2-3\",\"payload\":{\"status\":\"succeeded\"},\"run_id\":\"run-2\",\"seq\":3,\"task_id\":\"task-2\",\"type\":\"terminal\"}\n\n"
+      ],
+      "close": "terminal"
+    },
+    {
+      "after_seq": 2,
+      "headers": {
+        "Last-Event-ID": "1"
+      },
+      "frames": [
+        "id: 3\nevent: terminal\ndata: {\"correlation_id\":\"trace-1\",\"created_at\":\"2026-11-01T09:00:03Z\",\"dedup_key\":\"run-2-3\",\"payload\":{\"status\":\"succeeded\"},\"run_id\":\"run-2\",\"seq\":3,\"task_id\":\"task-2\",\"type\":\"terminal\"}\n\n"
+      ],
+      "close": "terminal"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "cli-envelope.v1.json",
+  "records": [
+    {
+      "schemaVersion": "ancrel.cli.v1",
+      "command": "version",
+      "ok": true,
+      "exitCode": 0,
+      "data": {
+        "version": "0.2.0"
+      },
+      "diagnostics": [],
+      "release": null,
+      "source": null
+    },
+    {
+      "schemaVersion": "ancrel.cli.v1",
+      "command": "eval.run",
+      "ok": false,
+      "exitCode": 1,
+      "data": {
+        "intervention_id": "question-1"
+      },
+      "diagnostics": [],
+      "traceId": "trace-1",
+      "receipt": {
+        "scope_id": "demo",
+        "task_id": "task-1",
+        "run_id": "run-1",
+        "state": "waiting_input",
+        "idempotency_key": "start-1",
+        "result_digest": null
+      },
+      "error": {
+        "code": "WAITING_INPUT",
+        "message": "Choose a summary length.",
+        "retryable": true,
+        "details": {
+          "deadline_at": "2026-11-01T09:00:50Z"
+        }
+      },
+      "next": {
+        "action": "respond_intervention",
+        "command_template": "ancrel-prompt-studio intervention show question-1 --json"
+      }
+    }
+  ]
+}
