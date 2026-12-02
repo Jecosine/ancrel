@@ -3,6 +3,9 @@
   "version": "0.2.0",
   "description": "Query and verify Ancrel release catalogs and check consumer projects.",
   "type": "module",
+  "imports": {
+    "#color-context": "./dist/color-context.js"
+  },
   "bin": {
     "ancrel": "./dist/bin.js"
   },
@@ -19,14 +22,14 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && chmod +x dist/bin.js",
+    "build": "tsc -p tsconfig.json && cp ../lint/stylelint/color-context.js dist/color-context.js && chmod +x dist/bin.js",
     "typecheck": "tsc --noEmit -p tsconfig.check.json",
     "test": "vitest run",
     "pack:all": "pnpm pack --pack-destination ../../.release/tarballs"
   },
   "dependencies": {
     "@babel/parser": "7.28.5",
-    "color-name": "1.1.4",
+    "lightningcss": "1.30.2",
     "postcss": "8.5.34",
     "postcss-value-parser": "4.2.0",
     "semver": "7.8.6",

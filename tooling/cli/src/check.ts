@@ -7,6 +7,7 @@ import { compare } from './contract.js'
 import type { CliDiagnostic } from './contract.js'
 import type { Catalog, Token } from './snapshot.js'
 import { hasRawColorOverride } from './raw-color.js'
+import { inForcedColors } from '#color-context'
 
 interface SyntaxNode {
   type: string
@@ -80,7 +81,7 @@ export async function scan(project: string, index: Catalog, tokens: Token[], ign
           css.walkDecls(decl => {
             const line = decl.source?.start?.line ?? 1
             checkTokens(decl.prop + decl.raws.between + decl.value, line)
-            if (targeted(decl) && hasRawColorOverride(decl.prop, decl.value)) {
+            if (targeted(decl) && hasRawColorOverride(decl.prop, decl.value, inForcedColors(decl))) {
               report('AC_RAW_COLOR_OVERRIDE', 'Literal color in ' + decl.prop + ' on an Ancrel selector.', line,
                 'Use a released color token.', !strict)
             }

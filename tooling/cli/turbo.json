@@ -3,6 +3,9 @@
     "//"
   ],
   "tasks": {
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tooling/lint/stylelint/color-context.js"]
+    },
     "test": {
       "dependsOn": [
         "build",

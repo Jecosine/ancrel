@@ -5,6 +5,7 @@
     "tooling/catalog/scripts/commit-site.py",
     "tooling/lint/ownership/ownership.json",
     "tooling/lint/leak/scan.mjs",
+    "tooling/lint/stylelint/{color-context,css}.js",
     "content/guides/cli.mdx",
     "skills/ancrel/SKILL.md",
     "examples/consumers/agent-smoke/.agents/skills/ancrel/SKILL.md",

@@ -173,6 +173,39 @@ it('limits named colors to color-bearing declarations', () => {
   expect(hasRawColorOverride('background', 'linear-gradient(transparent, rebeccapurple)')).toBe(true)
   expect(hasRawColorOverride('box-shadow', '0 0 1px white')).toBe(true)
 })
+const nestedMix = 'color-mix(in srgb, light-dark(var(--ac-sys-ink-primary), currentColor), transparent)'
+it.each([
+  [nestedMix, false],
+  [nestedMix.replace('currentColor', 'red'), true],
+  ['light-dark(color-mix(in srgb, transparent, currentColor), currentColor)', false],
+  ['light-dark(color-mix(in srgb, transparent, #abc), currentColor)', true],
+] as const)('checks nested color operands in %s', (value, raw) => {
+  expect(hasRawColorOverride('color', value)).toBe(raw)
+})
+it.each(['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color'])(
+  'treats %s with all missing channels as a literal color', fn => {
+    const args = fn === 'color' ? 'srgb none none none' : 'none none none'
+    expect(hasRawColorOverride('color', fn + '(' + args + ')')).toBe(true)
+  })
+it.each(['Canvas', 'CanvasText', 'Highlight', 'ButtonText', 'AccentColor'])('limits system color %s to forced colors', value => {
+  expect(hasRawColorOverride('border-color', value)).toBe(true)
+  expect(hasRawColorOverride('border-color', value, true)).toBe(false)
+})
+it.each([
+  ['.ac-button { color: ' + nestedMix + ' }', 0],
+  ['.ac-button { color: CanvasText }', 1],
+  ['.ac-button { color: oklab(none none none) }', 1],
+  ['@media (forced-colors: active) { .ac-button { color: CanvasText } }', 0],
+  ['.ac-button { color: ' + nestedMix.replace('currentColor', 'oklch(none none none)') + ' }', 1],
+  ['@media screen and (forced-colors: active) { .ac-button { color: Highlight } }', 0],
+  ['@media not (forced-colors: active) { .ac-button { color: Highlight } }', 1],
+  ['@media (forced-colors: active), print { .ac-button { color: Highlight } }', 1],
+  ['@media (forced-colors: active) { .ac-button { color: white } }', 1],
+] as const)('binary validates %s', async (css, code) => {
+  await setup()
+  await writeFile(join(project, 'app.css'), css)
+  expect(binaryCheck()).toMatchObject({ exitCode: code, diagnostics: code ? [{ code: 'AC_RAW_COLOR_OVERRIDE' }] : [] })
+})
 it.each([
   ['red', 1], ['oklch(60% 0.20 30)', 1], ['var(--ac-sys-ink-primary)', 0], ['transparent', 0], ['currentColor', 0],
 ] as const)('built binary checks color: %s with exit %s', async (value, code) => {
@@ -212,6 +245,46 @@ it.each([false, true])('rejects an optional dependency pin with installed packag
   expect(binaryCheck()).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
   await optional(release)
   await expect(checkVersions(project, { release })).resolves.toEqual(['@ancrel/ui'])
+})
+it.each(['manifest', 'installed', 'npm', 'pnpm'])('aligns peer declarations from %s in the library and binary', async source => {
+  await setup()
+  const name = '@ancrel/ui'
+  async function declare(version: string) {
+    const peerDependencies = { [name]: version }
+    if (source === 'npm') {
+      await writeJson('package-lock.json', { lockfileVersion: 3, packages: {
+        '': { dependencies: { [name]: release }, peerDependencies }, ['node_modules/' + name]: { version: release },
+      } })
+    } else if (source === 'pnpm') {
+      await writeJson('pnpm-lock.yaml', { importers: { '.': {
+        dependencies: { [name]: { specifier: release, version: release } }, peerDependencies,
+      } } })
+    } else {
+      await writeJson('package.json', { peerDependencies })
+    }
+  }
+  if (source === 'installed') {
+    await mkdir(join(project, 'node_modules', name), { recursive: true })
+    await writeJson('node_modules/' + name + '/package.json', { name, version: release })
+  }
+  await declare('0.1.0')
+  await expect(checkVersions(project, { release })).rejects.toMatchObject({ exitCode: 2, diagnostic: { code: 'AC_VERSION_MISMATCH' } })
+  expect(binaryCheck()).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
+  await declare(release)
+  await expect(checkVersions(project, { release })).resolves.toEqual([name])
+  expect(binaryCheck()).toMatchObject({ exitCode: 0, data: { packages: [name] } })
+})
+it.each(['pnpm-lock.yaml', 'package-lock.json'])('allows an exact uninstalled peer declared only in %s', async file => {
+  await setup()
+  await writeJson('package.json', {})
+  const peerDependencies = { '@ancrel/ui': release }
+  await writeJson(file, file.startsWith('pnpm') ? { importers: { '.': { peerDependencies } } } : { packages: { '': { peerDependencies } } })
+  expect(binaryCheck()).toMatchObject({ exitCode: 0, data: { packages: ['@ancrel/ui'] } })
+})
+it('checks the resolved version of a pnpm peer alongside its declaration', async () => {
+  await setup()
+  await writeJson('pnpm-lock.yaml', { importers: { '.': { peerDependencies: { '@ancrel/ui': { specifier: release, version: '0.1.0' } } } } })
+  expect(binaryCheck()).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
 })
 it.each(['pnpm-lock.yaml', 'package-lock.json'])('checks optional declarations and resolutions in %s', async file => {
   await setup()

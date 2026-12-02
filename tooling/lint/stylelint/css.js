@@ -1,4 +1,5 @@
 import { transform, transformStyleAttribute } from 'lightningcss'
+import { colorKeyword, inForcedColors } from './color-context.js'
 
 // Parse the original value as a custom property. Parsing a typed shorthand
 // would normalize away authored literals such as rgb() and expand defaults.
@@ -22,56 +23,15 @@ export function* nodes(tree) {
   for (const child of Object.values(tree)) yield* nodes(child)
 }
 
-const keywordColors = new Map()
-function isRawKeyword(name, forced) {
-  name = name.toLowerCase()
-  if (['inherit', 'currentcolor', 'transparent'].includes(name)) return false
-  if (!keywordColors.has(name)) {
-    let kind
-    transformStyleAttribute({
-      code: Buffer.from('color: ' + name),
-      visitor: { Declaration({ property, value }) {
-        if (property === 'color') kind = typeof value === 'string' ? 'system' : 'color'
-      } },
-    })
-    keywordColors.set(name, kind)
-  }
-  const kind = keywordColors.get(name)
-  return kind === 'color' || (kind === 'system' && !forced)
-}
-
-function requiresForced(condition) {
-  if (condition?.type === 'operation') {
-    return condition.operator === 'and'
-      ? condition.conditions.some(requiresForced)
-      : condition.conditions.every(requiresForced)
-  }
-  const feature = condition?.value
-  return condition?.type === 'feature' && feature.name === 'forced-colors' && feature.value?.value === 'active'
-}
-
-function inForcedColors(decl) {
-  for (let parent = decl.parent; parent; parent = parent.parent) {
-    if (parent.type !== 'atrule' || parent.name.toLowerCase() !== 'media') continue
-    let forced = false
-    transform({
-      filename: 'query.css',
-      code: Buffer.from('@media ' + parent.params + ' {}'),
-      visitor: { Rule: { media({ value }) {
-        forced = value.query.mediaQueries.every(q => q.qualifier !== 'not' && requiresForced(q.condition))
-      } } },
-    })
-    if (forced) return true
-  }
-  return false
-}
-
 export function hasRawColor(decl) {
   const forced = inForcedColors(decl)
   for (const node of nodes(values(decl))) {
     if (node.type === 'color' || (node.type === 'unresolved-color' && node.value.type !== 'light-dark')) return true
     if (node.type === 'function' && /^(?:rgba?|hsla?|oklch)$/i.test(node.value.name)) return true
-    if (node.type === 'token' && node.value.type === 'ident' && isRawKeyword(node.value.value, forced)) return true
+    if (node.type === 'token' && node.value.type === 'ident') {
+      const kind = colorKeyword(node.value.value)
+      if (kind === 'color' || (kind === 'system' && !forced)) return true
+    }
   }
   return false
 }
