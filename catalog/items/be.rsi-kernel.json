@@ -1,0 +1,33 @@
+{
+  "id": "be.rsi-kernel",
+  "kind": "library",
+  "layer": "backend",
+  "language": "python",
+  "owner": "backend-infra",
+  "summary": "Versioned ontology drafts, evidence gates, human approvals and recoverable conditional writeback for single-node hosts.",
+  "stability": "experimental",
+  "package": {"ecosystem": "pypi", "name": "ancrel-rsi-kernel"},
+  "constraints": [
+    "Supply an authenticated actor, a mandatory revision for edits, and a conditional target adapter.",
+    "Use local durable storage and reconcile incomplete writebacks at startup."
+  ],
+  "antiPatterns": [
+    "Counting missing case outcomes as verified passes.",
+    "Repeating an ambiguous external write without inspecting its operation and target digest."
+  ],
+  "examples": [{
+    "id": "evidence-gate",
+    "entry": "examples/be.rsi-kernel/demo.py",
+    "fixture": "examples/be.rsi-kernel/",
+    "command": "uv run --project packages/backend/python python examples/be.rsi-kernel/demo.py"
+  }],
+  "docs": "content/backend/rsi-kernel.mdx",
+  "provenance": {
+    "mode": "extracted",
+    "origin": "rule-studio",
+    "commit": "cf2c47642e0bffc8fc52cf955dc34150a9cfa69e",
+    "path": "backend/app/preset_drafts.py",
+    "rights": "org-internal; approved-by=owner; ref=item-27",
+    "changes": "Generalized draft revisions and disk audits at lines 248–332 and 355–526. Reworked release_preview.py and writeback.py behavior around durable intent, conditional application and digest reconciliation."
+  }
+}

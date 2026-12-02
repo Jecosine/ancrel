@@ -1,0 +1,32 @@
+---
+title: 可恢复任务与事件流
+description: 在单台主机上用 SQLite 租约调度长任务，用持久化序号恢复 SSE 订阅。
+---
+
+# 可恢复任务与事件流
+
+`ancrel-task-runtime` 把输入、执行尝试和事件记录在同一个 SQLite 文件中。宿主启动时创建 `SQLiteTaskStore(path)`，显式调用 `migrate()`。每个进程单独打开连接，所有进程共享本机数据库。迁移启用 WAL，每个连接检查外键并最多等待写锁 5 秒。
+
+## 提交和执行
+
+宿主对经过鉴权的命令生成稳定的请求摘要，把作用域、端点、幂等键与摘要传给 `create_task`。重试可取回当时的回执；同键异载荷返回 `IDEMPOTENCY_MISMATCH`。客户端可调用 `get_task_head` 查询当前状态。一次写事务同时提交状态、连续事件序号和关联回执。
+
+用 `TaskRunner(store, executors, max_concurrency=4)` 注册执行器，启动 `serve_forever(stop)`。部分唯一索引限制每个任务最多有一个活动 run。每次认领递增 fence。执行器应定期调用 `ctx.check_cancelled()`，将耗时的阻塞操作交给线程，以便心跳协程按时续租。每次事件、检查点和终态写入都在事务内验证租约。
+
+崩溃后，恢复循环结束过期的尝试，再用保留的检查点创建新尝试。旧 worker 提交时会收到 `StaleFenceError`。若取消请求已经生效，恢复循环将任务结束为 cancelled。对于会产生外部副作用的执行器，宿主还需自行实现条件写或持久化操作回执。
+
+## 人工输入
+
+执行器通过 `RunContext.open_intervention` 创建绑定到 run、fence、目标修订和截止时间的问题，返回 `waiting_input` 以释放 worker。宿主调用 `respond_intervention` 前应完成身份、权限和响应格式校验。有效答复写入后同一 run 再次排队，下一次认领获得新 fence。截止时仍未答复的问题记为 expired，任务失败。审批超时不会产生批准记录。
+
+## SSE 续传与数据边界
+
+宿主把 `stream_task_events(store, task_id, store.notifier, after_seq=cursor, last_event_id=header)` 作为 `text/event-stream` 响应。读端从两个游标的较大值之后按页补读。心跳帧没有 ID。最后一个持久化 terminal 帧发出后流结束；已消费终态的客户端再次连接会直接读到 EOF。通知丢失或写入来自另一进程时，轮询从数据库补齐。
+
+执行器可以用 `emit_text` 合并文本，在累计 2 KiB 或经过 250 ms 时落库。检查点、人工输入、普通事件和终态提交前都会刷新缓冲区。进程崩溃可能丢失尚未提交的文本。事件保留任务、run 和 correlation ID，宿主可在 payload 中传入操作关联 ID。在各进程配置相同的 `SecretRedactor(secrets)` 或宿主脱敏策略。敏感输入应传引用，避免写入不可变的任务输入；标识符和去重键使用不含秘密的值。
+
+Single-Node Durable Profile 的故障域为单台主机和本地磁盘。进程间共享持久日志，进程内通知只缩短等待时间。跨节点部署需要单独的存储、通知适配器和故障切换验证。
+
+## 运行示例
+
+<Include path="examples/be.task-runtime/demo.py" />
