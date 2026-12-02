@@ -6,6 +6,7 @@ import type { Node as CssNode, Rule } from 'postcss'
 import { compare } from './contract.js'
 import type { CliDiagnostic } from './contract.js'
 import type { Catalog, Token } from './snapshot.js'
+import { hasRawColorOverride } from './raw-color.js'
 
 interface SyntaxNode {
   type: string
@@ -18,7 +19,6 @@ interface SyntaxNode {
   arguments?: SyntaxNode[]
 }
 const skipped = new Set(['node_modules', 'dist', '.next', 'build', 'out', '.git'])
-const color = /(?:#[\da-f]{8}|#[\da-f]{6}|#[\da-f]{4}|#[\da-f]{3})\b|\b(?:rgb|hsl)a?\s*\(/i
 function targeted(node: CssNode): boolean {
   for (let parent = node.parent; parent; parent = parent.parent) {
     if (parent.type === 'rule' && /(?:\.ac-[\w-]+|\[\s*data-ac(?:[\w-]*)(?=[\s~|^$*=\]]))/.test((parent as Rule).selector)) return true
@@ -80,7 +80,7 @@ export async function scan(project: string, index: Catalog, tokens: Token[], ign
           css.walkDecls(decl => {
             const line = decl.source?.start?.line ?? 1
             checkTokens(decl.prop + decl.raws.between + decl.value, line)
-            if (targeted(decl) && color.test(decl.value.replace(/url\([^)]*\)|"[^"]*"|'[^']*'/gi, ''))) {
+            if (targeted(decl) && hasRawColorOverride(decl.prop, decl.value)) {
               report('AC_RAW_COLOR_OVERRIDE', 'Literal color in ' + decl.prop + ' on an Ancrel selector.', line,
                 'Use a released color token.', !strict)
             }

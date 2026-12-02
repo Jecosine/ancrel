@@ -12,12 +12,13 @@ const scoped = (name: string) => /^@ancrel\/[a-z0-9][a-z0-9._-]*$/.test(name)
 // Select the active importer in the nearest workspace lock. An unrelated ancestor lock
 // (e.g. an independent example inside a repository) does not describe this project.
 async function lockVersions(project: string) {
-  const locks: { file: string; versions: Map<string, string | undefined> }[] = []
+  const locks: { file: string; versions: Map<string, string | undefined>; specifiers: Map<string, string> }[] = []
   for (let root = project; ; root = dirname(root)) {
     const importer = relative(root, project).split(sep).join('/') || '.'
     for (const file of ['pnpm-lock.yaml', 'package-lock.json']) {
       if (!existsSync(join(root, file))) continue
       const versions = new Map<string, string | undefined>()
+      const specifiers = new Map<string, string>()
       if (file === 'pnpm-lock.yaml') {
         const lock = parse(await readFile(join(root, file), 'utf8'))
         const active = lock.importers?.[importer] ?? (root === project && !lock.importers ? lock : undefined)
@@ -27,6 +28,9 @@ async function lockVersions(project: string) {
         }
         for (const [name, value] of Object.entries({ ...active.dependencies, ...active.devDependencies, ...active.optionalDependencies })) {
           if (!scoped(name)) continue
+          if (value && typeof value === 'object' && 'specifier' in value && typeof value.specifier === 'string') {
+            specifiers.set(name, value.specifier)
+          }
           const locator = (typeof value === 'string' ? value : (value as { version: string }).version).split('(')[0]
           const resolution = lock.packages?.[name + '@' + locator]?.version
           versions.set(name, locator.startsWith('link:') ? (await json(resolve(project, locator.slice(5), 'package.json'))).version :
@@ -37,17 +41,19 @@ async function lockVersions(project: string) {
         const key = importer === '.' ? '' : importer
         if (root !== project && !lock.packages?.[key]) continue
         const active = lock.packages?.[key] ?? lock
-        const names = new Set(Object.keys({ ...active.dependencies, ...active.devDependencies, ...active.optionalDependencies }))
+        const declared = { ...active.dependencies, ...active.devDependencies, ...active.optionalDependencies }
+        const names = new Set(Object.keys(declared))
         const prefix = key ? key + '/node_modules/' : 'node_modules/'
         for (const path of Object.keys(lock.packages ?? {})) if (path.startsWith(prefix)) names.add(path.slice(prefix.length))
         for (const name of names) {
           if (!scoped(name)) continue
+          if (typeof declared[name] === 'string') specifiers.set(name, declared[name])
           let pkg = lock.packages?.[prefix + name] ?? lock.packages?.['node_modules/' + name] ?? lock.dependencies?.[name]
           if (pkg?.link) pkg = lock.packages?.[pkg.resolved]
           versions.set(name, pkg?.version)
         }
       }
-      locks.push({ file, versions })
+      locks.push({ file, versions, specifiers })
     }
     if (locks.length || dirname(root) === root) return locks
   }
@@ -60,7 +66,7 @@ export async function checkVersions(project: string, config: Config) {
   let manifest
   try { manifest = await json(join(project, 'package.json')) }
   catch { return fail('AC_CONFIG_INVALID', 'Cannot read package.json in ' + project) }
-  const declarations = [manifest.dependencies ?? {}, manifest.devDependencies ?? {}]
+  const declarations = [manifest.dependencies ?? {}, manifest.devDependencies ?? {}, manifest.optionalDependencies ?? {}]
   const names = new Set([...declarations.flatMap(d => Object.keys(d).filter(scoped)), ...config.packages ?? []])
   const scope = join(project, 'node_modules/@ancrel')
   if (existsSync(scope)) for (const short of await readdir(scope)) if (scoped('@ancrel/' + short)) names.add('@ancrel/' + short)
@@ -76,16 +82,20 @@ export async function checkVersions(project: string, config: Config) {
       installed = pkg.version
       if (pkg.name !== name || installed !== config.release) mismatch(name, 'node_modules', installed)
     }
-    for (const lock of locks) if (lock.versions.get(name) !== config.release) mismatch(name, lock.file, lock.versions.get(name))
-    const specs = declarations.filter(d => Object.hasOwn(d, name)).map(d => d[name])
+    const specs = declarations.filter(d => Object.hasOwn(d, name)).map(d => ({ source: 'package.json', spec: d[name] }))
+    for (const lock of locks) {
+      if (lock.versions.get(name) !== config.release) mismatch(name, lock.file, lock.versions.get(name))
+      const spec = lock.specifiers.get(name)
+      if (spec !== undefined) specs.push({ source: lock.file, spec })
+    }
     if (!specs.length && !installed && !locks.length) mismatch(name, 'package.json')
-    for (const spec of specs) {
-      if (typeof spec !== 'string') mismatch(name, 'package.json')
+    for (const { source, spec } of specs) {
+      if (typeof spec !== 'string') mismatch(name, source)
       const range = spec.replace(/^workspace:/, '')
       if (range === config.release) continue
       const resolved = installed === config.release || locks.length > 0
       const local = /^(file:|link:)/.test(spec) || /^workspace:([*^~])$/.test(spec)
-      if (!resolved || !(local || semver.satisfies(config.release, range))) mismatch(name, 'package.json', spec)
+      if (!resolved || !(local || semver.satisfies(config.release, range))) mismatch(name, source, spec)
     }
   }
   return [...names].sort()

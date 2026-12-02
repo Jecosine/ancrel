@@ -1,4 +1,5 @@
-import { execFile } from 'node:child_process'
+import { execFile, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
@@ -6,6 +7,8 @@ import { promisify } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { runCli } from '../src/index.js'
+import { hasRawColorOverride } from '../src/raw-color.js'
+import { checkVersions } from '../src/versions.js'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const release = '0.2.0'
@@ -38,6 +41,15 @@ const writeJson = (file: string, value: unknown) => writeFile(join(project, file
 async function setup() {
   await writeJson('.ancrel.json', { release })
   await writeJson('package.json', { dependencies: { '@ancrel/ui': release } })
+}
+function binaryCheck(releaseDir = dir) {
+  const check = spawnSync(process.execPath, [cli, 'check', '--strict', '--json', '--release-dir', releaseDir], {
+    cwd: project, encoding: 'utf8',
+  })
+  expect(check.stderr).toBe('')
+  const result = JSON.parse(check.stdout)
+  expect(check.status).toBe(result.exitCode)
+  return result
 }
 async function server() {
   const { serve } = await import(pathToFileURL(join(repo, 'tooling/catalog/dist/verify/serve.js')).href)
@@ -139,6 +151,84 @@ it('promotes raw colors on component selectors under strict', async () => {
   for (const strict of [false, true]) expect(await run('check', ...dirArgs, ...strict ? ['--strict'] : [])).toMatchObject({
     exitCode: Number(strict), diagnostics: [{ code: 'AC_RAW_COLOR_OVERRIDE', severity: strict ? 'error' : 'warning', line: 2 }],
   })
+})
+
+it.each([
+  'red', 'WHITE', 'Black', 'rebeccapurple', 'oklch(60% 0.20 30)', 'oklab(0.5 0.1 0.1)', 'lab(70% 10 20)',
+  'lch(75% 50 10)', 'hwb(120 5% 10%)', 'color(display-p3 1 0 0)', 'color-mix(in srgb, transparent, red)',
+  'color-mix(in oklab, var(--ac-fg-primary), var(--local))', 'var(--ac-fg-primary, PaleGreen)',
+])('detects the authored color in %s', value => {
+  expect(hasRawColorOverride('border-color', value)).toBe(true)
+})
+it.each([
+  'var(--ac-fg-primary)', 'transparent', 'currentColor', 'inherit', 'initial', 'unset', 'revert', 'none', 'auto',
+  'color-mix(in oklab, var(--ac-fg-primary) 30%, transparent)', 'light-dark(transparent, currentColor)',
+  'oklch(var(--ac-l) var(--ac-c) var(--ac-h))', 'color(display-p3 var(--ac-r) var(--ac-g) var(--ac-b))',
+  'url("#red")',
+])('accepts the color expression %s', value => {
+  expect(hasRawColorOverride('color', value)).toBe(false)
+})
+it('limits named colors to color-bearing declarations', () => {
+  expect(hasRawColorOverride('animation-name', 'red')).toBe(false)
+  expect(hasRawColorOverride('background', 'linear-gradient(transparent, rebeccapurple)')).toBe(true)
+  expect(hasRawColorOverride('box-shadow', '0 0 1px white')).toBe(true)
+})
+it.each([
+  ['red', 1], ['oklch(60% 0.20 30)', 1], ['var(--ac-sys-ink-primary)', 0], ['transparent', 0], ['currentColor', 0],
+] as const)('built binary checks color: %s with exit %s', async (value, code) => {
+  await setup()
+  await writeFile(join(project, 'app.css'), '.ac-button { color: ' + value + ' }')
+  expect(binaryCheck()).toMatchObject({ exitCode: code, diagnostics: code ? [{ code: 'AC_RAW_COLOR_OVERRIDE' }] : [] })
+})
+it('accepts --ac-fg-primary when declared in the verified catalog', async () => {
+  await setup()
+  const api = join(project, 'api/v1/catalog')
+  const snapshot = join(api, 'r', release)
+  await mkdir(snapshot, { recursive: true })
+  async function emit(file: string, data: unknown) {
+    const bytes = JSON.stringify(data)
+    await writeFile(file, bytes)
+    return createHash('sha256').update(bytes).digest('hex')
+  }
+  const files = {
+    'index.json': await emit(join(snapshot, 'index.json'), { release, items: [], packages: {} }),
+    'tokens.json': await emit(join(snapshot, 'tokens.json'), { release, tokens: [{ cssVar: '--ac-fg-primary' }] }),
+  }
+  const digest = await emit(join(snapshot, 'manifest.json'), { release, files })
+  await emit(join(api, 'releases.json'), { latest: release, releases: { [release]: digest } })
+  await writeFile(join(project, 'app.css'), '.ac-button { color: var(--ac-fg-primary) }')
+  expect(binaryCheck(project)).toMatchObject({ exitCode: 0, diagnostics: [] })
+  expect(binaryCheck()).toMatchObject({ exitCode: 1, diagnostics: [{ code: 'AC_UNKNOWN_TOKEN' }] })
+})
+it.each([false, true])('rejects an optional dependency pin with installed package %s in library and binary', async installed => {
+  await setup()
+  const optional = (version: string) => writeJson('package.json', { optionalDependencies: { '@ancrel/ui': version } })
+  if (installed) {
+    await mkdir(join(project, 'node_modules/@ancrel/ui'), { recursive: true })
+    await writeJson('node_modules/@ancrel/ui/package.json', { name: '@ancrel/ui', version: release })
+  }
+  await optional('0.1.0')
+  await expect(checkVersions(project, { release })).rejects.toMatchObject({ exitCode: 2, diagnostic: { code: 'AC_VERSION_MISMATCH' } })
+  expect(binaryCheck()).toMatchObject({ exitCode: 2, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
+  await optional(release)
+  await expect(checkVersions(project, { release })).resolves.toEqual(['@ancrel/ui'])
+})
+it.each(['pnpm-lock.yaml', 'package-lock.json'])('checks optional declarations and resolutions in %s', async file => {
+  await setup()
+  await writeJson('package.json', { optionalDependencies: { '@ancrel/ui': release } })
+  async function lock(specifier: string, version: string) {
+    const optionalDependencies = { '@ancrel/ui': specifier }
+    // JSON flow syntax is valid YAML too.
+    await writeJson(file, file === 'pnpm-lock.yaml'
+      ? { importers: { '.': { optionalDependencies: { '@ancrel/ui': { specifier, version } } } } }
+      : { packages: { '': { optionalDependencies }, 'node_modules/@ancrel/ui': { version, optional: true } } })
+  }
+  for (const [specifier, version] of [['0.1.0', release], [release, '0.1.0']]) {
+    await lock(specifier, version)
+    await expect(checkVersions(project, { release })).rejects.toMatchObject({ exitCode: 2, diagnostic: { code: 'AC_VERSION_MISMATCH' } })
+  }
+  await lock(release, release)
+  await expect(checkVersions(project, { release })).resolves.toEqual(['@ancrel/ui'])
 })
 it('rejects missing and malformed configs, declared and installed drift before source errors', async () => {
   expect((await run('check')).diagnostics[0].code).toBe('AC_CONFIG_MISSING')
