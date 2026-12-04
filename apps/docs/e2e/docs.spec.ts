@@ -15,7 +15,7 @@ test('groups release pages by concept and package while retaining their publishe
   await page.goto('docs/guides/rsi-architecture/')
   const tree = page.getByRole('navigation', { name: 'Page tree' })
   const top = tree.locator(':scope > ul > li > details')
-  await expect(top.locator(':scope > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend', 'Guides', 'Recipes', 'ADR', 'RFC'])
+  await expect(top.locator(':scope > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend', 'Guides', 'Recipes', '设计记录（归档）'])
   await expect(tree.locator(':scope > a')).toHaveText(['Overview', 'Catalog'])
   await expect(top.locator(':scope[open] > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend'])
   const prefix = '/v/' + release + '/'
@@ -23,9 +23,9 @@ test('groups release pages by concept and package while retaining their publishe
   const promoted = nav.filter(p => p.slug.startsWith('start/') || ['guides/rsi-architecture', 'guides/architecture', 'guides/cli'].includes(p.slug))
   await expect(concepts.locator('a')).toHaveCount(promoted.length)
   for (const page of promoted) await expect(concepts.locator('a[href="' + prefix + 'docs/' + page.slug + '/"]')).toHaveCount(1)
-  await expect(tree.locator('a[aria-current="page"]')).toHaveText('RSI 引擎架构与里程碑')
+  await expect(tree.locator('a[aria-current="page"]')).toHaveText('RSI 自改进引擎如何工作')
   await expect(page.locator('head link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', prefix + 'raw/guides/rsi-architecture.md')
-  await expect(page.locator('main article')).toContainText('L1.5')
+  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel 0.3.0')
   await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core'])
   await expect(top.nth(2).locator('details > summary')).toHaveText(['Runtime', 'RSI Engine & Templates'])
   const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core' }
@@ -38,6 +38,34 @@ test('groups release pages by concept and package while retaining their publishe
   await expect(tree.locator('a[aria-current="page"]')).toBeVisible()
   await page.goto('docs/adr/0001-docs-stack/')
   await expect(tree.locator('a[aria-current="page"]')).toBeVisible()
+})
+
+test('all three RSI diagrams render and repaint when the reader switches theme', async ({ page }) => {
+  await page.goto('docs/guides/rsi-architecture/')
+  const diagrams = page.locator('article').getByRole('img')
+  await expect(diagrams).toHaveCount(3)
+  const toggle = page.getByRole('button', { name: 'Light theme' })
+  for (const theme of ['dark', 'light']) {
+    if (theme === 'light') await toggle.click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    for (const diagram of await diagrams.all()) {
+      await expect(diagram).toBeVisible()
+      await expect(diagram).toHaveAccessibleName(/^图 [123]：/)
+      expect(await diagram.evaluate((img: HTMLImageElement) =>
+        img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 && img.clientWidth > 0 && img.clientHeight > 0)).toBe(true)
+      // Sample the painted SVG background, independent of the browser's dark OS preference.
+      const png = (await diagram.screenshot()).toString('base64')
+      const rgb = await page.evaluate(async png => {
+        const img = new Image()
+        img.src = 'data:image/png;base64,' + png
+        await img.decode()
+        const ctx = document.createElement('canvas').getContext('2d')!
+        ctx.drawImage(img, 0, 0)
+        return Array.from(ctx.getImageData(2, 2, 1, 1).data).slice(0, 3)
+      }, png)
+      expect(rgb).toEqual(theme === 'dark' ? [12, 13, 16] : [255, 255, 255])
+    }
+  }
 })
 
 test('wide workspace supports keyboard resizing and retains the committed width', async ({ page }) => {
@@ -158,7 +186,7 @@ test.describe('without JavaScript', () => {
       await page.goto('docs/backend/' + item.id.slice(3) + '/')
       const article = page.locator('main > article')
       await expect(article.locator('h1').first()).toBeVisible()
-      await expect(article.getByRole('heading', { name: 'Expected behavior' })).toBeVisible()
+      await expect(article.getByRole('heading', { name: '预期结果' })).toBeVisible()
       await expect(article.locator('.ac-docs-example pre code').first()).toHaveText(item.examples[0].code)
       await expect(article.locator('.ac-docs-demo')).toHaveCount(0)
       for (const target of [item.docs, 'registry/' + item.id + '.json', item.api.contractRef]) {

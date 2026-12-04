@@ -22,11 +22,11 @@ export function Demo({ id }: { id: string }) {
   const { entry, code, expectedPath } = getExample(id)
   const Expected = getExpectedBehavior(expectedPath)
   if (item.layer === 'backend') return <section className="ac-docs-example">
-    <h2>Runnable example</h2><p><a href={releaseHref(entry)}>{entry}</a></p>
+    <h2>可运行示例</h2><p><a href={releaseHref(entry)}>{entry}</a></p>
     <pre tabIndex={0}><code>{code}</code></pre>
-    <h3>Command</h3><pre tabIndex={0}><code>{item.examples[0].command}</code></pre>
-    <a href={releaseHref(item.api.contractRef)}>Wire contract</a>
-    <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4' }} />
+    <h3>运行命令</h3><pre tabIndex={0}><code>{item.examples[0].command}</code></pre>
+    <a href={releaseHref(item.api.contractRef)}>接口数据格式</a>
+    <h3>预期结果</h3><Expected components={{ h1: 'h4', h2: 'h4' }} />
   </section>
   return <section className="ac-docs-example"><header><h2>Live example</h2><a href={releaseHref('playground/' + id + '/')}>Open playground ↗</a></header>
     <LiveDemo id={id} /><h3>App.tsx</h3><pre tabIndex={0}><code>{code}</code></pre>
@@ -71,6 +71,16 @@ export function Markdown({ page, Content }: { page: NavPage; Content: DocData['b
     table: ({ children }: { children?: ReactNode }) => <div className="ac-docs-table-scroll"><table>{children}</table></div>,
     li: ({ className, children }: { className?: string; children?: ReactNode }) => <li className={className}>
       {className === 'task-list-item' ? <label>{children}</label> : children}</li>,
+    img: ({ src = '', alt = '', title }: { src?: string; alt?: string; title?: string }) => {
+      const url = linkTo(src, page.source)
+      if (url && src.startsWith('/diagrams/rsi/') && src.endsWith('.svg')) {
+        return <a className="ac-docs-diagram" href={url} title={title}>
+          {['dark', 'light'].map(theme => <img key={theme} data-diagram-theme={theme}
+            src={url.replace(/\.svg$/, '-' + theme + '.svg')} alt={alt} />)}
+        </a>
+      }
+      return <img src={url} alt={alt} title={title} />
+    },
     a: ({ href = '', children }: { href?: string; children?: ReactNode }) => {
       const target = linkTo(href, page.source)
       return target ? <a href={target}>{children}</a> : <code>{children}</code>

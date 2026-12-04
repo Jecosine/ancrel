@@ -32,7 +32,7 @@ export async function assemble(root: string, output = join(root, '.release')) {
     const stage = join(temp, 'site')
     await mkdir(join(stage, 'v'), { recursive: true })
     for (const file of await files(source)) {
-      if (!/^(?:llms(?:-full(?:\.[a-z]+)?)?\.txt|registry(?:\.json)?|tokens(?:\.json)?|raw|schemas|skills|mime\.json|model\.json)$/.test(file.split('/')[0])) continue
+      if (!/^(?:llms(?:-full(?:\.[a-z]+)?)?\.txt|registry(?:\.json)?|tokens(?:\.json)?|raw|diagrams|schemas|skills|mime\.json|model\.json)$/.test(file.split('/')[0])) continue
       await mkdir(dirname(join(stage, file)), { recursive: true })
       await cp(join(snapshot, file), join(stage, file))
     }

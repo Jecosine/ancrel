@@ -1,5 +1,5 @@
-# Walkthrough output
+# 输出示例
 
-On a fresh host the diff adds `{{next_step}}` to `system.md`. The question pauses the evaluation with exit 1. After the reviewer replies `continue`, all 12 cases pass. The events command prints ordered JSON records ending in a terminal event and a successful CLI envelope.
+在新工作目录中运行脚本，差异视图会显示 `system.md` 新增 `{{next_step}}`。遇到提问时评估暂停，命令返回退出码 1。审核者回复 `continue` 后，12 条样例全部通过。事件命令按顺序打印 JSON 记录，最后给出结束事件和成功回执。
 
-The final envelope contains a release ID, the material digest, and an approval attributed to `reviewer`. The target at `prompts/support-summary.yaml` contains the reviewed bundle. Identifiers and timestamps vary per run.
+最终回执包含发布编号、新版本编号和 `reviewer` 的批准记录。`prompts/support-summary.yaml` 保存已审核的提示词包。每次运行的编号和时间戳会不同。

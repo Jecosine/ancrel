@@ -1,26 +1,26 @@
 ---
 title: 用 CLI 查询目录和检查项目
-description: 用 ancrel 查询版本化条目、离线校验 SHA-256，并让代理按结构化诊断处理消费项目。
+description: 在你的项目里查一个组件的公开接口，固定目录版本，并让 Agent 读取检查结果。
 ---
 
 # 用 CLI 查询目录和检查项目
 
-在消费项目运行 `pnpm add -D @ancrel/cli@0.2.0`。脚本里用 `pnpm exec ancrel` 调用。无需安装工具时，仍可直接 GET `/v/0.2.0/registry.json`，按索引中的 `href` 取详情并核对 `sha256`。
+想知道按钮支持哪些属性，或项目是否安装了正确的包？在你的项目里配置好组织 npm 包源，运行 `pnpm add -D @ancrel/cli@0.2.0`。**目录快照是 0.3.0，随快照使用的 CLI 和前端 npm 包是 0.2.0。** 只需读取索引时，也可以直接下载 [registry.json](/registry.json)。
 
 ## 选择发布版本
 
-在项目根目录创建 `.ancrel.json`，将示例地址换成目录服务的 origin。
+在项目根目录创建 `.ancrel.json`。`origin` 填提供目录的站点地址，`release` 固定要查询的快照。
 
 ```json
 {
-  "release": "0.2.0",
-  "origin": "http://127.0.0.1:4173",
+  "release": "0.3.0",
+  "origin": "https://ancrel.prts.dev",
   "packages": ["@ancrel/ui"],
   "ignore": ["generated/**"]
 }
 ```
 
-`release` 是精确版本。可选的 `origin` 也支持旧字段名 `catalogBase`。`packages` 可列出额外需要核对的包，`ignore` 是相对项目根目录的 glob。命令行参数优先于环境变量 `ANCREL_RELEASE`、`ANCREL_ORIGIN`、`ANCREL_RELEASE_DIR`、`ANCREL_CACHE_DIR`。查询默认采用项目固定的版本，缺少配置时取目录的 `latest`。
+`packages` 可列出额外需要核对的包，`ignore` 是相对项目根目录的 glob。命令行参数优先于环境变量 `ANCREL_RELEASE`、`ANCREL_ORIGIN`、`ANCREL_RELEASE_DIR`、`ANCREL_CACHE_DIR`。查询默认采用项目固定的版本，缺少配置时取目录的 `latest`。
 
 ```sh
 pnpm exec ancrel list --layer frontend --kind react-component --query button
@@ -36,22 +36,22 @@ pnpm exec ancrel check --project . --strict --json
 `--release-dir .release` 可直接查询本地构建。通过 HTTP 查询时，CLI 从 `/api/v1/catalog/releases.json` 选择版本，校验版本清单、索引、token 和按需获取的条目详情。校验基于下载的原始字节。在线访问应使用可信目录服务。
 
 ```sh
-pnpm exec ancrel show fe.button --release 0.2.0 --cache-dir .cache/ancrel --json
-pnpm exec ancrel show fe.button --release 0.2.0 --cache-dir .cache/ancrel --offline --json
+pnpm exec ancrel show fe.button --release 0.3.0 --cache-dir .cache/ancrel --json
+pnpm exec ancrel show fe.button --release 0.3.0 --cache-dir .cache/ancrel --offline --json
 ```
 
 默认缓存目录是 `~/.cache/ancrel/snapshots/<release>/`。首次访问会原子写入基础快照和 `integrity.json`，后续查询按需补充条目。`--offline` 只读取本地发布目录或缓存，每次使用缓存文件都重新计算 SHA-256。只运行过 `list` 的缓存可离线列举条目；离线读取详情需要提前运行对应的 `show`。网络不可达时，CLI 可以使用已校验的缓存，并在 `diagnostics` 中给出警告。摘要不符时应从可信源向新的缓存目录重新下载。
 
-## 代理控制面约定
+## 给 AI Agent 的输出约定
 
-所有命令的 `--json` 在标准输出写入一个 `ancrel.cli.v1` 对象。以下是查询 backend 时的空结果。
+脚本和 Agent 可以加 `--json`，从标准输出读取一个结构固定的 `ancrel.cli.v1` 对象。例如，在本地快照中查询没有匹配项的名称，`list` 会成功并返回空列表。
 
 ```json
 {
   "schemaVersion": "ancrel.cli.v1",
   "ok": true,
   "command": "list",
-  "release": "0.2.0",
+  "release": "0.3.0",
   "source": { "mode": "dir", "location": ".release", "verifiedSha256": true },
   "data": { "items": [] },
   "diagnostics": [],
@@ -59,7 +59,7 @@ pnpm exec ancrel show fe.button --release 0.2.0 --cache-dir .cache/ancrel --offl
 }
 ```
 
-代理先检查 `schemaVersion` 和 `exitCode`，再读取数据或诊断。每条诊断都有稳定的 `code`、`severity` 和 `message`。源码问题另附 `file`、`line` 和修复提示 `hint`。查询条目失败时可读取 `suggestions`。帮助、版本和未完成目录解析的错误允许 `source` 或 `release` 为 `null`。
+代理先检查 `schemaVersion` 和 `exitCode`，再读取数据或诊断。每条诊断都有稳定的 `code`、`severity` 和 `message`。源码问题另附 `file`、`line` 和修复提示 `hint`。查询条目失败时可读取 `suggestions`。
 
 | 退出码 | 含义 | 代理下一步 |
 | --- | --- | --- |
@@ -67,4 +67,4 @@ pnpm exec ancrel show fe.button --release 0.2.0 --cache-dir .cache/ancrel --offl
 | 1 | 参数错误、条目不存在或源码不合规 | 修正参数、选择建议条目或按诊断修改源码 |
 | 2 | 配置、版本、目录或完整性错误 | 核对固定版本和源地址，恢复可信快照后重试 |
 
-同一套控制面可由其他 Ancrel CLI 复用。`@ancrel/cli` 导出 `CliEnvelope`、`CliDiagnostic`、`CliSourceInfo`、`CliExitCode` 和 `formatEnvelope()`。`runCli(argv, io?)` 返回退出码，支持传入工作目录、环境变量和输出流。
+在 TypeScript 中也可以解析同一套输出。`@ancrel/cli` 导出 `CliEnvelope`、`CliDiagnostic`、`CliSourceInfo`、`CliExitCode` 和 `formatEnvelope()`。`runCli(argv, io?)` 返回退出码，支持传入工作目录、环境变量和输出流。

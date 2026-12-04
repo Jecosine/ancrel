@@ -14,15 +14,16 @@ export const getNavigation = cache(() => {
   function folder(path: string, title: string, defaultOpen = false, pages?: string[]) {
     files.push({ type: 'meta', path: path + 'meta.json', data: { title, defaultOpen, pages } })
   }
-  folder('', 'Documentation', true, ['start', 'frontend', 'backend', 'guides', 'recipes', 'adr', 'rfc', '...'])
+  folder('', 'Documentation', true, ['start', 'frontend', 'backend', 'guides', 'recipes', 'archive', '...'])
   folder('start/', 'Start & Concepts', true, ['...', ...concepts])
   folder('frontend/', 'Frontend', true, [...packages, '...'])
   folder('frontend/ui/', 'UI')
   folder('frontend/client-core/', 'Client Core')
   folder('backend/', 'Backend', true, ['runtime', 'rsi'])
   folder('backend/rsi/', 'RSI Engine & Templates')
-  folder('adr/', 'ADR')
-  folder('rfc/', 'RFC')
+  folder('archive/', '设计记录（归档）', false, ['adr', 'rfc'])
+  folder('archive/adr/', '架构决策')
+  folder('archive/rfc/', '设计提案')
 
   for (const page of nav) {
     if (page.slug === 'index') continue
@@ -32,6 +33,7 @@ export const getNavigation = cache(() => {
     if (item && item.layer === 'frontend') folder = 'frontend/' + item.package.name.replace(/^@ancrel\//, '')
     else if (item && item.layer === 'backend') folder = item.id === 'be.task-runtime' ? 'backend/runtime' : 'backend/rsi'
     else if (folder === 'guides' && concepts.includes(slugs[1])) folder = 'start'
+    else if (folder === 'adr' || folder === 'rfc') folder = 'archive/' + folder
     // Virtual file paths organize the sidebar. Explicit slugs retain the published URLs.
     files.push({ type: 'page', path: folder + '/' + slugs.at(-1) + '.mdx', slugs,
       data: { title: item ? itemName(item) : getDocument(page).title } })

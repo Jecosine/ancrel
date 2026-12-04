@@ -1,27 +1,38 @@
 ---
-title: Prompt Studio
-description: Evaluate, review and publish a synthetic prompt bundle through HTTP, CLI and a live console.
+title: Prompt Studio 提示词审核示例
+description: 在浏览器或命令行审核一份客服提示词，查看逐条证据、发布回执与本机写回结果。
 ---
 
-# Prompt Studio
+# Prompt Studio 提示词审核示例
 
-The reference host turns a support-summary template into an editable draft. A reviewer can inspect the unified diff, ask for a deterministic evaluation and publish the exact bytes tied to an approved preview. The CLI and reference console share the HTTP service. Same-process MCP tools receive a scoped command handler.
+Prompt Studio 是随 Ancrel 0.3.0 提供的可运行示例。它把一份客服摘要提示词做成可独立修改的草稿，让审核者逐行查看差异，用合成工单验证结果，再决定是否发布到本地文件。
 
-## Run a review
+## 5 分钟快速上手（后端 / Prompt Demo）
 
-Start `uv run ancrel-prompt-studio serve` from `packages/backend/python`. Run `uv run ancrel-prompt-studio draft open` to open a draft, then use `prompt synthesize_candidate` with its bundle. The initial template fails six next-action checks. A revised draft can pass all twelve cases. The CLI exposes the complete workflow through `ancrel-prompt-studio skill`.
+准备 Ancrel 源码、Python 3.12 和 uv，从仓库根目录运行：
 
-## Adapt a new studio
+```sh
+cd packages/backend/python
+uv sync --locked
+uv run ancrel-prompt-studio serve
+```
 
-| Adapter | Responsibility |
-| --- | --- |
-| Ontology | Normalize files, validate references, hash material and produce a reviewable diff. |
-| Evidence and evaluator | Freeze cases and candidate digests, report verdict, trust and coverage. |
-| Domain verbs | Describe and authorize tools for inspecting and modifying a candidate. |
-| Commit and policy | Verify the external pre-image, authorize evidence and atomically replace the target. |
+打开 `http://127.0.0.1:8765/docs` 查看接口。在另一个终端进入同一目录，运行 `uv run ancrel-prompt-studio scope --json`，返回的 `accepted_revision` 是当前采用的版本。[运行完整脚本或打开浏览器控制台](/docs/start/prompt-studio/)
 
-## Runtime profile
+## 从哪里观察一次改动？
 
-The default host runs a fenced SQLite task worker and stores accepted revisions, command receipts and release approvals in a local kernel database. The evaluator processes a pinned artifact in a bounded subprocess. Restart with the same workspace to resume questions or reconcile a file write interrupted before its database commit.
+- **浏览器**显示任务事件、逐条证据和差异。审核者在发布前可以对照预览中的文件路径、改动内容和批准理由。
+- **命令行**调用与控制台相同的 HTTP 服务。`uv run ancrel-prompt-studio skill` 列出编辑、评估、回复提问和发布命令；应用内的 MCP 工具使用服务预先授予的权限。
+- **文件系统**保存实际结果。默认工作目录是启动位置下的 `.prompt-studio`；设置 `PROMPT_STUDIO_WORKSPACE` 可指定其他目录。发布成功后，目标在该目录下的 `prompts/support-summary.yaml`。
 
-Inspect `release status PREVIEW` after a restart. A reconciled release retains its original approval. A held conflict preserves the third-party target for review. The reference console follows the durable task cursor across disconnects. The example README lists storage paths, the loopback actor convention and enforceable sandbox limits.
+[跟着客服摘要看懂六步流程](/docs/guides/rsi-architecture/)
+
+## 中断后怎么查？
+
+用原工作目录重新启动服务。任务数据库保留进度和未答的问题，内核数据库保留批准、版本和写入记录。对已经开始写入的预览，用 `release status PREVIEW` 查询；如果文件已写好，服务可补全回执，如果有人另改了文件，它会保留现场。
+
+示例在可信本机运行。`reviewer` 是本机演示的角色标识；共享部署需先验证真实身份，再授予对应权限。评估在独立子进程中执行，限制耗时和输出大小。容器断网和 CPU、内存硬配额仍在规划中。
+
+## 用自己的样本试验
+
+先复制示例的提示词包和样本，写清每个样本的预期摘要，再替换允许修改的字段与目标文件。可复用的业务接口和发布流程分别见[适配器分工](/docs/guides/rsi-architecture/)和[内核指南](/docs/backend/rsi-kernel/)。下方脚本展示一次完整调用。

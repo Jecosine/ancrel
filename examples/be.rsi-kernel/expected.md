@@ -1,4 +1,4 @@
-Run `uv run --project packages/backend/python python examples/be.rsi-kernel/demo.py` from the repository root. The three tiers share one case. Supplying its verified outcome gives each tier full coverage.
+从仓库根目录运行示例。三个测试组共用一个样本，提供可信结果后，每组都达到完整覆盖。
 
 ```text
 Without evidence: not_evaluated

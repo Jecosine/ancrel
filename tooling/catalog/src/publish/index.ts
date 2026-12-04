@@ -98,6 +98,10 @@ export async function publish(root: string, strict: boolean, output = join(root,
       if (context.file === 'dark/comfortable.json') await write('tokens.json', data)
     }
     await write('tokens/index.json', json(contexts))
+    const diagrams = 'apps/docs/public/diagrams/'
+    const diagramFiles = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard',
+      '--', diagrams + '*.svg'], { cwd: root, encoding: 'utf8' })
+    for (const path of diagramFiles.split('\0').filter(Boolean)) await copy(path, 'diagrams/' + path.slice(diagrams.length))
     await publishDocs(root, model, write)
     await publishCli(root, model, write)
     const manifest = []

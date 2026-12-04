@@ -1,3 +1,5 @@
 public/search-index.json
+public/diagrams/rsi/*-dark.svg
+public/diagrams/rsi/*-light.svg
 next-env.d.ts
 .source/

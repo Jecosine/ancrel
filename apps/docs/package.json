@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "postinstall": "node --input-type=module -e \"import { postInstall } from 'fumadocs-mdx/next'; await postInstall(undefined, 'dist/.source')\"",
-    "docs:build": "node scripts/search-index.mjs && next build && pnpm --filter @ancrel/catalog release:assemble",
-    "dev:docs": "pnpm -w registry:build && node scripts/search-index.mjs && next dev",
+    "docs:build": "node scripts/search-index.mjs && node scripts/diagram-themes.mjs && next build && pnpm --filter @ancrel/catalog release:assemble",
+    "dev:docs": "pnpm -w registry:build && node scripts/search-index.mjs && node scripts/diagram-themes.mjs && next dev",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit"
   },

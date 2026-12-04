@@ -53,6 +53,11 @@ code, pre, kbd, .ac-docs-label, .ac-docs-breadcrumb, .ac-docs-version, .ac-docs-
 .ac-docs-inspector li { margin-block: 6px; }
 .ac-docs-inspector pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ac-docs-prose { max-width: calc(72ch + 10%); padding: clamp(24px, 4vw, 64px) 5% 80px; margin: 0 auto; overflow-wrap: anywhere; }
+.ac-docs-prose img { display: block; max-width: 100%; height: auto; }
+.ac-docs-diagram { display: block; }
+.ac-docs-diagram [data-diagram-theme="light"],
+html[data-theme="light"] .ac-docs-diagram [data-diagram-theme="dark"] { display: none; }
+html[data-theme="light"] .ac-docs-diagram [data-diagram-theme="light"] { display: block; }
 .ac-docs-prose h1, .ac-docs-prose h2, .ac-docs-prose h3 { line-height: 1.2; text-wrap: balance; }
 .ac-docs-prose h1 { font-size: clamp(32px, 3.3vw, 54px); line-height: 1.08; letter-spacing: -.055em; margin: 0 0 .55em; }
 .ac-docs-prose h2 { font-size: 23px; font-weight: 600; letter-spacing: -.035em; margin: 1.8em 0 .7em; }

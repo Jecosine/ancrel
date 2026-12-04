@@ -1,0 +1,49 @@
+---
+title: 5 分钟快速上手（后端 / Prompt Demo）
+description: 在本机启动 Prompt Studio，运行一份客服提示词的审核示例，并在浏览器查看差异和逐条评估结果。
+---
+
+# 5 分钟快速上手（后端 / Prompt Demo）
+
+先让本机服务回答“现在用的是哪版提示词”，再用一个示例把缺少的交接行动补回客服摘要。请准备 Ancrel 源码、Python 3.12、uv，以及读取示例回执用的 `jq`。示例自带合成数据和评估程序。
+
+## 1. 启动示例服务
+
+在仓库根目录打开终端。用临时目录存放本次运行的数据库和提示词文件，方便从干净的样例开始。
+
+```sh
+cd packages/backend/python
+uv sync --locked
+export PROMPT_STUDIO_WORKSPACE="$(mktemp -d)"
+echo "$PROMPT_STUDIO_WORKSPACE"
+uv run ancrel-prompt-studio serve
+```
+
+保持服务运行。打开 `http://127.0.0.1:8765/docs`，应看到 HTTP 接口说明。记下刚才打印的临时目录；重启时指定同一个目录即可读取之前的进度。
+
+## 2. 查看基线，运行一次发布
+
+在仓库根目录打开第二个终端。第一条查询会返回当前采用的版本；随后的脚本在本机分别扮演 Agent 和审核者，批准并写入一个合成示例文件。
+
+```sh
+cd packages/backend/python
+uv run ancrel-prompt-studio scope --json
+uv run sh ../../../examples/be.rsi-studio-template/walkthrough.sh
+```
+
+你会先看到 `system.md` 新增一行 `{{next_step}}`，再看到按序排列的任务事件。脚本会回答评估中的人工提问、检查 12 条样例全部通过，再发布预览。最后的回执包含发布编号和审核者 `reviewer`；在刚才的临时目录下打开 `prompts/support-summary.yaml` 就能看到写回结果。
+
+## 3. 在浏览器里亲自审核
+
+想亲自决定是否发布，可以从新的临时工作目录启动服务，再打开浏览器控制台。准备 Node 22.22.0 和 pnpm 9.15.0，在仓库根目录另开终端：
+
+```sh
+pnpm install --frozen-lockfile
+cd examples/be.rsi-studio-template/console
+./install.sh
+pnpm dev
+```
+
+打开 Vite 打印的地址，看到 **Support summary** 和 **Open draft** 就已连上操作界面。依次选择 **Open draft → Synthesize candidate → Evaluate draft**，在提问框回复 `continue`。检查逐条结果后选择 **Preview release**，核对目标文件与差异，填写批准理由，再选择 **Approve and publish**。你也可以在预览处停下，把草稿交回修改。
+
+[看懂六步流程与两种撤销](/docs/guides/rsi-architecture/) · [查看 Prompt Studio 的运行边界](/docs/backend/rsi-studio-template/)

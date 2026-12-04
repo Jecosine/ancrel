@@ -36,11 +36,11 @@ pnpm --filter @ancrel/lint test:negative
 
 ## 给临时例外设置到期版本
 
-把块注释放在需要豁免的声明前，指定单个规则、具体原因、负责清理的人和 SemVer 到期版本。例如，以下遗留皮肤须在 0.2.0 前迁移。
+把块注释放在需要豁免的声明前，指定单个规则、具体原因、负责清理的人和 SemVer 到期版本。例如，以下遗留皮肤须在 0.3.0 前迁移。
 
 ```css
 .ac-LegacyMark {
-  /* ac-lint-allow ac/no-raw-color -- reason: 旧皮肤等待替换 owner: ui expires: 0.2.0 */
+  /* ac-lint-allow ac/no-raw-color -- reason: 旧皮肤等待替换 owner: ui expires: 0.3.0 */
   color: red;
 }
 ```

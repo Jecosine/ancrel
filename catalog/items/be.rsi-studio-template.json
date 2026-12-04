@@ -8,15 +8,15 @@
     "ecosystem": "pypi"
   },
   "owner": "backend-infra",
-  "summary": "Run a synthetic support-summary review through an HTTP agent CLI, event stream and reviewer console.",
+  "summary": "从命令行或浏览器审核客服摘要提示词，用合成样例检查效果后再批准写回。",
   "stability": "experimental",
   "constraints": [
-    "Run the offline demonstration on a trusted loopback host.",
-    "Pin the draft, evidence and target digest before reviewer approval."
+    "在可信本机上运行示例，通过回环地址访问服务。",
+    "审核前固定草稿、证据和目标文件指纹。"
   ],
   "antiPatterns": [
-    "Treating the caller-supplied actor label as shared-service authentication.",
-    "Treating skipped or untrusted evaluations as verified passes."
+    "直接把调用者填写的角色名称当作共享服务的身份凭据。",
+    "把跳过的评估或不可信的结果计为通过。"
   ],
   "docs": "content/backend/rsi-studio-template.mdx",
   "examples": [

@@ -4,20 +4,20 @@
   "layer": "backend",
   "language": "python",
   "owner": "backend-infra",
-  "summary": "Run leased tasks on a single host and resume their durable event streams by cursor.",
+  "summary": "在单台主机上调度任务，并从上次读取的事件序号继续接收进度。",
   "stability": "experimental",
   "package": {
     "ecosystem": "pypi",
     "name": "ancrel-task-runtime"
   },
   "constraints": [
-    "Run migrate() at startup and open a separate SQLite connection in each process.",
-    "Register executors by task type and fence every worker mutation.",
-    "Supply a host redactor for sensitive event payloads and a local durable disk for SQLite WAL."
+    "启动时调用 migrate()，每个进程各自打开 SQLite 连接。",
+    "按任务类型注册执行函数，每次修改任务状态时核对当前租约。",
+    "在保存事件前过滤敏感内容，并将数据库及其写入日志放在本机持久磁盘上。"
   ],
   "antiPatterns": [
-    "Treating notification delivery as proof an event was committed.",
-    "Sharing a local SQLite file across hosts or assuming fencing covers external effects."
+    "仅凭内存通知就认定事件已保存。",
+    "跨主机共享本地 SQLite 文件，或依赖任务租约来保护外部文件。"
   ],
   "examples": [
     {

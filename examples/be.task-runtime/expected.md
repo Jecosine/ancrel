@@ -1,6 +1,6 @@
-# Expected output
+# 输出示例
 
-Run `uv run --project packages/backend/python python examples/be.task-runtime/demo.py` from the repository root. The script creates a temporary database.
+从仓库根目录运行上方命令。脚本会创建一个临时数据库。
 
 ```text
 submit queued
@@ -11,4 +11,4 @@ resume id: 4 event: terminal
 original receipt True queued
 ```
 
-The reconnect delivers both committed events after cursor 2. Submitting the original request again returns the initial queued receipt, even though the task has finished.
+重连后会收到序号 2 之后的两条已保存事件。即使任务已经完成，重复提交原请求仍会返回最初的排队回执。

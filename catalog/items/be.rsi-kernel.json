@@ -4,16 +4,16 @@
   "layer": "backend",
   "language": "python",
   "owner": "backend-infra",
-  "summary": "Versioned ontology drafts, evidence gates, human approvals and recoverable conditional writeback for single-node hosts.",
+  "summary": "在单台主机上管理业务草稿、评估证据和人工批准，写入中断后可以核对并恢复。",
   "stability": "experimental",
   "package": {"ecosystem": "pypi", "name": "ancrel-rsi-kernel"},
   "constraints": [
-    "Supply an authenticated actor, a mandatory revision for edits, and a conditional target adapter.",
-    "Use local durable storage and reconcile incomplete writebacks at startup."
+    "验证调用者身份，编辑时携带当前版本，并在写入目标前核对内容指纹。",
+    "使用本机持久存储，启动时核对中断的写入。"
   ],
   "antiPatterns": [
-    "Counting missing case outcomes as verified passes.",
-    "Repeating an ambiguous external write without inspecting its operation and target digest."
+    "把缺少结果的样本计为通过。",
+    "写入结果未知时跳过操作记录和目标指纹检查，直接再次写入。"
   ],
   "examples": [{
     "id": "evidence-gate",

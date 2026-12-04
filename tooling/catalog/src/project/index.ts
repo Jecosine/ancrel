@@ -88,6 +88,9 @@ export async function projectMarkdown(root: string, file: string, source: string
       return markdown.parse(states.map(s => '- ' + s + ' — ' + contexts.join(', ')).join('\n')).children
     }
     if (node.type.startsWith('mdx') || node.type === 'html') return fail('Unsupported ' + node.type)
+    if (node.type === 'image' && node.url.startsWith('/') && !node.url.startsWith('//')) {
+      node.url = model.baseUrl + node.url.replace(/^\/(?:v\/[^/]+\/)?/, '')
+    }
     if ((node.type === 'link' || node.type === 'definition') && !/^([a-z]+:|#|\/\/)/i.test(node.url)) {
       const path = node.url.replace(/[?#].*$/, '')
       const suffix = node.url.slice(path.length)

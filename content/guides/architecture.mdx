@@ -1,30 +1,26 @@
 ---
-title: 架构与发布快照
-description: 追踪一个包的公开接口如何进入人读站、机器索引与不可变发布目录。
+title: 为什么可以信任一个发布版本
+description: 用不可变的 0.3.0 快照核对组件接口、示例、设计令牌和后端契约。
 ---
 
-# 从包到发布快照
+# 为什么可以信任一个发布版本
 
-`packages/frontend` 内，构建顺序为 `tokens → ui → workspace`。tokens 从 DTCG 数据生成 CSS、TS、四组上下文值与 Tailwind 适配器。UI 和 workspace 将 tokens 声明为 peer，由宿主统一加载；workspace 还依赖 UI 的公开导出。React 18.3 和 19 共用一套接口。Wave 1b 的 `client-core` 独立提供纯 TypeScript HTTP 与 SSE 能力，不引入 React，也与 UI、workspace 保持双向隔离。
+如果开发者查到的按钮属性和 Agent 读到的不一样，先看看两者是否在读同一个版本。Ancrel 将文档、示例源码、接口清单和设计值一起发布到固定地址。**0.3.0 快照包含 35 个条目：32 个前端组件与客户端模块，3 个 Python 后端模块。**
 
-`packages/backend/{go,python,ts,rust}` 为 Wave 2+ 预留独立原生工作区。目录适配器读 `ancrel.export.json`，前后端在发布协议上会合。`apps/docs` 和 `examples` 作为消费方调用公开入口；库不得反向依赖它们。
+## 给人和 Agent 固定同一个地址
 
-0.2.0 的 32 个条目共享同一目录。文档在浏览器运行包示例，静态 HTML 和原始 Markdown 保留示例源码。工作台通过 `@ancrel/workspace/diff` 渲染构建产生的补丁；流式数据由宿主读取，再传给 React 组件。[Wave 1b 的组件边界](../adr/0006-wave-1b-components-and-client-core.mdx)
+在 [0.3.0 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.3.0/`；包的安装版本以该条目的 `package.version` 为准。
 
-## 哪一份数据负责哪一种事实
+每个版本都有 [发布清单](/release.json)，记录源提交和清单所列文件的字节数、SHA-256 指纹。下载后重新计算指纹就能核对内容；发布校验还会重复构建并逐文件比对。同一版本的内容一经发布就固定下来。站点切换当前版本时会整体切换入口，也可以把入口切回之前的快照。
 
-| 若要更改 | 修改的权威输入 | 构建投影 |
-| --- | --- | --- |
-| 包版本、公开符号或 props | manifest 的 `exports` 和打包产生的 `.d.ts` | registry API、HTML 与 Markdown 参数表 |
-| 主题值和组件用到的角色 | DTCG 源与组件 CSS 的变量引用 | CSS、白名单、四组 token JSON、组件依赖闭包 |
-| 行为、来源和说明 | `catalog/items/<id>.json` 与 `content/**/*.mdx` | 条目详情、正文及代理可读说明 |
-| 示例行为 | `examples/<id>/` 下的入口与预期结果 | 可运行 Demo、示例源码及 registry 示例 |
-| 后端 API 与测量 | 原生 manifest 与导出清单 | 同一 registry 的 backend 分支 |
+## 哪些包要一起用？
 
-`tooling/catalog` 从包产物提取 release model；`schemas` 约束描述文件、索引和条目。静态站用 Fumadocs Core、MDX 与 Next.js 渲染 HTML，Markdown 投影把已注册的 Demo、Props 等节点转换为源码或表格。两端读取同一份接口、示例和 token，页面作者只维护叙述。代理从 `llms.txt` 或 `skills/ancrel/SKILL.md` 开始，沿 `registry.json` 查详情与 `raw/`，无需执行 JavaScript。
+- **做 React 工作台。** 先在应用入口加载 `@ancrel/tokens` 的样式，再加载 `@ancrel/ui` 和所用的 `@ancrel/workspace` 样式。UI 提供控件，workspace 用这些控件组合出分栏、差异视图等部件。[按技术栈接入](/docs/start/vite-tailwind-v3/)
+- **只读接口和事件流。** `@ancrel/client-core` 提供 HTTP 与可续传的服务端事件（SSE）客户端，可以独立于 React 使用。[客户端参考](/docs/frontend/client-core/)
+- **运行后端任务。** 0.3.0 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估和发布结果。[后端快速上手](/docs/start/prompt-studio/)
 
-## 固定一个可复核的版本
+## 一个值改了，哪里会跟着变？
 
-四个前端包在 0.x 同步发版；目录 release 独立编号，条目保留精确的 `package.version`。发布流水线先打包和提取，再生成 registry 与静态 HTML，最后组装 `/v/<release>/`。`release.json` 记录源提交、每个文件的 SHA-256 与字节数；索引也记录详情文件最终字节的摘要。
+以按钮颜色为例，改变设计令牌后，下一次发布会从同一来源生成样式表、主题值和目录里的用法说明。组件的公开属性同样从包的类型声明提取，随后显示在浏览器参数表和 Markdown 中。要看某个项目依赖的版本是否与快照吻合，可以在项目根目录运行 CLI 的 `check`。[CLI 使用指南](/docs/guides/cli/)
 
-同一提交两次构建须逐字节一致。上传时，同版本已有不同摘要会失败。只有验证和上传成功才原子切换根别名；根机器文件是快照的字节副本，内部链接仍指向该版本。复现一次选择应固定版本 URL。发布失败时沿用上一版根别名，回滚也只切换别名，已有快照仍可访问。
+如果想了解当初的技术取舍，侧栏的「设计记录（归档）」收录了早期架构决策与提案。日常接入只需按当前版本的指南操作。

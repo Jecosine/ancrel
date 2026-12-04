@@ -1,31 +1,34 @@
-# RSI Kernel · 草稿、评估与条件发布
+---
+title: RSI 内核如何保护一次发布
+description: 用独立草稿、逐条评估、人工批准和写入回执保护业务文件，并在进程重启后核对发布结果。
+---
 
-The kernel maintains the accepted ontology revision while agents edit isolated drafts. A host provides the ontology codec, evidence selector and evaluator, command plugins, approval policy and conditional target adapter. The frozen Python protocols live in `ancrel_rsi_kernel.ports`.
+# RSI 内核如何保护一次发布
 
-## Local state
+当两个人同时编辑，或者服务恰好在写文件后重启时，审核者仍需要知道获批的是哪一版、哪些内容已经生效。`ancrel-rsi-kernel` 负责保存这条记录。[5 分钟快速上手（后端 / Prompt Demo）](/docs/start/prompt-studio/)
 
-Construct `storage.KernelDatabase(path)` once at startup and share it among services. Give `artifacts.LocalArtifactStore` and `drafts.DraftStore` separate private directories on a local volume. SQLite serializes competing writers. Each draft directory contains the adapter's serialized document in `material`. To update, send both the accepted `base_revision` and the `expected_draft_revision` observed by the editor. An external edit preserves the file and holds the draft for review. Open a fresh draft to incorporate reviewed changes.
+| 内核替你管理 | 你的应用提供 |
+| --- | --- |
+| 草稿与版本号、证据与批准的对应关系、发布预览、写入记录和恢复 | 合法的业务内容、测试样本和评估办法、允许 Agent 执行的动作，以及带版本核对的写入方式和批准规则 |
 
-## Evaluation and approval
+这些业务接口位于 `ancrel_rsi_kernel.ports`。如果要把提示词换成自己的目标，可以参照[四组适配器的对照示例](/docs/guides/rsi-architecture/)。
 
-Freeze the selected suites with `EvalGate.freeze_inputs`, evaluate each distinct case, then call `EvalGate.summarize`. The result counts shared cases once and reports coverage separately for each tier. A versioned policy defines minimum coverage, the failure budget and whether a reviewer may acknowledge unverified evidence. The default requires full coverage and verified passing evidence.
+## 从草稿到恢复
 
-## Publish and recover
+1. **草稿。** 在本机初始化 `KernelDatabase`，把草稿目录与产物目录分开。`DraftStore` 为编辑者创建独立副本；每次修改都须携带读到的基线版本和草稿版本。若文件在接口之外被改动，内核保留现场并暂停使用；审查后可在新草稿里重新应用修改。
+2. **评估。** 先用 `EvalGate` 固定样本和候选内容，再逐条记录证据。同一个样本在多个测试组中出现时只计一次，各组分别计算覆盖率。默认策略要求全部样本都有可信且通过的结果。
+3. **预览。** `ReleasePreviewManager` 把这一版草稿、差异、评估和目标当前的内容指纹一并交给审核者。预览 15 分钟后过期。编辑过草稿要重新评估和预览，审核者才能批准对应内容。
+4. **发布。** 服务核对审核者身份和权限，并记录批准理由。`WritebackJournal` 先保存写入意图；业务适配器核对目标指纹后写入获批的确切内容。重复提交已完成的同一预览可取回原回执。
+5. **恢复。** 启动时调用 `WritebackReconciler` 核对未完成的记录。目标已是新内容则补全版本和回执；仍是原内容则关闭此次写入；目标被第三方改过则保留文件等待检查。要撤销已发布的改动，内部回滚会追加恢复旧内容的版本，外部还原需要单独授权并核对目标现状。
 
-Create a `WritebackJournal(db, artifacts, adapter)` and pass it to `ReleasePreviewManager`. The manager pins the evaluation, material, diff, accepted revision and target pre-image for 900 seconds. Submit the preview with the reviewed material, reason and authenticated command context. The human capability and `release.publish` belong to the trusted host's authorization layer. The external adapter must conditionally apply the exact bytes to its target under the expected digest.
+## 接入应用时要传入什么？
 
-On startup call `WritebackReconciler(journal).reconcile()`. An observed post-image completes the internal revision and receipt. An unapplied intent with the original pre-image closes without a receipt. A third digest holds the scope and target for inspection, preserving any third-party changes. Replaying a committed preview returns its release receipt. Internal rollback appends a revision restoring the release's parent. External revert needs a separate capability, the original target bytes and the expected current target digest.
+在服务端验证调用者身份、权限和请求格式，向命令处理器传入可信身份。写请求使用稳定的请求键，丢失响应时以原键和原内容重试。遇到尚未结束的写入，先查看持久化记录与目标文件，再决定下一步。
 
-## Host boundaries
+示例的子进程运行器适合本机可信命令，可以限制运行时间、并发数和输出字节数。断网、CPU 和内存的硬配额属于后续强隔离能力。应用应在保存诊断、错误和实时输出前配置敏感信息过滤。
 
-HTTP and CLI requests share `CommandHandler.dispatch` with the scoped tool gateway. Supply a JSON Schema validator and authenticated context at the host boundary. Register revision-sensitive verbs with their current revision lookup and enforce CAS in the domain handler's mutation. Mutating clients should use a stable idempotency key. An unfinished command reservation signals unknown delivery and requires inspection of durable operation state. Tokens expire, are single-use and are invalidated on restart.
+## 验证缺少证据时的结果
 
-Use one `RedactedDeltaStream` per fenced output stream. Flush it before a non-delta or terminal event. Use `RedactionPolicy` for structured errors, diagnostics and other event payloads. The subprocess runner enforces a shared byte budget and wall timeout within a POSIX process group. Its temporary directory and minimal environment suit trusted commands. It refuses workloads requiring OS isolation, network denial, memory or CPU quotas. The concurrency limit applies to one runner instance.
-
-## Run the example
-
-```sh
-uv run --project packages/backend/python python examples/be.rsi-kernel/demo.py
-```
+在仓库根目录运行下方示例。同一份草稿先在缺少证据时得到 `not_evaluated`，补入可信结果才会得到 `passed`。
 
 <Include path="examples/be.rsi-kernel/demo.py" />

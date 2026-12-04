@@ -159,6 +159,25 @@ test('direct release assets use the published MIME table and cache policy', asyn
   }
 })
 
+test('raw RSI image links resolve to the approved SVGs for both release and alias requests', async () => {
+  const raw = await (await get('/docs/guides/rsi-architecture/', 'text/markdown')).text()
+  const links = [...raw.matchAll(/!\[图 [123]：[^\]]+\]\(([^)]+)\)/g)]
+  assert.equal(links.length, 3)
+  for (const [, href] of links) {
+    const path = new URL(href).pathname
+    assert.ok(path.startsWith(version + '/diagrams/rsi/'))
+    const local = path.slice(version.length)
+    const approved = await readFile(new URL('../../../research' + local, import.meta.url))
+    for (const prefix of ['', version]) {
+      const response = await get(prefix + local)
+      assert.equal(response.status, 200)
+      assert.equal(response.headers.get('Content-Type'), 'image/svg+xml')
+      assert.equal(response.headers.get('Cache-Control'), prefix ? immutable : latest)
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), approved)
+    }
+  }
+})
+
 test('the public catalog redirect retains the original query and fragment', async () => {
   const response = await get('/docs/catalog/?layer=backend', 'text/markdown')
   assert.equal(response.status, 200)
