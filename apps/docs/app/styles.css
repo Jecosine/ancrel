@@ -76,6 +76,14 @@ html[data-theme="light"] .ac-docs-diagram [data-diagram-theme="light"] { display
 .ac-docs-example > header { align-items: baseline; justify-content: space-between; }
 .ac-docs-example > header a { font-size: 12px; }
 .ac-docs-demo { padding: 16px; border: 1px solid var(--ac-sys-border-control); border-radius: 4px; background: var(--ac-sys-surface-canvas); overflow: auto; }
+.ac-docs-demo button:not([class]),
+.ac-play-specimen > button:not([class]) {
+  appearance: none;
+  background: var(--ac-sys-surface-raised);
+  color: var(--ac-sys-ink-primary);
+  border: 1px solid var(--ac-sys-border-control);
+  border-radius: var(--ac-sys-radius-md);
+}
 .ac-docs-demo .ac-ResizableSplit { min-height: 130px; }
 .ac-docs-demo > .ac-ResizableSplit { min-width: 640px; }
 .ac-docs-demo .ac-ResizableSplit [data-pane] > * { padding: 7px; }
