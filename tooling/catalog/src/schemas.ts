@@ -4,7 +4,7 @@ import addFormats from 'ajv-formats'
 
 export const schemaNames = [
   'registry-item', 'registry-index', 'catalog-descriptor', 'dtcg-profile', 'backend-export',
-  'cli-envelope', 'rsi-task', 'rsi-ontology', 'rsi-eval', 'rsi-release',
+  'cli-envelope', 'rsi-task', 'rsi-ontology', 'rsi-eval', 'rsi-release', 'rsi-evolution',
 ] as const
 export type SchemaName = (typeof schemaNames)[number]
 

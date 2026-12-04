@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["task-runtime", "rsi-kernel", "rsi-studio-template"]
+members = ["task-runtime", "rsi-kernel", "rsi-evolution", "rsi-studio-template"]
 
 [[tool.uv.index]]
 name = "pypi"
@@ -9,6 +9,7 @@ default = true
 [tool.uv.sources]
 ancrel-task-runtime = { workspace = true }
 ancrel-rsi-kernel = { workspace = true }
+ancrel-rsi-evolution = { workspace = true }
 ancrel-rsi-studio-template = { workspace = true }
 
 [dependency-groups]
@@ -41,6 +42,7 @@ asyncio_default_fixture_loop_scope = "function"
 testpaths = [
     "task-runtime/tests",
     "rsi-kernel/tests",
+    "rsi-evolution/tests",
     "rsi-studio-template/tests",
     "../../../tooling/catalog/test/test_rsi_vectors.py",
 ]

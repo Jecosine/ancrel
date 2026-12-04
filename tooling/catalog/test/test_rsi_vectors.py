@@ -4,9 +4,11 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
+from ancrel_rsi_evolution import models as e
 from ancrel_rsi_kernel import models as k
 from ancrel_task_runtime import models as t
 from jsonschema import Draft202012Validator, FormatChecker
+from pydantic import TypeAdapter
 from referencing import Registry, Resource
 
 SCHEMAS = Path(__file__).resolve().parents[3] / "schemas"
@@ -31,13 +33,24 @@ def test_offline_contracts_and_python_round_trip():
         [k.ReleasePreview, k.ApprovalRecord],
         [k.WritebackJournalEntry] * 4 + [k.InternalRollback, k.ExternalRevert],
     ]
-    for vector, models in zip(VECTORS, types, strict=True):
+    evolution = TypeAdapter(
+        e.BudgetLimits | e.BudgetUsage | e.MetricVector | e.CascadeTierOutcome
+        | e.CascadeEvaluationReport | e.CounterexampleTrace | e.CandidateNode
+        | e.ArchiveSnapshot | e.Experiment | e.BlindTestComparison
+    )
+    assert len(VECTORS) >= len(types) + 2
+    for index, vector in enumerate(VECTORS):
         schema = schemas[vector["schema"]]
         Draft202012Validator.check_schema(schema)
         validator = Draft202012Validator(schema, registry=registry, format_checker=FormatChecker())
         for record in vector["records"]:
             validator.validate(record)
-        if models:
+        if index >= len(types):
+            assert vector["schema"] == "rsi-evolution.v1.json"
+            for record in vector["records"]:
+                decoded = evolution.validate_json(json.dumps(record))
+                assert json.loads(decoded.model_dump_json(exclude_unset=True)) == record
+        elif models := types[index]:
             for record, model in zip(vector["records"], models, strict=True):
                 decoded = model.model_validate_json(json.dumps(record))
                 assert json.loads(decoded.model_dump_json(exclude_unset=True)) == record

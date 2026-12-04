@@ -226,5 +226,70 @@
     "examples/consumers/**",
     ".github/workflows/ci.yml",
     "packages/backend/python/*/ancrel.export.json"
+  ],
+  "W3A-0": [
+    "schemas/rsi-evolution.v1.json",
+    "schemas/cli-envelope.v1.json",
+    "schemas/golden-vectors/rsi-v1/{09-evolution-experiment-and-budget,12-fair-budget-blind-comparison}.json",
+    "packages/backend/python/{pyproject.toml,uv.lock}",
+    "packages/backend/python/rsi-studio-template/pyproject.toml",
+    "packages/backend/python/rsi-evolution/{pyproject.toml,src/ancrel_rsi_evolution/{__init__,models,errors,ports}.py}",
+    "tooling/catalog/src/schemas.ts",
+    "tooling/catalog/test/{rsi-vectors.test.ts,test_rsi_vectors.py}",
+    "tooling/lint/ownership/ownership.json",
+    "content/adr/0010-evolution-engine-and-model-provider-boundary.md"
+  ],
+  "W3A-1": [
+    "packages/backend/python/rsi-evolution/**",
+    "!packages/backend/python/rsi-evolution/pyproject.toml",
+    "!packages/backend/python/rsi-evolution/src/ancrel_rsi_evolution/{__init__,models,errors,ports}.py",
+    "catalog/items/be.rsi-evolution.json",
+    "content/backend/rsi-evolution.mdx",
+    "examples/be.rsi-evolution/**"
+  ],
+  "W3A-2": [
+    "packages/backend/python/rsi-studio-template/**",
+    "!packages/backend/python/rsi-studio-template/pyproject.toml",
+    "examples/be.rsi-studio-template/**",
+    "research/experiments/prompt-studio-l2-blind-test.md"
+  ],
+  "W3B-0": [
+    "schemas/golden-vectors/rsi-v1/{10-cascade-tier0-veto-and-metrics,11-archive-pareto-and-map-elites}.json",
+    "packages/backend/python/{pyproject.toml,uv.lock}",
+    "packages/backend/python/rsi-kernel/{pyproject.toml,src/ancrel_rsi_kernel/{errors.py,ports/commit.py,ports/sandbox.py}}",
+    "packages/backend/python/rsi-evolution/src/ancrel_rsi_evolution/{models.py,ports.py}",
+    "packages/backend/python/rsi-solver-starter/{pyproject.toml,src/ancrel_rsi_solver_starter/__init__.py}",
+    "tooling/lint/ownership/ownership.json",
+    "content/adr/{0011-fail-closed-container-sandbox-and-scoped-code-ontology,0012-lock-decoupled-writeback-and-stateful-rollout-hooks}.md"
+  ],
+  "W3B-1": [
+    "packages/backend/python/rsi-kernel/**",
+    "!packages/backend/python/rsi-kernel/pyproject.toml",
+    "!packages/backend/python/rsi-kernel/src/ancrel_rsi_kernel/{errors.py,ports/commit.py,ports/sandbox.py}",
+    "content/backend/rsi-kernel.mdx"
+  ],
+  "W3B-2": [
+    "packages/backend/python/rsi-evolution/src/ancrel_rsi_evolution/{code_ontology,cascade,map_elites,code_mutators}.py",
+    "packages/backend/python/rsi-evolution/tests/test_{code_ontology,cascade,map_elites,code_mutators}.py"
+  ],
+  "W3B-3": [
+    "packages/backend/python/rsi-solver-starter/**",
+    "!packages/backend/python/rsi-solver-starter/pyproject.toml",
+    "!packages/backend/python/rsi-solver-starter/src/ancrel_rsi_solver_starter/__init__.py",
+    "catalog/items/be.rsi-solver-starter.json",
+    "content/backend/rsi-solver-starter.mdx",
+    "examples/be.rsi-solver-starter/**"
+  ],
+  "W3B-4": [
+    "apps/docs/**",
+    "content/rfc/0003-generalized-rsi-and-solver-platform.mdx",
+    "content/index.mdx",
+    "skills/ancrel/SKILL.md",
+    "tooling/catalog/src/{verify,publish}/**",
+    "tooling/catalog/test/**",
+    "tooling/lint/leak/scan.mjs",
+    "examples/consumers/**",
+    ".github/workflows/ci.yml",
+    "packages/backend/python/*/ancrel.export.json"
   ]
 }

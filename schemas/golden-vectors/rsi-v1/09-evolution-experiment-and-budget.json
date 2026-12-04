@@ -1,0 +1,167 @@
+{
+  "schema": "rsi-evolution.v1.json",
+  "records": [
+    {
+      "max_llm_tokens": 1200,
+      "max_cost_usd": 0.05,
+      "max_sandbox_cpu_seconds": 60,
+      "max_wall_clock_seconds": 180,
+      "max_generations": 3,
+      "max_evaluations": 4
+    },
+    {
+      "consumed_llm_tokens": 1200,
+      "consumed_cost_usd": 0.012,
+      "consumed_sandbox_cpu_seconds": 5.5,
+      "consumed_wall_clock_seconds": 32,
+      "consumed_generations": 1,
+      "consumed_evaluations": 2
+    },
+    {
+      "experiment_id": "experiment-format",
+      "scope_id": "synthetic-formatting",
+      "task_id": "task-format",
+      "base_revision": "revision-base",
+      "status": "queued",
+      "budget_limits": {
+        "max_llm_tokens": 1200,
+        "max_cost_usd": 0.05,
+        "max_sandbox_cpu_seconds": 60,
+        "max_wall_clock_seconds": 180,
+        "max_generations": 3,
+        "max_evaluations": 4
+      },
+      "budget_usage": {
+        "consumed_llm_tokens": 0,
+        "consumed_cost_usd": 0,
+        "consumed_sandbox_cpu_seconds": 0,
+        "consumed_wall_clock_seconds": 0,
+        "consumed_generations": 0,
+        "consumed_evaluations": 0
+      },
+      "seed": 73,
+      "checkpoint_ref": null,
+      "incumbent_id": "candidate-base",
+      "best_candidate_id": null,
+      "archive_snapshot": null,
+      "created_at": "2026-12-05T01:00:00Z",
+      "updated_at": "2026-12-05T01:00:00Z"
+    },
+    {
+      "candidate_id": "candidate-revise",
+      "parent_ids": [
+        "candidate-base"
+      ],
+      "generation": 1,
+      "mutation_operator": "reflective_diff",
+      "draft_ref": "draft-revise-1",
+      "artifact_sha256": "6f3cc7fffad4f4ac8064ed3a53bc7f42bfc0cc28ded5f7cdf6a231392cadf6f3",
+      "eval_run_id": "eval-revise",
+      "tier_outcomes": [
+        {
+          "tier": "tier1_dev_benchmark",
+          "verdict": "passed",
+          "trust_level": "verified",
+          "short_circuited": false,
+          "duration_ms": 2500,
+          "metrics": {
+            "hard_invariants_passed": true,
+            "objectives": [
+              {
+                "name": "exact_match",
+                "direction": "maximize",
+                "value": 0.9375,
+                "unit": "fraction"
+              },
+              {
+                "name": "render_latency",
+                "direction": "minimize",
+                "value": 11.5,
+                "unit": "ms"
+              }
+            ],
+            "behavior_descriptors": {
+              "output_style": "structured"
+            }
+          }
+        }
+      ],
+      "metrics": {
+        "hard_invariants_passed": true,
+        "objectives": [
+          {
+            "name": "exact_match",
+            "direction": "maximize",
+            "value": 0.9375,
+            "unit": "fraction"
+          },
+          {
+            "name": "render_latency",
+            "direction": "minimize",
+            "value": 11.5,
+            "unit": "ms"
+          }
+        ],
+        "behavior_descriptors": {
+          "output_style": "structured"
+        }
+      },
+      "status": "evaluated",
+      "verdict": "passed",
+      "is_pareto_frontier": true,
+      "pareto_rank": 0,
+      "created_at": "2026-12-05T01:00:32Z"
+    },
+    {
+      "experiment_id": "experiment-format",
+      "archive_kind": "pareto",
+      "frontier_ids": [
+        "candidate-revise"
+      ],
+      "cells": {},
+      "total_evaluated": 2,
+      "total_failed_retained": 0,
+      "created_at": "2026-12-05T01:00:32Z"
+    },
+    {
+      "experiment_id": "experiment-format",
+      "scope_id": "synthetic-formatting",
+      "task_id": "task-format",
+      "base_revision": "revision-base",
+      "status": "budget_exhausted",
+      "budget_limits": {
+        "max_llm_tokens": 1200,
+        "max_cost_usd": 0.05,
+        "max_sandbox_cpu_seconds": 60,
+        "max_wall_clock_seconds": 180,
+        "max_generations": 3,
+        "max_evaluations": 4
+      },
+      "budget_usage": {
+        "consumed_llm_tokens": 1200,
+        "consumed_cost_usd": 0.012,
+        "consumed_sandbox_cpu_seconds": 5.5,
+        "consumed_wall_clock_seconds": 32,
+        "consumed_generations": 1,
+        "consumed_evaluations": 2
+      },
+      "seed": 73,
+      "checkpoint_ref": "checkpoint-format-2",
+      "incumbent_id": "candidate-base",
+      "best_candidate_id": "candidate-revise",
+      "archive_snapshot": {
+        "experiment_id": "experiment-format",
+        "archive_kind": "pareto",
+        "frontier_ids": [
+          "candidate-revise"
+        ],
+        "cells": {},
+        "total_evaluated": 2,
+        "total_failed_retained": 0,
+        "created_at": "2026-12-05T01:00:32Z"
+      },
+      "created_at": "2026-12-05T01:00:00Z",
+      "updated_at": "2026-12-05T01:00:32Z"
+    }
+  ]
+}

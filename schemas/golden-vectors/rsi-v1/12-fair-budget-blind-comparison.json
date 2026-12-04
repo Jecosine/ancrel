@@ -1,0 +1,197 @@
+{
+  "schema": "rsi-evolution.v1.json",
+  "records": [
+    {
+      "comparison_id": "compare-format-73",
+      "model": "offline-format-v1",
+      "dev_suite_id": "dev-format-v1",
+      "holdout_window_id": "sealed-format-v1",
+      "reproducibility_seed": 73,
+      "budget_limits": {
+        "max_llm_tokens": 1200,
+        "max_cost_usd": 0.05,
+        "max_sandbox_cpu_seconds": 60,
+        "max_wall_clock_seconds": 180,
+        "max_generations": 3,
+        "max_evaluations": 4
+      },
+      "arms": [
+        {
+          "arm_id": "incumbent",
+          "winner_candidate_id": "candidate-base",
+          "summary": "Accepted template without search.",
+          "consumed_budget": {
+            "consumed_llm_tokens": 0,
+            "consumed_cost_usd": 0,
+            "consumed_sandbox_cpu_seconds": 0,
+            "consumed_wall_clock_seconds": 0,
+            "consumed_generations": 0,
+            "consumed_evaluations": 0
+          },
+          "sealed_holdout": {
+            "candidate_digest": "a7d62969eb6d3c21e2a7acd66f669b29eccebf0608bfb306b5af3b850b4a8ecb",
+            "holdout_window_id": "sealed-format-v1",
+            "verdict": "passed",
+            "sample_count": 32,
+            "objectives": [
+              {
+                "name": "exact_match",
+                "direction": "maximize",
+                "value": 0.75,
+                "unit": "fraction"
+              }
+            ],
+            "comparisons": [
+              {
+                "reference_digest": "a7d62969eb6d3c21e2a7acd66f669b29eccebf0608bfb306b5af3b850b4a8ecb",
+                "objective": "exact_match",
+                "direction": "maximize",
+                "paired_delta": 0.0,
+                "ci_low": 0.0,
+                "ci_high": 0.0,
+                "confidence_level": 0.95,
+                "method": "paired_bootstrap"
+              }
+            ],
+            "worst_stratum": "missing_fields",
+            "worst_stratum_score": 0.75
+          }
+        },
+        {
+          "arm_id": "single_shot",
+          "winner_candidate_id": "candidate-once",
+          "summary": "One seeded proposal.",
+          "consumed_budget": {
+            "consumed_llm_tokens": 300,
+            "consumed_cost_usd": 0.003,
+            "consumed_sandbox_cpu_seconds": 1.2,
+            "consumed_wall_clock_seconds": 5,
+            "consumed_generations": 1,
+            "consumed_evaluations": 1
+          },
+          "sealed_holdout": {
+            "candidate_digest": "943c186648222671d7458a32cd2d9fccae9cf9f2e73587d8bda4018b41de9ece",
+            "holdout_window_id": "sealed-format-v1",
+            "verdict": "passed",
+            "sample_count": 32,
+            "objectives": [
+              {
+                "name": "exact_match",
+                "direction": "maximize",
+                "value": 0.78125,
+                "unit": "fraction"
+              }
+            ],
+            "comparisons": [
+              {
+                "reference_digest": "a7d62969eb6d3c21e2a7acd66f669b29eccebf0608bfb306b5af3b850b4a8ecb",
+                "objective": "exact_match",
+                "direction": "maximize",
+                "paired_delta": 0.03125,
+                "ci_low": -0.0625,
+                "ci_high": 0.15625,
+                "confidence_level": 0.95,
+                "method": "paired_bootstrap"
+              }
+            ],
+            "worst_stratum": "missing_fields",
+            "worst_stratum_score": 0.75
+          }
+        },
+        {
+          "arm_id": "best_of_n",
+          "winner_candidate_id": "candidate-sample",
+          "summary": "Development winner of four independent samples.",
+          "consumed_budget": {
+            "consumed_llm_tokens": 1200,
+            "consumed_cost_usd": 0.012,
+            "consumed_sandbox_cpu_seconds": 6,
+            "consumed_wall_clock_seconds": 30,
+            "consumed_generations": 1,
+            "consumed_evaluations": 4
+          },
+          "sealed_holdout": {
+            "candidate_digest": "0cdb29cb9ce7a07b5e2b6cb4a65adf3b24b7e80dc9612e063961d368e84779c8",
+            "holdout_window_id": "sealed-format-v1",
+            "verdict": "passed",
+            "sample_count": 32,
+            "objectives": [
+              {
+                "name": "exact_match",
+                "direction": "maximize",
+                "value": 0.875,
+                "unit": "fraction"
+              }
+            ],
+            "comparisons": [
+              {
+                "reference_digest": "a7d62969eb6d3c21e2a7acd66f669b29eccebf0608bfb306b5af3b850b4a8ecb",
+                "objective": "exact_match",
+                "direction": "maximize",
+                "paired_delta": 0.125,
+                "ci_low": 0.03125,
+                "ci_high": 0.25,
+                "confidence_level": 0.95,
+                "method": "paired_bootstrap"
+              }
+            ],
+            "worst_stratum": "missing_fields",
+            "worst_stratum_score": 0.875
+          }
+        },
+        {
+          "arm_id": "reflective_evolution",
+          "winner_candidate_id": "candidate-revise",
+          "summary": "Revised the parent using development feedback.",
+          "consumed_budget": {
+            "consumed_llm_tokens": 1200,
+            "consumed_cost_usd": 0.012,
+            "consumed_sandbox_cpu_seconds": 5.5,
+            "consumed_wall_clock_seconds": 32,
+            "consumed_generations": 1,
+            "consumed_evaluations": 2
+          },
+          "sealed_holdout": {
+            "candidate_digest": "6f3cc7fffad4f4ac8064ed3a53bc7f42bfc0cc28ded5f7cdf6a231392cadf6f3",
+            "holdout_window_id": "sealed-format-v1",
+            "verdict": "passed",
+            "sample_count": 32,
+            "objectives": [
+              {
+                "name": "exact_match",
+                "direction": "maximize",
+                "value": 0.90625,
+                "unit": "fraction"
+              }
+            ],
+            "comparisons": [
+              {
+                "reference_digest": "a7d62969eb6d3c21e2a7acd66f669b29eccebf0608bfb306b5af3b850b4a8ecb",
+                "objective": "exact_match",
+                "direction": "maximize",
+                "paired_delta": 0.15625,
+                "ci_low": 0.03125,
+                "ci_high": 0.28125,
+                "confidence_level": 0.95,
+                "method": "paired_bootstrap"
+              },
+              {
+                "reference_digest": "0cdb29cb9ce7a07b5e2b6cb4a65adf3b24b7e80dc9612e063961d368e84779c8",
+                "objective": "exact_match",
+                "direction": "maximize",
+                "paired_delta": 0.03125,
+                "ci_low": -0.0625,
+                "ci_high": 0.125,
+                "confidence_level": 0.95,
+                "method": "paired_bootstrap"
+              }
+            ],
+            "worst_stratum": "missing_fields",
+            "worst_stratum_score": 0.875
+          }
+        }
+      ],
+      "recommendation": "inconclusive_need_more_samples"
+    }
+  ]
+}
