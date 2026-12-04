@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-CN" width="1040" height="640" viewBox="0 0 1040 640" role="img" aria-labelledby="title description">
+  <title id="title">Ancrel RSI 宏观架构（三平面分工与层级）</title>
+  <desc id="description">人类工作台与 AI Agent 通过统一命令控制面进入引擎。草稿、评估和发布共享耐久任务与事件流，支持四类可插拔目标。</desc>
+  <defs>
+    <style>
+    :root { --bg: #0c0d10; --card: #171a21; --inset: #111419; --rule: #39404e; --ink: #eef1f7; --muted: #b1bac9; --wire: #8a96a8; --blue: #a3baff; --blue-bg: #1b263d; --blue-stroke: #485e8a; --violet: #c6afff; --violet-bg: #2a2239; --violet-stroke: #625279; --green: #85dac3; --green-bg: #142c29; --green-stroke: #3e6a61; --amber: #ebc482; --amber-bg: #31281d; --amber-stroke: #736044; }
+    @media (prefers-color-scheme: light) { :root { --bg: #ffffff; --card: #ffffff; --inset: #f6f7f9; --rule: #c2c9d3; --ink: #202630; --muted: #465468; --wire: #68768a; --blue: #3459a4; --blue-bg: #eff4ff; --blue-stroke: #9bafd5; --violet: #7042a3; --violet-bg: #f7f1ff; --violet-stroke: #baa3d3; --green: #196859; --green-bg: #eff9f5; --green-stroke: #93bdb2; --amber: #83560f; --amber-bg: #fcf6e9; --amber-stroke: #c9af7b; } }
+    text { font-family: system-ui, "PingFang SC", "Noto Sans SC", sans-serif; fill: var(--ink); }
+    .heading { font-size: 27px; font-weight: 680; }
+    .title { font-size: 18px; font-weight: 620; }
+    .section { font-size: 16px; font-weight: 630; }
+    .small { font-size: 13px; fill: var(--muted); }
+    .caption { font-size: 14px; fill: var(--muted); font-weight: 525; }
+    .number { font-size: 13px; font-weight: 680; font-variant-numeric: tabular-nums; }
+    .wire, .icon { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+    .wire { stroke: var(--wire); }
+    .return { stroke: var(--amber); }
+    .cycle { stroke-dasharray: 5 6; }
+    .panel { fill: var(--card); stroke: var(--rule); stroke-width: 1.5; }
+    .inset { fill: var(--inset); }
+    .panel.blue { fill: var(--blue-bg); stroke: var(--blue-stroke); }
+    .panel.violet { fill: var(--violet-bg); stroke: var(--violet-stroke); }
+    .panel.green { fill: var(--green-bg); stroke: var(--green-stroke); }
+    .panel.amber { fill: var(--amber-bg); stroke: var(--amber-stroke); }
+</style>
+    <marker id="arrow" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+      <polygon points="0,0 8,4 0,8" fill="var(--wire)"/>
+    </marker>
+    <marker id="feedback" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+      <polygon points="0,0 8,4 0,8" fill="var(--amber)"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="640" fill="var(--bg)"/>
+  <text x="32" y="54" text-anchor="start" class="heading">Ancrel RSI 宏观架构</text>
+  <text x="32" y="139" text-anchor="start" class="section">双入口</text>
+  <text x="32" y="251" text-anchor="start" class="section">命令控制</text>
+  <text x="32" y="395" text-anchor="start" class="section">核心引擎</text>
+  <text x="32" y="591" text-anchor="start" class="section">可插拔目标</text>
+  <g>
+    <rect x="200" y="96" width="384" height="80" rx="8" class="panel blue"/>
+    <path class="icon" stroke="var(--blue)" transform="translate(220 124.0)" d="M3 5H21V17H3Z M9 21H15 M12 17V21"/>
+    <text x="260" y="134.0" text-anchor="start" class="title">人类工作台</text>
+    <text x="260" y="155.0" text-anchor="start" class="small">审查 · 决策 · 观测</text>
+  </g>
+  <g>
+    <rect x="624" y="96" width="384" height="80" rx="8" class="panel violet"/>
+    <path class="icon" stroke="var(--violet)" transform="translate(644 124.0)" d="M4 6H20V19H4Z M12 6V3 M8 11V13 M16 11V13 M10 16H14"/>
+    <text x="684" y="134.0" text-anchor="start" class="title">AI Agent</text>
+    <text x="684" y="155.0" text-anchor="start" class="small">CLI · Skill</text>
+  </g>
+  <path class="wire " d="M392 176 V216" marker-end="url(#arrow)"/>
+  <path class="wire " d="M816 176 V216" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="200" y="216" width="808" height="64" rx="8" class="panel blue"/>
+    <path class="icon" stroke="var(--blue)" transform="translate(224 236)" d="M3 6H8 M12 6H21 M3 12H15 M19 12H21 M3 18H6 M10 18H21 M8 4V8H12V4Z M15 10V14H19V10Z M6 16V20H10V16Z"/>
+    <text x="264" y="255" text-anchor="start" class="title">统一命令控制面</text>
+    <text x="984" y="253" text-anchor="end" class="caption">鉴权 · 幂等 · 审计</text>
+  </g>
+  <path class="wire " d="M604 280 V320" marker-end="url(#arrow)"/>
+  <rect x="200" y="320" width="808" height="176" rx="12" class="panel inset"/>
+  <g>
+    <rect x="216" y="336" width="240" height="72" rx="8" class="panel violet"/>
+    <path class="icon" stroke="var(--violet)" transform="translate(236 360.0)" d="M4 3H16V7 M8 7H20V21H8Z M4 3V17"/>
+    <text x="276" y="370.0" text-anchor="start" class="title">草稿与隔离</text>
+    <text x="276" y="391.0" text-anchor="start" class="small">版本乐观锁</text>
+  </g>
+  <path class="wire " d="M336 408 V432" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="484" y="336" width="240" height="72" rx="8" class="panel amber"/>
+    <path class="icon" stroke="var(--amber)" transform="translate(504 360.0)" d="M3 20V4 M3 20H21 M7 16V12 M12 16V8 M17 16V5"/>
+    <text x="544" y="370.0" text-anchor="start" class="title">沙箱与评估</text>
+    <text x="544" y="391.0" text-anchor="start" class="small">分级验证</text>
+  </g>
+  <path class="wire " d="M604 408 V432" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="752" y="336" width="240" height="72" rx="8" class="panel green"/>
+    <path class="icon" stroke="var(--green)" transform="translate(772 360.0)" d="M4 14V20H20V14 M12 15V3 M7 8L12 3L17 8"/>
+    <text x="812" y="370.0" text-anchor="start" class="title">发布与恢复</text>
+    <text x="812" y="391.0" text-anchor="start" class="small">预览 · 写回 · 回滚</text>
+  </g>
+  <path class="wire " d="M872 408 V432" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="216" y="432" width="776" height="48" rx="8" class="panel"/>
+    <path class="icon" stroke="var(--muted)" transform="translate(476 444)" d="M2 12H6L9 5L14 19L17 12H22"/>
+    <text x="520" y="462" text-anchor="start" class="section">耐久任务与事件流</text>
+  </g>
+  <path class="wire " d="M604 496 V528"/>
+  <path class="wire " d="M292 528 H916"/>
+  <path class="wire " d="M292 528 V560" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="200" y="560" width="184" height="48" rx="24" class="panel"/>
+    <text x="292" y="591" text-anchor="middle" class="section">Prompt</text>
+  </g>
+  <path class="wire " d="M500 528 V560" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="408" y="560" width="184" height="48" rx="24" class="panel"/>
+    <text x="500" y="591" text-anchor="middle" class="section">策略规则</text>
+  </g>
+  <path class="wire " d="M708 528 V560" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="616" y="560" width="184" height="48" rx="24" class="panel"/>
+    <text x="708" y="591" text-anchor="middle" class="section">求解器</text>
+  </g>
+  <path class="wire " d="M916 528 V560" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="824" y="560" width="184" height="48" rx="24" class="panel"/>
+    <text x="916" y="591" text-anchor="middle" class="section">记忆系统</text>
+  </g>
+</svg>
