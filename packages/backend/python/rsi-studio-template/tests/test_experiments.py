@@ -133,8 +133,11 @@ def test_experiment_commands_over_http(tmp_path: Path, durable: bool) -> None:
         assert client.get(f"/api/v1/experiments/{eid}").status_code == 404
 
 
-def test_unconfigured_experiments_and_installed_cli(tmp_path: Path) -> None:
-    with network_host(tmp_path) as (client, _):
+def test_unconfigured_volatile_profile(tmp_path: Path) -> None:
+    runtime = PreviewRuntime()
+    with TestClient(
+        create_app(workspace=tmp_path, store=runtime, event_log=runtime, notifier=runtime)
+    ) as client:
         for method, path in [
             ("POST", ""),
             ("POST", "/compare"),
@@ -145,7 +148,7 @@ def test_unconfigured_experiments_and_installed_cli(tmp_path: Path) -> None:
                 method, "/api/v1/experiments" + path, json={} if method == "POST" else None
             )
             assert response.status_code == 503 and response.json()["code"] == "UNAVAILABLE"
-        bad = installed_cli("experiment", "run", "--url", str(client.base_url), exit_code=1)
+        bad = invoke(client, "experiment", "run")
         assert bad["error"]["code"] == "UNAVAILABLE"
         for _ in range(2):
             unavailable = client.post(
@@ -168,5 +171,7 @@ def test_cli_has_zero_sqlite3_imports(tmp_path: Path, monkeypatch: pytest.Monkey
         monkeypatch.setenv("PYTHONPATH", str(tmp_path))
         url = str(client.base_url)
         assert installed_cli("scope", "--url", url, exit_code=0)["ok"]
-        result = installed_cli("experiment", "compare", "--url", url, exit_code=1)
-        assert result["error"]["code"] == "UNAVAILABLE"
+        result = installed_cli(
+            "experiment", "run", "--no-wait", "--max-evaluations", "1", "--url", url, exit_code=0
+        )
+        assert result["data"]["task_id"]

@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
+from ancrel_rsi_evolution.ports import ModelProvider
 from ancrel_rsi_kernel.errors import CapabilityUnauthorizedError
 from ancrel_rsi_kernel.models import CommandContext
 from ancrel_rsi_kernel.redaction import RedactionPolicy
@@ -151,6 +152,9 @@ def create_app(
     before_execute: Callable[[RunContextProtocol], Awaitable[None]] | None = None,
     lease_seconds: int = 30,
     experiments: ExperimentService | None = None,
+    model_provider: ModelProvider | None = None,
+    sealed_dir: Path | None = None,
+    judge_prefix: tuple[str, ...] = (),
 ) -> FastAPI:
     if poll_seconds <= 0:
         raise ValueError("Expected positive poll interval")
@@ -184,6 +188,10 @@ def create_app(
                 lease_seconds,
                 poll_seconds,
                 experiments,
+                model_provider,
+                sealed_dir
+                or (Path(value) if (value := os.getenv("PROMPT_STUDIO_SEALED_DIR")) else None),
+                judge_prefix,
             )
             handler = durable
     if event_log is None or notifier is None:
@@ -310,13 +318,13 @@ def create_app(
     async def evaluate(request: Request, body: JsonObject) -> JsonObject:
         return await dispatch(request, "eval.run", body)
 
-    @app.get(PREFIX + "/experiments/{experiment_id}")
-    async def status(request: Request, experiment_id: str) -> JsonObject:
-        return await dispatch(request, "experiment.status", {"experiment_id": experiment_id})
-
-    @app.get(PREFIX + "/experiments/{experiment_id}/archive")
+    @app.get(PREFIX + "/experiments/{experiment_id:path}/archive")
     async def archive(request: Request, experiment_id: str) -> JsonObject:
         return await dispatch(request, "experiment.archive", {"experiment_id": experiment_id})
+
+    @app.get(PREFIX + "/experiments/{experiment_id:path}")
+    async def status(request: Request, experiment_id: str) -> JsonObject:
+        return await dispatch(request, "experiment.status", {"experiment_id": experiment_id})
 
     @app.post(PREFIX + "/interventions/{intervention_id}/respond")
     async def respond(request: Request, intervention_id: str, body: JsonObject) -> JsonObject:

@@ -21,13 +21,15 @@ Read one `ancrel.cli.v1` envelope per command. Follow mode writes event records 
 
 ## Experiments
 
-A host configured with an experiment service accepts the following commands. The default host returns HTTP 503 and CLI exit 1 until a service is supplied.
+The default durable host runs these commands offline. Each search pins the accepted prompt bundle and records its budget ledger and candidate archive in the workspace.
 
 ```sh
 ancrel-prompt-studio experiment run --strategy reflective --seed 42 --max-cost-usd 2 --max-generations 6 --no-wait --idempotency-key search-001
 ancrel-prompt-studio experiment status EXPERIMENT_ID
 ancrel-prompt-studio experiment archive EXPERIMENT_ID
-ancrel-prompt-studio experiment compare --seed 42 --max-cost-usd 2 --arms incumbent,single_shot,best_of_n,reflective
+ancrel-prompt-studio experiment compare --seed 42 --max-generations 6 --max-evaluations 6 --arms incumbent,single_shot,best_of_n,reflective --idempotency-key blind-001
 ```
 
 Run and compare pin the accepted revision. Use `--if-match REVISION` to require a particular revision. Run returns an `Experiment` with the task ID for `task events TASK --follow`. Archive returns the retained nodes and archive snapshot. Compare returns a four-arm `BlindTestComparison` under identical per-arm limits.
+
+Inspect each comparison winner with `experiment archive prompt-study/COMPARISON_ID/ARM`. Each study has four sealed queries. Reuse the same idempotency key to retrieve a completed command. For an independent repetition, start the host with a fresh workspace and the same accepted bundle.
