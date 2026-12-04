@@ -16,10 +16,12 @@ const sites = new WeakMap<Fetcher, Site>()
 
 // Commas and semicolons inside quoted media parameters are data, not delimiters.
 export function prefersMarkdown(accept: string): boolean {
-  const scores = new Map<string, { specificity: number; q: number }>()
+  const scores = {
+    'text/html': { specificity: 0, q: 0 },
+    'text/markdown': { specificity: 0, q: 0 },
+  }
   for (const [range] of accept.matchAll(/(?:[^",]|"(?:\\.|[^"\\])*")+/g)) {
     const [type, ...params] = (range.match(/(?:[^";]|"(?:\\.|[^"\\])*")+/g) ?? []).map(s => s.trim().toLowerCase())
-    if (type !== 'text/markdown' && type !== 'text/html') continue
     let quality: number | undefined
     let charset = false
     let matches = true
@@ -31,14 +33,22 @@ export function prefersMarkdown(accept: string): boolean {
     }
     if (!matches) continue
     const q = quality ?? 1
-    const specificity = Number(charset)
-    const prev = scores.get(type)
-    if (!prev || specificity > prev.specificity || (specificity === prev.specificity && q > prev.q)) {
-      scores.set(type, { specificity, q })
+    const wildcardRank = type === 'text/*' ? 2 : type === '*/*' ? 1 : 0
+    for (const [representation, score] of Object.entries(scores)) {
+      const rank = type === representation ? 3 : wildcardRank
+      if (!rank) continue
+      // Within the same type/subtype rank, a matching charset is more specific.
+      const specificity = 2 * rank + Number(charset)
+      if (specificity > score.specificity || (specificity === score.specificity && q > score.q)) {
+        score.specificity = specificity
+        score.q = q
+      }
     }
   }
-  const markdown = scores.get('text/markdown')?.q ?? 0
-  return markdown > 0 && markdown >= (scores.get('text/html')?.q ?? 0)
+  const html = scores['text/html']
+  const markdown = scores['text/markdown']
+  return markdown.q > 0 && (markdown.q > html.q ||
+    (markdown.q === html.q && markdown.specificity > html.specificity))
 }
 
 async function getModel(assets: Fetcher, site: Site, origin: string, prefix: string) {

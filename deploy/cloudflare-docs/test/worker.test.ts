@@ -24,16 +24,17 @@ const env = { ASSETS: {
   },
 } }
 function get(path: string, accept = '*/*', method = 'GET', userAgent = 'test') {
-  return worker.fetch(new Request(origin + path, { method, headers: { Accept: accept, 'User-Agent': userAgent } }), env)
+  const headers = new Headers({ 'User-Agent': userAgent })
+  if (accept) headers.set('Accept', accept)
+  return worker.fetch(new Request(origin + path, { method, headers }), env)
 }
 
-test('requires an explicit matching UTF-8 Markdown range and compares exact types by weight', () => {
-  for (const header of ['', '*/*', 'text/*', 'text/html;q=0, */*', 'text/markdown;q=0',
+test('honors UTF-8 parameters and valid weights on matching media ranges', () => {
+  for (const header of ['text/markdown;q=0',
     'text/html;q=0.9, text/markdown;q=0.5', 'text/markdown;q=1.001', 'text/markdown;q=0.9999',
     'text/markdown;q=invalid', 'text/markdown; charset=ascii', 'text/markdown, text/markdown;charset=utf-8;q=0',
     'text/plain; note="x, text/markdown, y"']) assert.equal(prefersMarkdown(header), false, header)
-  for (const header of ['text/markdown', 'text/markdown;q=0.001, */*',
-    'TEXT/MARKDOWN;Charset="UTF-8";Q=0.750, text/html;q=0.75',
+  for (const header of ['TEXT/MARKDOWN;Charset="UTF-8";Q=0.750, text/html;q=0.75',
     'text/html;q=1, text/html;charset=utf-8;q=0, text/markdown;q=0.1']) assert.equal(prefersMarkdown(header), true, header)
 })
 
@@ -72,6 +73,35 @@ test('HTML, wildcard and lower-weight Markdown requests keep HTML and advertise 
       assert.equal(response.headers.get('Link'), '<' + prefix + '/raw/' + slug + '.md>; rel="alternate"; type="text/markdown"')
       assert.equal(await response.text(), await readFile(siteRoot + path + 'index.html', 'utf8'))
     }
+  }
+})
+
+test('selects each representation using its most specific Accept range', async () => {
+  const path = '/docs/guides/rsi-architecture/'
+  const html = await readFile(siteRoot + path + 'index.html')
+  const markdown = await readFile(siteRoot + '/raw/guides/rsi-architecture.md')
+  const cases = [
+    ['text/markdown;q=0.2, text/*;q=0.8', 'html'],
+    ['text/markdown;q=0.2, */*;q=0.8', 'html'],
+    ['text/markdown;q=0.001, */*', 'html'],
+    ['text/html;q=0, text/*;q=1', 'markdown'],
+    ['text/html;q=0, */*;q=1', 'markdown'],
+    ['text/markdown, */*', 'markdown'],
+    ['*/*', 'html'],
+    ['text/*', 'html'],
+    ['text/html, text/markdown', 'html'],
+    ['', 'html'],
+    ['text/markdown', 'markdown'],
+    ['text/markdown;q=0.5, text/*;q=0.1, */*', 'markdown'],
+    ['text/markdown;q=0.9, text/markdown;q=0.1, text/html;q=0.8', 'markdown'],
+    ['text/markdown;q=0.1, text/markdown;q=0.9, text/html;q=0.8', 'markdown'],
+  ] as const
+  for (const [accept, type] of cases) {
+    const response = await get(path, accept, 'GET', 'curl/8.7.1')
+    assert.equal(response.status, 200, accept)
+    assert.equal(response.headers.get('Content-Type'), 'text/' + type + '; charset=utf-8', accept)
+    assert.equal(response.headers.get('Vary'), 'Accept-Encoding, Accept')
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), type === 'html' ? html : markdown, accept)
   }
 })
 
