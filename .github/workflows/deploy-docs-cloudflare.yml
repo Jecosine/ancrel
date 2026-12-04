@@ -1,0 +1,82 @@
+name: Deploy docs to Cloudflare
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-docs
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      ANCREL_RELEASE: '0.3.0'
+      ANCREL_DOCS_CUSTOM_DOMAIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN }}
+      ANCREL_ORIGIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN && format('https://{0}', vars.ANCREL_DOCS_CUSTOM_DOMAIN) || 'http://127.0.0.1:4173' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: packages/backend/python/uv.lock
+      - name: Build and test Python packages
+        working-directory: packages/backend/python
+        run: |
+          uv sync --locked
+          uv run pytest
+          uv run python -m ancrel_task_runtime.export
+          uv run python -m ancrel_rsi_kernel.export > rsi-kernel/ancrel.export.json
+          uv run python -m ancrel_rsi_studio_template.export
+          git diff --exit-code -- '*/ancrel.export.json'
+          for member in task-runtime rsi-kernel rsi-studio-template; do
+            uv build --wheel --package "ancrel-$member" --out-dir "$member/dist"
+          done
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Resolve public workers.dev origin for a public-only deployment
+        if: env.ANCREL_DOCS_CUSTOM_DOMAIN == ''
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" ]]; then
+            subdomain=$(curl --fail --silent --show-error \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID:?Missing account ID}/workers/subdomain" \
+              | jq -er '.result.subdomain | select(type == "string" and length > 0)')
+            echo "ANCREL_ORIGIN=https://ancrel-docs.$subdomain.workers.dev" >> "$GITHUB_ENV"
+          fi
+      - run: pnpm build
+      - run: pnpm registry:build
+      - run: pnpm docs:build
+      - run: pnpm verify:release
+      - run: pnpm --filter @ancrel/cloudflare-docs typecheck
+      - run: pnpm --filter @ancrel/cloudflare-docs test
+      - name: Deploy verified site
+        working-directory: deploy/cloudflare-docs
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::notice::Build and verification passed. Skipping deployment because CLOUDFLARE_API_TOKEN is unset."
+            exit 0
+          fi
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing account ID}"
+          args=()
+          if [[ -n "$ANCREL_DOCS_CUSTOM_DOMAIN" ]]; then
+            args+=(--domains "$ANCREL_DOCS_CUSTOM_DOMAIN")
+          fi
+          npx --yes wrangler@4 deploy "${args[@]}"

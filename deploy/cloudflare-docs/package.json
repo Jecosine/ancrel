@@ -1,0 +1,9 @@
+{
+  "name": "@ancrel/cloudflare-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/worker.test.ts"
+  }
+}

@@ -1,16 +1,40 @@
 import { cache } from 'react'
-import { loader } from 'fumadocs-core/source'
-import { getItem, getReleaseModel, itemName } from './release'
+import { loader, type VirtualFile } from 'fumadocs-core/source'
+import { getReleaseModel, itemName } from './release'
 import { getDocument } from './source'
 import { releaseHref } from './paths'
 
-export const getNavigation = cache(() => loader({
-  baseUrl: releaseHref('docs'),
-  source: {
-    files: getReleaseModel().nav.filter(page => page.slug !== 'index').map(page => ({
-      type: 'page' as const,
-      path: page.slug + '.mdx',
-      data: { title: page.itemId ? itemName(getItem(page.itemId)) : getDocument(page).title },
-    })),
-  },
-}).pageTree)
+const concepts = ['rsi-architecture', 'architecture', 'cli']
+const packages = ['tokens', 'ui', 'workspace', 'client-core']
+
+export const getNavigation = cache(() => {
+  const { nav, items } = getReleaseModel()
+  const byId = new Map(items.map(item => [item.id, item]))
+  const files: VirtualFile[] = []
+  function folder(path: string, title: string, defaultOpen = false, pages?: string[]) {
+    files.push({ type: 'meta', path: path + 'meta.json', data: { title, defaultOpen, pages } })
+  }
+  folder('', 'Documentation', true, ['start', 'frontend', 'backend', 'guides', 'recipes', 'adr', 'rfc', '...'])
+  folder('start/', 'Start & Concepts', true, ['...', ...concepts])
+  folder('frontend/', 'Frontend', true, [...packages, '...'])
+  folder('frontend/ui/', 'UI')
+  folder('frontend/client-core/', 'Client Core')
+  folder('backend/', 'Backend', true, ['runtime', 'rsi'])
+  folder('backend/rsi/', 'RSI Engine & Templates')
+  folder('adr/', 'ADR')
+  folder('rfc/', 'RFC')
+
+  for (const page of nav) {
+    if (page.slug === 'index') continue
+    const item = page.itemId && byId.get(page.itemId)
+    const slugs = page.slug.split('/')
+    let folder = slugs.slice(0, -1).join('/')
+    if (item && item.layer === 'frontend') folder = 'frontend/' + item.package.name.replace(/^@ancrel\//, '')
+    else if (item && item.layer === 'backend') folder = item.id === 'be.task-runtime' ? 'backend/runtime' : 'backend/rsi'
+    else if (folder === 'guides' && concepts.includes(slugs[1])) folder = 'start'
+    // Virtual file paths organize the sidebar. Explicit slugs retain the published URLs.
+    files.push({ type: 'page', path: folder + '/' + slugs.at(-1) + '.mdx', slugs,
+      data: { title: item ? itemName(item) : getDocument(page).title } })
+  }
+  return loader({ baseUrl: releaseHref('docs'), source: { files } }).pageTree
+})

@@ -1,0 +1,15 @@
+{
+  "name": "ancrel-docs",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // Keep the public workers.dev hostname when CI adds a custom domain with --domains.
+  "workers_dev": true,
+  "assets": {
+    "directory": "../../.release/site",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  },
+  "observability": { "enabled": true }
+}

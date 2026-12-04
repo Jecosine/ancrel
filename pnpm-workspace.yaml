@@ -1,4 +1,5 @@
 packages:
+  - 'deploy/cloudflare-docs'
   - 'apps/*'
   - 'packages/frontend/*'
   - 'tooling/*'

@@ -10,7 +10,7 @@ export function documentMetadata(slug: string) {
   const page = getReleaseModel().nav.find(page => page.slug === slug)
   if (!page) return {}
   const { title, description } = getDocument(page)
-  return { title, description }
+  return { title, description, alternates: { types: { 'text/markdown': releaseHref(page.raw) } } }
 }
 
 export function DocumentPage({ slug }: { slug: string }) {

@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fileHashes, files, isMain, releaseVersion } from './publish/files.js'
+import type { ReleaseModel } from './model.js'
 
 export async function assemble(root: string, output = join(root, '.release')) {
   const release = releaseVersion()
@@ -31,20 +32,24 @@ export async function assemble(root: string, output = join(root, '.release')) {
     const stage = join(temp, 'site')
     await mkdir(join(stage, 'v'), { recursive: true })
     for (const file of await files(source)) {
-      if (!/^(?:llms(?:-full(?:\.[a-z]+)?)?\.txt|registry(?:\.json)?|tokens(?:\.json)?|raw|schemas|skills|mime\.json)$/.test(file.split('/')[0])) continue
+      if (!/^(?:llms(?:-full(?:\.[a-z]+)?)?\.txt|registry(?:\.json)?|tokens(?:\.json)?|raw|schemas|skills|mime\.json|model\.json)$/.test(file.split('/')[0])) continue
       await mkdir(dirname(join(stage, file)), { recursive: true })
       await cp(join(snapshot, file), join(stage, file))
     }
     const redirects = new Set(['index.html'])
+    const model: ReleaseModel = JSON.parse(await readFile(join(snapshot, 'model.json'), 'utf8'))
+    const twins = new Map(model.nav.map(page => [page.slug === 'index' ? '' : 'docs/' + page.slug + '/', page.raw]))
     if (candidate.has('playground/index.html')) redirects.add('playground/index.html')
     for (const file of candidate.keys()) if (file.startsWith('docs/') && file.endsWith('.html')) redirects.add(file)
     for (const file of redirects) {
       const path = file.split('/').map(encodeURIComponent).join('/').replace(/(?:^|(?<=\/))index\.html$/, '')
       const url = '/v/' + release + '/' + path
+      const raw = twins.get(path)
+      const alternate = raw ? '<link rel="alternate" type="text/markdown" href="/v/' + release + '/' + raw.split('/').map(encodeURIComponent).join('/') + '">' : ''
       const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ancrel</title>' +
         '<script>window.location.replace(' + JSON.stringify(url) + ' + window.location.search + window.location.hash)</script>' +
         '<noscript><meta http-equiv="refresh" content="0; url=' + url + '"></noscript><link rel="canonical" href="' + url +
-        '"></head><body><a href="' + url + '">Open Ancrel documentation</a></body></html>\n'
+        '">' + alternate + '</head><body><a href="' + url + '">Open Ancrel documentation</a></body></html>\n'
       await mkdir(dirname(join(stage, file)), { recursive: true })
       await writeFile(join(stage, file), html)
     }

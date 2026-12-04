@@ -26,6 +26,7 @@ describe('static release publication', () => {
     vi.stubEnv('ANCREL_RELEASE', version)
     const source = join(output, version)
     await mkdir(source)
+    await writeFile(join(source, 'model.json'), JSON.stringify({ ...model, release: version }))
     await writeFile(join(source, 'registry.json'), JSON.stringify({ release: version }))
     await writeFile(join(source, 'mime.json'), JSON.stringify(mime))
     await writeFile(join(docs, 'index.html'), 'home ' + version)

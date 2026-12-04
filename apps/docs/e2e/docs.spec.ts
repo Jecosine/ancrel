@@ -11,6 +11,35 @@ const { nav, items }: ReleaseModel = JSON.parse(readFileSync('../../.release/' +
 const quickStart = 'docs/start/vite-tailwind-v3/'
 const pane = (name: string) => '.ac-docs-shell > .ac-WorkspaceShell-body .ac-WorkspaceShell-pane[data-pane="' + name + '"]'
 
+test('groups release pages by concept and package while retaining their published URLs', async ({ page }) => {
+  await page.goto('docs/guides/rsi-architecture/')
+  const tree = page.getByRole('navigation', { name: 'Page tree' })
+  const top = tree.locator(':scope > ul > li > details')
+  await expect(top.locator(':scope > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend', 'Guides', 'Recipes', 'ADR', 'RFC'])
+  await expect(tree.locator(':scope > a')).toHaveText(['Overview', 'Catalog'])
+  await expect(top.locator(':scope[open] > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend'])
+  const prefix = '/v/' + release + '/'
+  const concepts = top.nth(0)
+  const promoted = nav.filter(p => p.slug.startsWith('start/') || ['guides/rsi-architecture', 'guides/architecture', 'guides/cli'].includes(p.slug))
+  await expect(concepts.locator('a')).toHaveCount(promoted.length)
+  for (const page of promoted) await expect(concepts.locator('a[href="' + prefix + 'docs/' + page.slug + '/"]')).toHaveCount(1)
+  await expect(tree.locator('a[aria-current="page"]')).toHaveText('RSI 引擎架构与里程碑')
+  await expect(page.locator('head link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', prefix + 'raw/guides/rsi-architecture.md')
+  await expect(page.locator('main article')).toContainText('L1.5')
+  await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core'])
+  await expect(top.nth(2).locator('details > summary')).toHaveText(['Runtime', 'RSI Engine & Templates'])
+  const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core' }
+  for (const item of items) {
+    const name = item.layer === 'frontend' ? packages[item.package.name] : item.id === 'be.task-runtime' ? 'Runtime' : 'RSI Engine & Templates'
+    const section = tree.locator('details').filter({ has: page.locator('summary', { hasText: new RegExp('^' + name + '$') }) }).last()
+    await expect(section.locator('a[href="' + prefix + 'docs/' + item.layer + '/' + item.id.slice(3) + '/"]')).toHaveCount(1)
+  }
+  await page.goto(reference)
+  await expect(tree.locator('a[aria-current="page"]')).toBeVisible()
+  await page.goto('docs/adr/0001-docs-stack/')
+  await expect(tree.locator('a[aria-current="page"]')).toBeVisible()
+})
+
 test('wide workspace supports keyboard resizing and retains the committed width', async ({ page }) => {
   await page.goto(reference)
   for (const name of ['main', 'sidebar', 'inspector']) await expect(page.locator(pane(name))).toBeVisible()

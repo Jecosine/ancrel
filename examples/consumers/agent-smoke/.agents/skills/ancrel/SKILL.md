@@ -11,6 +11,8 @@ description: Find and use version-matched Ancrel components, design tokens and i
 
 ## CLI accelerator
 
+On the hosted site, request any documentation page with `Accept: text/markdown` to retrieve its Markdown twin directly.
+
 When available, use the version-matched `@ancrel/cli` for discovery and consumer checks. Direct HTTP GET remains the zero-install baseline above.
 
 ```sh

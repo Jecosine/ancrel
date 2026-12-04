@@ -41,6 +41,8 @@ code, pre, kbd, .ac-docs-label, .ac-docs-breadcrumb, .ac-docs-version, .ac-docs-
 .ac-docs-sidebar summary { display: list-item; cursor: pointer; text-transform: capitalize; color: var(--ac-sys-ink-primary); font-weight: 600; }
 .ac-docs-sidebar details { margin-top: 7px; }
 .ac-docs-sidebar details ul { margin: 3px 0 5px 8px; padding-left: 7px; border-left: 1px solid var(--ac-sys-border-default); }
+.ac-docs-sidebar details details { margin-top: 2px; }
+.ac-docs-sidebar details details > summary { color: var(--ac-sys-ink-secondary); }
 .ac-docs-sidebar a { color: var(--ac-sys-ink-secondary); }
 .ac-docs-sidebar a:hover, .ac-docs-sidebar a[aria-current="page"] { background: var(--ac-sys-action-selected); color: var(--ac-sys-ink-primary); border-radius: 3px; }
 .ac-docs-inspector dl { display: grid; gap: 3px; }

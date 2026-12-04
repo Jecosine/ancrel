@@ -8,6 +8,13 @@
     "ANCREL_ORIGIN"
   ],
   "tasks": {
+    "@ancrel/cloudflare-docs#test": {
+      "dependsOn": ["@ancrel/docs#docs:build"],
+      "cache": false
+    },
+    "@ancrel/cloudflare-docs#typecheck": {
+      "dependsOn": ["@ancrel/catalog#build"]
+    },
     "build": {
       "dependsOn": [
         "^build"
