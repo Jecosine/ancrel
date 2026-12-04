@@ -76,9 +76,10 @@ jobs:
       - name: Generate the public CSS token allowlist for Stylelint
         run: pnpm --filter @ancrel/tokens build
       - run: pnpm lint
-      - run: pnpm test
-      - run: pnpm test:negative
       - run: pnpm build
+      # Keep the uncached docs build from competing with catalog tests on the runner.
+      - run: pnpm run test --concurrency=1
+      - run: pnpm test:negative
       - run: pnpm typecheck
       - run: pnpm api:check
       - run: pnpm pack:all
