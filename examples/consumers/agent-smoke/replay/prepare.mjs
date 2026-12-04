@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 export const fixture = resolve(import.meta.dirname, '..')
 export const root = resolve(fixture, '../../..')
+const { parse, stringify } = createRequire(join(root, 'tooling/catalog/package.json'))('yaml')
 export const release = process.env.ANCREL_RELEASE ?? '0.3.0'
 export const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
 export const writeJson = (path, value) => writeFile(path, JSON.stringify(value, null, 2) + '\n')
@@ -48,6 +51,16 @@ export async function prepareConsumer(directory, artifacts, catalogBase) {
   const skip = new Set(['replay', 'dist', 'node_modules', 'artifacts', '.turbo'])
   await cp(fixture, destination, { recursive: true, filter: path => !skip.has(basename(path)) })
   await cp(artifacts, join(destination, 'artifacts'), { recursive: true })
+  // Local pack output can differ across platforms. Pin this copy to the archives it will install.
+  const lockPath = join(destination, 'pnpm-lock.yaml')
+  const lock = parse(await readFile(lockPath, 'utf8'))
+  for (const { resolution } of Object.values(lock.packages)) {
+    const archive = resolution.tarball?.match(/^file:(artifacts\/[^/\\]+\.tgz)$/)
+    if (!archive) continue
+    const bytes = await readFile(join(destination, archive[1]))
+    resolution.integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64')
+  }
+  await writeFile(lockPath, stringify(lock))
   const config = await readJson(join(destination, '.ancrel.json'))
   if (catalogBase) await writeJson(join(destination, '.ancrel.json'), { ...config, catalogBase })
   pnpm(destination, 'install', '--ignore-workspace', '--frozen-lockfile', '--strict-peer-dependencies')
