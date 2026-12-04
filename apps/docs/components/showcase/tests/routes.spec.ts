@@ -60,11 +60,14 @@ test('inherits the playground scope in a dialog and switches diff sources', asyn
 })
 
 test('exercises the token, keyboard and rail examples', async ({ page }) => {
-  await page.goto('playground/fe.tokens/')
-  await page.getByRole('combobox', { name: 'token', exact: true }).selectOption('sys.surface.chrome')
-  await expect(page.locator('.ac-play-specimen').first()).toContainText('--ac-sys-surface-chrome')
-  await page.goto('playground/fe.ime/')
+  await page.goto('playground/fe.tokens/?token=sys.status.success.fg')
   const sample = page.locator('.ac-play-specimen').first()
+  // URL settings are applied by the playground's hydration effect.
+  await expect(sample).toContainText('--ac-sys-status-success-fg')
+  await page.getByRole('combobox', { name: 'token', exact: true }).selectOption('sys.surface.chrome')
+  await expect(sample).toContainText('--ac-sys-surface-chrome')
+  await page.goto('playground/fe.ime/')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   const message = sample.getByRole('textbox')
   await message.fill('Candidate')
   await message.dispatchEvent('compositionstart')
@@ -75,6 +78,7 @@ test('exercises the token, keyboard and rail examples', async ({ page }) => {
   await message.press('Enter')
   await expect(sample.locator('output')).toHaveText('Confirmed')
   await page.goto('playground/fe.activity-rail/')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await page.getByRole('checkbox', { name: 'showLabels' }).uncheck()
   const rail = page.locator('.ac-play-specimen').first().getByRole('navigation')
   await rail.getByRole('button', { name: 'History' }).click()
@@ -156,9 +160,10 @@ for (const theme of ['dark', 'light']) test('audits all showcase pages in ' + th
   await page.addInitScript(value => localStorage.setItem('ac-docs:theme', value), theme)
   const failures = []
   for (const path of ['playground/', ...playgrounds, 'tokens/', 'showcase/build-log/']) {
-    await page.goto(path)
+    const isPlayground = playgrounds.includes(path)
+    await page.goto(isPlayground ? path + '?theme=' + theme : path)
     if (path === 'showcase/build-log/') await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(theme)
-    else if (playgrounds.includes(path)) await page.getByRole('combobox', { name: 'theme', exact: true }).selectOption(theme)
+    if (isPlayground) await expect(page.locator('.ac-play-specimen').first()).toHaveAttribute('data-theme', theme)
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
     // Audit the selected palette after the native color transitions have finished.
     await page.evaluate(async () => {

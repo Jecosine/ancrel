@@ -71,10 +71,10 @@ test('all three RSI diagrams render and repaint when the reader switches theme',
 test('wide workspace supports keyboard resizing and retains the committed width', async ({ page }) => {
   await page.goto(reference)
   for (const name of ['main', 'sidebar', 'inspector']) await expect(page.locator(pane(name))).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   const separator = page.getByRole('separator', { name: 'Resize left panel' })
   const initial = Number(await separator.getAttribute('aria-valuenow'))
-  await separator.focus()
-  await page.keyboard.press('ArrowRight')
+  await separator.press('ArrowRight')
   await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 16))
   await page.reload()
   await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 16))
@@ -224,20 +224,25 @@ test.describe('without JavaScript', () => {
   })
 })
 
-for (const theme of ['dark', 'light']) test('has no serious or critical accessibility violations in ' + theme, async ({ page }) => {
-  test.setTimeout(180000)
-  await page.addInitScript(theme => localStorage.setItem('ac-docs:theme', theme), theme)
-  const failures = []
-  for (const path of ['docs/catalog/', ...nav.map(page => page.slug === 'index' ? './' : 'docs/' + page.slug + '/')]) {
-    await page.goto(path)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-    await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
-    if (path.startsWith('docs/frontend/')) await expect(page.locator('.ac-docs-demo')).toBeVisible()
-    const report = await new AxeBuilder({ page }).analyze()
-    const violations = report.violations.filter(issue => issue.impact === 'serious' || issue.impact === 'critical')
-    if (violations.length) failures.push({ path, issues: violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]) })
+const auditPaths = ['docs/catalog/', ...nav.map(page => page.slug === 'index' ? './' : 'docs/' + page.slug + '/')]
+const batchSize = 15
+for (const theme of ['dark', 'light']) test.describe('accessibility in ' + theme, () => {
+  for (let start = 0; start < auditPaths.length; start += batchSize) {
+    const paths = auditPaths.slice(start, start + batchSize)
+    test(`audits routes ${start + 1}–${start + paths.length} of ${auditPaths.length}`, async ({ page }) => {
+      test.setTimeout(180000)
+      await page.addInitScript(theme => localStorage.setItem('ac-docs:theme', theme), theme)
+      for (const path of paths) {
+        await page.goto(path)
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+        await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+        if (path.startsWith('docs/frontend/')) await expect(page.locator('.ac-docs-demo')).toBeVisible()
+        const { violations } = await new AxeBuilder({ page }).analyze()
+        const issues = violations.filter(issue => issue.impact === 'serious' || issue.impact === 'critical')
+        expect.soft(issues.map(issue => [issue.id, issue.nodes.map(node => node.target)]), path).toEqual([])
+      }
+    })
   }
-  expect(failures).toEqual([])
 })
 
 test('runs the released button example alongside its static source', async ({ page }) => {

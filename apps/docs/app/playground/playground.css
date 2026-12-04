@@ -4,6 +4,13 @@
 .ac-play-fields input { max-width: 100%; }
 .ac-play-specimen { padding: var(--ac-sys-space-inset); border: var(--ac-sys-space-hair) solid var(--ac-sys-border-default);
   border-radius: var(--ac-sys-radius-md); background: var(--ac-sys-surface-panel); color: var(--ac-sys-ink-primary); }
+.ac-play-specimen > button:not([class]) {
+  appearance: none;
+  background: var(--ac-sys-surface-raised);
+  color: var(--ac-sys-ink-primary);
+  border: 1px solid var(--ac-sys-border-control);
+  border-radius: var(--ac-sys-radius-md);
+}
 .ac-play-scroll { overflow: auto; max-height: 65vh; }
 .ac-play-scroll th { white-space: nowrap; }
 .ac-play-scroll caption { text-align: start; padding: var(--ac-sys-space-snug); color: var(--ac-sys-ink-secondary); }
