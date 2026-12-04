@@ -40,6 +40,13 @@ def synthesize(bundle: JsonObject) -> JsonObject:
     return {**bundle, "system.md": template + "\n"}
 
 
+def render_summary(template: str, fields: dict[str, str]) -> str:
+    topic = fields.get("topic", "").strip().strip("`").strip() or "Untitled"
+    status = fields.get("confirmed_status") or fields.get("status") or "Unknown"
+    inputs = {**fields, "clean_topic": topic, "resolved_status": status}
+    return VARIABLE.sub(lambda m: inputs.get(m[1], ""), template).strip()
+
+
 def file_lines(bundle: JsonObject, key: str) -> list[str]:
     value = bundle[key]
     content = str(value) if key == "system.md" else yaml.safe_dump(value, sort_keys=True)

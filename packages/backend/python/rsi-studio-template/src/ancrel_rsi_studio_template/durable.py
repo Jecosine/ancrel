@@ -46,6 +46,7 @@ from .adapters.ontology import PromptOntologyAdapter, digest, initial_bundle
 from .adapters.verbs import PromptDomainVerbs
 from .commands import HUMAN
 from .durable_tasks import EvaluationTasks
+from .experiments import EXPERIMENTS, ExperimentService, experiment_command
 from .offline_agent import OfflinePromptAgentExecutor
 from .preview_kernel import SCOPE, required
 
@@ -79,10 +80,12 @@ class DurableStudio:
         before_execute: Callable[[RunContextProtocol], Awaitable[None]] | None,
         lease_seconds: int,
         poll_seconds: float,
+        experiments: ExperimentService | None = None,
     ) -> None:
         self.db = KernelDatabase(root / "kernel.sqlite3")
         self.store = store
         self.clock = clock
+        self.experiments = experiments
         self.codec = PromptOntologyAdapter()
         self.artifacts = LocalArtifactStore(root / "artifacts")
         self.drafts = DraftStore(self.db, self.artifacts, self.codec, root / "drafts")
@@ -123,6 +126,7 @@ class DurableStudio:
             "release.publish",
             "release.rollback",
             "release.status",
+            *EXPERIMENTS,
         ):
             spec = VerbSpec(
                 name=name,
@@ -151,6 +155,9 @@ class DurableStudio:
         self.store.recover_expired_leases(self.clock())
 
     async def dispatch(self, command: str, ctx: CommandContext, body: JsonObject) -> JsonObject:
+        if command in EXPERIMENTS and self.experiments is None:
+            # A missing runner cannot start work. Keep the key available for a configured retry.
+            ctx = ctx.model_copy(update={"idempotency_key": None})
         if ctx.scope_id != SCOPE:
             # This host grants no capabilities outside its workspace. Audit the denial in dispatch.
             ctx = ctx.model_copy(update={"capabilities": []})
@@ -196,6 +203,14 @@ class DurableStudio:
             raise InvalidRequestError(str(exc)) from exc
 
     async def _route(self, command: str, ctx: CommandContext, body: JsonObject) -> JsonObject:
+        if command in EXPERIMENTS:
+            return await experiment_command(
+                self.experiments,
+                command,
+                ctx,
+                body,
+                lambda: self.drafts.accepted(ctx.scope_id).revision_id,
+            )
         if command == "health":
             return {
                 "status": "ok",

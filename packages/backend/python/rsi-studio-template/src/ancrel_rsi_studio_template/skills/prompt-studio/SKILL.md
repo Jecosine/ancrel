@@ -17,4 +17,17 @@ Run `ancrel-prompt-studio scope --json` to find the accepted revision. The defau
 
 Use `eval run --no-wait` to return a queued receipt immediately. After a restart, use `release status PREVIEW` to inspect writeback reconciliation. Supply the published material SHA-256 from the preview as the expected digest for external revert.
 
-Read one `ancrel.cli.v1` envelope per command. Follow mode writes event records as NDJSON before its final envelope. Success exits 0. A waiting task, usage error or conflict exits 1. Configuration, validation and transport failures exit 2. Inspect `error` or `diagnostics` and `next`. Refresh the draft and preview after a revision conflict. Request human approval for reviewer-only operations.
+Read one `ancrel.cli.v1` envelope per command. Follow mode writes event records as NDJSON before its final envelope. Success exits 0. Waiting tasks, conflicts and transport failures exit 1. Usage and input validation errors exit 2. Inspect `error` or `diagnostics` and `next`. Refresh the draft and preview after a revision conflict. Request human approval for reviewer-only operations.
+
+## Experiments
+
+A host configured with an experiment service accepts the following commands. The default host returns HTTP 503 and CLI exit 1 until a service is supplied.
+
+```sh
+ancrel-prompt-studio experiment run --strategy reflective --seed 42 --max-cost-usd 2 --max-generations 6 --no-wait --idempotency-key search-001
+ancrel-prompt-studio experiment status EXPERIMENT_ID
+ancrel-prompt-studio experiment archive EXPERIMENT_ID
+ancrel-prompt-studio experiment compare --seed 42 --max-cost-usd 2 --arms incumbent,single_shot,best_of_n,reflective
+```
+
+Run and compare pin the accepted revision. Use `--if-match REVISION` to require a particular revision. Run returns an `Experiment` with the task ID for `task events TASK --follow`. Archive returns the retained nodes and archive snapshot. Compare returns a four-arm `BlindTestComparison` under identical per-arm limits.

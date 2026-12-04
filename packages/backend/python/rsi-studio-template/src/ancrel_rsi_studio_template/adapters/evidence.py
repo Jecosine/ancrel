@@ -16,7 +16,7 @@ from ancrel_rsi_kernel.models import (
 from ancrel_rsi_kernel.ports import SandboxRunner
 from ancrel_task_runtime.models import JsonObject
 
-from .ontology import VARIABLE, PromptOntologyAdapter, canonical, digest
+from .ontology import PromptOntologyAdapter, canonical, digest, render_summary
 
 Profile = Literal["verified", "not_evaluated", "untrusted"]
 
@@ -31,7 +31,7 @@ class Case:
 
     def render(self, template: str) -> str:
         inputs = {"topic": self.topic, "status": self.status, "next_step": self.next_step}
-        return VARIABLE.sub(lambda m: inputs.get(m[1], ""), template).strip()
+        return render_summary(template, inputs)
 
     def expected(self) -> str:
         return f"{self.topic} — {self.status}\n{self.next_step}".strip()

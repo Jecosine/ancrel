@@ -31,6 +31,7 @@ from pydantic import TypeAdapter
 from .adapters.evidence import Profile, PromptEvidenceEvaluator
 from .adapters.ontology import canonical, digest
 from .adapters.verbs import PromptDomainVerbs
+from .experiments import EXPERIMENTS, ExperimentService, experiment_command
 from .offline_agent import OfflinePromptAgentExecutor
 from .preview_kernel import SCOPE, PreviewKernel, required
 from .preview_runtime import uid
@@ -75,12 +76,14 @@ class PromptCommands:
         notifier: EventNotifier,
         kernel: PreviewKernel,
         agent: OfflinePromptAgentExecutor,
+        experiments: ExperimentService | None = None,
     ) -> None:
         self.store = store
         self.log = log
         self.notifier = notifier
         self.kernel = kernel
         self.agent = agent
+        self.experiments = experiments
         self.verbs = PromptDomainVerbs()
         self.sandbox = OfflineSandbox()
         self.pending: dict[str, PendingEvaluation] = {}
@@ -113,6 +116,10 @@ class PromptCommands:
             return result
 
     async def _invoke(self, command: str, ctx: CommandContext, body: JsonObject) -> JsonObject:
+        if command in EXPERIMENTS:
+            return await experiment_command(
+                self.experiments, command, ctx, body, lambda: self.kernel.accepted
+            )
         if command == "health":
             return {
                 "status": "ok",
@@ -231,9 +238,7 @@ class PromptCommands:
         kernel = self.kernel
         draft = pending.draft
         bundle = kernel.materials[draft.content_sha256]
-        await self.agent.deliver(
-            pending.session_id, "candidate", kernel.ontology.serialize(bundle).decode()
-        )
+        candidate = await self.agent.propose(pending.session_id, "candidate", bundle)
         evaluator = PromptEvidenceEvaluator(kernel.materials.__getitem__, pending.profile)
         context = evaluator.freeze_inputs(
             evaluator.select_suites(SCOPE, draft.draft_id), draft.content_sha256
@@ -265,5 +270,5 @@ class PromptCommands:
         return {
             "evaluation": evaluation.model_dump(),
             "receipt": receipt.model_dump(),
-            "suggested_bundle": self.agent.sessions[pending.session_id].candidate,
+            "suggested_bundle": candidate,
         }

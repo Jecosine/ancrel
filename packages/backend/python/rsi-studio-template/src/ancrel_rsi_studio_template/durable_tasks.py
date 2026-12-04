@@ -5,7 +5,7 @@ import sys
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
 
-from ancrel_rsi_kernel.agent import HostToolGateway, send_turn_reconciled
+from ancrel_rsi_kernel.agent import HostToolGateway
 from ancrel_rsi_kernel.artifacts import LocalArtifactStore
 from ancrel_rsi_kernel.errors import DeliveryUnknownError, SandboxCapabilityUnavailableError
 from ancrel_rsi_kernel.evaluation import EvalGate
@@ -185,16 +185,9 @@ class EvaluationTasks:
         )
         session = await self.agent.start_session(binding)
 
-        async def turn(operation: str, prompt: str) -> None:
-            if (
-                await send_turn_reconciled(self.agent, session, operation, prompt, lambda _: False)
-                != "delivered"
-            ):
-                raise DeliveryUnknownError("Offline turn was not delivered")
-
         if ctx.payload["ask"]:
             answered = self.has_answer(task.task_id)
-            await turn("question", "question")
+            await self.agent.deliver(session, "question", "question")
             if not answered:
                 self.store.open_intervention(
                     OpenInterventionRequest(
@@ -208,12 +201,9 @@ class EvaluationTasks:
                     )
                 )
                 return RunOutcome(status="waiting_input", payload={})
-            await turn("answer", "continue")
-        await turn("candidate", PromptOntologyAdapter().serialize(bundle).decode())
+            await self.agent.deliver(session, "answer", "continue")
+        candidate = await self.agent.propose(session, "candidate", bundle)
         ctx.check_cancelled()
-        candidate = self.agent.sessions[session].candidate
-        if candidate is None:
-            raise InvalidRequestError("Agent returned no candidate")
         token = self.gateway.issue_token(
             session, binding, ["prompt.lint_variables"], self.clock() + timedelta(minutes=1)
         )
