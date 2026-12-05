@@ -138,7 +138,8 @@ class Helper:
 
 @pytest.mark.parametrize("runner", [None, Runner(False)])
 def test_production_fails_closed_before_execution(tmp_path: Path, runner: Runner | None) -> None:
-    with TestClient(create_app(root=tmp_path, sandbox=runner)) as client:
+    socket = str(tmp_path / "missing.sock") if runner is None else None
+    with TestClient(create_app(root=tmp_path, sandbox=runner, runtime_socket=socket)) as client:
         assert client.get(API + "health").json()["ready"] is False
         draft = client.post(API + "drafts", json={}).json()
         for path, body in [
