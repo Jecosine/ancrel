@@ -73,6 +73,10 @@ class KernelDatabase:
                 CREATE UNIQUE INDEX IF NOT EXISTS pending_scope ON journals(scope) WHERE pending=1;
                 CREATE UNIQUE INDEX IF NOT EXISTS pending_target ON journals(target)
                     WHERE pending=1;
+                CREATE TABLE IF NOT EXISTS external_reverts (
+                    journal TEXT NOT NULL, operation TEXT NOT NULL, actor TEXT NOT NULL,
+                    state TEXT NOT NULL, observed TEXT, PRIMARY KEY(journal,operation)
+                );
                 CREATE TABLE IF NOT EXISTS decisions (
                     id TEXT PRIMARY KEY, record TEXT NOT NULL
                 );
