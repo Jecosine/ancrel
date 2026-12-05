@@ -25,7 +25,34 @@ description: 用独立草稿、逐条评估、人工批准和写入回执保护�
 
 在服务端验证调用者身份、权限和请求格式，向命令处理器传入可信身份。写请求使用稳定的请求键，丢失响应时以原键和原内容重试。遇到尚未结束的写入，先查看持久化记录与目标文件，再决定下一步。
 
-示例的子进程运行器适合本机可信命令，可以限制运行时间、并发数和输出字节数。断网、CPU 和内存的硬配额属于后续强隔离能力。应用应在保存诊断、错误和实时输出前配置敏感信息过滤。
+### 远程写入期间，其他工作区可以继续编辑
+
+发布分三次提交到 SQLite。第一次保存批准记录，并为工作区和目标预留本次写入。随后适配器按预期指纹写入远端并校验内容，第二次提交记录写入结果。内核再次读取目标指纹，第三次提交同时更新正式版本和回执。远端请求期间，其他工作区可以保存草稿并续签任务租约。适配器应在目标端原子核对指纹并写入。服务重启后按目标指纹恢复，遇到第三方改动时保留现场供人工处理。
+
+### 为求解器配置执行环境
+
+可信的本机命令可使用 `SubprocessSandboxRunner` 限制时间、并发和输出。执行候选代码时，使用 `ancrel_rsi_kernel.sandbox.ContainerSandboxRunner`。在运行节点预装按 SHA-256 摘要固定的 Linux 镜像，其中需提供 `/bin/sleep` 和 `/bin/cat`。运行器通过 `info` 检查 Docker 或无根模式的 Podman，使用 cgroups v2，并在执行候选命令前读取容器实际生效的资源上限。可通过 `runtime_binary` 和 `socket` 指定运行时和连接地址。
+
+调度和执行都要核对任务要求。缺少隔离能力或守护进程不可用时，调用方收到可重试的 HTTP 503 和缺失能力字段。容器以非特权用户运行，关闭网络、丢弃所有 Linux 能力并使用只读根目录。宿主选择的候选目录和算例目录分别只读挂载到 `/workspace` 和 `/cases`，临时数据写入限额的 `/tmp`。
+
+超时返回退出码 `124`，标准输出和错误输出合计超限返回 `125`，两种情况都会强制清理容器。结果中的 `wall_seconds` 是宿主计时，`cpu_seconds` 和 `peak_memory_mb` 来自容器的资源计数器，无法取得的读数为 `None`。应用应在保存错误和实时输出前过滤敏感信息。
+
+### 自定义必测层级
+
+提示词评估默认依次检查增量样本、作用域回归样本和历史回归样本。求解器可以使用下列顺序，把相同的 `tier_order` 传给评估器、发布预览和自定义版本策略。每一层都须有有效证据，默认严格策略会阻止包含失败、漏测或不可信结果的发布。
+
+```python
+from ancrel_rsi_kernel.evaluation import EvalGate
+from ancrel_rsi_kernel.preview import ReleasePreviewManager
+
+tiers = ("tier0_invariants", "tier1_dev_benchmark", "tier2_sealed_holdout")
+gate = EvalGate(tier_order=tiers)
+previews = ReleasePreviewManager(journal, tier_order=tiers)
+```
+
+### 验证影子流量与灰度切换
+
+宿主可以实现 `RolloutAdapter`，在影子窗口记录观察结果，再逐步调整候选版本的流量比例。`ancrel_rsi_kernel.rollout.InMemoryRolloutAdapter` 提供进程内参考实现，便于验证接入代码。撤销灰度会把路由切回原版本。需要还原已经写入的业务文件时，仍须单独授权外部还原，并核对目标指纹。
 
 ## 验证缺少证据时的结果
 

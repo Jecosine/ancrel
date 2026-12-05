@@ -1,6 +1,8 @@
 """Freeze suite membership, evaluate each case once, and apply versioned release policy."""
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from functools import partial
+from typing import Concatenate
 
 from .models import (
     ApprovalPolicyConfig,
@@ -17,7 +19,13 @@ from .ports import Evaluator, EvidenceAdapter, SandboxRunner
 from .ports.commit import PolicyDecision
 from .storage import InvalidRequestError, canonical, digest, new_id
 
-TIERS = ("incremental", "scope_guard", "historical_guard")
+DEFAULT_TIERS = ("incremental", "scope_guard", "historical_guard")
+TIERS = DEFAULT_TIERS
+
+
+def _check_tiers(order: tuple[str, ...]) -> None:
+    if not order or len(set(order)) != len(order) or not all(order):
+        raise InvalidRequestError("Evaluation tiers must be nonempty and unique")
 
 
 def evaluation_digest(run: EvaluationRun) -> str:
@@ -33,19 +41,38 @@ def _fingerprint(suites: list[EvaluationSuite]) -> str:
     return digest(canonical([suite.model_dump() for suite in suites]))
 
 
+class _TierMethod[**P, R]:
+    """Keep the class-level API and supply the configured order on instance calls."""
+
+    def __init__(self, method: Callable[Concatenate["EvalGate", P], R]) -> None:
+        self.method = method
+
+    def __get__(self, obj: "EvalGate | None", owner: type["EvalGate"]) -> Callable[P, R]:
+        return partial(self.method, obj or owner())
+
+
 class EvalGate:
-    @classmethod
+    def __init__(self, tier_order: tuple[str, ...] = DEFAULT_TIERS) -> None:
+        _check_tiers(tier_order)
+        self.tier_order = tier_order
+
+    @_TierMethod
     async def evaluate(
-        cls,
+        self: "EvalGate",
+        /,
         scope_id: str,
         target_ref: str,
         candidate_digest: str,
         evidence: EvidenceAdapter,
         evaluator: Evaluator,
         sandbox: SandboxRunner,
+        *,
+        tier_order: tuple[str, ...] | None = None,
     ) -> EvaluationRun:
         suites = evidence.select_suites(scope_id, target_ref)
-        expected = cls.freeze_inputs(suites, candidate_digest)
+        tier_order = self.tier_order if tier_order is None else tier_order
+        gate = EvalGate(tier_order)
+        expected = gate.freeze_inputs(suites, candidate_digest)
         frozen = evidence.freeze_inputs(suites, candidate_digest)
         if frozen != expected:
             raise InvalidRequestError("Evidence adapter changed the frozen inputs")
@@ -55,40 +82,56 @@ class EvalGate:
             or run.input_fingerprint != expected.input_fingerprint
         ):
             raise InvalidRequestError("Evaluator reported different frozen inputs")
-        derived = cls.summarize(expected, run.outcomes)
+        derived = gate.summarize(expected, run.outcomes)
         if {t.tier: set(t.case_ids) for t in derived.tiers} != {
             t.tier: set(t.case_ids) for t in run.tiers
         }:
             raise InvalidRequestError("Evaluator changed tier membership")
-        validate_evidence(run)
+        validate_evidence(run, tier_order=tier_order)
         return run
 
-    @staticmethod
-    def freeze_inputs(suites: list[EvaluationSuite], candidate_digest: str) -> FrozenEvalContext:
-        if any(s.tier not in TIERS for s in suites) or len({s.suite_id for s in suites}) != len(
-            suites
-        ):
+    @_TierMethod
+    def freeze_inputs(
+        self: "EvalGate",
+        /,
+        suites: list[EvaluationSuite],
+        candidate_digest: str,
+        *,
+        tier_order: tuple[str, ...] | None = None,
+    ) -> FrozenEvalContext:
+        tier_order = self.tier_order if tier_order is None else tier_order
+        _check_tiers(tier_order)
+        if any(s.tier not in tier_order for s in suites) or len(
+            {s.suite_id for s in suites}
+        ) != len(suites):
             raise InvalidRequestError("Unknown evaluation tier or duplicate suite identifier")
         frozen = [
             s.model_copy(update={"case_ids": sorted(set(s.case_ids))})
-            for s in sorted(suites, key=lambda s: (TIERS.index(s.tier), s.suite_id))
+            for s in sorted(suites, key=lambda s: (tier_order.index(s.tier), s.suite_id))
         ]
         return FrozenEvalContext(
             suites=frozen, candidate_digest=candidate_digest, input_fingerprint=_fingerprint(frozen)
         )
 
-    @staticmethod
+    @_TierMethod
     def summarize(
+        self: "EvalGate",
+        /,
         ctx: FrozenEvalContext,
         outcomes: Iterable[PerCaseOutcome],
         *,
         eval_run_id: str | None = None,
+        tier_order: tuple[str, ...] | None = None,
     ) -> EvaluationRun:
+        tier_order = self.tier_order if tier_order is None else tier_order
+        _check_tiers(tier_order)
+        if any(s.tier not in tier_order for s in ctx.suites):
+            raise InvalidRequestError("Unknown frozen evaluation tier")
         if _fingerprint(ctx.suites) != ctx.input_fingerprint:
             raise InvalidRequestError("Frozen evaluation inputs were modified")
         memberships = {
             tier: sorted({case for s in ctx.suites if s.tier == tier for case in s.case_ids})
-            for tier in TIERS
+            for tier in tier_order
         }
         expected = {case for ids in memberships.values() for case in ids}
         cases: dict[str, PerCaseOutcome] = {}
@@ -145,13 +188,20 @@ class EvalGate:
             violations=sorted(violations),
         )
 
+    @_TierMethod
+    def validate_evidence(
+        self: "EvalGate", /, run: EvaluationRun, *, tier_order: tuple[str, ...] | None = None
+    ) -> None:
+        validate_evidence(run, tier_order=self.tier_order if tier_order is None else tier_order)
 
-def validate_evidence(run: EvaluationRun) -> None:
+
+def validate_evidence(run: EvaluationRun, *, tier_order: tuple[str, ...] = DEFAULT_TIERS) -> None:
     """Reject optimistic or inconsistent reports at the adapter boundary."""
-    if sorted(t.tier for t in run.tiers) != sorted(TIERS):
-        raise InvalidRequestError("Expected all three evaluation tiers")
+    gate = EvalGate(tier_order)
+    if sorted(t.tier for t in run.tiers) != sorted(tier_order):
+        raise InvalidRequestError("Expected all configured evaluation tiers")
     suites = [EvaluationSuite(suite_id=t.tier, tier=t.tier, case_ids=t.case_ids) for t in run.tiers]
-    derived = EvalGate.summarize(EvalGate.freeze_inputs(suites, run.candidate_digest), run.outcomes)
+    derived = gate.summarize(gate.freeze_inputs(suites, run.candidate_digest), run.outcomes)
     cases = {c.case_id: c for c in run.outcomes}
     if (
         derived.unique_case_count != run.unique_case_count
@@ -170,7 +220,14 @@ def validate_evidence(run: EvaluationRun) -> None:
 
 
 class VersionedApprovalPolicy:
-    def __init__(self, config: ApprovalPolicyConfig | None = None) -> None:
+    def __init__(
+        self,
+        config: ApprovalPolicyConfig | None = None,
+        *,
+        tier_order: tuple[str, ...] = DEFAULT_TIERS,
+    ) -> None:
+        _check_tiers(tier_order)
+        self.tier_order = tier_order
         self.config = config or ApprovalPolicyConfig(
             policy_version="default-v1",
             min_coverage=1.0,
@@ -185,7 +242,7 @@ class VersionedApprovalPolicy:
     def check_release(
         self, preview: ReleasePreview, eval_result: EvaluationRun, ack_unverified: bool
     ) -> PolicyDecision:
-        validate_evidence(eval_result)
+        validate_evidence(eval_result, tier_order=self.tier_order)
         failed = sum(case.verdict == "failed" for case in eval_result.outcomes)
         if (
             preview.eval_run_id != eval_result.eval_run_id

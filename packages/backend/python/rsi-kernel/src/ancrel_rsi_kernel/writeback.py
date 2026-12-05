@@ -1,15 +1,21 @@
 """Durable conditional write protocol. Only the INTENT owner may apply the target write."""
 
 import sqlite3
-from collections.abc import Callable
+import sys
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Literal
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 
 from .drafts import append_revision, head, revision
 from .errors import (
     CapabilityUnauthorizedError,
     HumanApprovalRequiredError,
-    PreviewExpiredError,
     RevisionConflictError,
     WritebackConflictHeldError,
 )
@@ -49,6 +55,21 @@ class WritebackJournal:
         self.adapter = adapter
         self.clock = clock
 
+    @contextmanager
+    def owner(self, preview_id: str) -> Iterator[None]:
+        # Unlike a timed lease, this fence cannot expire under a slow live adapter.
+        # The OS releases it on process death, before recovery reads the target.
+        with self.db.transaction() as db:
+            one(db, "SELECT id FROM previews WHERE id=?", preview_id)
+        locks = self.db.path.with_name(self.db.path.name + ".writeback-locks")
+        locks.mkdir(mode=0o700, exist_ok=True)
+        with (locks / digest(preview_id.encode())).open("ab") as lock:
+            if sys.platform == "win32":
+                msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+            else:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
     def get(self, preview_id: str) -> WritebackJournalEntry:
         with self.db.transaction() as db:
             return WritebackJournalEntry.model_validate_json(
@@ -66,10 +87,10 @@ class WritebackJournal:
         db: sqlite3.Connection,
         preview: ReleasePreview,
         approval: ApprovalRecord,
-        material: bytes,
+        artifact: ArtifactRef,
     ) -> WritebackJournalEntry:
-        parent = revision(db, preview.base_revision)
-        artifact = self.artifacts.put(material, parent.artifact.artifact_id)
+        if artifact.sha256 != preview.material_sha256 or not artifact.complete:
+            raise RevisionConflictError("Stored artifact differs from approved material")
         entry = WritebackJournalEntry(
             journal_id=new_id(),
             preview_id=preview.preview_id,
@@ -77,7 +98,7 @@ class WritebackJournal:
             target_uri=preview.target_uri,
             state="INTENT",
             pre_target_digest=preview.target_pre_sha256,
-            post_target_digest=digest(material),
+            post_target_digest=artifact.sha256,
             observed_target_digest=None,
             updated_at=self.clock(),
         )
@@ -112,53 +133,69 @@ class WritebackJournal:
         updated = entry.model_copy(
             update={"state": state, "observed_target_digest": observed, "updated_at": self.clock()}
         )
-        db.execute(
-            "UPDATE journals SET record=?, pending=? WHERE id=?",
-            (updated.model_dump_json(), int(not finish), entry.journal_id),
+        changed = db.execute(
+            "UPDATE journals SET record=?, pending=? WHERE id=? AND pending=1 "
+            "AND json_extract(record,'$.state')=?",
+            (updated.model_dump_json(), int(not finish), entry.journal_id, entry.state),
         )
+        if changed.rowcount != 1:
+            raise WritebackConflictHeldError("Journal reservation changed")
         return updated
 
-    def _apply(self, preview: ReleasePreview, material: bytes) -> ReleaseRecord:
-        with self.db.transaction(write=True) as db:
-            row = one(db, "SELECT * FROM journals WHERE preview=?", preview.preview_id)
-            entry = WritebackJournalEntry.model_validate_json(row["record"])
-            if row["receipt"]:
-                return ReleaseRecord.model_validate_json(row["receipt"])
-            if entry.state != "INTENT":
-                raise WritebackConflictHeldError("Intent already settled or held")
-            if self.clock() >= preview.expires_at:
-                raise PreviewExpiredError("Preview expired before target write")
+    def _apply(self, entry: WritebackJournalEntry, material: bytes) -> ReleaseRecord:
+        try:
             result = self.adapter.apply_conditional(
                 entry.target_uri, entry.pre_target_digest, material
             )
-            if result.post_digest != entry.post_target_digest or not self.adapter.verify_applied(
-                entry.target_uri, entry.post_target_digest
-            ):
-                raise WritebackConflictHeldError("External write requires reconciliation")
+        except (RevisionConflictError, WritebackConflictHeldError):
+            self._hold_if_diverged(entry)
+            raise
+        if result.post_digest != entry.post_target_digest or not self.adapter.verify_applied(
+            entry.target_uri, entry.post_target_digest
+        ):
+            self._hold_if_diverged(entry)
+            raise WritebackConflictHeldError("External write requires reconciliation")
+        with self.db.transaction(write=True) as db:
             self._transition(db, entry, "APPLIED", result.post_digest)
-        _, receipt = self._settle(preview.preview_id, normal=True)
+        _, receipt = self._settle(entry.preview_id, normal=True)
         if receipt is None:
             raise WritebackConflictHeldError("External target changed before release commit")
         return receipt
 
+    def _hold_if_diverged(self, entry: WritebackJournalEntry) -> None:
+        observed = self.adapter.inspect_target(entry.target_uri).digest
+        if observed not in (entry.pre_target_digest, entry.post_target_digest):
+            with self.db.transaction(write=True) as db:
+                self._transition(db, entry, "CONFLICT_HELD", observed)
+
     def _settle(
         self, preview_id: str, *, normal: bool
     ) -> tuple[WritebackJournalEntry, ReleaseRecord | None]:
-        with self.db.transaction(write=True) as db:
+        with self.db.transaction() as db:
             row = one(db, "SELECT * FROM journals WHERE preview=?", preview_id)
             entry = WritebackJournalEntry.model_validate_json(row["record"])
-            if row["receipt"]:
-                return entry, ReleaseRecord.model_validate_json(row["receipt"])
-            if entry.state in ("CONFLICT_HELD", "RECONCILED"):
-                return entry, None
-            observed = self.adapter.inspect_target(entry.target_uri).digest
+            pending_revert = db.execute(
+                "SELECT * FROM external_reverts WHERE journal=? AND state='intent'",
+                (entry.journal_id,),
+            ).fetchone()
+        if row["receipt"]:
+            if pending_revert:
+                observed = self.adapter.inspect_target(entry.target_uri).digest
+                self._finish_revert(entry, pending_revert["operation"], observed)
+                entry = self.get(preview_id)
+            return entry, ReleaseRecord.model_validate_json(row["receipt"])
+        if entry.state in ("CONFLICT_HELD", "RECONCILED"):
+            return entry, None
+
+        observed = self.adapter.inspect_target(entry.target_uri).digest
+        ref = ArtifactRef.model_validate_json(row["artifact"])
+        if observed == entry.post_target_digest:
+            self.artifacts.read(ref)
+        with self.db.transaction(write=True) as db:
             if observed == entry.post_target_digest:
                 preview = ReleasePreview.model_validate_json(
                     one(db, "SELECT record FROM previews WHERE id=?", preview_id)["record"]
                 )
-                ref = ArtifactRef.model_validate_json(row["artifact"])
-                # Verify the durable candidate before advancing the internal head.
-                self.artifacts.read(ref)
                 accepted = append_revision(db, row["scope"], preview.base_revision, ref)
                 receipt = ReleaseRecord(
                     release_id=new_id(),
@@ -208,23 +245,86 @@ class WritebackJournal:
     def revert_external(
         self, request: ExternalRevert, previous_payload: bytes, ctx: CommandContext
     ) -> ApplyResult:
-        with self.db.transaction(write=True) as db:
+        with self.db.transaction() as db:
             row = self._release(db, request.release_id)
-            entry = WritebackJournalEntry.model_validate_json(row["record"])
-            authorize(ctx, row["scope"], "release.revert_external")
-            if request.actor != ctx.actor or not self.adapter.supports_external_revert:
-                raise CapabilityUnauthorizedError("External revert is unavailable to this actor")
-            if (
-                request.target_uri != entry.target_uri
-                or request.expected_target_digest != entry.post_target_digest
-                or digest(previous_payload) != entry.pre_target_digest
-                or self.adapter.inspect_target(entry.target_uri).digest != entry.post_target_digest
-                or db.execute(
-                    "SELECT 1 FROM journals WHERE target=? AND pending=1", (entry.target_uri,)
+        entry = WritebackJournalEntry.model_validate_json(row["record"])
+        authorize(ctx, row["scope"], "release.revert_external")
+        if request.actor != ctx.actor or not self.adapter.supports_external_revert:
+            raise CapabilityUnauthorizedError("External revert is unavailable to this actor")
+        if (
+            request.target_uri != entry.target_uri
+            or request.expected_target_digest != entry.post_target_digest
+            or digest(previous_payload) != entry.pre_target_digest
+        ):
+            raise RevisionConflictError("External revert precondition failed")
+        operation = ctx.idempotency_key or ctx.command_id
+        with self.owner(entry.preview_id):
+            with self.db.transaction() as db:
+                prior = db.execute(
+                    "SELECT state, actor FROM external_reverts WHERE journal=? AND operation=?",
+                    (entry.journal_id, operation),
                 ).fetchone()
-            ):
-                raise RevisionConflictError("External revert precondition failed")
-            return self.adapter.revert_external(request, previous_payload)
+            if prior is not None:
+                if prior["actor"] != ctx.actor:
+                    raise CapabilityUnauthorizedError("External revert operation actor mismatch")
+                state = prior["state"]
+                if state == "intent":
+                    observed = self.adapter.inspect_target(entry.target_uri).digest
+                    state = self._finish_revert(entry, operation, observed)
+                if state == "reverted":
+                    return ApplyResult(post_digest=entry.pre_target_digest)
+                raise WritebackConflictHeldError("External revert did not complete")
+
+            if self.adapter.inspect_target(entry.target_uri).digest != entry.post_target_digest:
+                raise RevisionConflictError("External revert target changed")
+            with self.db.transaction(write=True) as db:
+                try:
+                    claim = db.execute(
+                        "UPDATE journals SET pending=1 WHERE id=? AND pending=0",
+                        (entry.journal_id,),
+                    )
+                except sqlite3.IntegrityError as exc:
+                    raise RevisionConflictError("Scope or target has a pending write") from exc
+                if claim.rowcount != 1:
+                    raise RevisionConflictError("Release has a pending write")
+                db.execute(
+                    "INSERT INTO external_reverts VALUES (?,?,?,'intent',NULL)",
+                    (entry.journal_id, operation, ctx.actor),
+                )
+
+            try:
+                result = self.adapter.revert_external(request, previous_payload)
+            except (RevisionConflictError, WritebackConflictHeldError):
+                observed = self.adapter.inspect_target(entry.target_uri).digest
+                self._finish_revert(entry, operation, observed)
+                raise
+            observed = self.adapter.inspect_target(entry.target_uri).digest
+            state = self._finish_revert(entry, operation, observed)
+            if state != "reverted" or result.post_digest != observed:
+                raise WritebackConflictHeldError("External revert could not be verified")
+            return result
+
+    def _finish_revert(self, entry: WritebackJournalEntry, operation: str, observed: str) -> str:
+        state = "conflict_held"
+        if observed == entry.pre_target_digest:
+            state = "reverted"
+        elif observed == entry.post_target_digest:
+            state = "failed"
+        with self.db.transaction(write=True) as db:
+            settled = db.execute(
+                "UPDATE external_reverts SET state=?, observed=? "
+                "WHERE journal=? AND operation=? AND state='intent'",
+                (state, observed, entry.journal_id, operation),
+            )
+            if settled.rowcount != 1:
+                raise WritebackConflictHeldError("External revert reservation changed")
+            if state == "conflict_held":
+                self._transition(db, entry, "CONFLICT_HELD", observed)
+            else:
+                db.execute(
+                    "UPDATE journals SET pending=0 WHERE id=? AND pending=1", (entry.journal_id,)
+                )
+        return state
 
 
 class WritebackReconciler:
@@ -242,4 +342,8 @@ class WritebackReconciler:
                 ]
         else:
             ids = [preview_id]
-        return [self.journal._settle(key, normal=False)[0] for key in ids]
+        settled = []
+        for key in ids:
+            with self.journal.owner(key):
+                settled.append(self.journal._settle(key, normal=False)[0])
+        return settled
