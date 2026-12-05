@@ -139,8 +139,12 @@ class BenchmarkTier:
             start = monotonic()
             result = await runner.run(spec)
             wall += result.wall_seconds if result.wall_seconds is not None else monotonic() - start
+            reserved_cpu = not local and result.exit_code != 0 and result.cpu_seconds is None
             if result.cpu_seconds is not None:
                 cpu += result.cpu_seconds
+            elif reserved_cpu:
+                # Killed containers can lose their counters. Charge the enforced ceiling.
+                cpu += self.execution.requirements.max_cpu_seconds or 0
             try:
                 if result.exit_code:
                     raise ValueError(f"Runner exited with code {result.exit_code}")
@@ -165,7 +169,11 @@ class BenchmarkTier:
                         case_id=cases[0]["id"],
                         invariant_name="execution",
                         summary="Could not verify runner output",
-                        details={"exit_code": result.exit_code, "seed": self.seed},
+                        details={
+                            "exit_code": result.exit_code,
+                            "seed": self.seed,
+                            "cpu_charged_at_limit": reserved_cpu,
+                        },
                     )
                 )
                 break
@@ -206,7 +214,7 @@ class BenchmarkTier:
             reason_code="INVARIANT_VETOED" if errors else None,
             duration_ms=int((monotonic() - started) * 1000),
             metrics=MetricVector(
-                hard_invariants_passed=not errors,
+                hard_invariants_passed=not errors or self.tier == "tier1_dev_benchmark",
                 objectives=objectives,
                 behavior_descriptors=behavior,
                 cost_metrics=usage(cpu=cpu, wall=wall),

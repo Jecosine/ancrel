@@ -2,25 +2,38 @@
 
 import json
 from collections.abc import Callable
-from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
-from ancrel_rsi_evolution.models import CascadeEvaluationResult, FrozenHoldoutRequest
+from ancrel_rsi_evolution.models import (
+    CASCADE_TIER_ORDER,
+    CascadeEvaluationResult,
+    FrozenHoldoutRequest,
+)
 from ancrel_rsi_evolution.ports import SealedHoldoutEvaluator
 from ancrel_rsi_kernel.artifacts import LocalArtifactStore
 from ancrel_rsi_kernel.drafts import DraftStore, append_revision, head, revision
 from ancrel_rsi_kernel.errors import (
-    PreviewExpiredError,
     RevisionConflictError,
     UnverifiedReleaseBlockedError,
 )
-from ancrel_rsi_kernel.models import CommandContext, Draft
-from ancrel_rsi_kernel.storage import InvalidRequestError, KernelDatabase, new_id, now, one
+from ancrel_rsi_kernel.evaluation import EvalGate, VersionedApprovalPolicy
+from ancrel_rsi_kernel.models import (
+    ApprovalPolicyConfig,
+    CommandContext,
+    Draft,
+    EvaluationSuite,
+    InternalRollback,
+    ReleaseRecord,
+)
+from ancrel_rsi_kernel.preview import ReleasePreviewManager
+from ancrel_rsi_kernel.storage import InvalidRequestError, KernelDatabase, new_id, one
+from ancrel_rsi_kernel.writeback import WritebackJournal, WritebackReconciler
 from ancrel_task_runtime.models import JsonObject
 
 from .cascade import SolverEvaluation
 from .experiments import SCOPE, WINDOW, Experiments, Options
+from .release import PublishedBundles
 from .tiers import SCHEDULER, Execution
 from .workspace import SolverCodec, variant
 
@@ -52,6 +65,21 @@ class Host:
             if not db.execute("SELECT 1 FROM scopes WHERE scope=?", (SCOPE,)).fetchone():
                 ref = self.artifacts.put(codec.ontology.serialize(codec.baseline))
                 append_revision(db, SCOPE, None, ref)
+        self.gate = EvalGate(tier_order=CASCADE_TIER_ORDER)
+        policy = VersionedApprovalPolicy(
+            ApprovalPolicyConfig(
+                policy_version="solver-strict-v1",
+                min_coverage=1.0,
+                max_failed_cases=0,
+                allow_unverified_with_ack=False,
+            ),
+            tier_order=self.gate.tier_order,
+        )
+        self.journal = WritebackJournal(self.db, self.artifacts, PublishedBundles(self.db))
+        self.previews = ReleasePreviewManager(
+            self.journal, policy, ttl_seconds=600, tier_order=self.gate.tier_order
+        )
+        WritebackReconciler(self.journal).reconcile()
         self.experiments: Experiments
 
     def revision(self, key: str) -> JsonObject:
@@ -221,15 +249,30 @@ class Host:
             or draft.base_revision != accepted.revision_id
         ):
             raise RevisionConflictError("Evaluation or base differs from draft")
+        run = report.eval_run
+        suites = [
+            EvaluationSuite(suite_id=t.tier, tier=t.tier, case_ids=t.case_ids) for t in run.tiers
+        ]
+        gate_run = self.gate.summarize(
+            self.gate.freeze_inputs(suites, draft.content_sha256),
+            run.outcomes,
+            eval_run_id=evaluation,
+        )
+        pinned = self.previews.create(
+            scope_id=SCOPE,
+            base_revision=draft.base_revision,
+            material=self.drafts.material(draft.draft_id),
+            evaluation=gate_run,
+            diff=diff,
+            target_uri="solver-bundle/" + draft.content_sha256,
+        )
         preview: JsonObject = {
-            "preview_id": new_id(),
+            **pinned.model_dump(mode="json"),
             "draft_id": draft.draft_id,
             "draft_revision": draft.draft_revision,
-            "base_revision": draft.base_revision,
             "sha256": draft.content_sha256,
-            "eval_run_id": evaluation,
             "patch": diff.model_dump(mode="json"),
-            "expires_at": (now() + timedelta(minutes=10)).timestamp(),
+            "expires_at": pinned.expires_at.timestamp(),
         }
         self.record("preview", str(preview["preview_id"]), preview)
         return preview
@@ -260,35 +303,56 @@ class Host:
             )
         ):
             raise UnverifiedReleaseBlockedError("Publication requires three verified passing tiers")
-        if now().timestamp() >= preview["expires_at"]:
-            raise PreviewExpiredError("Create a new preview")
-        with self.db.transaction(write=True) as db:
-            row = one(db, "SELECT * FROM drafts WHERE id=?", preview["draft_id"])
+        with self.db.transaction() as db:
+            row = one(db, "SELECT record,material FROM drafts WHERE id=?", preview["draft_id"])
             draft = Draft.model_validate_json(row["record"])
             if (
                 draft.content_sha256 != preview["sha256"]
                 or draft.draft_revision != preview["draft_revision"]
             ):
                 raise RevisionConflictError("Draft changed after preview")
-            ref = self.artifacts.put(row["material"])
-            updated = append_revision(db, SCOPE, preview["base_revision"], ref)
-            release: JsonObject = {
-                "release_id": new_id(),
-                "actor": ctx.actor,
-                "reason": reason,
-                "revision_id": updated.revision_id,
-                "parent_revision": updated.parent_revision,
-                "preview_id": key,
-            }
-            db.execute(
-                "INSERT INTO solver_records VALUES ('release',?,?)",
-                (release["release_id"], json.dumps(release)),
-            )
-        return release
+            material = bytes(row["material"])
+        result = self.previews.submit(
+            key,
+            material=material,
+            ctx=ctx.model_copy(update={"base_revision": draft.base_revision}),
+            reason=reason,
+        )
+        return {
+            **result.model_dump(mode="json"),
+            "parent_revision": draft.base_revision,
+            "actor": ctx.actor,
+            "reason": reason,
+            "preview_id": key,
+        }
 
     def revert(self, ctx: CommandContext, body: JsonObject) -> JsonObject:
         reason = required(body, "reason")
-        release = self.read("release", required(body, "release_id"))
+        release_id = required(body, "release_id")
+        with self.db.transaction() as db:
+            row = db.execute(
+                "SELECT receipt FROM journals WHERE json_extract(receipt,'$.release_id')=?",
+                (release_id,),
+            ).fetchone()
+        if row:
+            released = ReleaseRecord.model_validate_json(row["receipt"])
+            update = self.journal.rollback_internal(
+                InternalRollback(
+                    kind="internal_rollback",
+                    release_id=release_id,
+                    actor=ctx.actor,
+                    base_revision=released.revision_id,
+                ),
+                ctx,
+            )
+            return {
+                "revision_id": update.revision_id,
+                "actor": ctx.actor,
+                "release_id": release_id,
+                "reason": reason,
+            }
+        # Releases created by the original internal-only host still have their revision record.
+        release = self.read("release", release_id)
         with self.db.transaction(write=True) as db:
             current = head(db, SCOPE)
             if current != release["revision_id"]:

@@ -8,6 +8,8 @@ from typing import Literal
 
 from ancrel_rsi_evolution.archive import LineageParetoArchive
 from ancrel_rsi_evolution.budget import usage
+from ancrel_rsi_evolution.code_mutators import ParameterTuningMutator, ProfileGuidedCodeMutator
+from ancrel_rsi_evolution.code_ontology import ScopedCodeOntologyAdapter
 from ancrel_rsi_evolution.harness import FairBudgetBenchmarkHarness
 from ancrel_rsi_evolution.holdout import SealedProcessHoldoutEvaluator
 from ancrel_rsi_evolution.loop import EvolutionLoop, SQLiteExperimentStore
@@ -22,6 +24,7 @@ from ancrel_rsi_evolution.models import (
 )
 from ancrel_rsi_evolution.mutators import ReflectiveDiffMutator
 from ancrel_rsi_evolution.ports import (
+    CandidateEvaluator,
     HostExperimentHelperPort,
     MapElitesArchivePort,
     ModelProvider,
@@ -31,7 +34,7 @@ from ancrel_rsi_evolution.ports import (
 from ancrel_rsi_evolution.providers import OfflineStubProvider
 from ancrel_rsi_kernel.errors import DeliveryUnknownError, SandboxCapabilityUnavailableError
 from ancrel_rsi_kernel.models import CommandContext
-from ancrel_rsi_kernel.storage import RecordNotFoundError, canonical, digest, new_id
+from ancrel_rsi_kernel.storage import RecordNotFoundError, canonical, digest
 from ancrel_task_runtime.models import (
     CreateTaskRequest,
     IdempotencyContext,
@@ -45,7 +48,8 @@ from ancrel_task_runtime.sse import stream_task_events
 from pydantic import NonNegativeInt
 
 from .cascade import SolverEvaluation
-from .tiers import BUCKETS, DEV, FAMILIES, PACKAGE, SCHEDULER
+from .observations import ComparisonObservations
+from .tiers import BUCKETS, DEV, FAMILIES, PACKAGE, PARAMETERS, SCHEDULER
 from .workspace import SolverCodec, variant
 
 WINDOW = "solver-window-v1"
@@ -69,7 +73,8 @@ class Options(BudgetLimits):
     max_generations: NonNegativeInt = 3
     max_evaluations: NonNegativeInt = 3
     seed: int = 17
-    archive: Literal["pareto", "map_elites"] = "pareto"
+    archive: Literal["pareto", "map_elites"] = "map_elites"
+    strategy: Literal["profile_guided", "parameter_tuning"] = "profile_guided"
     wait: bool = True
 
     def config(self, key: str, revision: str) -> EvolutionConfig:
@@ -124,9 +129,11 @@ class Experiments:
         provider: ModelProvider | None,
         judge: JudgeFactory | None,
         mutator: MutationOperator | None,
+        comparison_observations: Path | None,
     ) -> None:
         self.tasks, self.codec, self.evaluation, self.revision = tasks, codec, evaluation, revision
         self.archive, self.helper, self.provider, self.judge = archive, helper, provider, judge
+        self.comparison_observations = comparison_observations
         self.mutator = mutator
         self.store = SQLiteExperimentStore(root / "experiments.sqlite3")
         self.dev_suite = "solver-dev-" + digest((DEV / "cases.jsonl").read_bytes())
@@ -140,9 +147,13 @@ class Experiments:
             "full_payload": {**self.codec.baseline, **bundle},
         }
 
-    async def loop(self, key: str, revision: str, options: Options) -> EvolutionLoop:
+    async def loop(
+        self, key: str, revision: str, options: Options, *, comparison: bool = False
+    ) -> EvolutionLoop:
         config = options.config(key, revision)
-        evaluator = self.evaluation(options.seed, None)
+        evaluator: CandidateEvaluator = self.evaluation(options.seed, None)
+        if comparison and self.comparison_observations is not None:
+            evaluator = ComparisonObservations(self.comparison_observations, evaluator)
         check = self.store.load(key)
         if check:
             incumbent = next(n for n in check.nodes if n.candidate_id == config.incumbent_id)
@@ -164,6 +175,17 @@ class Experiments:
         )
         if options.archive == "map_elites" and archive is None:
             raise SandboxCapabilityUnavailableError("Configure a MAP-Elites archive factory")
+        mutator = self.mutator
+        if mutator is None:
+            if options.strategy == "parameter_tuning":
+                mutator = ParameterTuningMutator(
+                    parameter_path=PARAMETERS,
+                    parameter_specs={"priority_threshold": (0, 2, 3, 4, 5)},
+                )
+            elif isinstance(self.codec.scoped, ScopedCodeOntologyAdapter):
+                mutator = ProfileGuidedCodeMutator(provider, ontology=self.codec.scoped)
+            else:
+                mutator = ReflectiveDiffMutator(provider, max_tokens=4096)
         return EvolutionLoop(
             config=config,
             incumbent=incumbent,
@@ -171,8 +193,12 @@ class Experiments:
             evaluator=evaluator,
             archive=archive,
             store=self.store,
-            mutator=self.mutator or ReflectiveDiffMutator(provider, max_tokens=4096),
-            mutation_budget=usage(tokens=24000, cost=0.05, wall=15, generations=1),
+            mutator=mutator,
+            mutation_budget=(
+                usage(wall=15, generations=1)
+                if isinstance(mutator, ParameterTuningMutator)
+                else usage(tokens=24000, cost=0.05, wall=15, generations=1)
+            ),
             evaluation_budget=usage(cpu=48, wall=65, evaluations=1),
         )
 
@@ -299,9 +325,20 @@ class Experiments:
     async def compare(self, revision: str, options: Options) -> JsonObject:
         if self.judge is None:
             raise SandboxCapabilityUnavailableError("Configure a sealed judge for comparison")
-        key = new_id()
-        # The frozen four-arm harness uses the common Pareto search strategy.
-        loop = await self.loop(key, revision, options.model_copy(update={"archive": "pareto"}))
+        if options.strategy != "profile_guided":
+            raise ValueError("Fair comparison requires the common profile-guided model")
+        key = digest(
+            canonical(
+                [
+                    self.codec.ontology.compute_digest(self.revision(revision)),
+                    self.dev_suite,
+                    WINDOW,
+                    options.model_dump(exclude={"wait"}),
+                    self.provider.model_name if self.provider else "offline-v1",
+                ]
+            )
+        )
+        loop = await self.loop(key, revision, options, comparison=True)
         result = await FairBudgetBenchmarkHarness(
             loop, self.judge(key, options.seed), objective="optimality_gap"
         ).run_blind_test(comparison_id=key, dev_suite_id=self.dev_suite, holdout_window_id=WINDOW)

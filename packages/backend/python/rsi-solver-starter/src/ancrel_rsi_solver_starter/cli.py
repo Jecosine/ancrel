@@ -79,6 +79,7 @@ def execute(argv: Sequence[str], client: httpx.Client | None = None) -> dict[str
         "reason": str,
         "view": str,
         "archive": str,
+        "strategy": str,
         "tier": str,
         "eval-run-id": str,
         "base-revision": str,

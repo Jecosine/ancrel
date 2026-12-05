@@ -11,11 +11,12 @@ Each placement contains zero-based job index, machine index and nonnegative star
 is in `protocol.schema.json`. The example schedules high-priority jobs first and reserves a whole
 machine until each job completes. Equal readiness is broken by the seed.
 
-For container evaluation compile for the runner image's target and C library. Use
+For container evaluation compile for the runner image's target and C library.
+Pass the preloaded digest-pinned image to the demo with `--image` to run the development cascade under Docker or Podman. Use
 `prepare(binary, folder)` in a host-owned build directory to bind the executable, Python bridge
-and entry point to one digest. Configure the production runner to mount that directory at
+and entry point to one digest. The scoped ontology rechecks the entire binary manifest before each tier. Configure the production runner to mount that directory at
 `/workspace` and the host-selected case directory at `/cases`. Call
-`cascade(CascadeEvaluator, folder, Execution("production", container_runner), sealed_judge)`
+`cascade(folder, Execution("production", container_runner), sealed_judge)`
 and then `await evaluator.evaluate_cascade(node, operation_id="native-dev")` on the returned
 evaluator. Both development callbacks independently run the artifact twice and validate placements
 in the host. The sealed judge must support the native artifact format. Use a judge-owned runner to

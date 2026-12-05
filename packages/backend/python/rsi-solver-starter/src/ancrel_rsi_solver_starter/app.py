@@ -8,6 +8,10 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+from ancrel_rsi_evolution.cascade import CascadeEvaluator
+from ancrel_rsi_evolution.code_ontology import ScopedCodeOntologyAdapter
+from ancrel_rsi_evolution.host_helpers import HostExperimentHelper
+from ancrel_rsi_evolution.map_elites import MapElitesArchive
 from ancrel_rsi_evolution.models import CascadeConfig, TierSpec
 from ancrel_rsi_evolution.ports import (
     CascadeEvaluatorPort,
@@ -21,6 +25,7 @@ from ancrel_rsi_kernel.commands import CommandHandler
 from ancrel_rsi_kernel.errors import DeliveryUnknownError, RevisionConflictError
 from ancrel_rsi_kernel.models import CommandContext, VerbSpec
 from ancrel_rsi_kernel.ports.sandbox import SandboxRunner
+from ancrel_rsi_kernel.sandbox import ContainerSandboxRunner
 from ancrel_rsi_kernel.storage import InvalidRequestError, new_id
 from ancrel_task_runtime.errors import TaskRuntimeError
 from ancrel_task_runtime.models import JsonObject
@@ -34,17 +39,26 @@ from pydantic import TypeAdapter
 from .cascade import DisabledJudge, SolverEvaluation
 from .experiments import SCOPE, ArchiveFactory, Experiments, JudgeFactory, preset_judge
 from .host import Host
+from .policy import scoped_ontology
 from .routes import ROUTES
-from .tiers import BenchmarkTier, Execution, Mode
+from .tiers import WORKSPACE, BenchmarkTier, Execution, Mode
 from .workspace import SolverCodec
 
 PREFIX = "/api/v1/"
+# Docker Official Image python:3.12-slim, pinned by multi-platform manifest digest.
+DEFAULT_IMAGE = "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
 
 
 def create_app(
     *,
     root: Path | None = None,
     mode: Mode | None = None,
+    image: str | None = None,
+    runtime_binary: str | None = None,
+    runtime_socket: str | None = None,
+    scope_workspace: Path = WORKSPACE,
+    comparison_observations: Path | None = None,
+    sealed_worker_prefix: tuple[str, ...] = (),
     sandbox: SandboxRunner | None = None,
     ontology: ScopedCodeOntologyAdapterPort | None = None,
     cascade: CascadeEvaluatorPort | None = None,
@@ -57,16 +71,33 @@ def create_app(
     reviewer_token: str | None = None,
 ) -> FastAPI:
     root = (root or Path(os.getenv("SOLVER_WORKSPACE", ".solver-starter"))).resolve()
-    execution = Execution(
-        mode or TypeAdapter(Mode).validate_python(os.getenv("SOLVER_MODE", "production")), sandbox
+    profile = mode or TypeAdapter(Mode).validate_python(os.getenv("SOLVER_MODE", "production"))
+    if sandbox is None and profile == "production":
+        sandbox = ContainerSandboxRunner(
+            image or os.getenv("SOLVER_IMAGE") or DEFAULT_IMAGE,
+            runtime_binary=runtime_binary,
+            socket=runtime_socket or os.getenv("SOLVER_RUNTIME_SOCKET"),
+        )
+    execution = Execution(profile, sandbox)
+    codec = SolverCodec(
+        root / "frozen",
+        ontology or scoped_ontology(ScopedCodeOntologyAdapter, scope_workspace),
+        presets_only=execution.local,
     )
-    codec = SolverCodec(root / "frozen", ontology)
-    if execution.local and sealed is None and (location := os.getenv("SOLVER_SEALED_DIR")):
+    archive = archive or MapElitesArchive.from_config
+    helper = helper or HostExperimentHelper()
+    if cascade is None and cascade_type is None and not execution.local:
+        cascade_type = CascadeEvaluator
+    if (
+        (execution.local or sealed_worker_prefix)
+        and sealed is None
+        and (location := os.getenv("SOLVER_SEALED_DIR"))
+    ):
 
-        def local_judge(key: str, seed: int) -> SealedHoldoutEvaluator:
-            return preset_judge(root, Path(location).resolve(), key, seed)
+        def configured_judge(key: str, seed: int) -> SealedHoldoutEvaluator:
+            return preset_judge(root, Path(location).resolve(), key, seed, sealed_worker_prefix)
 
-        sealed = local_judge
+        sealed = configured_judge
 
     def evaluate(seed: int, judge: SealedHoldoutEvaluator | None) -> SolverEvaluation:
         tier0 = BenchmarkTier("tier0_invariants", execution, codec.directory, seed=seed)
@@ -95,7 +126,17 @@ def create_app(
     tasks = SQLiteTaskStore(root / "tasks.sqlite3")
     tasks.migrate()
     host.experiments = Experiments(
-        root, tasks, codec, evaluate, host.revision, archive, helper, provider, sealed, mutator
+        root,
+        tasks,
+        codec,
+        evaluate,
+        host.revision,
+        archive,
+        helper,
+        provider,
+        sealed,
+        mutator,
+        comparison_observations,
     )
     runner = TaskRunner(tasks, [host.experiments], poll_seconds=0.05)
     handler = CommandHandler(host.db, lambda schema, value: None)
@@ -130,7 +171,12 @@ def create_app(
     @app.exception_handler(TaskRuntimeError)
     async def error(request: Request, exc: TaskRuntimeError) -> JSONResponse:
         return JSONResponse(
-            {"code": exc.code, "message": str(exc), "details": exc.details},
+            {
+                "code": exc.code,
+                "message": str(exc),
+                "details": exc.details,
+                "retryable": getattr(exc, "retryable", False),
+            },
             status_code=exc.http_status,
         )
 
@@ -180,7 +226,7 @@ def create_app(
                     )
                 )
             ):
-                caps += ["human", *sorted(human)]
+                caps += ["human", "release.rollback_internal", *sorted(human)]
             if not actor:
                 raise InvalidRequestError("Actor is empty")
             match = request.headers.get("If-Match")

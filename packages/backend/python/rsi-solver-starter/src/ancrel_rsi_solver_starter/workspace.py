@@ -88,7 +88,14 @@ class PresetOntology:
 
 
 class SolverCodec:
-    def __init__(self, root: Path, scoped: ScopedCodeOntologyAdapterPort | None) -> None:
+    def __init__(
+        self,
+        root: Path,
+        scoped: ScopedCodeOntologyAdapterPort | None,
+        *,
+        presets_only: bool = False,
+    ) -> None:
+        self.presets_only = presets_only
         self.root = root.resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.scoped = scoped
@@ -139,6 +146,8 @@ class SolverCodec:
     ) -> CandidateNode:
         self.inspect(self.baseline, bundle)
         sources = self.sources(bundle)
+        if self.presets_only:
+            PresetOntology().validate(bundle)
         data = self.ontology.serialize(bundle)
         sha = digest(data)
         if self.ontology.compute_digest(bundle) != sha:
