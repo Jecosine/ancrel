@@ -1,0 +1,10 @@
+{
+  "id": "be.rsi-solver-starter",
+  "ecosystem": "pypi",
+  "language": "python",
+  "name": "ancrel-rsi-solver-starter",
+  "version": "0.4.0",
+  "entrypoint": "ancrel_rsi_solver_starter.cli:main",
+  "contractRef": "/schemas/cli-envelope.v1.json",
+  "testCommand": "uv run pytest rsi-solver-starter/tests"
+}

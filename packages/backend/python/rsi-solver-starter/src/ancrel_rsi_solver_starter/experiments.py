@@ -1,0 +1,308 @@
+"""Task-runner leases and evolution checkpoints share a frozen solver artifact."""
+
+import json
+import random
+from collections.abc import Callable
+from pathlib import Path
+from typing import Literal
+
+from ancrel_rsi_evolution.archive import LineageParetoArchive
+from ancrel_rsi_evolution.budget import usage
+from ancrel_rsi_evolution.harness import FairBudgetBenchmarkHarness
+from ancrel_rsi_evolution.holdout import SealedProcessHoldoutEvaluator
+from ancrel_rsi_evolution.loop import EvolutionLoop, SQLiteExperimentStore
+from ancrel_rsi_evolution.models import (
+    BehaviorAxisSpec,
+    BudgetLimits,
+    CandidateNode,
+    EvolutionConfig,
+    MapElitesConfig,
+    ModelRequest,
+    Quantity,
+)
+from ancrel_rsi_evolution.mutators import ReflectiveDiffMutator
+from ancrel_rsi_evolution.ports import (
+    HostExperimentHelperPort,
+    MapElitesArchivePort,
+    ModelProvider,
+    MutationOperator,
+    SealedHoldoutEvaluator,
+)
+from ancrel_rsi_evolution.providers import OfflineStubProvider
+from ancrel_rsi_kernel.errors import DeliveryUnknownError, SandboxCapabilityUnavailableError
+from ancrel_rsi_kernel.models import CommandContext
+from ancrel_rsi_kernel.storage import RecordNotFoundError, canonical, digest, new_id
+from ancrel_task_runtime.models import (
+    CreateTaskRequest,
+    IdempotencyContext,
+    JsonObject,
+    RunOutcome,
+    TaskReceipt,
+)
+from ancrel_task_runtime.ports import RunContextProtocol
+from ancrel_task_runtime.sqlite_store import SQLiteTaskStore
+from ancrel_task_runtime.sse import stream_task_events
+from pydantic import NonNegativeInt
+
+from .cascade import SolverEvaluation
+from .tiers import BUCKETS, DEV, FAMILIES, PACKAGE, SCHEDULER
+from .workspace import SolverCodec, variant
+
+WINDOW = "solver-window-v1"
+GRID = MapElitesConfig(
+    axes=(
+        BehaviorAxisSpec(name="runtime_bucket", categories=BUCKETS),
+        BehaviorAxisSpec(name="search_family", categories=FAMILIES),
+    ),
+    fitness_axes=(("optimality_gap", "minimize"), ("solve_time_ms", "minimize")),
+)
+ArchiveFactory = Callable[[str, MapElitesConfig], MapElitesArchivePort]
+JudgeFactory = Callable[[str, int], SealedHoldoutEvaluator]
+SCOPE = "solver"
+
+
+class Options(BudgetLimits):
+    max_llm_tokens: NonNegativeInt = 80000
+    max_cost_usd: Quantity = 2.0
+    max_sandbox_cpu_seconds: Quantity = 240.0
+    max_wall_clock_seconds: Quantity = 600.0
+    max_generations: NonNegativeInt = 3
+    max_evaluations: NonNegativeInt = 3
+    seed: int = 17
+    archive: Literal["pareto", "map_elites"] = "pareto"
+    wait: bool = True
+
+    def config(self, key: str, revision: str) -> EvolutionConfig:
+        return EvolutionConfig(
+            experiment_id=key,
+            task_id=key,
+            scope_id=SCOPE,
+            base_revision=revision,
+            incumbent_id="incumbent",
+            seed=self.seed,
+            budget_limits=BudgetLimits.model_validate(
+                self.model_dump(include=set(BudgetLimits.model_fields))
+            ),
+            archive_kind=self.archive,
+            max_holdout_queries_per_experiment=4,
+        )
+
+
+def preset_judge(
+    root: Path, sealed_dir: Path, experiment: str, seed: int, worker_prefix: tuple[str, ...] = ()
+) -> SealedProcessHoldoutEvaluator:
+    return SealedProcessHoldoutEvaluator(
+        sealed_dir,
+        max_queries=4,
+        quota_path=root / "quota.sqlite3",
+        experiment_id=experiment,
+        objective="optimality_gap",
+        direction="minimize",
+        seed=seed,
+        scorer_path=PACKAGE / "sealed_score.py",
+        worker_prefix=(
+            *worker_prefix,
+            "/usr/bin/env",
+            f"SOLVER_ARTIFACTS={root / 'frozen'}",
+            f"SOLVER_SEED={seed}",
+        ),
+    )
+
+
+class Experiments:
+    task_type = EvolutionLoop.task_type
+
+    def __init__(
+        self,
+        root: Path,
+        tasks: SQLiteTaskStore,
+        codec: SolverCodec,
+        evaluation: Callable[[int, SealedHoldoutEvaluator | None], SolverEvaluation],
+        revision: Callable[[str], JsonObject],
+        archive: ArchiveFactory | None,
+        helper: HostExperimentHelperPort | None,
+        provider: ModelProvider | None,
+        judge: JudgeFactory | None,
+        mutator: MutationOperator | None,
+    ) -> None:
+        self.tasks, self.codec, self.evaluation, self.revision = tasks, codec, evaluation, revision
+        self.archive, self.helper, self.provider, self.judge = archive, helper, provider, judge
+        self.mutator = mutator
+        self.store = SQLiteExperimentStore(root / "experiments.sqlite3")
+        self.dev_suite = "solver-dev-" + digest((DEV / "cases.jsonl").read_bytes())
+
+    def offline(self, request: ModelRequest, rng: random.Random) -> JsonObject:
+        bundle = self.codec.ontology.normalize(
+            {SCHEDULER: variant(rng.choice(FAMILIES[1:]), rng.randint(2, 8)).encode()}
+        )
+        return {
+            "rationale": "Explore a seeded scheduling neighborhood",
+            "full_payload": {**self.codec.baseline, **bundle},
+        }
+
+    async def loop(self, key: str, revision: str, options: Options) -> EvolutionLoop:
+        config = options.config(key, revision)
+        evaluator = self.evaluation(options.seed, None)
+        check = self.store.load(key)
+        if check:
+            incumbent = next(n for n in check.nodes if n.candidate_id == config.incumbent_id)
+        else:
+            incumbent = self.codec.freeze(config.incumbent_id, self.revision(revision))
+            dev = await evaluator.evaluate(incumbent, operation_id=key + "/baseline")
+            incumbent = incumbent.model_copy(
+                update={
+                    "status": "evaluated",
+                    "verdict": dev.verdict,
+                    "tier_outcomes": dev.tier_outcomes,
+                    "metrics": dev.metrics,
+                    "eval_run_id": dev.eval_run_id,
+                }
+            )
+        provider = self.provider or OfflineStubProvider(options.seed, script=self.offline)
+        archive = (
+            self.archive(key, GRID) if options.archive == "map_elites" and self.archive else None
+        )
+        if options.archive == "map_elites" and archive is None:
+            raise SandboxCapabilityUnavailableError("Configure a MAP-Elites archive factory")
+        return EvolutionLoop(
+            config=config,
+            incumbent=incumbent,
+            codec=self.codec,
+            evaluator=evaluator,
+            archive=archive,
+            store=self.store,
+            mutator=self.mutator or ReflectiveDiffMutator(provider, max_tokens=4096),
+            mutation_budget=usage(tokens=24000, cost=0.05, wall=15, generations=1),
+            evaluation_budget=usage(cpu=48, wall=65, evaluations=1),
+        )
+
+    async def execute(self, ctx: RunContextProtocol) -> RunOutcome:
+        options = Options.model_validate(ctx.payload["options"])
+        loop = await self.loop(ctx.lease.task_id, str(ctx.payload["revision"]), options)
+        return await loop.execute(ctx)
+
+    def key(self, ctx: CommandContext, body: JsonObject) -> IdempotencyContext:
+        return IdempotencyContext(
+            scope_id=SCOPE,
+            endpoint="experiment.run",
+            idempotency_key=ctx.idempotency_key or ctx.command_id,
+            request_digest=digest(canonical([ctx.actor, ctx.base_revision, body])),
+        )
+
+    async def run(
+        self, ctx: CommandContext, body: JsonObject, revision: str, *, replay: bool = False
+    ) -> JsonObject:
+        options = Options.model_validate(body)
+        if options.archive == "map_elites" and not self.archive:
+            raise SandboxCapabilityUnavailableError("Configure a MAP-Elites archive factory")
+        key = self.key(ctx, body)
+        if replay:
+            record = self.tasks.get_receipt(key)
+            if self.helper:
+                receipt = self.helper.replay_receipt(record)
+            elif record:
+                receipt = TaskReceipt.model_validate(record.response_body)
+            else:
+                raise DeliveryUnknownError("No committed experiment receipt")
+        else:
+            receipt = self.tasks.create_task(
+                CreateTaskRequest(
+                    scope_id=SCOPE,
+                    task_type=self.task_type,
+                    payload={"revision": revision, "options": options.model_dump(mode="json")},
+                    created_by=ctx.actor,
+                    trace_id=ctx.trace_id,
+                ),
+                key,
+            )
+        if options.wait:
+            async for _ in stream_task_events(self.tasks, receipt.task_id, poll_seconds=0.1):
+                pass
+        return self.status(receipt.task_id)
+
+    def status(self, key: str) -> JsonObject:
+        task = self.tasks.get_task_head(key)
+        check = self.store.load(key)
+        if check is None and self.helper:
+            payload = self.tasks.get_task_input(key)
+            config = Options.model_validate(payload["options"]).config(
+                key, str(payload["revision"])
+            )
+            check = self.helper.queued_checkpoint(config, task)
+        result: JsonObject = (
+            check.experiment.model_dump(mode="json")
+            if check
+            else {"experiment_id": key, "task_id": key, "status": task.status}
+        )
+        if task.status in ("failed", "cancelled"):
+            result["status"] = task.status
+        return result
+
+    def winner(self, key: str) -> CandidateNode:
+        check = self.store.load(key)
+        if check is None or check.experiment.status not in ("succeeded", "budget_exhausted"):
+            raise RecordNotFoundError("Experiment has no frozen winner")
+        winner = (
+            self.helper.summarize_arm("reflective_evolution", check).winner_candidate_id
+            if self.helper
+            else check.experiment.best_candidate_id
+        )
+        for node in check.nodes:
+            if node.candidate_id == winner and node.verdict == "passed":
+                return node
+        raise RecordNotFoundError("No feasible development winner")
+
+    def inspect(self, key: str, view: str) -> JsonObject:
+        check = self.store.load(key)
+        if not check or not check.experiment.archive_snapshot:
+            self.tasks.get_task_head(key)
+            return {"nodes": [], "cells": {}, "frontier_ids": []}
+        snap = check.experiment.archive_snapshot
+        nodes = check.nodes
+        cells = dict(snap.cells)
+        if snap.archive_kind == "pareto":
+            # Present the same configured grid as a projection for a Pareto-only experiment.
+            for n in sorted(
+                nodes,
+                key=lambda n: (
+                    tuple(a.value for a in n.metrics.objectives) if n.metrics else (),
+                    n.candidate_id,
+                ),
+            ):
+                if n.verdict == "passed" and n.metrics and n.metrics.hard_invariants_passed:
+                    coords = n.metrics.behavior_descriptors
+                    cell = json.dumps(
+                        [coords.get(a.name) for a in GRID.axes], separators=(",", ":")
+                    )
+                    cells.setdefault(cell, n.candidate_id)
+        frontier = snap.frontier_ids
+        if snap.archive_kind == "map_elites":
+            # The wire snapshot indexes all cell elites, including dominated niches.
+            pareto = LineageParetoArchive(key)
+            for node in nodes:
+                if node.candidate_id in snap.frontier_ids:
+                    pareto.add(node)
+            frontier = tuple(node.candidate_id for node in pareto.frontier())
+        ids = frontier if view == "pareto" else tuple(cells.values()) if view == "grid" else ()
+        return {
+            "archive_kind": snap.archive_kind,
+            "cells": dict(cells.items()),
+            "frontier_ids": list(frontier),
+            "archive_snapshot": snap.model_dump(mode="json"),
+            "nodes": [
+                n.model_dump(mode="json", exclude={"draft_ref"})
+                for n in nodes
+                if view == "all" or n.candidate_id in ids
+            ],
+        }
+
+    async def compare(self, revision: str, options: Options) -> JsonObject:
+        if self.judge is None:
+            raise SandboxCapabilityUnavailableError("Configure a sealed judge for comparison")
+        key = new_id()
+        # The frozen four-arm harness uses the common Pareto search strategy.
+        loop = await self.loop(key, revision, options.model_copy(update={"archive": "pareto"}))
+        result = await FairBudgetBenchmarkHarness(
+            loop, self.judge(key, options.seed), objective="optimality_gap"
+        ).run_blind_test(comparison_id=key, dev_suite_id=self.dev_suite, holdout_window_id=WINDOW)
+        return result.model_dump(mode="json")

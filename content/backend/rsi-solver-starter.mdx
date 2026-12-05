@@ -1,0 +1,64 @@
+---
+title: 用 Solver Starter 验证排程策略
+description: 用可复现的合成作业比较启发式排程，检查容量、性能和预算，再独立评审候选版本。
+---
+
+# 用 Solver Starter 验证排程策略
+
+一项高优先级作业提前完成，可能会让其他作业等待更久。Solver Starter 提供一套可运行的合成作业、独立校验器和审核界面，让调度团队看到一次代码改动带来的取舍。每项作业有 CPU、内存、持续时长、互斥标签和优先权重。目标是减小所有作业中最大的「完成时刻 × 权重」。调度、装箱和路径规划团队可以沿用这套评审流程，换成自己的求解器、数学约束和目标下界。
+
+## 五分钟跑通一次评审
+
+准备 Python 3.12、uv 和 jq。在仓库根目录打开终端，启动只监听本机的调试服务。
+
+```sh
+cd packages/backend/python
+uv sync --locked
+SOLVER_MODE=dev_trusted_local SOLVER_WORKSPACE="$(mktemp -d)" \
+  uv run ancrel-solver-starter serve --port 8770
+```
+
+在第二个终端回到仓库根目录运行以下脚本。它把贪心策略改为局部搜索，显示代码差异，执行分层评估，再用两代预算启动一次实验。
+
+```sh
+sh examples/be.rsi-solver-starter/walkthrough.sh
+```
+
+脚本会打印 `UNVERIFIED_RELEASE_BLOCKED`。本机调试产生的各层证据都带有 `untrusted`，即使审核者写了批准理由，发布也会被拦截。查询一次实验时，可以将返回的编号交给下面的命令。
+
+```sh
+cd packages/backend/python
+exp=$(uv run ancrel-solver-starter experiment run --seed 17 --max-generations 2 \
+  --max-evaluations 2 | jq -er '.data.experiment_id')
+uv run ancrel-solver-starter experiment status "$exp"
+uv run ancrel-solver-starter experiment archive "$exp" --view pareto
+uv run ancrel-solver-starter experiment grid "$exp"
+```
+
+## 哪些文件可以改
+
+| 位置 | 内容与权限 |
+| --- | --- |
+| `solver_workspace/solver/heuristics/scheduler.py` | 可变排程策略。示例可选贪心、局部搜索、带禁忌记忆的邻域搜索，并可调整迭代次数。 |
+| `solver_workspace/solver/heuristics/parameters.json` | `priority_threshold` 从零到五。零保留输入顺序，正值让达到该权重的作业优先进入贪心排程。 |
+| `solver_workspace/solver/verifier/feasibility.py` | 宿主控制的数学规则。独立检查候选返回的作业编号、机器和开始时刻。 |
+| `solver_workspace/benchmarks/dev/` | 开发实例和已知下界。搜索期间可以读取，候选无权修改。 |
+| `examples/be.rsi-solver-starter/sealed_benchmarks/` | 单独分发的演示窗口。生产窗口由独立裁判账户保管，搜索进程只接收汇总结果。 |
+
+包内预设适配器接受随包策略的参数改动。要接入团队自己的多文件算法，给宿主配置带路径范围与不可变清单的代码适配器。宿主冻结候选文件并核对摘要后，将其交给运行器。生产配置要求容器隔离、禁用网络、只读根文件系统和资源限额，缺少健康运行器时评估接口返回 HTTP 503。
+
+## 怎样读三级评估漏斗
+
+1. **Tier-0 可行性**。校验每个作业恰好分配一次，在每个开始和结束边界核对 CPU 与内存，并检查同一机器是否同时运行相同互斥标签的作业。用相同种子独立执行两次，要求排程完全一致。失败会留下带算例编号和冲突位置的反例，后续层标记为跳过。
+2. **Tier-1 开发集**。在十四个不同规模的合成实例上再次检查可行性，统计平均相对差距、平均耗时及峰值内存。相对差距等于目标值除以数学下界再减一。零差距表示已经达到下界；正差距给出改进空间的上界。函数热点和失败反例可供下一轮开发参考。
+3. **Tier-2 封存裁决**。实验完成后固定赢家及基线摘要，再由有查询配额的独立裁判处理。四种搜索方式在相同预算下分别选出赢家，裁判返回汇总目标值与配对置信区间。使用合成演示窗口的准备步骤见示例目录中的 `expected.md`。
+
+Pareto 前沿保留在差距、耗时、内存之间各有优势的候选。MAP-Elites 网格按平均运行时长与搜索家族分格，同一格里优先保留差距较小的候选，平局时优先耗时较短的。默认的 Pareto 实验也提供按格查看的投影；配置 MAP-Elites 档案后，可使用 `--archive map-elites` 直接从格内精英选择父代。
+
+## 接入 Rust 或 C++ 程序
+
+`examples/be.rsi-solver-starter/native_cli_wrapper/` 附有可编译的 Rust 示例及 JSON 契约。程序接收 `--seed` 和标准输入中的单个算例，向标准输出写出形如 `[[0, 1, 2]]` 的放置列表。这里表示作业零在机器一上从时刻二开始。C++ 程序可以实现相同契约。将二进制编译为运行器镜像支持的目标架构，冻结可执行文件与桥接器后，仍由相同的宿主校验器检查每一份解。
+
+## 在浏览器里复核
+
+运行示例目录下的 `console/install.sh` 和 `pnpm -C console dev`。页面通过 HTTP 查询候选和差异，通过 SSE 接收实验进展。选中网格中的候选可查看它相对父代的修改。审核者可打开赢家草稿、请求封存评估，核对三个层级及修改内容，再填写理由批准发布。发布会更新工作区采用的求解器版本，撤回会创建指回旧材料的新版本。
