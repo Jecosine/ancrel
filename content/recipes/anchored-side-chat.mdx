@@ -1,0 +1,195 @@
+---
+title: 边读边问，回到原文审核变更
+description: 用现有 React 组件把选中的原文带入问答，在小屏保留阅读位置，并从历史会话找到待审核的差异。
+---
+
+# 边读边问，回到原文审核变更
+
+读到“明早联系客户”时，你想问这句话从哪条工单得来。把原文带进侧栏就可以问；如果回答还建议改稿，审核者应当能回到这一段，看清改了什么，再决定是否接受。
+
+## 1. 先决定怎样找回那段原文
+
+文档站可以用段落 ID 定位，日志查看器可能用事件序号。页面最清楚自己的路由、内容版本和会话存在哪里。让它保存问题与出处，布局只管分栏，输入框只管收集文字。同一套问答界面就能用在两种页面里。
+
+以下示例放在同一目录。先在 `question.ts` 中描述应用自己的数据。这里用发布版本的段落链接作锚点，同时保留读者当时看到的引文，方便从历史消息跳回去核对。
+
+```ts
+export type Quote = { href: string; text: string }
+export type Question = { text: string; quote: Quote | null }
+```
+
+## 2. 宽屏三栏停靠，窄屏在原文上打开抽屉
+
+将下面的布局存为 `ReadingDesk.tsx`。左侧放目录，中间放正文，右侧放问答。两条分隔线可以拖动，也能用方向键调整。宿主按**工作区容器的实际宽度**决定何时收起两侧。在窄屏打开目录或问答时，只挂载对应的抽屉，正文留在原来的滚动容器里。
+
+```tsx
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button, Drawer } from '@ancrel/ui'
+import { WorkspaceShell } from '@ancrel/workspace'
+
+type Pane = '目录' | '问答'
+type DeskProps = { navigation: ReactNode; children: ReactNode; chat: ReactNode }
+
+export function ReadingDesk({ navigation, children, chat }: DeskProps) {
+  const root = useRef<HTMLDivElement>(null)
+  const [narrow, setNarrow] = useState(false)
+  const [pane, setPane] = useState<Pane | null>(null)
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const compact = entry.contentRect.width < 840
+      setNarrow(compact)
+      if (!compact) setPane(null)
+    })
+    observer.observe(root.current!)
+    return () => observer.disconnect()
+  }, [])
+
+  return <div ref={root} data-reading-desk="">
+    <WorkspaceShell narrowBreakpoint={0}
+      sidebar={narrow ? undefined : navigation} inspector={narrow ? undefined : chat}
+      split={{
+        leftConfig: { defaultWidth: 200, minWidth: 140, maxWidth: 280 },
+        rightConfig: { defaultWidth: 320, minWidth: 260, maxWidth: 480 },
+        minCenterWidth: 360,
+        labels: { leftHandle: '调整目录宽度', rightHandle: '调整问答宽度' },
+      }}
+      titleBar={narrow ? <>
+        <Button onClick={() => setPane('目录')}>目录</Button>
+        <Button onClick={() => setPane('问答')}>问答</Button>
+      </> : undefined}>
+      {children}
+    </WorkspaceShell>
+    <Drawer title={pane ?? '问答'} side={pane === '目录' ? 'left' : 'right'}
+      open={narrow && pane !== null} onOpenChange={open => { if (!open) setPane(null) }}>
+      {pane === '目录' ? navigation : chat}
+    </Drawer>
+  </div>
+}
+```
+
+这里把 `narrowBreakpoint` 设为零，让宿主统一控制抽屉。先在应用入口加载令牌、UI 和工作台样式，再加下面的页面 CSS。示例占满一屏；嵌入已有面板时，把 `100dvh` 换成面板分配的高度。[React 接入步骤](/docs/start/vite-tailwind-v3/)
+
+```css
+[data-reading-desk] { height: 100dvh; min-width: 0; }
+[data-reading-desk] .ac-WorkspaceShell-content > .ac-ResizableSplit { height: 100%; }
+[data-reading-desk] .ac-WorkspaceShell-pane { width: 100%; }
+```
+
+## 3. 把选中的句子放到输入框旁
+
+在 `AnchoredReader.tsx` 中，把正文、版本链接（如 `/manual/v2`）和段落 ID 交给页面。读者可以划选文字，也可以用键盘直接引用整段。引用条放在 `ChatComposer` 的 `leading` 槽里，移除后焦点回到输入框。草稿和引文保存在抽屉外，收起问答再打开仍能继续写。
+
+```tsx
+import { useRef, useState, type ReactNode } from 'react'
+import { Button } from '@ancrel/ui'
+import { ChatComposer } from '@ancrel/workspace'
+import { Transcript, type TranscriptMessage } from '@ancrel/workspace/transcript'
+import { ReadingDesk } from './ReadingDesk'
+import type { Question, Quote } from './question'
+
+type ReaderProps = {
+  navigation: ReactNode; passage: string; versionUrl: string; passageId: string
+  messages: readonly TranscriptMessage[]
+  onAsk(question: Question): void
+}
+
+export function AnchoredReader({ navigation, passage, versionUrl, passageId, messages, onAsk }: ReaderProps) {
+  const [draft, setDraft] = useState('')
+  const [quote, setQuote] = useState<Quote | null>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
+  const href = versionUrl + '#' + encodeURIComponent(passageId)
+
+  function capture(block: HTMLElement) {
+    const selection = block.ownerDocument.getSelection()
+    if (!selection || selection.isCollapsed || !block.contains(selection.anchorNode)
+      || !block.contains(selection.focusNode)) return
+    const text = selection.toString().trim()
+    if (text) setQuote({ href, text })
+  }
+
+  const chat = <>
+    <Transcript label="会话记录" messages={messages} />
+    <ChatComposer ref={input} label="你的问题" sendLabel="发送" value={draft}
+      onValueChange={setDraft} onSend={text => {
+        onAsk({ text, quote })
+        setDraft('')
+        setQuote(null)
+      }}
+      leading={quote && <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+        <q>{quote.text}</q>{' '}
+        <Button size="sm" onClick={() => { setQuote(null); input.current?.focus() }}>
+          移除引用
+        </Button>
+      </div>} />
+  </>
+  return <ReadingDesk navigation={navigation} chat={chat}>
+    <p id={passageId} style={{ overflowWrap: 'anywhere' }} onPointerUp={e => capture(e.currentTarget)}
+      onKeyUp={e => capture(e.currentTarget)}>{passage}</p>
+    <Button onClick={() => setQuote({ href, text: passage })}>引用整段</Button>
+  </ReadingDesk>
+}
+```
+
+调用方在 `onAsk` 中先把问题和引用记到当前会话，再向自己的客户端发请求。普通 HTTP 回包可以追加消息；使用 SSE 时可以按消息 ID 更新同一条回答。把新消息传给 `messages` 即可。历史消息的 `content` 可以放一个指向 `quote.href` 的“回到原文”链接。切换会话时，用会话 ID 区分草稿，避免把上一段对话的引文带到下一段。
+
+## 4. 审核一份变更，找回一次会话
+
+下面两个组件都由应用定义。将 `ChangeReviewCard` 放在产生变更的那条回复下，将 `SessionPicker` 放在目录里。审核卡接收同一份预览的差异、诊断和校验状态；只有校验通过才开放批准。按钮把预览编号和决定交回应用，由服务核对权限与版本，界面收到回执后再更新状态。
+
+```tsx
+import { useState } from 'react'
+import { Button, Dialog, StatusBadge, Tab, TabList, TabPanel, Tabs } from '@ancrel/ui'
+import { FilterBar } from '@ancrel/workspace'
+import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
+
+type Review = {
+  id: string; diff: string; diagnostics: string
+  check: 'pending' | 'passed' | 'failed'
+}
+type Decision = 'approve' | 'return'
+const labels = { pending: '等待校验', passed: '校验通过', failed: '校验失败' }
+
+export function ChangeReviewCard({ review, onDecide }: {
+  review: Review; onDecide(id: string, decision: Decision): void
+}) {
+  const passed = review.check === 'passed'
+  return <section aria-label="变更审核">
+    <StatusBadge label={labels[review.check]}
+      status={passed ? 'success' : review.check === 'failed' ? 'danger' : 'neutral'} />
+    <Tabs defaultValue="diff">
+      <TabList aria-label="审核内容">
+        <Tab value="diff">差异</Tab><Tab value="checks">校验诊断</Tab>
+      </TabList>
+      <TabPanel value="diff"><UnifiedDiffBlock diff={review.diff} label="原文差异" /></TabPanel>
+      <TabPanel value="checks">{review.diagnostics}</TabPanel>
+    </Tabs>
+    <Button disabled={!passed} onClick={() => onDecide(review.id, 'approve')}>批准</Button>
+    <Button onClick={() => onDecide(review.id, 'return')}>退回修改</Button>
+  </section>
+}
+
+type Session = { id: string; title: string }
+export function SessionPicker({ sessions, onPick }: {
+  sessions: readonly Session[]; onPick(id: string): void
+}) {
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const matches = sessions.filter(s => s.title.includes(query.trim()))
+  return <>
+    <Button onClick={() => { setQuery(''); setOpen(true) }}>查找会话</Button>
+    <Dialog open={open} onOpenChange={setOpen} title="查找会话">
+      <FilterBar label="按会话标题搜索" value={query} onValueChange={setQuery} />
+      {matches.length === 0 && <p>没有匹配的会话。</p>}
+      <ul>{matches.map(s => <li key={s.id}>
+        <Button onClick={() => { setOpen(false); onPick(s.id) }}>{s.title}</Button>
+      </li>)}</ul>
+    </Dialog>
+  </>
+}
+```
+
+用键盘和一行很长的差异做最后一遍检查：
+
+- 在 320 像素宽的容器里把正文滚到一半，打开问答。用 `Tab` 和 `Shift+Tab` 在抽屉内走一圈，按 `Escape` 回到“问答”按钮，刚才那句应仍在原处。从目录打开会话搜索时，第一次按 `Escape` 只关闭搜索，焦点回到“查找会话”。
+- 在桌面用方向键调节分隔线。进到审核卡后，用左右方向键移动标签焦点，按回车查看诊断。校验失败时应能读到原因，批准按钮应禁用。
+- 分别试一段无空格的长引文和一行很长的差异。引文应换行，差异应在代码块内横向滚动。在宽屏和窄屏都核对 `document.documentElement.scrollWidth === document.documentElement.clientWidth`，并确认每个操作按钮都看得见、点得到。

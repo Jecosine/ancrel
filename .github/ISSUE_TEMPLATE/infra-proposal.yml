@@ -1,0 +1,44 @@
+name: 基础设施能力提案
+description: 用真实场景说明已有组合缺少什么，以及最小可复用边界在哪里。
+title: "[proposal] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 痛点与异构场景证据（Rule of Three）
+      description: 请给出至少两类、最好三类不同业务场景。各举一个真实例子，说明谁在做什么、卡在哪一步。若只有单一试点，为什么需要超出应用层或文档配方？
+    validations:
+      required: true
+  - type: textarea
+    id: existing
+    attributes:
+      label: 已有能力查重说明
+      description: "请先查阅[公开目录](https://ancrel.prts.dev/docs/catalog/)，对照 WorkspaceShell、SimpleMarkdown、be.rsi-kernel、be.rsi-evolution 等已有能力。列出最接近的条目或扩展接口，解释组合后仍缺少什么。"
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: 建议落位层级
+      multiple: false
+      options:
+        - L0 共享核心/可选原语
+        - L1 演化引擎（左翼客观目标 / 右翼交互反馈）
+        - L2 垂类套件或文档配方（建议不进核心）
+    validations:
+      required: true
+  - type: textarea
+    id: boundary
+    attributes:
+      label: 最小边界与明确不做（Non-Goals）
+      description: 给出最小 API 或契约的输入、输出和一个使用例子。哪些业务字段、存储选择或工作流应由应用自行决定？
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 技术债与安全、兼容性自查
+      description: 说明新增依赖、包体积及现有调用方的影响，是否跨越前后端或引入新语言栈。涉及本地执行、写回冲突或界面交互时，说明隔离、冲突保护或无障碍验证方式；不涉及时请写明理由。
+    validations:
+      required: true
