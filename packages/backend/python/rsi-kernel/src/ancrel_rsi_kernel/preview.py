@@ -2,14 +2,14 @@
 
 from datetime import timedelta
 
-from .drafts import head
+from .drafts import head, revision
 from .errors import (
     PreviewExpiredError,
     RevisionConflictError,
     UnverifiedReleaseBlockedError,
     WritebackConflictHeldError,
 )
-from .evaluation import VersionedApprovalPolicy, evaluation_digest, validate_evidence
+from .evaluation import DEFAULT_TIERS, VersionedApprovalPolicy, evaluation_digest, validate_evidence
 from .models import (
     ApprovalRecord,
     CommandContext,
@@ -30,11 +30,17 @@ class ReleasePreviewManager:
         policy: ApprovalPolicy | None = None,
         *,
         ttl_seconds: int = 900,
+        tier_order: tuple[str, ...] | None = None,
     ) -> None:
         if ttl_seconds <= 0:
             raise ValueError("Preview TTL must be positive")
         self.journal = journal
-        self.policy = policy or VersionedApprovalPolicy()
+        if tier_order is None:
+            tier_order = (
+                policy.tier_order if isinstance(policy, VersionedApprovalPolicy) else DEFAULT_TIERS
+            )
+        self.tier_order = tier_order
+        self.policy = policy or VersionedApprovalPolicy(tier_order=tier_order)
         self.ttl = timedelta(seconds=ttl_seconds)
 
     def get(self, preview_id: str) -> ReleasePreview:
@@ -53,10 +59,11 @@ class ReleasePreviewManager:
         diff: UnifiedDiffPayload,
         target_uri: str,
     ) -> ReleasePreview:
-        validate_evidence(evaluation)
+        validate_evidence(evaluation, tier_order=self.tier_order)
         material_digest = digest(material)
         if evaluation.candidate_digest != material_digest:
             raise RevisionConflictError("Evaluation belongs to different material")
+        target_digest = self.journal.adapter.inspect_target(target_uri).digest
         with self.journal.db.transaction(write=True) as db:
             if head(db, scope_id) != base_revision:
                 raise RevisionConflictError("Accepted base revision changed")
@@ -71,7 +78,7 @@ class ReleasePreviewManager:
                 requires_unverified_ack=evaluation.verdict in ("not_evaluated", "untrusted"),
                 diff_digest=digest(diff.diff.encode()),
                 target_uri=target_uri,
-                target_pre_sha256=self.journal.adapter.inspect_target(target_uri).digest,
+                target_pre_sha256=target_digest,
                 expires_at=self.journal.clock() + self.ttl,
             )
             db.execute(
@@ -89,7 +96,19 @@ class ReleasePreviewManager:
         reason: str,
         ack_unverified: bool = False,
     ) -> ReleaseRecord:
-        with self.journal.db.transaction(write=True) as db:
+        # Hold only this preview's process-lifetime fence across the remote operation.
+        with self.journal.owner(preview_id):
+            return self._submit(preview_id, material, ctx, reason, ack_unverified)
+
+    def _submit(
+        self,
+        preview_id: str,
+        material: bytes,
+        ctx: CommandContext,
+        reason: str,
+        ack_unverified: bool,
+    ) -> ReleaseRecord:
+        with self.journal.db.transaction() as db:
             row = one(db, "SELECT * FROM previews WHERE id=?", preview_id)
             preview = ReleasePreview.model_validate_json(row["record"])
             authorize(ctx, preview.scope_id, "release.publish")
@@ -100,36 +119,38 @@ class ReleasePreviewManager:
                 if prior["receipt"]:
                     return ReleaseRecord.model_validate_json(prior["receipt"])
                 raise WritebackConflictHeldError("Writeback needs reconciliation or a new preview")
+            parent = revision(db, preview.base_revision).artifact
+        if self.journal.clock() >= preview.expires_at:
+            raise PreviewExpiredError("Preview has expired")
+        if not ctx.base_revision:
+            raise InvalidRequestError("Publish requires base_revision")
+        if (
+            ctx.base_revision != preview.base_revision
+            or digest(material) != preview.material_sha256
+            or self.journal.adapter.inspect_target(preview.target_uri).digest
+            != preview.target_pre_sha256
+        ):
+            raise RevisionConflictError("Material, base revision or target changed since preview")
+        evaluation = EvaluationRun.model_validate_json(row["evaluation"])
+        decision = self.policy.check_release(preview, evaluation, ack_unverified)
+        if not decision.allowed or (preview.requires_unverified_ack and ack_unverified is not True):
+            raise UnverifiedReleaseBlockedError(decision.reason)
+        if not reason.strip():
+            raise InvalidRequestError("Approval requires a reason")
+        approval = ApprovalRecord(
+            approval_id=new_id(),
+            preview_id=preview_id,
+            actor=ctx.actor,
+            policy_version=self.policy.policy_version,
+            reason=reason,
+            approved_at=self.journal.clock(),
+            unverified_acknowledged_by=ctx.actor if preview.requires_unverified_ack else None,
+        )
+        artifact = self.journal.artifacts.put(material, parent.artifact_id)
+        with self.journal.db.transaction(write=True) as db:
             if self.journal.clock() >= preview.expires_at:
-                raise PreviewExpiredError("Preview has expired")
-            if not ctx.base_revision:
-                raise InvalidRequestError("Publish requires base_revision")
-            if (
-                ctx.base_revision != preview.base_revision
-                or head(db, preview.scope_id) != preview.base_revision
-                or digest(material) != preview.material_sha256
-                or self.journal.adapter.inspect_target(preview.target_uri).digest
-                != preview.target_pre_sha256
-            ):
-                raise RevisionConflictError(
-                    "Material, base revision or target changed since preview"
-                )
-            evaluation = EvaluationRun.model_validate_json(row["evaluation"])
-            decision = self.policy.check_release(preview, evaluation, ack_unverified)
-            if not decision.allowed or (
-                preview.requires_unverified_ack and ack_unverified is not True
-            ):
-                raise UnverifiedReleaseBlockedError(decision.reason)
-            if not reason.strip():
-                raise InvalidRequestError("Approval requires a reason")
-            approval = ApprovalRecord(
-                approval_id=new_id(),
-                preview_id=preview_id,
-                actor=ctx.actor,
-                policy_version=self.policy.policy_version,
-                reason=reason,
-                approved_at=self.journal.clock(),
-                unverified_acknowledged_by=ctx.actor if preview.requires_unverified_ack else None,
-            )
-            self.journal._intent(db, preview, approval, material)
-        return self.journal._apply(preview, material)
+                raise PreviewExpiredError("Preview expired before target write")
+            if head(db, preview.scope_id) != preview.base_revision:
+                raise RevisionConflictError("Accepted revision changed")
+            entry = self.journal._intent(db, preview, approval, artifact)
+        return self.journal._apply(entry, material)

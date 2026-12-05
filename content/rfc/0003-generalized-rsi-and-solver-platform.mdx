@@ -1,0 +1,17 @@
+---
+title: RFC-0003 · Generalized RSI and solver platform
+description: How the evolution engine compares candidates and how the two reference hosts evaluate them.
+---
+
+# RFC-0003 · Generalized RSI and solver platform
+
+Ancrel 0.4.0 adds a domain-independent evolution engine and a synthetic scheduling solver to the single-node runtime. Search operates on drafts. A frozen preview and human approval still govern publication.
+
+| Component | Responsibility |
+| --- | --- |
+| Evolution engine | Track search budgets, keep candidate lineage and compare four search strategies against sealed samples. |
+| RSI kernel | Enforce container isolation when required and release the database write lock during external I/O. |
+| Prompt Studio | Demonstrate the four-way blind comparison on synthetic support summaries. |
+| Solver Starter | Check scheduling constraints before comparing solution quality and resource use. Retain alternatives in Pareto and MAP-Elites archives. |
+
+The rollout and multi-turn scenario interfaces reserve extension points for future hosts. The design describes the boundary between those interfaces and the implemented reference systems. [Full RFC-0003 design](https://github.com/Jecosine/ancrel/blob/ef0eaf00b64ea9aefa3f2eadac4b61dda330e2c8/docs/rfcs/0003-ancrel-generalized-rsi-and-solver-platform.md)

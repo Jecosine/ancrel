@@ -1,0 +1,567 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rsi-evolution.v1.json",
+  "description": "RFC-0003 evolution records. Validate individual records at the root or use a named definition.",
+  "oneOf": [
+    {"$ref": "#/$defs/BudgetLimits"},
+    {"$ref": "#/$defs/BudgetUsage"},
+    {"$ref": "#/$defs/BudgetOperation"},
+    {"$ref": "#/$defs/BudgetSnapshot"},
+    {"$ref": "#/$defs/ObjectiveAxis"},
+    {"$ref": "#/$defs/MetricVector"},
+    {"$ref": "#/$defs/CounterexampleTrace"},
+    {"$ref": "#/$defs/PairedConfidenceInterval"},
+    {"$ref": "#/$defs/HoldoutResult"},
+    {"$ref": "#/$defs/CascadeTierOutcome"},
+    {"$ref": "#/$defs/CascadeEvaluationReport"},
+    {"$ref": "#/$defs/CandidateNode"},
+    {"$ref": "#/$defs/ArchiveSnapshot"},
+    {"$ref": "#/$defs/Experiment"},
+    {"$ref": "#/$defs/BlindTestArmResult"},
+    {"$ref": "#/$defs/BlindTestComparison"},
+    {"$ref": "#/$defs/ModelMessage"},
+    {"$ref": "#/$defs/ModelRequest"},
+    {"$ref": "#/$defs/TokenUsage"},
+    {"$ref": "#/$defs/ModelResponse"},
+    {"$ref": "#/$defs/CandidateEvaluation"},
+    {"$ref": "#/$defs/MutationContext"},
+    {"$ref": "#/$defs/MutationProposal"},
+    {"$ref": "#/$defs/EvolutionConfig"},
+    {"$ref": "#/$defs/EvolutionCheckpoint"}
+  ],
+  "$defs": {
+    "BudgetLimits": {
+      "additionalProperties": false,
+      "description": "Inclusive hard ceilings per experiment or comparison arm. Zero disables that resource.",
+      "properties": {
+        "max_llm_tokens": {"minimum": 0, "type": "integer"},
+        "max_cost_usd": {"minimum": 0, "type": "number"},
+        "max_sandbox_cpu_seconds": {"minimum": 0, "type": "number"},
+        "max_wall_clock_seconds": {"minimum": 0, "type": "number"},
+        "max_generations": {"minimum": 0, "type": "integer"},
+        "max_evaluations": {"minimum": 0, "type": "integer"}
+      },
+      "required": [
+        "max_llm_tokens",
+        "max_cost_usd",
+        "max_sandbox_cpu_seconds",
+        "max_wall_clock_seconds",
+        "max_generations",
+        "max_evaluations"
+      ],
+      "type": "object"
+    },
+    "BudgetUsage": {
+      "additionalProperties": false,
+      "description": "The same six dimensions, measured as actual consumption or a reservation's upper bound.",
+      "properties": {
+        "consumed_llm_tokens": {"minimum": 0, "type": "integer"},
+        "consumed_cost_usd": {"minimum": 0, "type": "number"},
+        "consumed_sandbox_cpu_seconds": {"minimum": 0, "type": "number"},
+        "consumed_wall_clock_seconds": {"minimum": 0, "type": "number"},
+        "consumed_generations": {"minimum": 0, "type": "integer"},
+        "consumed_evaluations": {"minimum": 0, "type": "integer"}
+      },
+      "required": [
+        "consumed_llm_tokens",
+        "consumed_cost_usd",
+        "consumed_sandbox_cpu_seconds",
+        "consumed_wall_clock_seconds",
+        "consumed_generations",
+        "consumed_evaluations"
+      ],
+      "type": "object"
+    },
+    "BudgetOperation": {
+      "additionalProperties": false,
+      "description": "An operation with no actuals is outstanding and still counts against every ceiling.",
+      "properties": {
+        "operation_id": {"minLength": 1, "type": "string"},
+        "fence_token": {"exclusiveMinimum": 0, "type": "integer"},
+        "reserved": {"$ref": "#/$defs/BudgetUsage"},
+        "actual": {"anyOf": [{"$ref": "#/$defs/BudgetUsage"}, {"type": "null"}]}
+      },
+      "required": ["operation_id", "fence_token", "reserved", "actual"],
+      "type": "object"
+    },
+    "BudgetSnapshot": {
+      "additionalProperties": false,
+      "description": "Replayable ledger including pending reservations and receipts for completed operations.",
+      "properties": {
+        "experiment_id": {"minLength": 1, "type": "string"},
+        "limits": {"$ref": "#/$defs/BudgetLimits"},
+        "operations": {"items": {"$ref": "#/$defs/BudgetOperation"}, "type": "array"}
+      },
+      "required": ["experiment_id", "limits", "operations"],
+      "type": "object"
+    },
+    "ObjectiveAxis": {
+      "additionalProperties": false,
+      "description": "Pareto dominance compares values in the direction declared on each named axis.",
+      "properties": {
+        "name": {"minLength": 1, "type": "string"},
+        "direction": {"enum": ["minimize", "maximize"], "type": "string"},
+        "value": {"type": "number"},
+        "unit": {"default": "", "type": "string"},
+        "ci_low": {"anyOf": [{"type": "number"}, {"type": "null"}], "default": null},
+        "ci_high": {"anyOf": [{"type": "number"}, {"type": "null"}], "default": null}
+      },
+      "required": ["name", "direction", "value"],
+      "type": "object"
+    },
+    "MetricVector": {
+      "additionalProperties": false,
+      "description": "Development evidence, named behavior coordinates and the cost of this evaluation.",
+      "properties": {
+        "hard_invariants_passed": {"type": "boolean"},
+        "objectives": {"items": {"$ref": "#/$defs/ObjectiveAxis"}, "type": "array"},
+        "behavior_descriptors": {"additionalProperties": {"anyOf": [{"type": "number"}, {"type": "string"}]}, "type": "object"},
+        "cost_metrics": {"anyOf": [{"$ref": "#/$defs/BudgetUsage"}, {"type": "null"}], "default": null},
+        "diagnostics_ref": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}], "default": null}
+      },
+      "required": ["hard_invariants_passed", "objectives"],
+      "type": "object"
+    },
+    "CounterexampleTrace": {
+      "additionalProperties": false,
+      "description": "A development case and reproducible evidence for the violated invariant.",
+      "properties": {
+        "case_id": {"minLength": 1, "type": "string"},
+        "invariant_name": {"minLength": 1, "type": "string"},
+        "summary": {"minLength": 1, "type": "string"},
+        "details": {"additionalProperties": {}, "type": "object"}
+      },
+      "required": ["case_id", "invariant_name", "summary"],
+      "type": "object"
+    },
+    "PairedConfidenceInterval": {
+      "additionalProperties": false,
+      "description": "95% interval for candidate minus reference on one objective, using paired observations.",
+      "properties": {
+        "reference_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "objective": {"minLength": 1, "type": "string"},
+        "direction": {"enum": ["minimize", "maximize"], "type": "string"},
+        "paired_delta": {"type": "number"},
+        "ci_low": {"type": "number"},
+        "ci_high": {"type": "number"},
+        "confidence_level": {"default": 0.95, "maximum": 0.95, "minimum": 0.95, "type": "number"},
+        "method": {"enum": ["paired_bootstrap", "paired_wilson"], "type": "string"}
+      },
+      "required": ["reference_digest", "objective", "direction", "paired_delta", "ci_low", "ci_high", "method"],
+      "type": "object"
+    },
+    "HoldoutResult": {
+      "additionalProperties": false,
+      "description": "Aggregate-only output. Failed or unavailable evaluations may carry no estimates.",
+      "properties": {
+        "candidate_digest": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "holdout_window_id": {"minLength": 1, "type": "string"},
+        "verdict": {"enum": ["passed", "failed", "not_evaluated", "untrusted"], "type": "string"},
+        "sample_count": {"minimum": 0, "type": "integer"},
+        "objectives": {"items": {"$ref": "#/$defs/ObjectiveAxis"}, "type": "array"},
+        "comparisons": {"items": {"$ref": "#/$defs/PairedConfidenceInterval"}, "type": "array"},
+        "worst_stratum": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}], "default": null},
+        "worst_stratum_score": {"anyOf": [{"type": "number"}, {"type": "null"}], "default": null}
+      },
+      "required": ["candidate_digest", "holdout_window_id", "verdict", "sample_count", "objectives", "comparisons"],
+      "type": "object"
+    },
+    "CascadeTierOutcome": {
+      "additionalProperties": false,
+      "description": "Four-state tier result. Per-case diagnostics are restricted to development tiers.",
+      "properties": {
+        "tier": {"enum": ["tier0_invariants", "tier1_dev_benchmark", "tier2_sealed_holdout"], "type": "string"},
+        "verdict": {"enum": ["passed", "failed", "not_evaluated", "untrusted"], "type": "string"},
+        "trust_level": {"enum": ["verified", "partial", "untrusted", "none"], "type": "string"},
+        "short_circuited": {"default": false, "type": "boolean"},
+        "reason_code": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}], "default": null},
+        "duration_ms": {"minimum": 0, "type": "integer"},
+        "metrics": {"anyOf": [{"$ref": "#/$defs/MetricVector"}, {"type": "null"}], "default": null},
+        "counterexamples": {"default": [], "items": {"$ref": "#/$defs/CounterexampleTrace"}, "type": "array"},
+        "bottleneck_profile": {"additionalProperties": {}, "type": "object"},
+        "sealed_summary": {"anyOf": [{"$ref": "#/$defs/HoldoutResult"}, {"type": "null"}], "default": null}
+      },
+      "required": ["tier", "verdict", "trust_level", "duration_ms"],
+      "type": "object",
+      "allOf": [
+        {
+          "if": {"properties": {"tier": {"const": "tier2_sealed_holdout"}}},
+          "then": {
+            "properties": {
+              "counterexamples": {"type": "array", "maxItems": 0},
+              "bottleneck_profile": {"type": "object", "maxProperties": 0},
+              "metrics": {"type": "null"}
+            }
+          },
+          "else": {"properties": {"sealed_summary": {"type": "null"}}}
+        },
+        {
+          "if": {"properties": {"verdict": {"const": "passed"}}},
+          "then": {
+            "properties": {
+              "sealed_summary": {
+                "anyOf": [{"type": "null"}, {"type": "object", "properties": {"verdict": {"const": "passed"}}}]
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"verdict": {"const": "failed"}}},
+          "then": {
+            "properties": {
+              "sealed_summary": {
+                "anyOf": [{"type": "null"}, {"type": "object", "properties": {"verdict": {"const": "failed"}}}]
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"verdict": {"const": "not_evaluated"}}},
+          "then": {
+            "properties": {
+              "sealed_summary": {
+                "anyOf": [
+                  {"type": "null"},
+                  {"type": "object", "properties": {"verdict": {"const": "not_evaluated"}}}
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"verdict": {"const": "untrusted"}}},
+          "then": {
+            "properties": {
+              "sealed_summary": {
+                "anyOf": [{"type": "null"}, {"type": "object", "properties": {"verdict": {"const": "untrusted"}}}]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CascadeEvaluationReport": {
+      "additionalProperties": false,
+      "description": "Kernel gate evidence with development diagnostics and aggregate sealed outcomes.",
+      "properties": {
+        "eval_run": {"$ref": "rsi-eval.v1.json#/$defs/EvaluationRun"},
+        "tier_outcomes": {"items": {"$ref": "#/$defs/CascadeTierOutcome"}, "type": "array"},
+        "aggregate_metrics": {"$ref": "#/$defs/MetricVector"},
+        "veto_reason": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}], "default": null}
+      },
+      "required": ["eval_run", "tier_outcomes", "aggregate_metrics"],
+      "type": "object"
+    },
+    "CandidateNode": {
+      "additionalProperties": false,
+      "description": "Immutable candidate identity, ancestry and evaluation evidence for archive selection.",
+      "properties": {
+        "candidate_id": {"minLength": 1, "type": "string"},
+        "parent_ids": {"items": {"minLength": 1, "type": "string"}, "type": "array"},
+        "generation": {"minimum": 0, "type": "integer"},
+        "mutation_operator": {"minLength": 1, "type": "string"},
+        "draft_ref": {"minLength": 1, "type": "string"},
+        "artifact_sha256": {"pattern": "^[0-9a-f]{64}$", "type": "string"},
+        "eval_run_id": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}], "default": null},
+        "tier_outcomes": {"default": [], "items": {"$ref": "#/$defs/CascadeTierOutcome"}, "type": "array"},
+        "metrics": {"anyOf": [{"$ref": "#/$defs/MetricVector"}, {"type": "null"}], "default": null},
+        "status": {"enum": ["proposed", "evaluated"], "type": "string"},
+        "verdict": {"enum": ["passed", "failed", "not_evaluated", "untrusted"], "type": "string"},
+        "is_pareto_frontier": {"default": false, "type": "boolean"},
+        "pareto_rank": {"anyOf": [{"minimum": 0, "type": "integer"}, {"type": "null"}], "default": null},
+        "map_elites_cell": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}], "default": null},
+        "failure_summary": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": null},
+        "created_at": {"format": "date-time", "type": "string"}
+      },
+      "required": [
+        "candidate_id",
+        "parent_ids",
+        "generation",
+        "mutation_operator",
+        "draft_ref",
+        "artifact_sha256",
+        "status",
+        "verdict",
+        "created_at"
+      ],
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {"properties": {"is_pareto_frontier": {"const": true}}, "required": ["is_pareto_frontier"]},
+              {"properties": {"map_elites_cell": {"type": "string"}}, "required": ["map_elites_cell"]}
+            ]
+          },
+          "then": {
+            "properties": {
+              "verdict": {"const": "passed"},
+              "metrics": {"type": "object", "properties": {"hard_invariants_passed": {"const": true}}}
+            },
+            "required": ["metrics"]
+          }
+        }
+      ]
+    },
+    "ArchiveSnapshot": {
+      "additionalProperties": false,
+      "description": "Compact archive index. Restore it alongside the retained nodes in the same checkpoint.",
+      "properties": {
+        "experiment_id": {"minLength": 1, "type": "string"},
+        "archive_kind": {"enum": ["pareto", "map_elites"], "type": "string"},
+        "frontier_ids": {"items": {"minLength": 1, "type": "string"}, "type": "array"},
+        "cells": {"additionalProperties": {"minLength": 1, "type": "string"}, "type": "object"},
+        "total_evaluated": {"minimum": 0, "type": "integer"},
+        "total_failed_retained": {"minimum": 0, "type": "integer"},
+        "created_at": {"format": "date-time", "type": "string"}
+      },
+      "required": [
+        "experiment_id",
+        "archive_kind",
+        "frontier_ids",
+        "cells",
+        "total_evaluated",
+        "total_failed_retained",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "Experiment": {
+      "additionalProperties": false,
+      "description": "Durable task-scoped search status. A budget stop preserves the last archive and winner.",
+      "properties": {
+        "experiment_id": {"minLength": 1, "type": "string"},
+        "scope_id": {"minLength": 1, "type": "string"},
+        "task_id": {"minLength": 1, "type": "string"},
+        "base_revision": {"minLength": 1, "type": "string"},
+        "status": {
+          "enum": ["queued", "running", "budget_exhausted", "succeeded", "failed", "cancelled"],
+          "type": "string"
+        },
+        "budget_limits": {"$ref": "#/$defs/BudgetLimits"},
+        "budget_usage": {"$ref": "#/$defs/BudgetUsage"},
+        "seed": {"type": "integer"},
+        "checkpoint_ref": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "incumbent_id": {"minLength": 1, "type": "string"},
+        "best_candidate_id": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]},
+        "archive_snapshot": {"anyOf": [{"$ref": "#/$defs/ArchiveSnapshot"}, {"type": "null"}]},
+        "created_at": {"format": "date-time", "type": "string"},
+        "updated_at": {"format": "date-time", "type": "string"}
+      },
+      "required": [
+        "experiment_id",
+        "scope_id",
+        "task_id",
+        "base_revision",
+        "status",
+        "budget_limits",
+        "budget_usage",
+        "seed",
+        "checkpoint_ref",
+        "incumbent_id",
+        "best_candidate_id",
+        "archive_snapshot",
+        "created_at",
+        "updated_at"
+      ],
+      "type": "object"
+    },
+    "BlindTestArmResult": {
+      "additionalProperties": false,
+      "description": "One frozen development winner, its actual search spend and its sealed comparison.",
+      "properties": {
+        "arm_id": {"enum": ["incumbent", "single_shot", "best_of_n", "reflective_evolution"], "type": "string"},
+        "winner_candidate_id": {"minLength": 1, "type": "string"},
+        "summary": {"minLength": 1, "type": "string"},
+        "consumed_budget": {"$ref": "#/$defs/BudgetUsage"},
+        "sealed_holdout": {"$ref": "#/$defs/HoldoutResult"},
+        "cost_usd_per_unit_gain": {"anyOf": [{"minimum": 0, "type": "number"}, {"type": "null"}], "default": null}
+      },
+      "required": ["arm_id", "winner_candidate_id", "summary", "consumed_budget", "sealed_holdout"],
+      "type": "object"
+    },
+    "BlindTestComparison": {
+      "additionalProperties": false,
+      "description": "Four distinct arms share provider revision, split, seed and per-arm hard ceilings.",
+      "properties": {
+        "comparison_id": {"minLength": 1, "type": "string"},
+        "model": {"minLength": 1, "type": "string"},
+        "dev_suite_id": {"minLength": 1, "type": "string"},
+        "holdout_window_id": {"minLength": 1, "type": "string"},
+        "reproducibility_seed": {"type": "integer"},
+        "budget_limits": {"$ref": "#/$defs/BudgetLimits"},
+        "arms": {
+          "items": {"$ref": "#/$defs/BlindTestArmResult"},
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array",
+          "allOf": [
+            {
+              "contains": {"type": "object", "properties": {"arm_id": {"const": "incumbent"}}, "required": ["arm_id"]}
+            },
+            {
+              "contains": {"type": "object", "properties": {"arm_id": {"const": "single_shot"}}, "required": ["arm_id"]}
+            },
+            {
+              "contains": {"type": "object", "properties": {"arm_id": {"const": "best_of_n"}}, "required": ["arm_id"]}
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {"arm_id": {"const": "reflective_evolution"}},
+                "required": ["arm_id"]
+              }
+            }
+          ]
+        },
+        "recommendation": {
+          "enum": ["promote_reflective", "keep_cheaper_baseline", "inconclusive_need_more_samples"],
+          "type": "string"
+        }
+      },
+      "required": [
+        "comparison_id",
+        "model",
+        "dev_suite_id",
+        "holdout_window_id",
+        "reproducibility_seed",
+        "budget_limits",
+        "arms",
+        "recommendation"
+      ],
+      "type": "object"
+    },
+    "ModelMessage": {
+      "additionalProperties": false,
+      "properties": {"role": {"enum": ["system", "user", "assistant"], "type": "string"}, "content": {"type": "string"}},
+      "required": ["role", "content"],
+      "type": "object"
+    },
+    "ModelRequest": {
+      "additionalProperties": false,
+      "description": "Operation identity is part of the request so retries can reuse a provider receipt.",
+      "properties": {
+        "operation_id": {"minLength": 1, "type": "string"},
+        "model": {"minLength": 1, "type": "string"},
+        "messages": {"items": {"$ref": "#/$defs/ModelMessage"}, "minItems": 1, "type": "array"},
+        "temperature": {"default": 0.2, "minimum": 0, "type": "number"},
+        "max_tokens": {"default": 4096, "exclusiveMinimum": 0, "type": "integer"},
+        "seed": {"anyOf": [{"type": "integer"}, {"type": "null"}], "default": null},
+        "response_schema": {"anyOf": [{"additionalProperties": {}, "type": "object"}, {"type": "null"}], "default": null},
+        "provider_options": {"additionalProperties": {}, "type": "object"}
+      },
+      "required": ["operation_id", "model", "messages"],
+      "type": "object"
+    },
+    "TokenUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "prompt_tokens": {"minimum": 0, "type": "integer"},
+        "completion_tokens": {"minimum": 0, "type": "integer"},
+        "estimated_cost_usd": {"minimum": 0, "type": "number"}
+      },
+      "required": ["prompt_tokens", "completion_tokens", "estimated_cost_usd"],
+      "type": "object"
+    },
+    "ModelResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {"type": "string"},
+        "parsed_json": {"anyOf": [{"additionalProperties": {}, "type": "object"}, {"type": "null"}], "default": null},
+        "usage": {"$ref": "#/$defs/TokenUsage"},
+        "provider_model_id": {"minLength": 1, "type": "string"},
+        "latency_ms": {"minimum": 0, "type": "integer"}
+      },
+      "required": ["content", "usage", "provider_model_id", "latency_ms"],
+      "type": "object"
+    },
+    "CandidateEvaluation": {
+      "additionalProperties": false,
+      "description": "Development evaluation and feedback used to update a proposed node before archiving.",
+      "properties": {
+        "eval_run_id": {"minLength": 1, "type": "string"},
+        "verdict": {"enum": ["passed", "failed", "not_evaluated", "untrusted"], "type": "string"},
+        "tier_outcomes": {"items": {"$ref": "#/$defs/CascadeTierOutcome"}, "type": "array"},
+        "metrics": {"$ref": "#/$defs/MetricVector"},
+        "feedback": {"type": "string"}
+      },
+      "required": ["eval_run_id", "verdict", "tier_outcomes", "metrics", "feedback"],
+      "type": "object"
+    },
+    "MutationContext": {
+      "additionalProperties": false,
+      "description": "Inputs for a replayable mutation, including normalized draft content for crossover.",
+      "properties": {
+        "operation_id": {"minLength": 1, "type": "string"},
+        "parent": {"$ref": "#/$defs/CandidateNode"},
+        "parent_payload": {"additionalProperties": {}, "type": "object"},
+        "feedback": {"type": "string"},
+        "siblings": {"default": [], "items": {"$ref": "#/$defs/CandidateNode"}, "type": "array"},
+        "sibling_payloads": {"additionalProperties": {"additionalProperties": {}, "type": "object"}, "type": "object"},
+        "rng_seed": {"type": "integer"}
+      },
+      "required": ["operation_id", "parent", "parent_payload", "feedback", "rng_seed"],
+      "type": "object"
+    },
+    "MutationProposal": {
+      "additionalProperties": false,
+      "description": "The operator returns exactly one unified diff or full normalized domain payload.",
+      "properties": {
+        "parent_candidate_id": {"minLength": 1, "type": "string"},
+        "additional_parent_ids": {"default": [], "items": {"minLength": 1, "type": "string"}, "type": "array"},
+        "operator_id": {"minLength": 1, "type": "string"},
+        "rationale": {"minLength": 1, "type": "string"},
+        "patch": {
+          "anyOf": [{"$ref": "rsi-ontology.v1.json#/$defs/UnifiedDiffPayload"}, {"type": "null"}],
+          "default": null
+        },
+        "full_payload": {"anyOf": [{"additionalProperties": {}, "type": "object"}, {"type": "null"}], "default": null},
+        "model_usage": {"anyOf": [{"$ref": "#/$defs/TokenUsage"}, {"type": "null"}], "default": null}
+      },
+      "required": ["parent_candidate_id", "operator_id", "rationale"],
+      "type": "object",
+      "oneOf": [
+        {"properties": {"patch": {"type": "object"}}, "required": ["patch"]},
+        {"properties": {"full_payload": {"type": "object"}}, "required": ["full_payload"]}
+      ]
+    },
+    "EvolutionConfig": {
+      "additionalProperties": false,
+      "description": "Frozen experiment inputs bound before candidate generation starts.",
+      "properties": {
+        "experiment_id": {"minLength": 1, "type": "string"},
+        "scope_id": {"minLength": 1, "type": "string"},
+        "task_id": {"minLength": 1, "type": "string"},
+        "base_revision": {"minLength": 1, "type": "string"},
+        "incumbent_id": {"minLength": 1, "type": "string"},
+        "seed": {"type": "integer"},
+        "budget_limits": {"$ref": "#/$defs/BudgetLimits"},
+        "archive_kind": {"default": "pareto", "enum": ["pareto", "map_elites"], "type": "string"},
+        "max_holdout_queries_per_experiment": {"minimum": 0, "type": "integer"}
+      },
+      "required": [
+        "experiment_id",
+        "scope_id",
+        "task_id",
+        "base_revision",
+        "incumbent_id",
+        "seed",
+        "budget_limits",
+        "max_holdout_queries_per_experiment"
+      ],
+      "type": "object"
+    },
+    "EvolutionCheckpoint": {
+      "additionalProperties": false,
+      "description": "Atomically persist the experiment, retained nodes and budget receipts at a fenced step.",
+      "properties": {
+        "experiment": {"$ref": "#/$defs/Experiment"},
+        "nodes": {"items": {"$ref": "#/$defs/CandidateNode"}, "type": "array"},
+        "budget": {"$ref": "#/$defs/BudgetSnapshot"},
+        "next_operation_id": {"anyOf": [{"minLength": 1, "type": "string"}, {"type": "null"}]}
+      },
+      "required": ["experiment", "nodes", "budget", "next_operation_id"],
+      "type": "object"
+    }
+  }
+}

@@ -8,13 +8,16 @@ resolution-markers = [
 
 [manifest]
 members = [
+    "ancrel-rsi-evolution",
     "ancrel-rsi-kernel",
+    "ancrel-rsi-solver-starter",
     "ancrel-rsi-studio-template",
     "ancrel-task-runtime",
 ]
 
 [manifest.dependency-groups]
 dev = [
+    { name = "ancrel-rsi-solver-starter", editable = "rsi-solver-starter" },
     { name = "ancrel-rsi-studio-template", editable = "rsi-studio-template" },
     { name = "httpx" },
     { name = "jsonschema", extras = ["format"] },
@@ -26,8 +29,25 @@ dev = [
 ]
 
 [[package]]
+name = "ancrel-rsi-evolution"
+version = "0.4.0"
+source = { editable = "rsi-evolution" }
+dependencies = [
+    { name = "ancrel-rsi-kernel" },
+    { name = "httpx" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ancrel-rsi-kernel", editable = "rsi-kernel" },
+    { name = "httpx", specifier = ">=0.28" },
+    { name = "pydantic", specifier = ">=2.10,<3" },
+]
+
+[[package]]
 name = "ancrel-rsi-kernel"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "rsi-kernel" }
 dependencies = [
     { name = "ancrel-task-runtime" },
@@ -41,10 +61,36 @@ requires-dist = [
 ]
 
 [[package]]
+name = "ancrel-rsi-solver-starter"
+version = "0.4.0"
+source = { editable = "rsi-solver-starter" }
+dependencies = [
+    { name = "ancrel-rsi-evolution" },
+    { name = "ancrel-rsi-kernel" },
+    { name = "ancrel-task-runtime" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "pydantic" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ancrel-rsi-evolution", editable = "rsi-evolution" },
+    { name = "ancrel-rsi-kernel", editable = "rsi-kernel" },
+    { name = "ancrel-task-runtime", editable = "task-runtime" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "httpx", specifier = ">=0.28" },
+    { name = "pydantic", specifier = ">=2.10,<3" },
+    { name = "uvicorn", specifier = ">=0.32" },
+]
+
+[[package]]
 name = "ancrel-rsi-studio-template"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "rsi-studio-template" }
 dependencies = [
+    { name = "ancrel-rsi-evolution" },
     { name = "ancrel-rsi-kernel" },
     { name = "ancrel-task-runtime" },
     { name = "fastapi" },
@@ -55,6 +101,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "ancrel-rsi-evolution", editable = "rsi-evolution" },
     { name = "ancrel-rsi-kernel", editable = "rsi-kernel" },
     { name = "ancrel-task-runtime", editable = "task-runtime" },
     { name = "fastapi", specifier = ">=0.115" },
@@ -65,7 +112,7 @@ requires-dist = [
 
 [[package]]
 name = "ancrel-task-runtime"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "task-runtime" }
 dependencies = [
     { name = "pydantic" },

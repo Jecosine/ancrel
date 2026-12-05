@@ -18,7 +18,7 @@ jobs:
       name: CF
       url: https://ancrel.prts.dev
     env:
-      ANCREL_RELEASE: '0.3.0'
+      ANCREL_RELEASE: '0.4.0'
       ANCREL_DOCS_CUSTOM_DOMAIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN }}
       ANCREL_ORIGIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN && format('https://{0}', vars.ANCREL_DOCS_CUSTOM_DOMAIN) || 'http://127.0.0.1:4173' }}
     steps:
@@ -37,9 +37,11 @@ jobs:
           uv run pytest
           uv run python -m ancrel_task_runtime.export
           uv run python -m ancrel_rsi_kernel.export > rsi-kernel/ancrel.export.json
+          uv run python -m ancrel_rsi_evolution.export > rsi-evolution/ancrel.export.json
+          uv run python -m ancrel_rsi_solver_starter.export
           uv run python -m ancrel_rsi_studio_template.export
           git diff --exit-code -- '*/ancrel.export.json'
-          for member in task-runtime rsi-kernel rsi-studio-template; do
+          for member in task-runtime rsi-kernel rsi-evolution rsi-studio-template rsi-solver-starter; do
             uv build --wheel --package "ancrel-$member" --out-dir "$member/dist"
           done
       - uses: pnpm/action-setup@v4

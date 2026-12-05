@@ -18,12 +18,15 @@ test('scan nested distributables and releases, including chunk boundaries and pa
     'packages/frontend/ui/src/input': 'rule-studio',
     'packages/frontend/ui/node_modules/foo/dist/sample': '/Users/',
     '.release/clean': 'ancrel',
+    'packages/backend/python/rsi-evolution/src/source.py': 'jws/evolution',
+    'packages/backend/python/rsi-solver-starter/src/source.py': 'jws/solver',
+    'examples/be.rsi-solver-starter/native_cli_wrapper/bridge.rs': 'jws/native',
   }
   for (const [file, contents] of Object.entries(files)) {
     await mkdir(dirname(join(dir, file)), { recursive: true })
     await writeFile(join(dir, file), contents)
   }
   const results = await scan(dir)
-  assert.deepEqual(results.map(hit => hit.marker).sort(), ['/Users/', 'jws/', 'rule-studio', 'rule_studio_'])
+  assert.deepEqual(results.map(hit => hit.marker).sort(), ['/Users/', 'jws/', 'jws/', 'jws/', 'jws/', 'rule-studio', 'rule_studio_'])
   assert.ok(results.every(hit => hit.ruleId === 'ac/no-source-leak'))
 })

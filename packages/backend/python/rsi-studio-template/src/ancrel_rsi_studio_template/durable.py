@@ -4,6 +4,7 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime
 from pathlib import Path
 
+from ancrel_rsi_evolution.ports import ModelProvider
 from ancrel_rsi_kernel.agent import HostToolGateway
 from ancrel_rsi_kernel.artifacts import LocalArtifactStore
 from ancrel_rsi_kernel.commands import CommandHandler
@@ -46,6 +47,8 @@ from .adapters.ontology import PromptOntologyAdapter, digest, initial_bundle
 from .adapters.verbs import PromptDomainVerbs
 from .commands import HUMAN
 from .durable_tasks import EvaluationTasks
+from .experiments import EXPERIMENTS, ExperimentService, experiment_command
+from .live_experiments import LiveExperiments
 from .offline_agent import OfflinePromptAgentExecutor
 from .preview_kernel import SCOPE, required
 
@@ -79,6 +82,10 @@ class DurableStudio:
         before_execute: Callable[[RunContextProtocol], Awaitable[None]] | None,
         lease_seconds: int,
         poll_seconds: float,
+        experiments: ExperimentService | None = None,
+        model_provider: ModelProvider | None = None,
+        sealed_dir: Path | None = None,
+        judge_prefix: tuple[str, ...] = (),
     ) -> None:
         self.db = KernelDatabase(root / "kernel.sqlite3")
         self.store = store
@@ -110,6 +117,13 @@ class DurableStudio:
             poll_seconds=poll_seconds,
             recovery_seconds=min(1, lease_seconds / 3),
         )
+        if experiments is None:
+            live = LiveExperiments(
+                root, store, self.revision_bundle, model_provider, sealed_dir, judge_prefix
+            )
+            self.runner.register(live)
+            experiments = live
+        self.experiments = experiments
         for name in (
             "health",
             "scope",
@@ -123,6 +137,7 @@ class DurableStudio:
             "release.publish",
             "release.rollback",
             "release.status",
+            *EXPERIMENTS,
         ):
             spec = VerbSpec(
                 name=name,
@@ -157,6 +172,12 @@ class DurableStudio:
         try:
             return await self.commands.dispatch(command, ctx, body)
         except DeliveryUnknownError:
+            if (
+                command == "experiment.run"
+                and ctx.idempotency_key
+                and isinstance(self.experiments, LiveExperiments)
+            ):
+                return (await self.experiments.replay(ctx)).model_dump(mode="json")
             # After a crash the command reservation can remain pending even though
             # reconciliation settled the external write. Only replay a settled journal.
             if command in ("eval.run", "intervention.respond") and ctx.idempotency_key:
@@ -181,6 +202,13 @@ class DurableStudio:
             raise RevisionConflictError("Draft changed while being read")
         return draft, material
 
+    def revision_bundle(self, revision_id: str) -> JsonObject:
+        with self.db.transaction() as db:
+            base = revision(db, revision_id)
+        if base.scope_id != SCOPE:
+            raise CapabilityUnauthorizedError("Revision outside the bound scope")
+        return self.codec.deserialize(self.artifacts.read(base.artifact))
+
     def diff(self, draft: Draft, material: bytes) -> UnifiedDiffPayload:
         with self.db.transaction() as db:
             base = revision(db, draft.base_revision)
@@ -196,6 +224,14 @@ class DurableStudio:
             raise InvalidRequestError(str(exc)) from exc
 
     async def _route(self, command: str, ctx: CommandContext, body: JsonObject) -> JsonObject:
+        if command in EXPERIMENTS:
+            return await experiment_command(
+                self.experiments,
+                command,
+                ctx,
+                body,
+                lambda: self.drafts.accepted(ctx.scope_id).revision_id,
+            )
         if command == "health":
             return {
                 "status": "ok",

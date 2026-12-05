@@ -6,12 +6,13 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
+from ancrel_rsi_kernel.agent import send_turn_reconciled
 from ancrel_rsi_kernel.errors import DeliveryUnknownError
 from ancrel_rsi_kernel.ports.runtime import DeliveryStatus, ExecutorCapabilities, SessionBinding
 from ancrel_rsi_kernel.storage import KernelDatabase, one
 from ancrel_task_runtime.errors import InvalidStateTransitionError
 from ancrel_task_runtime.models import JsonObject
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .adapters.ontology import PromptOntologyAdapter, canonical, digest, synthesize
 
@@ -19,6 +20,7 @@ from .adapters.ontology import PromptOntologyAdapter, canonical, digest, synthes
 class Session(BaseModel):
     binding: SessionBinding
     candidate: JsonObject | None = None
+    proposals: dict[str, JsonObject] = Field(default_factory=dict)
     waiting: bool = False
     interrupted: bool = False
 
@@ -95,6 +97,7 @@ class OfflinePromptAgentExecutor:
             else:
                 bundle = PromptOntologyAdapter().deserialize(prompt.encode())
                 session.candidate = synthesize(bundle)
+                session.proposals[operation_id] = session.candidate
             db.execute(
                 "INSERT INTO agent_operations VALUES (?,?,?)",
                 (session_id, operation_id, payload_digest),
@@ -114,8 +117,16 @@ class OfflinePromptAgentExecutor:
         return "delivered" if receipt else "not_delivered"
 
     async def deliver(self, session_id: str, operation_id: str, prompt: str) -> None:
-        status = await self.send_turn(session_id, operation_id, prompt)
-        if status == "delivery_unknown":
-            status = await self.reconcile_operation(session_id, operation_id)
+        status = await send_turn_reconciled(self, session_id, operation_id, prompt, lambda _: False)
         if status != "delivered":
             raise DeliveryUnknownError("Turn requires reconciliation")
+
+    async def propose(self, session_id: str, operation_id: str, bundle: JsonObject) -> JsonObject:
+        await self.deliver(
+            session_id, operation_id, PromptOntologyAdapter().serialize(bundle).decode()
+        )
+        with self.db.transaction() as db:
+            proposal = self._load_session(db, session_id).proposals.get(operation_id)
+        # Pre-upgrade turns stored only the input digest and the latest session candidate.
+        # Delivery checked that digest, so this deterministic result is replayable too.
+        return proposal if proposal is not None else synthesize(bundle)

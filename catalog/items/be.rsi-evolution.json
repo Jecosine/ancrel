@@ -1,0 +1,35 @@
+{
+  "id": "be.rsi-evolution",
+  "kind": "library",
+  "layer": "backend",
+  "language": "python",
+  "owner": "backend-infra",
+  "summary": "在同一预算下比较草稿生成策略，用独立封存样本判断改进是否可信。",
+  "stability": "experimental",
+  "unlisted": false,
+  "package": {
+    "ecosystem": "pypi",
+    "name": "ancrel-rsi-evolution"
+  },
+  "constraints": [
+    "为草稿和计费回执配置持久存储。",
+    "在开始搜索前固定模型、样本和预算。"
+  ],
+  "antiPatterns": [
+    "用封存样本指导下一轮生成。",
+    "丢失付款回执后再次提交相同请求。"
+  ],
+  "examples": [
+    {
+      "id": "keyword-search",
+      "entry": "examples/be.rsi-evolution/walkthrough.py",
+      "fixture": "examples/be.rsi-evolution/",
+      "command": "uv run --project packages/backend/python python examples/be.rsi-evolution/walkthrough.py"
+    }
+  ],
+  "docs": "content/backend/rsi-evolution.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "ancrel"
+  }
+}

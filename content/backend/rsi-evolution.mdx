@@ -1,0 +1,49 @@
+---
+title: 在固定预算下比较草稿
+description: 用开发样本挑选候选版本，再用独立封存样本判断多轮改写能否带来可信的收益。
+---
+
+# 在固定预算下比较草稿
+
+当一次改写提高了开发集分数，你可能还想知道，多花几轮模型费用能否换来稳定收益。`ancrel-rsi-evolution` 在 RSI 内核上运行多轮草稿搜索，记录每次改写的父版本、评估证据和费用。它适合用同一组指标比较提示词、规则或参数。选定的草稿仍通过内核的预览和人工批准流程发布。
+
+## 跑一次离线比较
+
+在仓库根目录运行 `uv run --project packages/backend/python python examples/be.rsi-evolution/walkthrough.py`。示例比较四种关键词规则生成方式。若只想查看搜索在何时停下，可在同一 Python 工作区运行下列代码。
+
+```python
+import asyncio
+import runpy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+build_loop = runpy.run_path("examples/be.rsi-evolution/walkthrough.py")["build_loop"]
+
+async def search():
+    with TemporaryDirectory() as root:
+        loop = await build_loop(Path(root))
+        experiment = await loop.run()
+        print(experiment.status, experiment.best_candidate_id)
+        print(experiment.budget_usage.model_dump())
+
+asyncio.run(search())
+```
+
+## 如何读比较结果
+
+现行版本、一次生成、多次独立采样和使用失败反馈的多轮搜索共享同一模型、随机种子和每组预算。每组在开发集上选出一个版本后才查询封存集。查看 `paired_delta` 及其 95% 区间可了解同一批样本上的分数变化。区间跨过零时，两种方法在这批数据上的差别仍不确定。示例只用六条封存消息，评估真实系统需要独立且有代表性的样本。
+
+## 当前已支持
+
+- **预算和恢复。** 宿主分别为生成、评估提供单次用量上界。总令牌数合计输入和输出，另计美元、沙箱 CPU 秒、墙钟秒、代数及评估次数。宿主评估器须在沙箱中实施 CPU 限额，按操作标识复用评估回执。重启时使用同一实验标识、模型配置、持久草稿和 SQLite 检查点。
+- **候选筛选。** 只有通过硬约束且取得可信通过裁决的版本才能进入前沿。每个指标指定优先增大或减小的方向。出现取舍时，搜索保留多个版本。开发集赢家按指标声明顺序选出。失败草稿及其开发诊断可供后续改写参考。
+- **模型接入。** 离线模型支持固定种子与自定义脚本。HTTP 模型通过密钥提供器取凭据，按配置的输入与输出单价记账。网关应支持请求幂等键。远端可能已计费而本地回执缺失时，需要核对网关记录。
+- **封存裁决。** 数据维护方准备只读目录，包含声明窗口名称的 `window.json` 和逐行记录的 `cases.jsonl`。可以提供可信评分脚本，以冻结草稿的 SHA-256 核对材料。评估子进程使用独立环境，只返回汇总指标及配对区间。生产部署用独立操作系统账户或只读挂载限制搜索服务的文件权限。查询额度按实验持久化，失败查询也消耗一次额度。
+
+离线盲测使用可复现的模拟模型时间，评估器可以在 `metrics.cost_metrics` 中提供评估用时。实际运行仍受整个实验的墙钟截止时间约束。直接调用 `loop.run(fence_token=2)` 可用更高的租约编号接管中断的实验。HTTP 网关支持查账时，传入异步 `lookup_receipt(operation_id)` 即可从已付款的回执恢复。
+
+## 如何比较求解器
+
+求解器示例用容器运行候选代码，先检查数学可行性，再衡量解的质量、耗时和内存。你可以在 Pareto 前沿查看取舍，也可以在 MAP-Elites 网格按行为特征比较候选。[运行合成排程示例](/docs/backend/rsi-solver-starter/)
+
+[查看草稿、审核与发布流程](/docs/backend/rsi-kernel/)

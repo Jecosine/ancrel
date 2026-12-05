@@ -17,4 +17,19 @@ Run `ancrel-prompt-studio scope --json` to find the accepted revision. The defau
 
 Use `eval run --no-wait` to return a queued receipt immediately. After a restart, use `release status PREVIEW` to inspect writeback reconciliation. Supply the published material SHA-256 from the preview as the expected digest for external revert.
 
-Read one `ancrel.cli.v1` envelope per command. Follow mode writes event records as NDJSON before its final envelope. Success exits 0. A waiting task, usage error or conflict exits 1. Configuration, validation and transport failures exit 2. Inspect `error` or `diagnostics` and `next`. Refresh the draft and preview after a revision conflict. Request human approval for reviewer-only operations.
+Read one `ancrel.cli.v1` envelope per command. Follow mode writes event records as NDJSON before its final envelope. Success exits 0. Waiting tasks, conflicts and transport failures exit 1. Usage and input validation errors exit 2. Inspect `error` or `diagnostics` and `next`. Refresh the draft and preview after a revision conflict. Request human approval for reviewer-only operations.
+
+## Experiments
+
+The default durable host runs these commands offline. Each search pins the accepted prompt bundle and records its budget ledger and candidate archive in the workspace.
+
+```sh
+ancrel-prompt-studio experiment run --strategy reflective --seed 42 --max-cost-usd 2 --max-generations 6 --no-wait --idempotency-key search-001
+ancrel-prompt-studio experiment status EXPERIMENT_ID
+ancrel-prompt-studio experiment archive EXPERIMENT_ID
+ancrel-prompt-studio experiment compare --seed 42 --max-generations 6 --max-evaluations 6 --arms incumbent,single_shot,best_of_n,reflective --idempotency-key blind-001
+```
+
+Run and compare pin the accepted revision. Use `--if-match REVISION` to require a particular revision. Run returns an `Experiment` with the task ID for `task events TASK --follow`. Archive returns the retained nodes and archive snapshot. Compare returns a four-arm `BlindTestComparison` under identical per-arm limits.
+
+Inspect each comparison winner with `experiment archive prompt-study/COMPARISON_ID/ARM`. Each study has four sealed queries. Reuse the same idempotency key to retrieve a completed command. For an independent repetition, start the host with a fresh workspace and the same accepted bundle.

@@ -4,6 +4,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
+from ancrel_rsi_evolution import models as e
 from ancrel_rsi_kernel import models as k
 from ancrel_task_runtime import models as t
 from jsonschema import Draft202012Validator, FormatChecker
@@ -30,6 +31,10 @@ def test_offline_contracts_and_python_round_trip():
         [k.EvaluationSuite] * 3 + [k.EvaluationRun] * 4 + [k.ApprovalPolicyConfig],
         [k.ReleasePreview, k.ApprovalRecord],
         [k.WritebackJournalEntry] * 4 + [k.InternalRollback, k.ExternalRevert],
+        [e.BudgetLimits, e.BudgetUsage, e.Experiment, e.CandidateNode, e.ArchiveSnapshot, e.Experiment],
+        [e.CascadeEvaluationResult],
+        [e.CandidateNode] * 4 + [e.ArchiveSnapshot] * 2,
+        [e.BlindTestComparison],
     ]
     for vector, models in zip(VECTORS, types, strict=True):
         schema = schemas[vector["schema"]]
@@ -41,6 +46,34 @@ def test_offline_contracts_and_python_round_trip():
             for record, model in zip(vector["records"], models, strict=True):
                 decoded = model.model_validate_json(json.dumps(record))
                 assert json.loads(decoded.model_dump_json(exclude_unset=True)) == record
+
+
+def test_solver_veto_and_archive_lineage():
+    report, = VECTORS[9]["records"]
+    first, *skipped = report["tier_outcomes"]
+    assert first["verdict"] == report["eval_run"]["verdict"] == "failed"
+    assert not report["aggregate_metrics"]["hard_invariants_passed"]
+    assert first["counterexamples"][0]["invariant_name"] == report["veto_reason"]
+    assert len(skipped) == 2 and all(
+        t["short_circuited"] and t["verdict"] == "not_evaluated"
+        and t["reason_code"] == "short_circuited_by_tier0_veto" for t in skipped
+    )
+    *nodes, pareto, grid = VECTORS[10]["records"]
+    assert (pareto["archive_kind"], grid["archive_kind"]) == ("pareto", "map_elites")
+    assert not pareto["cells"]
+    passed = {n["candidate_id"]: n for n in nodes if n["verdict"] == "passed"}
+    failed, = [n for n in nodes if n["verdict"] == "failed"]
+    assert set(failed["parent_ids"]) <= passed.keys() and failed["failure_summary"]
+    assert failed["artifact_sha256"] == report["eval_run"]["candidate_digest"]
+    for snapshot in (pareto, grid):
+        assert snapshot["total_failed_retained"] == 1
+        assert snapshot["total_evaluated"] == len(nodes)
+    assert set(pareto["frontier_ids"]) == {"candidate-greedy", "candidate-deep"}
+    assert set(grid["frontier_ids"]) == passed.keys()
+    assert set(grid["cells"].values()) == passed.keys()
+    for cell, elite in grid["cells"].items():
+        descriptors = passed[elite]["metrics"]["behavior_descriptors"]
+        assert json.loads(cell) == [descriptors["runtime_bucket"], descriptors["search_family"]]
 
 
 def test_task_and_cli():

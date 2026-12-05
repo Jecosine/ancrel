@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ancrel-rsi-evolution"
+version = "0.4.0"
+requires-python = ">=3.12"
+dependencies = [
+    "ancrel-rsi-kernel",
+    "pydantic>=2.10,<3",
+    "httpx>=0.28",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ancrel_rsi_evolution"]

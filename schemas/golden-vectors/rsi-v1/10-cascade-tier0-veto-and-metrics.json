@@ -1,0 +1,92 @@
+{
+  "schema": "rsi-evolution.v1.json",
+  "records": [
+    {
+      "eval_run": {
+        "eval_run_id": "eval-overloaded",
+        "candidate_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "input_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "verdict": "failed",
+        "trust_level": "verified",
+        "tiers": [
+          {
+            "tier": "tier0_invariants",
+            "case_ids": [
+              "capacity-two-jobs"
+            ],
+            "coverage": 1
+          },
+          {
+            "tier": "tier1_dev_benchmark",
+            "case_ids": [],
+            "coverage": 0
+          },
+          {
+            "tier": "tier2_sealed_holdout",
+            "case_ids": [],
+            "coverage": 0
+          }
+        ],
+        "outcomes": [
+          {
+            "case_id": "capacity-two-jobs",
+            "verdict": "failed",
+            "trust_level": "verified",
+            "violations": [
+              "capacity_conservation"
+            ]
+          }
+        ],
+        "unique_case_count": 1,
+        "violations": [
+          "capacity_conservation"
+        ]
+      },
+      "tier_outcomes": [
+        {
+          "tier": "tier0_invariants",
+          "verdict": "failed",
+          "trust_level": "verified",
+          "duration_ms": 2,
+          "metrics": {
+            "hard_invariants_passed": false,
+            "objectives": []
+          },
+          "counterexamples": [
+            {
+              "case_id": "capacity-two-jobs",
+              "invariant_name": "capacity_conservation",
+              "summary": "Machine 0 was assigned 12 units against its capacity of 10.",
+              "details": {
+                "machine": 0,
+                "load": 12,
+                "capacity": 10
+              }
+            }
+          ]
+        },
+        {
+          "tier": "tier1_dev_benchmark",
+          "verdict": "not_evaluated",
+          "trust_level": "none",
+          "short_circuited": true,
+          "reason_code": "short_circuited_by_tier0_veto",
+          "duration_ms": 0
+        },
+        {
+          "tier": "tier2_sealed_holdout",
+          "verdict": "not_evaluated",
+          "trust_level": "none",
+          "short_circuited": true,
+          "reason_code": "short_circuited_by_tier0_veto",
+          "duration_ms": 0
+        }
+      ],
+      "aggregate_metrics": {
+        "hard_invariants_passed": false,
+        "objectives": []
+      },
+      "veto_reason": "capacity_conservation"
+    }
+  ]
+}

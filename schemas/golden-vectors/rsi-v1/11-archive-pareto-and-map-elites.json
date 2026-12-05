@@ -1,0 +1,156 @@
+{
+  "schema": "rsi-evolution.v1.json",
+  "records": [
+    {
+      "candidate_id": "candidate-greedy",
+      "parent_ids": [],
+      "generation": 0,
+      "mutation_operator": "incumbent",
+      "draft_ref": "draft-greedy",
+      "artifact_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "eval_run_id": "eval-greedy",
+      "metrics": {
+        "hard_invariants_passed": true,
+        "objectives": [
+          {
+            "name": "optimality_gap",
+            "direction": "minimize",
+            "value": 0.18,
+            "unit": "fraction"
+          },
+          {
+            "name": "solve_time_ms",
+            "direction": "minimize",
+            "value": 8,
+            "unit": "ms"
+          }
+        ],
+        "behavior_descriptors": {
+          "runtime_bucket": "fast",
+          "search_family": "constructive"
+        }
+      },
+      "status": "evaluated",
+      "verdict": "passed",
+      "created_at": "2026-12-05T03:00:00Z"
+    },
+    {
+      "candidate_id": "candidate-deep",
+      "parent_ids": [
+        "candidate-greedy"
+      ],
+      "generation": 1,
+      "mutation_operator": "parameter_tuning",
+      "draft_ref": "draft-deep",
+      "artifact_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "eval_run_id": "eval-deep",
+      "metrics": {
+        "hard_invariants_passed": true,
+        "objectives": [
+          {
+            "name": "optimality_gap",
+            "direction": "minimize",
+            "value": 0.02,
+            "unit": "fraction"
+          },
+          {
+            "name": "solve_time_ms",
+            "direction": "minimize",
+            "value": 90,
+            "unit": "ms"
+          }
+        ],
+        "behavior_descriptors": {
+          "runtime_bucket": "slow",
+          "search_family": "local_search"
+        }
+      },
+      "status": "evaluated",
+      "verdict": "passed",
+      "created_at": "2026-12-05T03:00:01Z"
+    },
+    {
+      "candidate_id": "candidate-balanced",
+      "parent_ids": [
+        "candidate-greedy"
+      ],
+      "generation": 1,
+      "mutation_operator": "parameter_tuning",
+      "draft_ref": "draft-balanced",
+      "artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "eval_run_id": "eval-balanced",
+      "metrics": {
+        "hard_invariants_passed": true,
+        "objectives": [
+          {
+            "name": "optimality_gap",
+            "direction": "minimize",
+            "value": 0.2,
+            "unit": "fraction"
+          },
+          {
+            "name": "solve_time_ms",
+            "direction": "minimize",
+            "value": 35,
+            "unit": "ms"
+          }
+        ],
+        "behavior_descriptors": {
+          "runtime_bucket": "balanced",
+          "search_family": "local_search"
+        }
+      },
+      "status": "evaluated",
+      "verdict": "passed",
+      "created_at": "2026-12-05T03:00:01Z"
+    },
+    {
+      "candidate_id": "candidate-overloaded",
+      "parent_ids": [
+        "candidate-greedy"
+      ],
+      "generation": 1,
+      "mutation_operator": "parameter_tuning",
+      "draft_ref": "draft-overloaded",
+      "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "eval_run_id": "eval-overloaded",
+      "metrics": {
+        "hard_invariants_passed": false,
+        "objectives": []
+      },
+      "status": "evaluated",
+      "verdict": "failed",
+      "failure_summary": "Machine 0 was assigned 12 units against its capacity of 10.",
+      "created_at": "2026-12-05T03:00:02Z"
+    },
+    {
+      "experiment_id": "solver-scheduling",
+      "archive_kind": "pareto",
+      "frontier_ids": [
+        "candidate-deep",
+        "candidate-greedy"
+      ],
+      "cells": {},
+      "total_evaluated": 4,
+      "total_failed_retained": 1,
+      "created_at": "2026-12-05T03:00:02Z"
+    },
+    {
+      "experiment_id": "solver-scheduling",
+      "archive_kind": "map_elites",
+      "frontier_ids": [
+        "candidate-balanced",
+        "candidate-deep",
+        "candidate-greedy"
+      ],
+      "cells": {
+        "[\"fast\",\"constructive\"]": "candidate-greedy",
+        "[\"slow\",\"local_search\"]": "candidate-deep",
+        "[\"balanced\",\"local_search\"]": "candidate-balanced"
+      },
+      "total_evaluated": 4,
+      "total_failed_retained": 1,
+      "created_at": "2026-12-05T03:00:02Z"
+    }
+  ]
+}

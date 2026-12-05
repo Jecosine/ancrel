@@ -15,11 +15,11 @@ uv sync --locked
 uv run ancrel-prompt-studio serve
 ```
 
-打开 `http://127.0.0.1:8765/docs` 能看到可调用的接口。要看一次改动如何生效，继续按快速上手运行客服摘要示例。[运行 Prompt Demo](/docs/start/prompt-studio/)
+打开 `http://127.0.0.1:8765/docs` 能看到可调用的接口。要看一次改动如何生效，继续按快速上手运行客服摘要示例。[运行 Prompt Studio](/docs/start/prompt-studio/)
 
 ## 前端组件与工作台
 
-0.3.0 快照提供 32 个前端组件、设计令牌和客户端模块。要把工作台嵌进现有应用，从与你的技术栈匹配的示例开始。
+0.4.0 目录共有 37 个条目，其中 32 项涵盖前端组件、设计令牌和客户端模块。要把工作台嵌进现有应用，从与你的技术栈匹配的示例开始。
 
 - [Vite + Tailwind v3](/docs/start/vite-tailwind-v3/) · [Next.js + Tailwind v4](/docs/start/next-tailwind-v4/)
 - 查公开导入路径、组件属性和键盘行为。[浏览目录](/docs/catalog/)
@@ -30,9 +30,9 @@ uv run ancrel-prompt-studio serve
 
 ![图 1：人和 Agent 如何通过 Ancrel 审核、评估和发布改动](/diagrams/rsi/01-rsi-architecture-overview.svg)
 
-**当前支持。** 0.3.0 提供三个 Python 模块。在一台机器上，可以恢复中断的任务、评估草稿、检查差异，再把获批的客服提示词写回文件。[任务运行时](/docs/backend/task-runtime/) · [RSI 内核](/docs/backend/rsi-kernel/) · [Prompt Studio](/docs/backend/rsi-studio-template/)
+五个 Python 包可以搭配使用。任务运行时负责恢复中断的任务，RSI 内核保存草稿、测试证据和审批记录。进化引擎在相同预算下比较多种改法，再用搜索期间看不到的样本做盲测。[任务运行时](/docs/backend/task-runtime/) · [RSI 内核](/docs/backend/rsi-kernel/) · [进化引擎](/docs/backend/rsi-evolution/)
 
-**近期规划。** 下一步要验证真实模型在相同预算下搜索多个候选是否更好，并为求解器提供接入骨架。策略规则、求解器和记忆系统会沿用同一组业务接口逐步接入。[查看架构与能力边界](/docs/guides/rsi-architecture/)
+从提示词入手，可以在 Prompt Studio 中比较四种生成策略。做组合优化时，可以用求解器示例运行一批合成排程，先检查作业和机器容量，再比较解的质量、耗时和内存。[Prompt Studio](/docs/backend/rsi-studio-template/) · [求解器骨架](/docs/backend/rsi-solver-starter/)
 
 ## 给 AI Agent 的入口
 

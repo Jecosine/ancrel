@@ -1,6 +1,9 @@
 name: CI
 on: [push, pull_request]
 
+env:
+  ANCREL_RELEASE: '0.4.0'
+
 permissions:
   contents: read
   pull-requests: read
@@ -22,12 +25,20 @@ jobs:
           cache-dependency-glob: packages/backend/python/uv.lock
       - run: uv sync --locked
       - run: uv run ruff check .
-      - run: MYPYPATH=task-runtime/src:rsi-kernel/src uv run mypy task-runtime/src rsi-kernel/src rsi-studio-template/src
-      - run: uv run pytest
+      - run: MYPYPATH=task-runtime/src:rsi-kernel/src:rsi-evolution/src:rsi-studio-template/src:rsi-solver-starter/src uv run mypy --strict task-runtime/src rsi-kernel/src rsi-evolution/src rsi-studio-template/src rsi-solver-starter/src
+      - name: Verify Docker isolation and resource limits
+        run: |
+          docker info > /dev/null
+          # The test pulls python:3.12-alpine and runs its resolved image ID.
+          uv run pytest rsi-kernel/tests/test_container_sandbox.py::test_linux_docker_isolation_limits_and_cleanup --junitxml="$RUNNER_TEMP/docker.xml"
+          python -c 'import sys, xml.etree.ElementTree as ET; suite = ET.parse(sys.argv[1]).find("testsuite"); assert suite.attrib["tests"] == "1" and suite.attrib["skipped"] == "0"' "$RUNNER_TEMP/docker.xml"
+      - run: uv run pytest -k 'not test_linux_docker_isolation_limits_and_cleanup'
       - name: Generate native exports and build wheels
         run: |
           uv run python -m ancrel_task_runtime.export
           uv run python -m ancrel_rsi_kernel.export > rsi-kernel/ancrel.export.json
+          uv run python -m ancrel_rsi_evolution.export > rsi-evolution/ancrel.export.json
+          uv run python -m ancrel_rsi_solver_starter.export
           uv run python -m ancrel_rsi_studio_template.export
           uv run python -c '
           import json, pathlib, tomllib
@@ -36,7 +47,7 @@ jobs:
               project = tomllib.loads(export.with_name("pyproject.toml").read_text())["project"]
               assert (native["name"], native["version"]) == (project["name"], project["version"]), export'
           git diff --exit-code -- '*/ancrel.export.json'
-          for member in task-runtime rsi-kernel rsi-studio-template; do
+          for member in task-runtime rsi-kernel rsi-evolution rsi-studio-template rsi-solver-starter; do
             uv build --wheel --package "ancrel-$member" --out-dir "$member/dist"
           done
       - uses: actions/upload-artifact@v4
@@ -51,7 +62,6 @@ jobs:
     needs: backend-python
     runs-on: ubuntu-24.04
     env:
-      ANCREL_RELEASE: '0.3.0'
       ANCREL_ORIGIN: http://127.0.0.1:4173
     steps:
       - uses: actions/checkout@v4

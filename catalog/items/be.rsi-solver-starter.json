@@ -1,0 +1,35 @@
+{
+  "id": "be.rsi-solver-starter",
+  "kind": "service-template",
+  "layer": "backend",
+  "language": "python",
+  "owner": "backend-infra",
+  "summary": "在固定预算内试验排程策略，用独立的容量校验和封存样本审查候选版本。",
+  "stability": "experimental",
+  "unlisted": false,
+  "package": {
+    "ecosystem": "pypi",
+    "name": "ancrel-rsi-solver-starter"
+  },
+  "constraints": [
+    "生产执行需要健康的隔离运行器、断网策略与只读根文件系统。",
+    "搜索服务与封存裁判分别配置样本读取权限。"
+  ],
+  "antiPatterns": [
+    "把开发集调参结果当作独立检验。",
+    "让候选代码自行判定可行性或批准自己的发布。"
+  ],
+  "examples": [
+    {
+      "id": "walkthrough",
+      "entry": "examples/be.rsi-solver-starter/walkthrough.sh",
+      "fixture": "examples/be.rsi-solver-starter/",
+      "command": "sh examples/be.rsi-solver-starter/walkthrough.sh"
+    }
+  ],
+  "docs": "content/backend/rsi-solver-starter.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "ancrel"
+  }
+}

@@ -9,6 +9,16 @@ description: Find and use version-matched Ancrel components, design tokens and i
 4. For `layer: backend`, select a listed `be.*` ID and resolve `api.contractRef` inside the snapshot. For example, follow `registry/be.rsi-studio-template.json` to `raw/backend/rsi-studio-template.md` and `schemas/cli-envelope.v1.json`. Verify the Python distribution name and exact version in `uv.lock`, run `uv sync --locked`, then use the declared `api.entrypoint` and example command. For frontend items, implement through the public package exports named by the item. Use the example's imports and behavior, satisfy `constraints`, avoid `antiPatterns` and consult `tokenDependencies` and the snapshot's four token contexts when styling the consumer.
 5. Run the consumer's typecheck, lint and relevant tests, including frontend token checks or Python contract tests as applicable. Record the item ID, pinned version and check results. If discovery fails, the digest differs or versions disagree, stop implementation and return the gap report below. For automated replay, return exit code 2 for a release/lockfile mismatch.
 
+## Backend packages in 0.4.0
+
+| Catalog ID | Use it for |
+| --- | --- |
+| `be.task-runtime` | Recover single-node tasks and resume event streams by cursor. |
+| `be.rsi-kernel` | Bind drafts, evaluations, approvals and recoverable writes to revisions. External I/O releases the database write lock. Required container isolation fails closed. |
+| `be.rsi-evolution` | Search within a budget, screen hard constraints before costly evaluations, compare sealed results and retain Pareto or MAP-Elites candidates. |
+| `be.rsi-studio-template` | Run a prompt experiment and compare four strategies on sealed synthetic examples through HTTP or the CLI. |
+| `be.rsi-solver-starter` | Adapt the synthetic scheduler, independent feasibility checks and optional Rust or C++ CLI bridge to a solver. |
+
 ## CLI accelerator
 
 On the hosted site, request any documentation page with `Accept: text/markdown` to retrieve its Markdown twin directly.

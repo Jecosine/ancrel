@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
+from ancrel_rsi_evolution.ports import ModelProvider
 from ancrel_rsi_kernel.errors import CapabilityUnauthorizedError
 from ancrel_rsi_kernel.models import CommandContext
 from ancrel_rsi_kernel.redaction import RedactionPolicy
@@ -22,11 +23,13 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from . import __version__
 from .adapters.commit import PromptApprovalPolicy, WorkspaceFileCommitAdapter
 from .adapters.ontology import canonical
 from .adapters.verbs import PromptDomainVerbs
 from .commands import HUMAN, CommandHandler, PromptCommands
 from .durable import DurableStudio
+from .experiments import EXPERIMENTS, ExperimentService
 from .offline_agent import OfflinePromptAgentExecutor
 from .preview_kernel import SCOPE, PreviewKernel
 from .preview_runtime import PreviewRuntime, uid
@@ -44,6 +47,7 @@ AGENT = [
     "release.preview",
     "release.status",
     *DOMAIN,
+    *EXPERIMENTS,
 ]
 
 
@@ -148,6 +152,10 @@ def create_app(
     commit_adapter: WorkspaceFileCommitAdapter | None = None,
     before_execute: Callable[[RunContextProtocol], Awaitable[None]] | None = None,
     lease_seconds: int = 30,
+    experiments: ExperimentService | None = None,
+    model_provider: ModelProvider | None = None,
+    sealed_dir: Path | None = None,
+    judge_prefix: tuple[str, ...] = (),
 ) -> FastAPI:
     if poll_seconds <= 0:
         raise ValueError("Expected positive poll interval")
@@ -180,6 +188,11 @@ def create_app(
                 before_execute,
                 lease_seconds,
                 poll_seconds,
+                experiments,
+                model_provider,
+                sealed_dir
+                or (Path(value) if (value := os.getenv("PROMPT_STUDIO_SEALED_DIR")) else None),
+                judge_prefix,
             )
             handler = durable
     if event_log is None or notifier is None:
@@ -190,9 +203,8 @@ def create_app(
         kernel = kernel or PreviewKernel(
             WorkspaceFileCommitAdapter(workspace), policy or PromptApprovalPolicy()
         )
-        handler = PromptCommands(
-            store, event_log, notifier, kernel, agent or OfflinePromptAgentExecutor(data_dir=root)
-        )
+        agent = agent or OfflinePromptAgentExecutor(data_dir=root)
+        handler = PromptCommands(store, event_log, notifier, kernel, agent, experiments)
     commands: CommandHandler = handler
     log: EventLog = event_log
     signals: EventNotifier = notifier
@@ -215,7 +227,7 @@ def create_app(
             if owned:
                 durable.store.close()
 
-    app = FastAPI(title="Prompt Studio", version="0.3.0", lifespan=lifespan)
+    app = FastAPI(title="Prompt Studio", version=__version__, lifespan=lifespan)
     app.state.command_handler = commands
     app.state.studio = durable
 
@@ -307,6 +319,14 @@ def create_app(
     async def evaluate(request: Request, body: JsonObject) -> JsonObject:
         return await dispatch(request, "eval.run", body)
 
+    @app.get(PREFIX + "/experiments/{experiment_id:path}/archive")
+    async def archive(request: Request, experiment_id: str) -> JsonObject:
+        return await dispatch(request, "experiment.archive", {"experiment_id": experiment_id})
+
+    @app.get(PREFIX + "/experiments/{experiment_id:path}")
+    async def status(request: Request, experiment_id: str) -> JsonObject:
+        return await dispatch(request, "experiment.status", {"experiment_id": experiment_id})
+
     @app.post(PREFIX + "/interventions/{intervention_id}/respond")
     async def respond(request: Request, intervention_id: str, body: JsonObject) -> JsonObject:
         return await dispatch(
@@ -319,16 +339,16 @@ def create_app(
             raise ValueError("Unknown prompt verb")
         return await dispatch(request, verb, body)
 
-    def release_endpoint(command: str) -> Callable[[Request, JsonObject], Awaitable[JsonObject]]:
-        async def release(request: Request, body: JsonObject) -> JsonObject:
+    def register_post(path: str, command: str) -> None:
+        async def invoke(request: Request, body: JsonObject) -> JsonObject:
             return await dispatch(request, command, body)
 
-        return release
+        app.post(PREFIX + path, name=command.replace(".", "_"))(invoke)
 
+    register_post("/experiments", "experiment.run")
+    register_post("/experiments/compare", "experiment.compare")
     for action in ("preview", "publish", "rollback"):
-        app.post(PREFIX + "/releases/" + action, name="release_" + action)(
-            release_endpoint("release." + action)
-        )
+        register_post("/releases/" + action, "release." + action)
 
     @app.get(PREFIX + "/releases/{preview_id}/journal")
     async def journal(request: Request, preview_id: str) -> JsonObject:

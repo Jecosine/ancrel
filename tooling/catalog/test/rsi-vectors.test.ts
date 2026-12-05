@@ -8,15 +8,32 @@ import { root } from './data.js'
 const directory = join(root, 'schemas/golden-vectors/rsi-v1')
 const targets = ['cli-envelope', 'cli-envelope', 'rsi-ontology', 'rsi-task',
   'rsi-task', 'rsi-eval', 'rsi-release', 'rsi-release'] as const
-const vectors = readdirSync(directory).filter(f => f.endsWith('.json')).sort().map(file =>
+const filenames = readdirSync(directory).filter(f => f.endsWith('.json')).sort()
+const vectors = filenames.map(file =>
   JSON.parse(readFileSync(join(directory, file), 'utf8')))
 
-it('validates every record in the eight ordered interoperability vectors', () => {
-  expect(vectors.map(v => v.schema)).toEqual(targets.map(name => name + '.v1.json'))
+it('validates every interoperability record against its offline schema', () => {
+  expect(filenames.map(file => file.slice(0, 2))).toEqual(
+    Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')),
+  )
+  expect(vectors.slice(0, 8).map(v => v.schema)).toEqual(targets.map(name => name + '.v1.json'))
   for (const [index, vector] of vectors.entries()) {
+    const target = index < targets.length ? targets[index] : 'rsi-evolution'
+    expect(vector.schema).toBe(target + '.v1.json')
     expect(vector.records.length).toBeGreaterThan(0)
-    for (const record of vector.records) validateSchema(targets[index], record)
+    for (const record of vector.records) validateSchema(target, record)
   }
+})
+
+it('requires four distinct blind-test arms and aggregate-only sealed evidence', () => {
+  const [comparison] = vectors.at(-1).records
+  const [incumbent, ...others] = comparison.arms
+  expect(() => validateSchema('rsi-evolution', {
+    ...comparison, arms: [others[0], ...others],
+  })).toThrow()
+  expect(() => validateSchema('rsi-evolution', {
+    ...incumbent.sealed_holdout, case_ids: ['hidden'],
+  })).toThrow()
 })
 
 it('accepts envelopes emitted by the catalog CLI on both success and failure', async () => {

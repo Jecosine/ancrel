@@ -113,7 +113,10 @@ export default {
     if (/^(?:\/v\/[^/]+)?\/schemas\/[^/]+\.json$/.test(resource)) key = 'schemas/*.json'
     const types = await mimeTypes(ASSETS, site, origin)
     if (types[key]) headers.set('Content-Type', types[key])
-    headers.set('Cache-Control', path.startsWith('/v/') ? 'public, max-age=31536000, immutable' : 'public, max-age=300')
+    const mediaType = headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+    const document = mediaType === 'text/html' || mediaType === 'text/markdown' ||
+      mediaType === 'application/json' || mediaType?.endsWith('+json')
+    headers.set('Cache-Control', prefix && !document ? 'public, max-age=31536000, immutable' : 'public, max-age=300')
     headers.set('X-Content-Type-Options', 'nosniff')
     if (rawPath && model) {
       const vary = (headers.get('Vary') ?? '').toLowerCase().split(',').map(token => token.trim())

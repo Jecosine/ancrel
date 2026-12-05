@@ -48,7 +48,8 @@ def failure(
     result["error"] = {
         "code": code,
         "message": message,
-        "retryable": code in (
+        "retryable": code
+        in (
             "WAITING_INPUT",
             "DELIVERY_UNKNOWN",
             "UNAVAILABLE",
@@ -68,6 +69,10 @@ COMMANDS = {
     "draft.patch": ("PATCH", "drafts/{id}"),
     "draft.diff": ("GET", "drafts/{id}/diff"),
     "eval.run": ("POST", "evals"),
+    "experiment.run": ("POST", "experiments"),
+    "experiment.compare": ("POST", "experiments/compare"),
+    "experiment.status": ("GET", "experiments/{id}"),
+    "experiment.archive": ("GET", "experiments/{id}/archive"),
     "intervention.respond": ("POST", "interventions/{id}/respond"),
     "release.preview": ("POST", "releases/preview"),
     "release.publish": ("POST", "releases/publish"),
@@ -99,13 +104,29 @@ DOMAIN_ERRORS = {
     "DELIVERY_UNKNOWN",
     "KERNEL_ERROR",
     "SANDBOX_CAPABILITY_UNAVAILABLE",
+    "BUDGET_EXHAUSTED",
+    "HOLDOUT_QUERY_LIMIT_EXCEEDED",
+    "IMMUTABLE_PATH_VIOLATION",
+    "INVARIANT_VETOED",
+}
+
+SEARCH_FLAGS = {
+    "strategy": str,
+    "arms": str,
+    "seed": int,
+    "max_generations": int,
+    "max_evaluations": int,
+    "max_llm_tokens": int,
+    "max_cost_usd": float,
+    "max_wall_clock_seconds": float,
+    "max_sandbox_cpu_seconds": float,
 }
 
 
 def parser() -> Parser:
     p = Parser(
         prog="ancrel-prompt-studio",
-        description="Run scope, draft, eval, intervention, release, task or prompt commands.",
+        description="Review prompt drafts, run experiments and manage releases over HTTP.",
     )
     p.add_argument("words", nargs="+", metavar="COMMAND")
     p.add_argument("--url", default=os.getenv("PROMPT_STUDIO_URL", "http://127.0.0.1:8765"))
@@ -114,11 +135,13 @@ def parser() -> Parser:
     p.add_argument("--if-match")
     p.add_argument("--body", default="{}", help="Command payload as a JSON object")
     p.add_argument("--json", action="store_true", help="JSON is the default output format")
-    p.add_argument("--no-wait", action="store_true", help="Return the queued evaluation receipt")
+    p.add_argument("--no-wait", action="store_true", help="Return after enqueueing work")
     p.add_argument("--follow", action="store_true")
     p.add_argument("--after-seq", type=int, default=0)
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--factory", default="ancrel_rsi_studio_template.app:create_app")
+    for name, kind in SEARCH_FLAGS.items():
+        p.add_argument("--" + name.replace("_", "-"), type=kind)
     for name in (
         "draft-id",
         "base-revision",
@@ -246,9 +269,18 @@ def execute(argv: Sequence[str], client: httpx.Client | None = None) -> dict[str
         if not isinstance(body, dict):
             raise Usage("--body expects a JSON object")
         if args.no_wait:
-            if command != "eval.run":
-                raise Usage("--no-wait requires eval run")
+            if command not in ("eval.run", "experiment.run"):
+                raise Usage("--no-wait requires eval run or experiment run")
             body["wait"] = False
+        for flag in SEARCH_FLAGS:
+            if (value := getattr(args, flag)) is not None:
+                if command not in ("experiment.run", "experiment.compare"):
+                    raise Usage("Search options require experiment run or compare")
+                body[flag] = (
+                    ["reflective_evolution" if a == "reflective" else a for a in value.split(",")]
+                    if flag == "arms"
+                    else value
+                )
         for key in (
             "draft_id",
             "base_revision",
@@ -279,7 +311,8 @@ def execute(argv: Sequence[str], client: httpx.Client | None = None) -> dict[str
         if args.if_match:
             headers["If-Match"] = args.if_match
         owned = client is None
-        client = client or httpx.Client(timeout=30)
+        long_search = command in ("experiment.run", "experiment.compare")
+        client = client or httpx.Client(timeout=httpx.Timeout(30, read=None if long_search else 30))
         try:
             if args.follow:
                 headers["Accept"] = "text/event-stream"

@@ -75,7 +75,11 @@
                 "UNVERIFIED_RELEASE_BLOCKED",
                 "CAPABILITY_UNAUTHORIZED",
                 "DELIVERY_UNKNOWN",
-                "KERNEL_ERROR"
+                "KERNEL_ERROR",
+                "IMMUTABLE_PATH_VIOLATION",
+                "BUDGET_EXHAUSTED",
+                "HOLDOUT_QUERY_LIMIT_EXCEEDED",
+                "INVARIANT_VETOED"
               ]
             },
             "message": {"type": "string", "minLength": 1},

@@ -98,7 +98,12 @@ def publish_args(p: dict[str, Any]) -> list[str]:
 
 @contextmanager
 def network_host(
-    root: Path, *, crash: bool = False, drop_wakeups: bool = False
+    root: Path,
+    *,
+    crash: bool = False,
+    drop_wakeups: bool = False,
+    mode: str = "normal",
+    prefix: tuple[str, ...] = (),
 ) -> Iterator[tuple[httpx.Client, subprocess.Popen[bytes]]]:
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -106,11 +111,12 @@ def network_host(
         port = listener.getsockname()[1]
         proc = subprocess.Popen(
             [
+                *prefix,
                 sys.executable,
                 str(Path(__file__).with_name("crash_host.py")),
                 str(listener.fileno()),
                 str(root),
-                "crash" if crash else "drop" if drop_wakeups else "normal",
+                "crash" if crash else "drop" if drop_wakeups else mode,
             ],
             pass_fds=[listener.fileno()],
         )

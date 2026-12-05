@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { serve, siteRoot } from '../../../tooling/catalog/dist/verify/serve.js'
 import worker, { prefersMarkdown } from '../src/worker.ts'
 
-const version = '/v/' + (process.env.ANCREL_RELEASE || '0.3.0')
+const version = '/v/' + (process.env.ANCREL_RELEASE || '0.4.0')
 const immutable = 'public, max-age=31536000, immutable'
 const latest = 'public, max-age=300'
 const origin = 'https://docs.example.test'
@@ -46,7 +46,7 @@ test('every alias and snapshot doc serves its exact Markdown bytes and declares 
       const response = await get(prefix + path, 'text/markdown')
       assert.equal(response.status, 200, path)
       assert.equal(response.headers.get('Content-Type'), 'text/markdown; charset=utf-8')
-      assert.equal(response.headers.get('Cache-Control'), prefix ? immutable : latest)
+      assert.equal(response.headers.get('Cache-Control'), latest)
       assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff')
       assert.equal(response.headers.get('X-Ancrel-Served-As'), 'markdown')
       assert.equal(response.headers.get('Link'), '<' + version + path + '>; rel="canonical"')
@@ -67,12 +67,32 @@ test('HTML, wildcard and lower-weight Markdown requests keep HTML and advertise 
       const response = await get(path, accept, 'GET', 'curl/8.7.1')
       assert.equal(response.status, 200)
       assert.equal(response.headers.get('Content-Type'), 'text/html; charset=utf-8')
-      assert.equal(response.headers.get('Cache-Control'), prefix ? immutable : latest)
+      assert.equal(response.headers.get('Cache-Control'), latest)
       assert.equal(response.headers.get('Vary'), 'Accept-Encoding, Accept')
       assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff')
       assert.equal(response.headers.get('Link'), '<' + prefix + '/raw/' + slug + '.md>; rel="alternate"; type="text/markdown"')
       assert.equal(await response.text(), await readFile(siteRoot + path + 'index.html', 'utf8'))
     }
+  }
+})
+
+test('versioned pages expire after five minutes and versioned graphics and chunks stay immutable', async () => {
+  for (const path of ['/', '/docs/guides/rsi-architecture/']) {
+    for (const accept of ['text/html', 'text/markdown']) {
+      const response = await get(version + path, accept)
+      assert.equal(response.status, 200)
+      assert.equal(response.headers.get('Cache-Control'), latest)
+      assert.equal(response.headers.get('Vary'), 'Accept-Encoding, Accept')
+      assert.ok(response.headers.get('Content-Type')?.startsWith(accept))
+    }
+  }
+  const chunks = '/_next/static/chunks/'
+  const chunk = (await readdir(siteRoot + version + chunks)).find(file => file.endsWith('.js'))
+  assert.ok(chunk)
+  for (const path of ['/diagrams/rsi/01-rsi-architecture-overview.svg', chunks + chunk]) {
+    const response = await get(version + path)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('Cache-Control'), immutable)
   }
 })
 
@@ -146,6 +166,8 @@ test('direct release assets use the published MIME table and cache policy', asyn
   for (const [path, type] of [
     ['/raw/backend/rsi-studio-template.md', 'text/markdown; charset=utf-8'],
     [version + '/schemas/cli-envelope.v1.json', 'application/schema+json; charset=utf-8'],
+    [version + '/registry.json', 'application/json; charset=utf-8'],
+    [version + '/raw/backend/rsi-studio-template.md', 'text/markdown; charset=utf-8'],
     ['/registry.json', 'application/json; charset=utf-8'], ['/llms.txt', 'text/plain; charset=utf-8'],
     ...['be.task-runtime/demo.py', 'fe.button/App.tsx', 'be.rsi-studio-template/walkthrough.sh',
       'be.rsi-studio-template/console/vite.config.ts'].map(name => [version + '/examples/' + name, 'text/plain; charset=utf-8']),
@@ -153,7 +175,7 @@ test('direct release assets use the published MIME table and cache policy', asyn
     const response = await get(path, 'text/markdown')
     assert.equal(response.status, 200, path)
     assert.equal(response.headers.get('Content-Type'), type)
-    assert.equal(response.headers.get('Cache-Control'), path.startsWith('/v/') ? immutable : latest)
+    assert.equal(response.headers.get('Cache-Control'), path.startsWith('/v/') && type === 'text/plain; charset=utf-8' ? immutable : latest)
     assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff')
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(siteRoot + path))
   }

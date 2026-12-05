@@ -26,6 +26,16 @@ The walkthrough acts as both participants and publishes one synthetic file insid
 
 From `examples/be.rsi-studio-template/console`, run `./install.sh` in a checkout with root dependencies installed via `pnpm install --frozen-lockfile`. The script builds and packs the four frontend packages and installs their tarballs locally. Run `pnpm dev` and open the printed local URL. Vite proxies `/api` to the loopback host. The console submits the same HTTP commands as the CLI and follows task events over SSE.
 
+## Experiment host
+
+The L2 adapter in `ancrel_rsi_studio_template.adapters.evolution` evaluates prompt bundles against 36 synthetic development cases. Each case supplies structured fields and an independently stored expected summary. Exact match preserves punctuation, language and the full text. A template can declare `clean_topic` to trim whitespace and Markdown fences and supply “Untitled” for missing topics. It can declare `resolved_status` to prefer a confirmed status and supply “Unknown” for missing status. Development feedback includes miss counts by scenario and a bounded example.
+
+The default durable host registers `LiveExperiments` with the task runner. Run `experiment run --no-wait` to enqueue a search and follow its task events. Run `experiment compare --seed 42 --max-generations 6 --max-evaluations 6 --idempotency-key blind-001` for the measured four-arm benchmark. Read the results and confidence intervals in the [Gate 3A report](../../research/experiments/prompt-studio-l2-blind-test.md).
+
+The development evaluator and the sealed child process both use `SummaryCase.score(template)`. In a checkout, a trusted child stages the example’s sealed cases into a temporary read-only window. For a wheel installation, provision `cases.jsonl` and `window.json` from this example in a separate directory, make both files read-only (0444) and the directory read-only (0555), and set `PROMPT_STUDIO_SEALED_DIR` on the host. The judge requires these modes and verifies the window identifier. For OS-level access separation, deploy the window under a private parent accessible to the judge account, and supply its launcher as `judge_prefix` to `create_app`. Grant the judge read access to frozen candidate files and the installed scorer. The loopback demo runs both processes under the current account.
+
+The default provider is deterministic and local. A host can pass an `OpenAICompatibleProvider` through `create_app(model_provider=provider)`. Set its credential-free `base_url`, pinned `model_name`, input and output USD prices per million tokens, and a persistent `receipt_path`. Supply a `SecretProvider` whose `resolve(api_key_ref)` returns a `SecretStr` from the host’s secret store. Arm budgets and the sealed scorer stay the same. To review a winner, submit the frozen bundle through the existing draft, evaluation and human approval workflow.
+
 ## Verify the integration
 
 From `packages/backend/python`, run `uv run pytest` for the runtime, kernel, Studio and Python wire-vector suites. The Studio tests include two socket-level host restarts, an expired lease, and process termination immediately after file replacement. From the console directory, `pnpm test:sse` interrupts two live event responses and checks that the client replays each event exactly once.

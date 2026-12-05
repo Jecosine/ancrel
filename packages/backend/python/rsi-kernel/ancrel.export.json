@@ -3,7 +3,7 @@
   "ecosystem": "pypi",
   "language": "python",
   "name": "ancrel-rsi-kernel",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "entrypoint": "ancrel_rsi_kernel",
   "contractRef": "/schemas/rsi-release.v1.json",
   "testCommand": "uv run pytest rsi-kernel/tests"

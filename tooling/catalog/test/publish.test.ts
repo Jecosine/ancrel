@@ -79,12 +79,12 @@ describe('static release publication', () => {
     expect((await readdir(output)).sort()).toEqual([stable, rc, 'site'])
   })
 
-  it('serves immutable snapshots and short-lived aliases on GET and HEAD', async () => {
+  it('serves versioned and alias manifests with short cache lifetimes on GET and HEAD', async () => {
     const server = await serve(site)
     try {
       for (const method of ['HEAD', 'GET']) {
         for (const [path, policy] of [
-          ['/v/0.2.0/registry.json', 'public, max-age=31536000, immutable'],
+          ['/v/0.2.0/registry.json', 'public, max-age=300'],
           ['/registry.json', 'public, max-age=300'],
         ]) {
           const response = await fetch(server.baseUrl + path, { method })

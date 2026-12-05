@@ -5,9 +5,9 @@ import sys
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
 
-from ancrel_rsi_kernel.agent import HostToolGateway, send_turn_reconciled
+from ancrel_rsi_kernel.agent import HostToolGateway
 from ancrel_rsi_kernel.artifacts import LocalArtifactStore
-from ancrel_rsi_kernel.errors import DeliveryUnknownError, SandboxCapabilityUnavailableError
+from ancrel_rsi_kernel.errors import DeliveryUnknownError
 from ancrel_rsi_kernel.evaluation import EvalGate
 from ancrel_rsi_kernel.models import (
     ArtifactRef,
@@ -20,7 +20,7 @@ from ancrel_rsi_kernel.ports import SandboxRunner
 from ancrel_rsi_kernel.ports.runtime import SessionBinding
 from ancrel_rsi_kernel.ports.sandbox import SandboxCapability, SandboxExecutionSpec
 from ancrel_rsi_kernel.redaction import RedactedDeltaStream, RedactionPolicy
-from ancrel_rsi_kernel.sandbox import SubprocessSandboxRunner
+from ancrel_rsi_kernel.sandbox import SubprocessSandboxRunner, require_capabilities
 from ancrel_rsi_kernel.storage import InvalidRequestError
 from ancrel_task_runtime.errors import TaskRuntimeError
 from ancrel_task_runtime.models import (
@@ -89,7 +89,7 @@ class EvaluationTasks:
         self.clock = clock
         self.redaction = redaction
         self.before_execute = before_execute
-        self.sandbox = SubprocessSandboxRunner()
+        self.sandbox: SandboxRunner = SubprocessSandboxRunner()
 
     def requirements(self, body: JsonObject) -> SandboxCapability:
         caps = self.sandbox.declared_capabilities()
@@ -97,14 +97,7 @@ class EvaluationTasks:
         if not isinstance(request, dict):
             raise InvalidRequestError("Expected sandbox capability requirements")
         req = SandboxCapability.model_validate(caps.model_dump() | request)
-        if (
-            req.os_isolation
-            or req.network_policy == "deny"
-            or req.max_memory_mb is not None
-            or req.max_cpu_seconds is not None
-            or req.max_concurrency < caps.max_concurrency
-        ):
-            raise SandboxCapabilityUnavailableError("Requested sandbox limits are unavailable")
+        require_capabilities(caps, req)
         return req
 
     async def submit(
@@ -185,16 +178,9 @@ class EvaluationTasks:
         )
         session = await self.agent.start_session(binding)
 
-        async def turn(operation: str, prompt: str) -> None:
-            if (
-                await send_turn_reconciled(self.agent, session, operation, prompt, lambda _: False)
-                != "delivered"
-            ):
-                raise DeliveryUnknownError("Offline turn was not delivered")
-
         if ctx.payload["ask"]:
             answered = self.has_answer(task.task_id)
-            await turn("question", "question")
+            await self.agent.deliver(session, "question", "question")
             if not answered:
                 self.store.open_intervention(
                     OpenInterventionRequest(
@@ -208,12 +194,9 @@ class EvaluationTasks:
                     )
                 )
                 return RunOutcome(status="waiting_input", payload={})
-            await turn("answer", "continue")
-        await turn("candidate", PromptOntologyAdapter().serialize(bundle).decode())
+            await self.agent.deliver(session, "answer", "continue")
+        candidate = await self.agent.propose(session, "candidate", bundle)
         ctx.check_cancelled()
-        candidate = self.agent.sessions[session].candidate
-        if candidate is None:
-            raise InvalidRequestError("Agent returned no candidate")
         token = self.gateway.issue_token(
             session, binding, ["prompt.lint_variables"], self.clock() + timedelta(minutes=1)
         )

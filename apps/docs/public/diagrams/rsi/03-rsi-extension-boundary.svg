@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-CN" width="1040" height="496" viewBox="0 0 1040 496" role="img" aria-labelledby="title description">
   <title id="title">平台底座与业务扩展边界（开箱复用 vs 只需实现 4 组接口）</title>
-  <desc id="description">Ancrel 提供任务、草稿、评估、写回与控制台协议。业务方实现本体模型、样本与评估、领域命令、写回与策略四组适配器。同一组接口计划接入提示词（当前已支持）与求解器（规划中）。</desc>
+  <desc id="description">Ancrel 提供任务、草稿、评估、写回与控制台协议。业务方实现合法修改与差异、样本与效果判定、Agent 可用动作、批准后写回四组适配器。同一组接口已接入提示词和求解器。</desc>
   <defs>
     <style>
     :root { --bg: #0c0d10; --card: #171a21; --inset: #111419; --rule: #39404e; --ink: #eef1f7; --muted: #b1bac9; --wire: #8a96a8; --blue: #a3baff; --blue-bg: #1b263d; --blue-stroke: #485e8a; --violet: #c6afff; --violet-bg: #2a2239; --violet-stroke: #625279; --green: #85dac3; --green-bg: #142c29; --green-stroke: #3e6a61; --amber: #ebc482; --amber-bg: #31281d; --amber-stroke: #736044; }
@@ -36,8 +36,6 @@
   <g aria-label="目标状态图例">
     <path d="M732 48h32" stroke="var(--green)" stroke-width="2"/>
     <text x="776" y="53" class="caption">当前已支持</text>
-    <path d="M892 48h32" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>
-    <text x="936" y="53" class="caption">规划中</text>
   </g>
   <text x="32" y="114" text-anchor="start" class="section" style="fill:var(--blue)">Ancrel 开箱提供</text>
   <text x="384" y="114" text-anchor="start" class="section" style="fill:var(--violet)">业务方实现</text>
@@ -71,25 +69,25 @@
   <g>
     <rect x="400" y="152" width="296" height="56" rx="8" class="panel"/>
     <path class="icon" stroke="var(--violet)" transform="translate(412 168)" d="M12 3L20 7V17L12 21L4 17V7Z M4 7L12 11L20 7 M12 11V21"/>
-    <text x="448" y="186" text-anchor="start" class="section">本体模型</text>
-    <text x="684" y="185" text-anchor="end" class="small">变更对象与差异</text>
+    <text x="448" y="186" text-anchor="start" class="section">合法修改与差异</text>
+    <text x="684" y="185" text-anchor="end" class="small">改动范围</text>
   </g>
   <g>
     <rect x="400" y="232" width="296" height="56" rx="8" class="panel"/>
     <path class="icon" stroke="var(--violet)" transform="translate(412 248)" d="M3 20V4 M3 20H21 M7 16V11 M12 16V6 M17 16V9"/>
-    <text x="448" y="266" text-anchor="start" class="section">样本与评估</text>
-    <text x="684" y="265" text-anchor="end" class="small">效果判定</text>
+    <text x="448" y="266" text-anchor="start" class="section">样本与效果判定</text>
+    <text x="684" y="265" text-anchor="end" class="small">通过条件</text>
   </g>
   <g>
     <rect x="400" y="312" width="296" height="56" rx="8" class="panel"/>
     <path class="icon" stroke="var(--violet)" transform="translate(412 328)" d="M4 6L10 12L4 18 M13 18H20"/>
-    <text x="448" y="346" text-anchor="start" class="section">领域命令</text>
-    <text x="684" y="345" text-anchor="end" class="small">Agent 可用动作</text>
+    <text x="448" y="346" text-anchor="start" class="section">Agent 可用动作</text>
+    <text x="684" y="345" text-anchor="end" class="small">调用权限</text>
   </g>
   <g>
     <rect x="400" y="392" width="296" height="56" rx="8" class="panel"/>
     <path class="icon" stroke="var(--violet)" transform="translate(412 408)" d="M4 6H20 M4 12H20 M4 18H20 M8 3V9 M16 9V15 M10 15V21"/>
-    <text x="448" y="426" text-anchor="start" class="section">写回与策略</text>
+    <text x="448" y="426" text-anchor="start" class="section">批准后写回</text>
     <text x="684" y="425" text-anchor="end" class="small">安全落盘</text>
   </g>
   <path class="wire " d="M304 300 H384" marker-end="url(#arrow)"/>
@@ -99,17 +97,17 @@
   <g>
     <rect x="792" y="180" width="216" height="104" rx="8" class="panel green"/>
     <path class="icon" stroke="var(--green)" transform="translate(812 196)" d="M3 4H21V16H10L5 20V16H3Z M7 8H17 M7 12H14"/>
-    <text x="852" y="212" text-anchor="start" class="title">Prompt Demo</text>
+    <text x="852" y="212" text-anchor="start" class="title">Prompt Studio</text>
     <text x="852" y="236" text-anchor="start" class="small">模板 · 样例回放</text>
     <rect x="852" y="250" width="56" height="22" rx="5" fill="var(--green-bg)" stroke="var(--green-stroke)"/>
     <text x="880" y="266" text-anchor="middle" class="small" style="fill:var(--green)">已支持</text>
   </g>
   <g>
-    <rect x="792" y="316" width="216" height="104" rx="8" class="panel" stroke-dasharray="5 4" style="stroke:var(--wire)"/>
-    <path class="icon" stroke="var(--muted)" transform="translate(812 332)" d="M4 6H9V11H4Z M15 14H20V19H15Z M9 8H17V14 M6 11V17H15"/>
-    <text x="852" y="348" text-anchor="start" class="title">求解器系统</text>
+    <rect x="792" y="316" width="216" height="104" rx="8" class="panel green"/>
+    <path class="icon" stroke="var(--green)" transform="translate(812 332)" d="M4 6H9V11H4Z M15 14H20V19H15Z M9 8H17V14 M6 11V17H15"/>
+    <text x="852" y="348" text-anchor="start" class="title">求解器</text>
     <text x="852" y="372" text-anchor="start" class="small">启发式 · 硬约束校验</text>
-    <rect x="852" y="386" width="56" height="22" rx="5" fill="var(--inset)" stroke="var(--rule)"/>
-    <text x="880" y="402" text-anchor="middle" class="small" style="fill:var(--muted)">规划中</text>
+    <rect x="852" y="386" width="56" height="22" rx="5" fill="var(--green-bg)" stroke="var(--green-stroke)"/>
+    <text x="880" y="402" text-anchor="middle" class="small" style="fill:var(--green)">已支持</text>
   </g>
 </svg>
