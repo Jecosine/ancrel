@@ -1,12 +1,12 @@
-import { createRef } from 'react'
+import { createRef, type ComponentProps } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { WorkspaceShell } from './index.js'
-import { ResizableSplit } from '../split/index.js'
-import type { ResizableSplitProps } from '../split/types.js'
+import { SplitLayout } from '../split/index.js'
 
 vi.mock('../split/index.js', () => ({
-  ResizableSplit: vi.fn(({ left, children, right }: ResizableSplitProps) => <>{left}{children}{right}</>),
+  SplitLayout: vi.fn(({ left, children, right, wrapSide }: ComponentProps<typeof SplitLayout>) =>
+    <>{left && wrapSide?.('left', left)}{children}{right && wrapSide?.('right', right)}</>),
 }))
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks() })
@@ -41,7 +41,7 @@ it('passes split options with semantic slots and switches at the observed contai
     expect(screen.getByRole('main').textContent).toBe('Editor')
     expect(Boolean(screen.queryByRole('button', { name: 'Show sidebar' }))).toBe(width < 768)
   }
-  expect(vi.mocked(ResizableSplit).mock.lastCall?.[0]).toMatchObject(split)
+  expect(vi.mocked(SplitLayout).mock.lastCall?.[0]).toMatchObject(split)
   for (const text of ['Navigation', 'Title', 'Ready', 'Details', 'Index']) expect(screen.getByText(text)).toBeTruthy()
   view.unmount()
   expect(size.disconnect).toHaveBeenCalledOnce()

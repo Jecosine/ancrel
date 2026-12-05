@@ -12,6 +12,7 @@
   "dependencies": {
     "@ancrel/catalog": "workspace:*",
     "@ancrel/client-core": "workspace:*",
+    "@ancrel/math": "workspace:*",
     "@ancrel/tokens": "workspace:*",
     "@ancrel/ui": "workspace:*",
     "@ancrel/workspace": "workspace:*",

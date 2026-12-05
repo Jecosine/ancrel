@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 
-const release = process.env.ANCREL_RELEASE || '0.4.0'
+const release = process.env.ANCREL_RELEASE || '0.4.1'
 const { items }: { items: { id: string; layer: string }[] } = JSON.parse(readFileSync('../../.release/' + release + '/registry.json', 'utf8'))
 const playgrounds = items.filter(item => item.layer === 'frontend').map(item => 'playground/' + item.id + '/')
 
@@ -155,25 +155,32 @@ test.describe('static export', () => {
   })
 })
 
-for (const theme of ['dark', 'light']) test('audits all showcase pages in ' + theme, async ({ page }) => {
-  test.setTimeout(240000)
-  await page.addInitScript(value => localStorage.setItem('ac-docs:theme', value), theme)
-  const failures = []
-  for (const path of ['playground/', ...playgrounds, 'tokens/', 'showcase/build-log/']) {
-    const isPlayground = playgrounds.includes(path)
-    await page.goto(isPlayground ? path + '?theme=' + theme : path)
-    if (path === 'showcase/build-log/') await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(theme)
-    if (isPlayground) await expect(page.locator('.ac-play-specimen').first()).toHaveAttribute('data-theme', theme)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-    // Audit the selected palette after the native color transitions have finished.
-    await page.evaluate(async () => {
-      await new Promise(resolve => requestAnimationFrame(resolve))
-      await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished))
+const showcasePaths = ['playground/', ...playgrounds, 'tokens/', 'showcase/build-log/']
+const batchSize = 12
+for (const theme of ['dark', 'light']) test.describe('showcase accessibility in ' + theme, () => {
+  for (let start = 0; start < showcasePaths.length; start += batchSize) {
+    const paths = showcasePaths.slice(start, start + batchSize)
+    test(`audits routes ${start + 1}–${start + paths.length} of ${showcasePaths.length}`, async ({ page }) => {
+      test.setTimeout(180000)
+      await page.addInitScript(value => localStorage.setItem('ac-docs:theme', value), theme)
+      const failures = []
+      for (const path of paths) {
+        const isPlayground = playgrounds.includes(path)
+        await page.goto(isPlayground ? path + '?theme=' + theme : path)
+        if (path === 'showcase/build-log/') await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(theme)
+        if (isPlayground) await expect(page.locator('.ac-play-specimen').first()).toHaveAttribute('data-theme', theme)
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+        // Audit the selected palette after the native color transitions have finished.
+        await page.evaluate(async () => {
+          await new Promise(resolve => requestAnimationFrame(resolve))
+          await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished))
+        })
+        const { violations } = await new AxeBuilder({ page }).analyze()
+        for (const issue of violations.filter(v => v.impact === 'serious' || v.impact === 'critical')) {
+          failures.push([path, issue.id, issue.nodes.map(node => node.target)])
+        }
+      }
+      expect(failures).toEqual([])
     })
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    for (const issue of violations.filter(v => v.impact === 'serious' || v.impact === 'critical')) {
-      failures.push([path, issue.id, issue.nodes.map(node => node.target)])
-    }
   }
-  expect(failures).toEqual([])
 })

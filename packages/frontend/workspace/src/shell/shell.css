@@ -50,6 +50,18 @@
   background: var(--ac-sys-surface-panel);
 }
 
+/* The scroll pane clips its contents. The separator straddles its edge. */
+.ac-WorkspaceShell-content > .ac-ResizableSplit > .ac-WorkspaceShell-side {
+  overflow: visible;
+}
+
+.ac-WorkspaceShell-side > [data-pane] {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .ac-WorkspaceShell-trigger {
   appearance: none;
   font: inherit;

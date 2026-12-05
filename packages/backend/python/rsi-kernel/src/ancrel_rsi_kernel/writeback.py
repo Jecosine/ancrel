@@ -1,16 +1,11 @@
 """Durable conditional write protocol. Only the INTENT owner may apply the target write."""
 
 import sqlite3
-import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime
 from typing import Literal
-
-if sys.platform == "win32":
-    import msvcrt
-else:
-    import fcntl
+from uuid import NAMESPACE_URL, uuid5
 
 from .drafts import append_revision, head, revision
 from .errors import (
@@ -31,8 +26,20 @@ from .models import (
     WritebackJournalEntry,
 )
 from .ports import ArtifactStore, CommitAdapter
-from .ports.commit import ApplyResult
-from .storage import KernelDatabase, digest, new_id, now, one
+from .ports.commit import ApplyResult, CommitIdentity, bind_commit
+from .storage import KernelDatabase, digest, file_lock, new_id, now, one
+
+
+def _identity(
+    entry: WritebackJournalEntry, ctx: CommandContext | None = None, *, reverting: bool = False
+) -> CommitIdentity:
+    return CommitIdentity(
+        release_id=uuid5(NAMESPACE_URL, "ancrel:release:" + entry.journal_id).hex,
+        preview_id=entry.preview_id,
+        operation_id=ctx.command_id if ctx else None,
+        trace_id=ctx.trace_id if ctx else None,
+        reverting=reverting,
+    )
 
 
 def authorize(ctx: CommandContext, scope: str, capability: str) -> None:
@@ -63,11 +70,7 @@ class WritebackJournal:
             one(db, "SELECT id FROM previews WHERE id=?", preview_id)
         locks = self.db.path.with_name(self.db.path.name + ".writeback-locks")
         locks.mkdir(mode=0o700, exist_ok=True)
-        with (locks / digest(preview_id.encode())).open("ab") as lock:
-            if sys.platform == "win32":
-                msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
-            else:
-                fcntl.flock(lock, fcntl.LOCK_EX)
+        with file_lock(locks / digest(preview_id.encode())):
             yield
 
     def get(self, preview_id: str) -> WritebackJournalEntry:
@@ -142,17 +145,21 @@ class WritebackJournal:
             raise WritebackConflictHeldError("Journal reservation changed")
         return updated
 
-    def _apply(self, entry: WritebackJournalEntry, material: bytes) -> ReleaseRecord:
+    def _apply(
+        self, entry: WritebackJournalEntry, material: bytes, ctx: CommandContext
+    ) -> ReleaseRecord:
         try:
-            result = self.adapter.apply_conditional(
-                entry.target_uri, entry.pre_target_digest, material
-            )
-        except (RevisionConflictError, WritebackConflictHeldError):
+            with bind_commit(_identity(entry, ctx)):
+                result = self.adapter.apply_conditional(
+                    entry.target_uri, entry.pre_target_digest, material
+                )
+        except WritebackConflictHeldError:
+            self._hold_if_diverged(entry, conflict=True)
+            raise
+        except RevisionConflictError:
             self._hold_if_diverged(entry)
             raise
-        if result.post_digest != entry.post_target_digest or not self.adapter.verify_applied(
-            entry.target_uri, entry.post_target_digest
-        ):
+        if result.post_digest != entry.post_target_digest or not self._verified(entry):
             self._hold_if_diverged(entry)
             raise WritebackConflictHeldError("External write requires reconciliation")
         with self.db.transaction(write=True) as db:
@@ -162,9 +169,14 @@ class WritebackJournal:
             raise WritebackConflictHeldError("External target changed before release commit")
         return receipt
 
-    def _hold_if_diverged(self, entry: WritebackJournalEntry) -> None:
+    def _verified(self, entry: WritebackJournalEntry, *, reverting: bool = False) -> bool:
+        with bind_commit(_identity(entry, reverting=reverting)):
+            expected = entry.pre_target_digest if reverting else entry.post_target_digest
+            return self.adapter.verify_applied(entry.target_uri, expected)
+
+    def _hold_if_diverged(self, entry: WritebackJournalEntry, *, conflict: bool = False) -> None:
         observed = self.adapter.inspect_target(entry.target_uri).digest
-        if observed not in (entry.pre_target_digest, entry.post_target_digest):
+        if conflict or observed not in (entry.pre_target_digest, entry.post_target_digest):
             with self.db.transaction(write=True) as db:
                 self._transition(db, entry, "CONFLICT_HELD", observed)
 
@@ -189,16 +201,17 @@ class WritebackJournal:
 
         observed = self.adapter.inspect_target(entry.target_uri).digest
         ref = ArtifactRef.model_validate_json(row["artifact"])
-        if observed == entry.post_target_digest:
+        applied = observed == entry.post_target_digest and self._verified(entry)
+        if applied:
             self.artifacts.read(ref)
         with self.db.transaction(write=True) as db:
-            if observed == entry.post_target_digest:
+            if applied:
                 preview = ReleasePreview.model_validate_json(
                     one(db, "SELECT record FROM previews WHERE id=?", preview_id)["record"]
                 )
                 accepted = append_revision(db, row["scope"], preview.base_revision, ref)
                 receipt = ReleaseRecord(
-                    release_id=new_id(),
+                    release_id=_identity(entry).release_id,
                     revision_id=accepted.revision_id,
                     approval_id=entry.approval_id,
                     journal_id=entry.journal_id,
@@ -275,7 +288,8 @@ class WritebackJournal:
                     return ApplyResult(post_digest=entry.pre_target_digest)
                 raise WritebackConflictHeldError("External revert did not complete")
 
-            if self.adapter.inspect_target(entry.target_uri).digest != entry.post_target_digest:
+            snapshot = self.adapter.inspect_target(entry.target_uri)
+            if snapshot.version is None and snapshot.digest != entry.post_target_digest:
                 raise RevisionConflictError("External revert target changed")
             with self.db.transaction(write=True) as db:
                 try:
@@ -293,8 +307,13 @@ class WritebackJournal:
                 )
 
             try:
-                result = self.adapter.revert_external(request, previous_payload)
-            except (RevisionConflictError, WritebackConflictHeldError):
+                with bind_commit(_identity(entry, ctx, reverting=True)):
+                    result = self.adapter.revert_external(request, previous_payload)
+            except WritebackConflictHeldError:
+                observed = self.adapter.inspect_target(entry.target_uri).digest
+                self._finish_revert(entry, operation, observed, conflict=True)
+                raise
+            except RevisionConflictError:
                 observed = self.adapter.inspect_target(entry.target_uri).digest
                 self._finish_revert(entry, operation, observed)
                 raise
@@ -304,11 +323,17 @@ class WritebackJournal:
                 raise WritebackConflictHeldError("External revert could not be verified")
             return result
 
-    def _finish_revert(self, entry: WritebackJournalEntry, operation: str, observed: str) -> str:
+    def _finish_revert(
+        self, entry: WritebackJournalEntry, operation: str, observed: str, *, conflict: bool = False
+    ) -> str:
         state = "conflict_held"
-        if observed == entry.pre_target_digest:
+        if (
+            not conflict
+            and observed == entry.pre_target_digest
+            and self._verified(entry, reverting=True)
+        ):
             state = "reverted"
-        elif observed == entry.post_target_digest:
+        elif not conflict and observed == entry.post_target_digest and self._verified(entry):
             state = "failed"
         with self.db.transaction(write=True) as db:
             settled = db.execute(

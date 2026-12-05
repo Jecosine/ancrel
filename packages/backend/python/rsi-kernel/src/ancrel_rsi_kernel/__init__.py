@@ -7,6 +7,7 @@ from .errors import (
     InvariantVetoedError,
     SandboxCapabilityUnavailableError,
 )
+from .git_commit import GitCommitAdapter
 from .ports import (
     RolloutAdapter,
     RolloutState,
@@ -20,6 +21,7 @@ __version__ = "0.4.0"
 
 __all__ = [
     "BudgetExhaustedError",
+    "GitCommitAdapter",
     "HoldoutQueryLimitExceededError",
     "ImmutablePathViolationError",
     "InvariantVetoedError",

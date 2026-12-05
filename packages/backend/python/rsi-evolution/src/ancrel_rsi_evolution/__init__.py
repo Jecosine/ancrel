@@ -13,6 +13,7 @@ from .errors import (
     InvariantVetoedError,
     ModelProviderError,
 )
+from .file_ontology import FileContentValidator, ScopedFileOntologyAdapter
 from .models import (
     ArchiveKind,
     ArchiveSnapshot,
@@ -108,6 +109,7 @@ __all__ = [
     "Experiment",
     "ExperimentRunSummary",
     "ExperimentStore",
+    "FileContentValidator",
     "FrozenHoldoutRequest",
     "HoldoutQueryLimitExceededError",
     "HoldoutResult",
@@ -131,6 +133,7 @@ __all__ = [
     "ScopedCodeOntologyAdapterPort",
     "ScopedCodePolicy",
     "ScopedDiffResult",
+    "ScopedFileOntologyAdapter",
     "SealedHoldoutEvaluator",
     "StatefulScenario",
     "Tier",

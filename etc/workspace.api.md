@@ -307,6 +307,35 @@ export declare interface SimpleMarkdownProps {
 export {};
 ```
 
+## `./markdown/math`
+
+```json
+{
+  "types": "./dist/markdown/math/index.d.ts",
+  "import": "./dist/markdown/math/index.js"
+}
+```
+
+`types`
+
+```ts
+import * as React_2 from 'react';
+declare interface SimpleMarkdownProps {
+    source: string;
+    streaming?: boolean;
+    frontmatter?: 'strip' | 'ignore';
+    className?: string;
+}
+export declare const SimpleMarkdownWithMath: React_2.ForwardRefExoticComponent<SimpleMarkdownWithMathProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface SimpleMarkdownWithMathProps extends SimpleMarkdownProps {
+    renderMath?: (latex: string, options: {
+        display: boolean;
+        streaming: boolean;
+    }) => React_2.ReactNode;
+}
+export {};
+```
+
 ## `./styles.css`
 
 ```json

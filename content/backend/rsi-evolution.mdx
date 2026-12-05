@@ -42,6 +42,14 @@ asyncio.run(search())
 
 离线盲测使用可复现的模拟模型时间，评估器可以在 `metrics.cost_metrics` 中提供评估用时。实际运行仍受整个实验的墙钟截止时间约束。直接调用 `loop.run(fence_token=2)` 可用更高的租约编号接管中断的实验。HTTP 网关支持查账时，传入异步 `lookup_receipt(operation_id)` 即可从已付款的回执恢复。
 
+## 为 Markdown、YAML 或 JSON 配置文件检查
+
+`ScopedFileOntologyAdapter` 用 `mutable_globs` 指定可编辑路径，用 `immutable_globs` 和固定的 SHA-256 清单保护只读文件。它会拒绝越界路径、符号链接和超出数量或字节上限的差异，并将文本换行统一为 LF，生成可供审核的多文件差异。
+
+通过 `validators=(check_document,)` 加入自己的检查函数。每个函数接收仓库相对路径和文本，返回一组 `CodeMutationDiagnostic`。例如，标题缺失时可以返回文件名、行号和修复提示。空元组表示通过。代码仓库可继续使用 `ScopedCodeOntologyAdapter` 提供的 Python 语法、导入和调用检查。
+
+仓库中的 `examples/be.rsi-content-recipe/recipe.py` 演示了如何核对 Markdown 标题与 YAML 配置、审核多文件变更、写入 Git 并从任务事件流读取发布和还原通知。
+
 ## 如何比较求解器
 
 求解器示例用容器运行候选代码，先检查数学可行性，再衡量解的质量、耗时和内存。你可以在 Pareto 前沿查看取舍，也可以在 MAP-Elites 网格按行为特征比较候选。[运行合成排程示例](/docs/backend/rsi-solver-starter/)

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 先查 Ancrel 公开目录
+    url: https://ancrel.prts.dev/docs/catalog/
+    about: 浏览 37 项以上已发布能力，看看哪些组件、接口或配方可以直接复用。
+  - name: 查看 RSI 架构与公开路线图
+    url: https://ancrel.prts.dev/docs/guides/rsi-architecture/
+    about: 确认哪些能力今天就能使用，哪些仍在规划，再决定新需求适合放在哪一层。

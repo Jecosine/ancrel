@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm'
 import { serve, siteRoot } from '../../../tooling/catalog/dist/verify/serve.js'
 import worker, { prefersMarkdown } from '../src/worker.ts'
 
-const version = '/v/' + (process.env.ANCREL_RELEASE || '0.4.0')
+const version = '/v/' + (process.env.ANCREL_RELEASE || '0.4.1')
 const immutable = 'public, max-age=31536000, immutable'
 const latest = 'public, max-age=300'
 const origin = 'https://docs.example.test'
@@ -77,7 +77,7 @@ test('HTML, wildcard and lower-weight Markdown requests keep HTML and advertise 
 })
 
 test('versioned pages expire after five minutes and versioned graphics and chunks stay immutable', async () => {
-  for (const path of ['/', '/docs/guides/rsi-architecture/']) {
+  for (const path of ['/', '/docs/guides/rsi-architecture/', '/docs/frontend/math/', '/docs/recipes/anchored-side-chat/']) {
     for (const accept of ['text/html', 'text/markdown']) {
       const response = await get(version + path, accept)
       assert.equal(response.status, 200)
@@ -89,10 +89,15 @@ test('versioned pages expire after five minutes and versioned graphics and chunk
   const chunks = '/_next/static/chunks/'
   const chunk = (await readdir(siteRoot + version + chunks)).find(file => file.endsWith('.js'))
   assert.ok(chunk)
-  for (const path of ['/diagrams/rsi/01-rsi-architecture-overview.svg', chunks + chunk]) {
+  const media = '/_next/static/media/'
+  const fonts = (await readdir(siteRoot + version + media)).filter(file => file.includes('KaTeX'))
+  assert.ok(fonts.some(file => file.endsWith('.woff2')))
+  for (const path of ['/diagrams/rsi/01-rsi-architecture-overview.svg', chunks + chunk, ...fonts.map(file => media + file)]) {
     const response = await get(version + path)
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('Cache-Control'), immutable)
+    if (path.startsWith(media)) assert.equal(response.headers.get('Content-Type'), 'font/' + path.split('.').at(-1))
+    await response.body?.cancel()
   }
 })
 

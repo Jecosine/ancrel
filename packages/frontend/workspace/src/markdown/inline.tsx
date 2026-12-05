@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
-import { codeSpans } from './code-spans.js'
+import { codeSpans } from '../../../../shared/code-spans.mjs'
+import type { Syntax } from './syntax.js'
 import { sanitizeHref } from './href.js'
 
 const punctuation = /^[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]$/
@@ -49,8 +50,9 @@ function styled({ marker, start, nodes }: Frame) {
   return <strong key={start}>{marker.length === 3 ? <em>{nodes}</em> : nodes}</strong>
 }
 
-export function inline(text: string, links = true, tableCell = false): ReactNode[] {
+export function inline(text: string, syntax?: Syntax, links = true, tableCell = false): ReactNode[] {
   const spans = codeSpans(text)
+  const expressions = syntax?.inline(text, spans)
   const ends = links && text.includes('](') ? linkEnds(text, spans) : undefined
   const stack: Frame[] = [{ marker: '', start: 0, nodes: [] }]
   const bareUrl = /https?:\/\/[^\s<>()]+(?:\([^\s<>()]*\)[^\s<>()]*)*/iy
@@ -64,6 +66,7 @@ export function inline(text: string, links = true, tableCell = false): ReactNode
     const frame = stack.at(-1)!
     const span = spans.get(i)
     const bracket = ends?.get(i)
+    const token = expressions?.get(i)
     if (char === '\\' && punctuation.test(text[i + 1] ?? '')) {
       flush()
       frame.nodes.push(text[i + 1])
@@ -75,11 +78,15 @@ export function inline(text: string, links = true, tableCell = false): ReactNode
       const padded = code.startsWith(' ') && code.endsWith(' ') && code.trim()
       frame.nodes.push(<code key={i} className="ac-Markdown-inlineCode">{padded ? code.slice(1, -1) : code}</code>)
       plain = i = span.close + span.width
+    } else if (token && syntax) {
+      flush()
+      frame.nodes.push(<Fragment key={i}>{syntax.render(token)}</Fragment>)
+      plain = i = token.end
     } else if (bracket !== undefined && text[bracket + 1] === '(') {
       const link = destination(text, bracket + 1)
       if (!link) { i++; continue }
       flush()
-      const label = inline(text.slice(i + 1, bracket), false, tableCell)
+      const label = inline(text.slice(i + 1, bracket), syntax, false, tableCell)
       frame.nodes.push(link.href ? anchor(i, link.href, label, link.title) : <Fragment key={i}>{label}</Fragment>)
       plain = i = link.end
     } else if (links && (char === 'h' || char === 'H') && (i === 0 || /[\s([,:;]/.test(text[i - 1]))) {

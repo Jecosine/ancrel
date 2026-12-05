@@ -13,7 +13,7 @@ const fixtures = import.meta.dirname
 const root = resolve(fixtures, '../..')
 const destination = join(root, '.release/tarballs')
 const versions = new Map()
-const packages = ['tokens', 'ui', 'workspace', 'client-core']
+const packages = ['tokens', 'ui', 'workspace', 'client-core', 'math']
 const vite = 'vite-tw3-react18'
 const next = 'next-tw4-react19'
 
@@ -74,7 +74,7 @@ async function install(dir, name, tarballs) {
     'expected one installed copy of React in the entire dependency graph')
   const react = await realpath(consumer.resolve('react'))
   assert.equal(consumer('react').version, manifest.dependencies.react)
-  for (const dependency of ['react-dom', '@ancrel/ui', '@ancrel/workspace']) {
+  for (const dependency of ['react-dom', '@ancrel/math', '@ancrel/ui', '@ancrel/workspace']) {
     const installed = await realpath(join(dir, 'node_modules', dependency, 'package.json'))
     assert.ok(installed.startsWith(dir + sep), dependency + ' must be installed in the isolated fixture')
     assert.equal(await realpath(createRequire(installed).resolve('react')), react, dependency + ' React copy')
@@ -132,6 +132,10 @@ async function checkScope(scope, theme) {
   await expect(scope.locator('div.bg-ac-panel')).toHaveCSS('background-color', colors.panel)
   await expect(scope.getByRole('table')).toHaveCSS('background-color', colors.panel)
   await expect(scope.locator('.ac-UnifiedDiffBlock [data-kind="add"]')).toHaveText('+passed')
+  const math = scope.locator('[data-ac="MathExpr"]')
+  await expect(math.locator('math')).toHaveCount(1)
+  await expect(math.locator('.katex-html')).toBeVisible()
+  assert.ok(await math.evaluate(async () => (await document.fonts.load('1em KaTeX_Main')).some(face => face.status === 'loaded')))
   const badge = scope.locator('[data-ac="StatusBadge"]')
   await expect(badge.getByText('Passed', { exact: true })).toBeVisible()
   await expect(badge.locator('svg')).toBeVisible()
@@ -168,6 +172,19 @@ async function inspect(browser, dir, name) {
   }
 }
 
+function checkMarkdownSize(directory) {
+  const input = 'import { SimpleMarkdown } from "@ancrel/workspace/markdown"; ' +
+    'export function Article({text}) { return <SimpleMarkdown source={text}/> }'
+  const bundle = execFileSync(join(directory, 'node_modules/.bin/esbuild'), [
+    '--loader=tsx', '--bundle', '--format=esm', '--platform=browser', '--target=es2022',
+    '--jsx=automatic', '--external:react', '--minify', '--legal-comments=none',
+  ], { cwd: directory, input })
+  const compressed = execFileSync('gzip', ['-9', '-nc'], { input: bundle })
+  const sizes = `Plain SimpleMarkdown consumer: ${bundle.length} bytes raw, ${compressed.length} bytes gzip`
+  console.log(sizes)
+  assert.ok(bundle.length <= 7679 && compressed.length <= 3299, sizes)
+}
+
 const tarballs = await pack()
 const browser = await chromium.launch()
 try {
@@ -177,6 +194,7 @@ try {
       assert.ok(!dir.startsWith(root + sep), 'fixture must be outside the repository')
       await install(dir, name, tarballs)
       if (name === vite) {
+        checkMarkdownSize(dir)
         execFileSync('pnpm', ['exec', 'vitest', 'run', '--config', 'examples/consumers/rsi-vectors/vitest.config.ts'], {
           cwd: root, stdio: 'inherit', env: { ...process.env, ANCREL_CONSUMER_DIR: dir },
         })

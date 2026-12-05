@@ -5,7 +5,7 @@ import { getDocument } from './source'
 import { releaseHref } from './paths'
 
 const concepts = ['rsi-architecture', 'architecture', 'cli']
-const packages = ['tokens', 'ui', 'workspace', 'client-core']
+const packages = ['tokens', 'ui', 'workspace', 'client-core', 'math']
 
 export const getNavigation = cache(() => {
   const { nav, items } = getReleaseModel()
@@ -19,6 +19,8 @@ export const getNavigation = cache(() => {
   folder('frontend/', 'Frontend', true, [...packages, '...'])
   folder('frontend/ui/', 'UI')
   folder('frontend/client-core/', 'Client Core')
+  folder('frontend/math/', '数学公式')
+  folder('recipes/', '组合配方', false, ['anchored-side-chat', '...'])
   folder('backend/', 'Backend', true, ['runtime', 'rsi'])
   folder('backend/rsi/', 'RSI Engine & Templates')
   folder('archive/', '设计记录（归档）', false, ['adr', 'rfc'])

@@ -1,0 +1,60 @@
+---
+title: 数学公式
+description: 在 React 页面和流式 Markdown 中显示 LaTeX 公式，使用本地字体，并在发布前检查公式。
+---
+
+# 数学公式
+
+在技术报告、推导过程或聊天回复里，可以用 `MathExpr` 显示 LaTeX。读屏软件可以读取公式的 MathML。只有需要显示公式的应用才需要安装 `@ancrel/math`。其他应用继续单独使用 `@ancrel/workspace`，来自 KaTeX、HTML 解析器、公式样式和字体的开销都是 0 字节。
+
+## 在页面里显示公式
+
+安装 `@ancrel/math` 和 `@ancrel/tokens`。在页面入口加载主题和公式样式，在 `source` 里直接写表达式，省略两端的美元符号。
+
+```tsx
+import '@ancrel/tokens/css'
+import '@ancrel/math/styles.css'
+import { MathExpr } from '@ancrel/math'
+
+export function Distance() {
+  return <p>两点间的距离为 <MathExpr source={String.raw`\sqrt{x^2+y^2}`} />。</p>
+}
+```
+
+加上 `display` 会单独占一行，长公式可聚焦并横向滚动。放在已有边框的卡片里时，用 `bare` 去掉公式外框。需要指定朗读内容时，可传入 `ariaLabel`。字体和两份样式表随包发布，构建工具会从相邻的 `fonts/` 目录打包字体，断网也能显示。使用无分层样式的应用可改为导入 `@ancrel/math/styles.unlayered.css`。
+
+## 接入流式 Markdown
+
+只显示普通 Markdown 时，从 `@ancrel/workspace/markdown` 导入 `SimpleMarkdown`。需要在正文里显示公式时，改用下面的入口，并用 `renderMath` 指定公式的显示方式。每次收到新片段时传入已累积的全文，接收完成后把 `streaming` 设为 `false`。
+
+```tsx
+import { MathExpr } from '@ancrel/math'
+import { SimpleMarkdownWithMath } from '@ancrel/workspace/markdown/math'
+
+export function Answer({ text, receiving }: { text: string; receiving: boolean }) {
+  return <SimpleMarkdownWithMath source={text} streaming={receiving}
+    renderMath={(tex, { display, streaming }) =>
+      <MathExpr source={tex} display={display} fallback={streaming ? 'raw' : 'error'} />} />
+}
+```
+
+用 `$x^2$` 写行内公式，用 `$$x^2$$` 或独立的两行 `$$` 包住整段推导。代码中的美元符号、转义的美元符号和普通价格会保留。尚未闭合的公式分隔符保持可读。已传入组件的表达式若语法不完整，默认显示原文。设置 `fallback="error"` 可显示诊断，也可以传入自己的提示元素。
+
+## 在内容测试中检查公式
+
+`validateLatex` 返回 `valid` 和 `diagnostics`。检查单条表达式时直接传入源码。检查含有多条公式的正文时传入 `mode: 'prose'`，这样也能发现未配对的分隔符。
+
+```ts
+import { validateLatex } from '@ancrel/math'
+
+const result = validateLatex(article.body, { mode: 'prose', strict: true })
+if (!result.valid) {
+  throw new Error(result.diagnostics.map(d => `${d.offset} — ${d.message}`).join('\n'))
+}
+```
+
+课程自定的写作规则可以与此检查并用。术语词典的语法、符号释义以及教学用的 FormulaLens 由应用实现。需要连接释义面板时，可用 `\htmlData{ac-symbol=radius}{r}` 标记符号，在 `onSymbolInteract` 中读取符号标识和动作。普通公式可以直接使用这个标记，严格模式按 KaTeX 的标准拒绝 HTML 扩展。
+
+<Props item="fe.math" />
+
+<Include path="examples/fe.math/App.tsx" />

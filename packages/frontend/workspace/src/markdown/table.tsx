@@ -1,18 +1,22 @@
-import { codeSpans } from './code-spans.js'
+import { codeSpans } from '../../../../shared/code-spans.mjs'
+import type { Syntax } from './syntax.js'
 import { inline } from './inline.js'
 
 // A row requires a separator outside code. Leave ordinary escapes for the inline parser.
-function cells(line: string): string[] | undefined {
+function cells(line: string, syntax?: Syntax): string[] | undefined {
   if (!line.includes('|')) return
   const text = line.trim()
   const spans = codeSpans(text)
+  const expressions = syntax?.inline(text, spans)
   const result: string[] = []
   let start = 0
   let separator = false
   for (let i = 0; i < text.length; i++) {
     const span = spans.get(i)
+    const expression = expressions?.get(i)
     if (text[i] === '\\') i++
     else if (span?.close !== undefined) i = span.close + span.width - 1
+    else if (expression) i = expression.end - 1
     else if (text[i] === '|') {
       separator = true
       if (i !== 0) result.push(text.slice(start, i).trim())
@@ -24,9 +28,9 @@ function cells(line: string): string[] | undefined {
   return result.length ? result : undefined
 }
 
-export function tableHeader(lines: string[], index: number) {
+export function tableHeader(lines: string[], index: number, syntax?: Syntax) {
   if (!lines[index + 1]?.includes('-')) return
-  const headers = cells(lines[index])
+  const headers = cells(lines[index], syntax)
   const delimiters = cells(lines[index + 1])
   if (!headers || delimiters?.length !== headers.length || !delimiters.every(d => /^:?-+:?$/.test(d))) return
   const align = delimiters.map(d => d.endsWith(':') ? (d.startsWith(':') ? 'center' : 'right') : 'left')
@@ -34,18 +38,18 @@ export function tableHeader(lines: string[], index: number) {
 }
 
 export function readTable(lines: string[], start: number, header: NonNullable<ReturnType<typeof tableHeader>>,
-  streaming: boolean, startsBlock: (line: string) => boolean) {
+  streaming: boolean, startsBlock: (line: string) => boolean, syntax?: Syntax) {
   const { headers, align } = header
   const rows: string[][] = []
   let end = start + 2
   while (end < lines.length && !startsBlock(lines[end])) {
-    const row = cells(lines[end])
+    const row = cells(lines[end], syntax)
     if (!row) break
     rows.push(row)
     end++
   }
   const pending = streaming && (end === lines.length || (end === lines.length - 1 && !lines[end].trim()))
-  const content = (cell: string) => inline(cell, true, true)
+  const content = (cell: string) => inline(cell, syntax, true, true)
   const node = pending
     ? <p key={start} className="ac-Markdown-pending">{lines.slice(start, end).join('\n')}</p>
     : <div key={start} className="ac-Markdown-tableScroll">

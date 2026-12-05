@@ -2,7 +2,7 @@ name: CI
 on: [push, pull_request]
 
 env:
-  ANCREL_RELEASE: '0.4.0'
+  ANCREL_RELEASE: '0.4.1'
 
 permissions:
   contents: read
@@ -95,14 +95,15 @@ jobs:
       - run: pnpm pack:all
       - name: Check packed JavaScript entrypoints
         run: |
-          for pkg in tokens ui workspace client-core; do
+          for pkg in tokens ui workspace client-core math; do
             pnpm exec publint "packages/frontend/$pkg"
           done
           pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile esm-only --entrypoints .
           pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile node16 --entrypoints ./tailwind-v3
           pnpm exec attw .release/tarballs/ancrel-ui-*.tgz --profile esm-only --entrypoints .
-          pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard ./markdown ./diff ./transcript
+          pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard ./markdown ./markdown/math ./diff ./transcript
           pnpm exec attw .release/tarballs/ancrel-client-core-*.tgz --profile esm-only --entrypoints .
+          pnpm exec attw .release/tarballs/ancrel-math-*.tgz --profile esm-only --entrypoints .
       - run: pnpm registry:build --force
       - run: pnpm docs:build
       - run: pnpm verify:release
