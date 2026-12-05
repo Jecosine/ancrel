@@ -13,7 +13,10 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    environment:
+      name: CF
+      url: https://ancrel.prts.dev
     env:
       ANCREL_RELEASE: '0.3.0'
       ANCREL_DOCS_CUSTOM_DOMAIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN }}
