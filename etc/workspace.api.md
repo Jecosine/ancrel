@@ -296,12 +296,17 @@ export {};
 
 ```ts
 import * as React_2 from 'react';
+import type { ReactNode } from 'react';
 export declare function sanitizeHref(href: string): string | null;
 export declare const SimpleMarkdown: React_2.ForwardRefExoticComponent<SimpleMarkdownProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface SimpleMarkdownProps {
     source: string;
     streaming?: boolean;
     frontmatter?: 'strip' | 'ignore';
+    renderMath?: (expression: string, options: {
+        display: boolean;
+        streaming: boolean;
+    }) => ReactNode;
     className?: string;
 }
 export {};

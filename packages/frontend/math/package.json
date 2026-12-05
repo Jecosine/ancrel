@@ -1,0 +1,43 @@
+{
+  "name": "@ancrel/math",
+  "version": "0.2.0",
+  "type": "module",
+  "sideEffects": [
+    "dist/styles.css",
+    "dist/styles.unlayered.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./styles.unlayered.css": "./dist/styles.unlayered.css"
+  },
+  "scripts": {
+    "build": "tsup && tsc --emitDeclarationOnly && node build-styles.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "pack:all": "pnpm pack --pack-destination ../../../.release/tarballs"
+  },
+  "peerDependencies": {
+    "@ancrel/tokens": "~0.2.0",
+    "react": "^18.3.0 || ^19.0.0",
+    "react-dom": "^18.3.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@ancrel/tokens": "workspace:*",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "@types/react": "19.1.16",
+    "@types/react-dom": "19.1.9",
+    "postcss": "8.5.34"
+  },
+  "dependencies": {
+    "katex": "^0.16.22",
+    "parse5": "^7.3.0"
+  }
+}

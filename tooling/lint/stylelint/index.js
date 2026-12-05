@@ -4,7 +4,7 @@ import { parseException } from '../exceptions.mjs'
 import { globalSelector, hasRawColor, hasRawDimension, nodes, values } from './css.js'
 
 const rules = ['ac/no-raw-color', 'ac/no-raw-dimension', 'ac/known-token', 'ac/no-global-selectors']
-const component = /(?:^|[/\\])packages[/\\]frontend[/\\](?:ui|workspace)[/\\]src[/\\].*\.css$/i
+const component = /(?:^|[/\\])packages[/\\]frontend[/\\](?:ui|workspace|math)[/\\]src[/\\].*\.css$/i
 const generated = new URL('../../../packages/frontend/tokens/dist/allowlist.json', import.meta.url)
 const fixture = new URL('../fixtures/allowlist.fixture.json', import.meta.url)
 const exceptionCache = new WeakMap()

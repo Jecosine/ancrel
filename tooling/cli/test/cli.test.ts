@@ -67,8 +67,9 @@ it.each([['show'], ['list', '--bogus'], ['list', '--theme', 'dark'], ['tokens', 
 it('lists the published IDs and applies all filters', async () => {
   const { data, source } = await run('list', ...dirArgs)
   const ids = data.items.map((i: { id: string }) => i.id)
-  expect(ids).toHaveLength(37)
-  expect(ids.filter((id: string) => id.startsWith('fe.'))).toHaveLength(32)
+  expect(ids).toContain('fe.math')
+  expect(ids).toHaveLength(38)
+  expect(ids.filter((id: string) => id.startsWith('fe.'))).toHaveLength(33)
   expect(ids).toEqual([...ids].sort())
   expect(source.verifiedSha256).toBe(true)
   const filtered = await run('list', '--layer', 'frontend', '--kind', 'react-component', '--tag', 'typescript', '--query', 'fe.button', ...dirArgs)
