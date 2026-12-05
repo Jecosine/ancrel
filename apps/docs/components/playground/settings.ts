@@ -42,6 +42,7 @@ const controls: Record<string, Control[]> = {
 
 // These fixtures exercise library calls and workspace slots whose descriptors have no editableProps.
 const fixtures: Record<string, Control[]> = {
+  'fe.math': [text('source', String.raw`\frac{1}{3}`), toggle('display', true)],
   'fe.overlay': [text('message', 'Preview inherits the selected theme and density.')],
   'fe.toast': [text('message', 'Draft saved')],
   'fe.chat-composer': [toggle('compact')],

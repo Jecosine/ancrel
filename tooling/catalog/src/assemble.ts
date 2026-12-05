@@ -39,8 +39,9 @@ export async function assemble(root: string, output = join(root, '.release')) {
     const redirects = new Set(['index.html'])
     const model: ReleaseModel = JSON.parse(await readFile(join(snapshot, 'model.json'), 'utf8'))
     const twins = new Map(model.nav.map(page => [page.slug === 'index' ? '' : 'docs/' + page.slug + '/', page.raw]))
-    if (candidate.has('playground/index.html')) redirects.add('playground/index.html')
-    for (const file of candidate.keys()) if (file.startsWith('docs/') && file.endsWith('.html')) redirects.add(file)
+    for (const file of candidate.keys()) {
+      if (file.endsWith('.html') && (file.startsWith('docs/') || file.startsWith('playground/'))) redirects.add(file)
+    }
     for (const file of redirects) {
       const path = file.split('/').map(encodeURIComponent).join('/').replace(/(?:^|(?<=\/))index\.html$/, '')
       const url = '/v/' + release + '/' + path

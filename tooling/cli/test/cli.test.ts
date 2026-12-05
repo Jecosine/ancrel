@@ -11,7 +11,7 @@ import { hasRawColorOverride } from '../src/raw-color.js'
 import { checkVersions } from '../src/versions.js'
 
 const repo = resolve(import.meta.dirname, '../../..')
-const release = process.env.ANCREL_RELEASE ?? '0.4.0'
+const release = process.env.ANCREL_RELEASE ?? '0.4.1'
 const uiVersion = '0.2.0'
 const packageVersions = new Map([['@ancrel/ui', uiVersion]])
 const dir = join(repo, '.release', release)

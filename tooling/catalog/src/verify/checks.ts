@@ -94,6 +94,11 @@ async function checkSite(site: string, root: string, local: string, allowMachine
     }
   }
   assert.deepEqual(items.map(i => i.id), ids, 'Registry IDs differ from the published catalog')
+  if (major > 0 || minor > 4 || (minor === 4 && (patch > 1 || (patch === 1 && !prerelease)))) {
+    assert(descriptors.filter(d => d.layer === 'frontend').length >= 33, 'Expected at least 33 public frontend items')
+    assert(items.length >= 38, 'Expected at least 38 public items')
+    assert(ids.includes('fe.math'), 'Missing published frontend descriptor: fe.math')
+  }
   assert.deepEqual(paths.filter(p => p.startsWith('registry/')), ids.map(id => 'registry/' + id + '.json'))
   const itemDocs: string[] = []
   const pageLinks = new Map<string, string[]>()

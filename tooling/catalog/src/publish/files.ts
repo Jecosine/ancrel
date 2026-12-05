@@ -30,7 +30,7 @@ export async function fileHashes(directory: string) {
 }
 
 export const releaseVersion = () => {
-  const value = process.env.ANCREL_RELEASE ?? '0.4.0'
+  const value = process.env.ANCREL_RELEASE ?? '0.4.1'
   if (!/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.+-]+)?$/.test(value)) throw new Error('Invalid ANCREL_RELEASE: ' + value)
   return value
 }
@@ -57,7 +57,8 @@ export const mime = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8',
   'schemas/*.json': 'application/schema+json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
-  '.woff2': 'font/woff2', '.tsx': 'text/plain; charset=utf-8', '.ts': 'text/plain; charset=utf-8',
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
+  '.tsx': 'text/plain; charset=utf-8', '.ts': 'text/plain; charset=utf-8',
   '.py': 'text/plain; charset=utf-8', '.sh': 'text/plain; charset=utf-8',
   '.yaml': 'text/plain; charset=utf-8', '.yml': 'text/plain; charset=utf-8',
 }

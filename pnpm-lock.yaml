@@ -86,6 +86,9 @@ importers:
       '@ancrel/client-core':
         specifier: workspace:*
         version: link:../../packages/frontend/client-core
+      '@ancrel/math':
+        specifier: workspace:*
+        version: link:../../packages/frontend/math
       '@ancrel/tokens':
         specifier: workspace:*
         version: link:../../packages/frontend/tokens

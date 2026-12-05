@@ -1,42 +1,46 @@
 ---
 name: ancrel
-description: Find and use version-matched Ancrel components, design tokens and infrastructure contracts when implementing or migrating a consumer application.
+description: 为应用选择与锁文件版本一致的 Ancrel 组件、设计令牌和后端接口，并验证接入结果。
 ---
 
-1. Read `origin` (or `catalogBase`) and `release` from the consumer's `.ancrel.json`. Read the active importer's exact npm versions from `pnpm-lock.yaml`, or the Python package records for the active environment from `uv.lock`. Check any configured package pins against the lock. The catalog snapshot can contain packages with different versions. Never silently upgrade a dependency or switch releases.
-2. GET `<catalogBase>/v/<release>/registry.json`. The snapshot's `llms.txt` also provides an overview. Use these machine endpoints exclusively for discovery. Never scrape HTML. Confirm the index's `release` and `baseUrl` match the requested snapshot. Select a listed item by layer, summary, package and stability.
-3. Resolve its `href` (`registry/<id>.json`) against `baseUrl`. Compare the SHA-256 of the downloaded bytes with the index entry's lowercase hexadecimal `sha256` before parsing. Verify the item ID and compare `package.name` and `package.version` with the index entry and the lockfile. GET its `docs` (`raw/<section>/<slug>.md`) and the selected `examples[].entry` from the same base. Check the example against `examples[].code`.
-4. For `layer: backend`, select a listed `be.*` ID and resolve `api.contractRef` inside the snapshot. For example, follow `registry/be.rsi-studio-template.json` to `raw/backend/rsi-studio-template.md` and `schemas/cli-envelope.v1.json`. Verify the Python distribution name and exact version in `uv.lock`, run `uv sync --locked`, then use the declared `api.entrypoint` and example command. For frontend items, implement through the public package exports named by the item. Use the example's imports and behavior, satisfy `constraints`, avoid `antiPatterns` and consult `tokenDependencies` and the snapshot's four token contexts when styling the consumer.
-5. Run the consumer's typecheck, lint and relevant tests, including frontend token checks or Python contract tests as applicable. Record the item ID, pinned version and check results. If discovery fails, the digest differs or versions disagree, stop implementation and return the gap report below. For automated replay, return exit code 2 for a release/lockfile mismatch.
+## 选择条目
 
-## Backend packages in 0.4.0
+0.4.1 目录有 38 个公开条目，包括 33 项前端功能（`fe.*`）和 5 个 Python 后端包（`be.*`）。如果页面需要显示公式，可选用 `fe.math`。从 `@ancrel/math` 导入 `MathExpr` 和 `validateLatex`，并加载 `@ancrel/math/styles.css`。字体随包提供。
 
-| Catalog ID | Use it for |
+1. 从应用的 `.ancrel.json` 读取 `origin`（或 `catalogBase`）和 `release`。从 `pnpm-lock.yaml` 读取当前项目实际使用的 npm 版本，或从 `uv.lock` 读取当前环境的 Python 包版本。核对配置指定的版本。同一目录可以收录不同版本的包，保留项目指定的版本。
+2. 获取 `<catalogBase>/v/<release>/registry.json`，核对索引中的 `release` 和 `baseUrl`。按功能、所在层、包名和稳定性选择条目。机器查询使用索引和条目接口，概览见同一版本的 `llms.txt`。
+3. 以 `baseUrl` 为基准访问条目的 `href`（`registry/<id>.json`）。先计算下载字节的 SHA-256，与索引的 `sha256` 小写十六进制值核对，再解析 JSON。核对条目 ID、`package.name` 和 `package.version`，确认与索引和锁文件一致。从同一版本读取 `docs`（`raw/<section>/<slug>.md`）和选定的 `examples[].entry`，比对示例文件与 `examples[].code`。
+4. 使用前端条目时，按示例从公开入口导入，遵循 `constraints` 和 `antiPatterns`。调整样式可查 `tokenDependencies` 及两种主题、两种密度的设计值。使用后端条目时，从同一目录读取 `api.contractRef`。例如，`registry/be.rsi-studio-template.json` 指向 `raw/backend/rsi-studio-template.md` 和 `schemas/cli-envelope.v1.json`。核对 `uv.lock` 中的包名和版本，运行 `uv sync --locked`，再按 `api.entrypoint` 和示例命令使用。
+5. 运行应用的类型检查、代码检查和相关测试，前端核对设计令牌，后端核对数据格式。记录条目 ID、包版本和检查结果。如果找不到条目、摘要不同或版本不符，停止接入，并按文末格式说明原因。自动执行时，目录与锁文件版本不匹配返回退出码 2。
+
+## 选择后端包
+
+| 目录条目 | 用途 |
 | --- | --- |
-| `be.task-runtime` | Recover single-node tasks and resume event streams by cursor. |
-| `be.rsi-kernel` | Bind drafts, evaluations, approvals and recoverable writes to revisions. External I/O releases the database write lock. Required container isolation fails closed. |
-| `be.rsi-evolution` | Search within a budget, screen hard constraints before costly evaluations, compare sealed results and retain Pareto or MAP-Elites candidates. |
-| `be.rsi-studio-template` | Run a prompt experiment and compare four strategies on sealed synthetic examples through HTTP or the CLI. |
-| `be.rsi-solver-starter` | Adapt the synthetic scheduler, independent feasibility checks and optional Rust or C++ CLI bridge to a solver. |
+| `be.task-runtime` | 恢复单机任务，按游标续读事件流。 |
+| `be.rsi-kernel` | 按修订版本关联草稿、评估、审批和可恢复的写入。外部读写期间释放数据库写锁。要求容器隔离时，容器不可用便停止执行。 |
+| `be.rsi-evolution` | 在预算内搜索，先检查硬约束，再评估候选。通过盲测比较结果，用 Pareto 前沿或 MAP-Elites 网格保留候选。 |
+| `be.rsi-studio-template` | 通过 HTTP 或命令行运行提示词实验，在封存的合成样本上比较四种策略。 |
+| `be.rsi-solver-starter` | 调整合成排程示例和独立的可行性检查，也可通过命令行接入 Rust 或 C++ 求解器。 |
 
-## CLI accelerator
+## 用命令行查询
 
-On the hosted site, request any documentation page with `Accept: text/markdown` to retrieve its Markdown twin directly.
-
-When available, use the version-matched `@ancrel/cli` for discovery and consumer checks. Direct HTTP GET remains the zero-install baseline above.
+请求文档页时可发送 `Accept: text/markdown` 获取 Markdown。安装了同版 `@ancrel/cli` 的项目还可以运行以下命令。只需查询时也可以直接使用上述 HTTP 接口。
 
 ```sh
 ancrel list --layer frontend --json
 ancrel list --layer backend --json
 ancrel show be.rsi-studio-template --json
-ancrel show fe.button --json
+ancrel show fe.math --json
 ancrel tokens comp.drawer --theme light --json
 ancrel check --project . --json
 ```
 
-Read the `ancrel.cli.v1` envelope and its diagnostics. Exit 0 means success, 1 identifies usage, lookup or compliance errors, and 2 identifies a configuration, version, availability or integrity failure. For disconnected work, use `--release-dir` or prefetch the required item with `show` and replay it with `--offline`. Record the verified release and diagnostic codes.
+读取 `ancrel.cli.v1` 返回结果中的诊断信息。退出码 0 表示成功，1 表示用法、查询或合规检查有误，2 表示配置、版本、可用性或完整性有问题。断网时可通过 `--release-dir` 指定本地目录，也可在联网时先用 `show` 获取条目，再用 `--offline` 读取。记录核验过的版本和诊断代码。
 
-## Gap report
+## 报告无法接入的原因
+
+保留以下字段名，便于调用方读取。
 
 ```text
 Ancrel gap report

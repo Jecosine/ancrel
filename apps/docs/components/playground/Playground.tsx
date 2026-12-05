@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import { DENSITIES, THEMES } from '@ancrel/tokens'
+import dynamic from 'next/dynamic'
 import { Checkbox, Select, TextInput } from '@ancrel/ui'
 import { releaseHref } from '@/lib/paths'
 import { contexts, matrixView, readSettings, sampleControls, sampleProps, type Control, type Settings } from './settings'
@@ -55,6 +56,7 @@ const samples = {
   'fe.filter-bar': FilterBarSample,
   'fe.icon-button': IconButtonSample,
   'fe.ime': ImeSample,
+  'fe.math': dynamic(() => import('./samples/math').then(module => module.Sample)),
   'fe.overlay': OverlaySample,
   'fe.popover': PopoverSample,
   'fe.progress': ProgressSample,
@@ -150,7 +152,7 @@ export function LiveSource({ source }: { source: string }) {
   const attributes = Object.entries(sampleProps(fields, settings)).map(([name, value]) =>
     name + '={' + JSON.stringify(value) + '}').join('\n        ')
   const styles = id === 'fe.client-core' ? [] : ["import '@ancrel/tokens/css'"]
-  if (id !== 'fe.tokens' && id !== 'fe.client-core') styles.push("import '@ancrel/ui/styles.css'")
+  if (!['fe.tokens', 'fe.client-core', 'fe.math'].includes(id)) styles.push("import '@ancrel/ui/styles.css'")
   if (source.includes("from '@ancrel/workspace")) styles.push("import '@ancrel/workspace/styles.css'")
   const call = 'export default function Preview() {\n  return (\n    <div data-theme="' +
     settings.theme + '" data-density="' + settings.density + '">\n      <Sample\n        ' + attributes + '\n      />\n    </div>\n  )\n}'

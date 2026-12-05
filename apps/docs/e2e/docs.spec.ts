@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const reference = 'docs/frontend/resizable-split/'
-const release = process.env.ANCREL_RELEASE || '0.4.0'
+const release = process.env.ANCREL_RELEASE || '0.4.1'
 const { nav, items }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
 const quickStart = 'docs/start/vite-tailwind-v3/'
 const pane = (name: string) => '.ac-docs-shell > .ac-WorkspaceShell-body .ac-WorkspaceShell-pane[data-pane="' + name + '"]'
@@ -15,7 +15,7 @@ test('groups release pages by concept and package while retaining their publishe
   await page.goto('docs/guides/rsi-architecture/')
   const tree = page.getByRole('navigation', { name: 'Page tree' })
   const top = tree.locator(':scope > ul > li > details')
-  await expect(top.locator(':scope > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend', 'Guides', 'Recipes', '设计记录（归档）'])
+  await expect(top.locator(':scope > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend', 'Guides', '组合配方', '设计记录（归档）'])
   await expect(tree.locator(':scope > a')).toHaveText(['Overview', 'Catalog'])
   await expect(top.locator(':scope[open] > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend'])
   const prefix = '/v/' + release + '/'
@@ -25,10 +25,10 @@ test('groups release pages by concept and package while retaining their publishe
   for (const page of promoted) await expect(concepts.locator('a[href="' + prefix + 'docs/' + page.slug + '/"]')).toHaveCount(1)
   await expect(tree.locator('a[aria-current="page"]')).toHaveText('RSI 自改进引擎如何工作')
   await expect(page.locator('head link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', prefix + 'raw/guides/rsi-architecture.md')
-  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel 0.4.0')
-  await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core'])
+  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel 0.4.1')
+  await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core', '数学公式'])
   await expect(top.nth(2).locator('details > summary')).toHaveText(['Runtime', 'RSI Engine & Templates'])
-  const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core' }
+  const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core', '@ancrel/math': '数学公式' }
   for (const item of items) {
     const name = item.layer === 'frontend' ? packages[item.package.name] : item.id === 'be.task-runtime' ? 'Runtime' : 'RSI Engine & Templates'
     const section = tree.locator('details').filter({ has: page.locator('summary', { hasText: new RegExp('^' + name + '$') }) }).last()
@@ -189,10 +189,10 @@ test('lists frontend playgrounds and backend contracts at the public playground 
   await page.goto('/playground/')
   await expect(page).toHaveURL(new URL('playground/', baseURL).href)
   const article = page.locator('main article')
-  await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(32)
+  await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(items.filter(item => item.layer === 'frontend').length)
   const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
   const links = section.getByRole('link')
-  expect(items.length).toBeGreaterThanOrEqual(37)
+  expect(items.length).toBeGreaterThanOrEqual(38)
   await expect(links).toHaveCount(items.filter(item => item.layer === 'backend').length)
   for (const id of ['task-runtime', 'rsi-kernel', 'rsi-studio-template', 'rsi-evolution', 'rsi-solver-starter']) {
     await expect(section.getByRole('link', { name: id, exact: true })).toHaveAttribute('href', '/v/' + release + '/docs/backend/' + id + '/')
@@ -271,6 +271,60 @@ test('runs the released button example alongside its static source', async ({ pa
   await page.getByRole('button', { name: 'Save draft' }).click()
   await expect(page.getByText('Draft saved', { exact: true })).toBeVisible()
   await expect(page.locator('.ac-docs-example > pre code')).toContainText("from '@ancrel/ui'")
+})
+
+for (const theme of ['light', 'dark']) test('uses math and the reading recipe in ' + theme, async ({ page, baseURL, request }) => {
+  const errors: string[] = []
+  const external: string[] = []
+  const origin = new URL(baseURL!).origin
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.route(/^https?:/, route => {
+    if (new URL(route.request().url()).origin === origin) return route.continue()
+    external.push(route.request().url())
+    return route.abort()
+  })
+  await page.addInitScript(theme => localStorage.setItem('ac-docs:theme', theme), theme)
+  for (const path of ['docs/frontend/math/', 'playground/fe.math/?theme=' + theme, 'docs/recipes/anchored-side-chat/']) {
+    await page.goto('/' + path)
+    await expect(page).toHaveURL(new URL(path, baseURL).href)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+    if (path.startsWith('docs/recipes/')) {
+      const current = page.getByRole('navigation', { name: 'Page tree' }).locator('[aria-current="page"]')
+      await expect(current).toBeVisible()
+      await expect(current).toHaveText('边读边问，回到原文审核变更')
+      const raw = 'raw/recipes/anchored-side-chat.md'
+      await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', '/v/' + release + '/' + raw)
+      const response = await request.get(raw, { headers: { Accept: 'text/markdown' } })
+      expect(response.status()).toBe(200)
+      expect(await response.text()).toContain('# 边读边问，回到原文审核变更')
+    } else {
+      if (path.startsWith('docs/')) {
+        await page.getByRole('button', { name: 'Finish expression' }).click()
+        await expect(page.locator('.ac-docs-demo output')).toHaveText('Valid expression')
+      } else {
+        const specimen = page.locator('.ac-play-specimen').first()
+        await expect(specimen).toHaveAttribute('data-theme', theme)
+        const source = page.getByRole('textbox', { name: 'source', exact: true })
+        await source.fill('\\frac{1}')
+        await expect(specimen.locator('output')).toContainText(/parse error/i)
+        await source.fill('x^2')
+        await expect(specimen.locator('output')).toHaveText('Valid expression')
+      }
+      await expect(page.locator('.ac-Math math').first()).toBeAttached()
+      const loaded = await page.evaluate(async () => {
+        const faces = Array.from(document.fonts).filter(face => face.family.includes('KaTeX'))
+        await Promise.all(faces.map(face => face.load()))
+        return faces.filter(face => face.status === 'loaded').length
+      })
+      expect(loaded).toBeGreaterThan(0)
+    }
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]), path).toEqual([])
+  }
+  expect(external).toEqual([])
+  expect(errors).toEqual([])
 })
 
 test('resumes the client-core example from a snapshot', async ({ page }) => {

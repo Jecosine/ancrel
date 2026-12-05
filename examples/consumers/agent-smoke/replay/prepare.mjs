@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url'
 export const fixture = resolve(import.meta.dirname, '..')
 export const root = resolve(fixture, '../../..')
 const { parse, stringify } = createRequire(join(root, 'tooling/catalog/package.json'))('yaml')
-export const release = process.env.ANCREL_RELEASE ?? '0.4.0'
+export const release = process.env.ANCREL_RELEASE ?? '0.4.1'
 export const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
 export const writeJson = (path, value) => writeFile(path, JSON.stringify(value, null, 2) + '\n')
 
