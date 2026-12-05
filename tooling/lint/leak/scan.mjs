@@ -13,6 +13,12 @@ const secrets = [
 ]
 const projectRoot = fileURLToPath(new URL('../../../', import.meta.url))
 
+// The MIT warranty disclaimer accompanies redistributed assets. Exempt its exact
+// public wording while continuing to inspect the rest of each file or archive.
+function normalizeLicense(text) {
+  return text.replaceAll('FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT', 'MIT warranty disclaimer')
+}
+
 function findMarker(text, forbidden = markers) {
   const lower = text.toLowerCase()
   return forbidden.find(marker => lower.includes(marker.toLowerCase())) ??
@@ -22,7 +28,7 @@ function findMarker(text, forbidden = markers) {
 async function scanStream(stream) {
   let tail = ''
   for await (const chunk of stream) {
-    const window = tail + chunk.toString('latin1')
+    const window = normalizeLicense(tail + chunk.toString('latin1'))
     const marker = findMarker(window)
     if (marker) return marker
     tail = window.slice(-128)
@@ -66,7 +72,7 @@ async function fileMarker(file, path) {
   if (path.startsWith('.release/') && !/(?:^|\/)(?:tarballs|examples)\//.test(path)) {
     const text = (await readFile(file, 'latin1')).replace(
       /frontend\/src\/components\/reflux\/(?:RefluxFilterBar\.tsx|RefluxTable\.tsx|formatters\.tsx|useRefluxData\.ts)/g, '')
-    return findMarker(text, markers.filter(marker => marker !== 'rule-studio'))
+    return findMarker(normalizeLicense(text), markers.filter(marker => marker !== 'rule-studio'))
   }
   return scanStream(source())
 }

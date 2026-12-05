@@ -1,0 +1,17 @@
+.ac-Math { color: var(--ac-sys-ink-primary); }
+.ac-Math[data-display="block"] {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ac-Math[data-display="block"]:not([data-bare]) {
+  padding: var(--ac-sys-space-inset);
+  background: var(--ac-sys-surface-sunken);
+  border: var(--ac-sys-space-hair) solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-md);
+}
+.ac-Math:focus-visible { outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus); }
+.ac-Math .katex-display { margin: 0; }
+.ac-Math .ac-Math-raw { font-family: var(--ac-sys-type-family-mono); white-space: pre-wrap; }
+.ac-Math .ac-Math-error { background: var(--ac-sys-status-danger-bg); color: var(--ac-sys-status-danger-fg); }

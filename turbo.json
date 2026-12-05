@@ -1,7 +1,8 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": [
-    "tsconfig.base.json"
+    "tsconfig.base.json",
+    "packages/shared/prose-math.*"
   ],
   "globalEnv": [
     "ANCREL_RELEASE",
@@ -32,6 +33,7 @@
         "^build"
       ]
     },
+    "@ancrel/math#test": { "dependsOn": ["build"] },
     "test:negative": {},
     "test:e2e": {},
     "test:consumers": {},
@@ -47,7 +49,8 @@
         "@ancrel/tokens#build",
         "@ancrel/ui#build",
         "@ancrel/workspace#build",
-        "@ancrel/client-core#build"
+        "@ancrel/client-core#build",
+        "@ancrel/math#build"
       ],
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -84,7 +87,8 @@
         "@ancrel/tokens#pack:all",
         "@ancrel/ui#pack:all",
         "@ancrel/workspace#pack:all",
-        "@ancrel/client-core#pack:all"
+        "@ancrel/client-core#pack:all",
+        "@ancrel/math#pack:all"
       ],
       "cache": false
     },

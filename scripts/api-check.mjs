@@ -8,7 +8,7 @@ import ts from 'typescript'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const write = process.argv[2] === '--write'
 if (process.argv.length !== (write ? 3 : 2)) throw new Error('Usage: node scripts/api-check.mjs [--write]')
-const packages = ['tokens', 'ui', 'workspace', 'client-core']
+const packages = ['tokens', 'ui', 'workspace', 'client-core', 'math']
 const temp = await mkdtemp(join(tmpdir(), 'ac-api-'))
 
 // Walk conditional exports, including separate ESM/CJS declarations for the v3 preset.

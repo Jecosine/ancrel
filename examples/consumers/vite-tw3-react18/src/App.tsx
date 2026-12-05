@@ -1,3 +1,4 @@
+import { MathExpr } from '@ancrel/math'
 import { useState } from 'react'
 import { createHttpClient, decodeSse } from '@ancrel/client-core'
 import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
@@ -23,6 +24,7 @@ function Checks() {
           </TableRow>
         </TableBody>
       </Table>
+      <MathExpr display source="x^2" />
       <UnifiedDiffBlock label="Build result" diff={'--- a/status\n+++ b/status\n@@ -1 +1 @@\n-queued\n+passed'} />
       <Button variant="primary" className="mt-4" onClick={review}>Review build</Button>
       <output>{summary}</output>
