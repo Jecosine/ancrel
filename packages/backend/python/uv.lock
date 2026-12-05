@@ -30,7 +30,7 @@ dev = [
 
 [[package]]
 name = "ancrel-rsi-evolution"
-version = "0.4.0a1"
+version = "0.4.0"
 source = { editable = "rsi-evolution" }
 dependencies = [
     { name = "ancrel-rsi-kernel" },
@@ -47,7 +47,7 @@ requires-dist = [
 
 [[package]]
 name = "ancrel-rsi-kernel"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "rsi-kernel" }
 dependencies = [
     { name = "ancrel-task-runtime" },
@@ -87,7 +87,7 @@ requires-dist = [
 
 [[package]]
 name = "ancrel-rsi-studio-template"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "rsi-studio-template" }
 dependencies = [
     { name = "ancrel-rsi-evolution" },
@@ -112,7 +112,7 @@ requires-dist = [
 
 [[package]]
 name = "ancrel-task-runtime"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "task-runtime" }
 dependencies = [
     { name = "pydantic" },

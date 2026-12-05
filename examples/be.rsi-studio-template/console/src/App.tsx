@@ -20,6 +20,106 @@ function write<T>(path: string, data: object, method = 'POST', actor = 'agent') 
   } })
 }
 
+type Experiment = {
+  experiment_id: string
+  base_revision: string
+  status: string
+  seed: number
+  budget_limits: { max_evaluations: number }
+  budget_usage: { consumed_evaluations: number }
+}
+type Archive = {
+  archive_snapshot: { frontier_ids: string[] } | null
+  nodes: { candidate_id: string; verdict: string; parent_ids: string[] }[]
+}
+type Comparison = {
+  model: string
+  reproducibility_seed: number
+  recommendation: string
+  arms: {
+    arm_id: string
+    consumed_budget: { consumed_evaluations: number }
+    sealed_holdout: {
+      candidate_digest: string
+      verdict: string
+      objectives: { name: string; value: number }[]
+      comparisons: { objective: string; reference_digest: string; paired_delta: number; ci_low: number; ci_high: number }[]
+    }
+  }[]
+}
+
+function EvolutionPanel() {
+  const [experiment, setExperiment] = useState<Experiment>()
+  const [archive, setArchive] = useState<Archive>()
+  const [comparison, setComparison] = useState<Comparison>()
+  const [pending, setPending] = useState('')
+  const [error, setError] = useState('')
+
+  async function refresh(id: string) {
+    const path = 'experiments/' + encodeURIComponent(id)
+    const [status, candidates] = await Promise.all([http.json<Experiment>(path), http.json<Archive>(path + '/archive')])
+    setExperiment(status)
+    setArchive(candidates)
+  }
+
+  async function perform(action: 'run' | 'refresh' | 'compare') {
+    setError('')
+    setPending(action)
+    try {
+      if (action === 'run') {
+        const result = await write<Experiment>('experiments', { wait: false })
+        setArchive(undefined)
+        setExperiment(result)
+        await refresh(result.experiment_id)
+      } else if (action === 'refresh' && experiment) {
+        await refresh(experiment.experiment_id)
+      } else if (action === 'compare') {
+        setComparison(undefined)
+        setComparison(await write<Comparison>('experiments/compare', experiment
+          ? { base_revision: experiment.base_revision, seed: experiment.seed, ...experiment.budget_limits } : {}))
+      }
+    } catch (cause) {
+      setError(String(cause))
+    } finally {
+      setPending('')
+    }
+  }
+
+  function referenceName(digest: string) {
+    const matches = comparison?.arms.filter(arm => arm.sealed_holdout.candidate_digest === digest) ?? []
+    return matches.map(arm => arm.arm_id.replaceAll('_', ' ')).join(' / ') || digest.slice(0, 12)
+  }
+
+  return <section aria-labelledby="evolution-title">
+    <h2 id="evolution-title">Evolution</h2>
+    <div className="actions">
+      <Button disabled={!!pending} onClick={() => perform('run')}>Run experiment</Button>
+      {experiment && <Button disabled={!!pending} onClick={() => perform('refresh')}>Refresh status and archive</Button>}
+      <Button disabled={!!pending} onClick={() => perform('compare')}>Compare four strategies</Button>
+    </div>
+    {pending && <p role="status">{pending === 'compare' ? 'Running blind comparison…' : 'Loading experiment…'}</p>}
+    {error && <p role="alert" className="error">{error}</p>}
+    {experiment && <p>Experiment {experiment.experiment_id} · {experiment.status} · Evaluations {experiment.budget_usage.consumed_evaluations} / {experiment.budget_limits.max_evaluations}</p>}
+    {archive && <DataTable label="Candidate archive" rows={archive.nodes} rowKey={node => node.candidate_id}
+      columns={[{ id: 'candidate', header: 'Candidate', cell: node => node.candidate_id },
+        { id: 'parents', header: 'Parents', cell: node => node.parent_ids.join(', ') || '—' },
+        { id: 'verdict', header: 'Result', cell: node => node.verdict },
+        { id: 'frontier', header: 'On frontier', cell: node => archive.archive_snapshot?.frontier_ids.includes(node.candidate_id) ? 'Yes' : 'No' }]} />}
+    {comparison && <section><h3>Four-strategy blind comparison</h3>
+      <p>{comparison.model} · Seed {comparison.reproducibility_seed} · {comparison.recommendation.replaceAll('_', ' ')}</p>
+      <DataTable label="Sealed results by strategy" rows={comparison.arms} rowKey={arm => arm.arm_id}
+        columns={[{ id: 'arm', header: 'Strategy', cell: arm => arm.arm_id.replaceAll('_', ' ') },
+          { id: 'evaluations', header: 'Evaluations', cell: arm => arm.consumed_budget.consumed_evaluations },
+          { id: 'result', header: 'Sealed result', cell: arm => arm.sealed_holdout.verdict },
+          { id: 'score', header: 'Score', cell: arm => arm.sealed_holdout.objectives.map(o => o.name + ' ' + o.value.toFixed(3)).join(', ') || '—' },
+          { id: 'interval', header: 'Paired difference (95% CI)', cell: arm => arm.sealed_holdout.comparisons.length
+            ? <ul>{arm.sealed_holdout.comparisons.map((c, index) => <li key={index}>
+              {c.objective} vs {referenceName(c.reference_digest)}: {c.paired_delta.toFixed(3)} [{c.ci_low.toFixed(3)}, {c.ci_high.toFixed(3)}]
+            </li>)}</ul> : '—' }]} />
+    </section>}
+  </section>
+}
+
 export default function App() {
   const [profile, setProfile] = useState('Connecting…')
   const [draft, setDraft] = useState<Draft>()
@@ -129,5 +229,6 @@ export default function App() {
         <div className="actions"><Button disabled={busy || !reason.trim()} onClick={() => act(publish)}>Approve and publish</Button></div>
       </section>}
       {release && <output>Published {release}</output>}
+      <EvolutionPanel />
     </article></WorkspaceShell>
 }

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const reference = 'docs/frontend/resizable-split/'
-const release = process.env.ANCREL_RELEASE || '0.3.0'
+const release = process.env.ANCREL_RELEASE || '0.4.0'
 const { nav, items }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
 const quickStart = 'docs/start/vite-tailwind-v3/'
 const pane = (name: string) => '.ac-docs-shell > .ac-WorkspaceShell-body .ac-WorkspaceShell-pane[data-pane="' + name + '"]'
@@ -25,7 +25,7 @@ test('groups release pages by concept and package while retaining their publishe
   for (const page of promoted) await expect(concepts.locator('a[href="' + prefix + 'docs/' + page.slug + '/"]')).toHaveCount(1)
   await expect(tree.locator('a[aria-current="page"]')).toHaveText('RSI 自改进引擎如何工作')
   await expect(page.locator('head link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', prefix + 'raw/guides/rsi-architecture.md')
-  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel 0.3.0')
+  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel 0.4.0')
   await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core'])
   await expect(top.nth(2).locator('details > summary')).toHaveText(['Runtime', 'RSI Engine & Templates'])
   const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core' }
@@ -36,8 +36,13 @@ test('groups release pages by concept and package while retaining their publishe
   }
   await page.goto(reference)
   await expect(tree.locator('a[aria-current="page"]')).toBeVisible()
-  await page.goto('docs/adr/0001-docs-stack/')
-  await expect(tree.locator('a[aria-current="page"]')).toBeVisible()
+  for (const slug of ['backend/rsi-evolution', 'backend/rsi-solver-starter',
+    'rfc/0003-generalized-rsi-and-solver-platform', 'adr/0010-evolution-engine-and-model-provider-boundary',
+    'adr/0011-fail-closed-container-sandbox-and-scoped-code-ontology', 'adr/0012-lock-decoupled-writeback-and-stateful-rollout-hooks']) {
+    await page.goto('docs/' + slug + '/')
+    await expect(tree.locator('a[aria-current="page"]')).toHaveAttribute('href', prefix + 'docs/' + slug + '/')
+    await expect(tree.locator('a[aria-current="page"]')).toBeVisible()
+  }
 })
 
 test('all three RSI diagrams render and repaint when the reader switches theme', async ({ page }) => {
@@ -65,6 +70,21 @@ test('all three RSI diagrams render and repaint when the reader switches theme',
       }, png)
       expect(rgb).toEqual(theme === 'dark' ? [12, 13, 16] : [255, 255, 255])
     }
+  }
+})
+
+for (const theme of ['light', 'dark'] as const) test('diagram labels fit in ' + theme, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: theme })
+  for (const name of ['01-rsi-architecture-overview', '03-rsi-extension-boundary']) {
+    await page.goto('diagrams/rsi/' + name + '.svg')
+    const collisions = await page.locator('svg text').evaluateAll(labels => {
+      const boxes = labels.map(label => label.getBoundingClientRect())
+      return labels.flatMap((label, i) => labels.slice(i + 1).filter((_, j) => {
+        const a = boxes[i], b = boxes[i + j + 1]
+        return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+      }).map(other => [label.textContent, other.textContent]))
+    })
+    expect(collisions, name).toEqual([])
   }
 })
 
@@ -162,7 +182,7 @@ test('preserves the catalog query and fragment through the public redirect', asy
   const path = 'docs/catalog/?layer=backend#results'
   await page.goto('/' + path)
   await expect(page).toHaveURL(new URL(path, baseURL).href)
-  await expect(page.getByRole('status').first()).toHaveText('3 of 35 items')
+  await expect(page.getByRole('status').first()).toHaveText(items.filter(item => item.layer === 'backend').length + ' of ' + items.length + ' items')
 })
 
 test('lists frontend playgrounds and backend contracts at the public playground URL', async ({ page, baseURL }) => {
@@ -172,8 +192,9 @@ test('lists frontend playgrounds and backend contracts at the public playground 
   await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(32)
   const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
   const links = section.getByRole('link')
-  await expect(links).toHaveCount(3)
-  for (const id of ['task-runtime', 'rsi-kernel', 'rsi-studio-template']) {
+  expect(items.length).toBeGreaterThanOrEqual(37)
+  await expect(links).toHaveCount(items.filter(item => item.layer === 'backend').length)
+  for (const id of ['task-runtime', 'rsi-kernel', 'rsi-studio-template', 'rsi-evolution', 'rsi-solver-starter']) {
     await expect(section.getByRole('link', { name: id, exact: true })).toHaveAttribute('href', '/v/' + release + '/docs/backend/' + id + '/')
   }
 })

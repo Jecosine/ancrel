@@ -8,12 +8,13 @@ import { compileSchemas, type SchemaName } from '../../../tooling/catalog/src/sc
 const directory = fileURLToPath(new URL('../../../schemas/golden-vectors/rsi-v1/', import.meta.url))
 const files = readdirSync(directory).filter(name => name.endsWith('.json')).sort()
 const schemas = ['cli-envelope', 'cli-envelope', 'rsi-ontology', 'rsi-task', 'rsi-task',
-  'rsi-eval', 'rsi-release', 'rsi-release'] satisfies SchemaName[]
+  'rsi-eval', 'rsi-release', 'rsi-release',
+  'rsi-evolution', 'rsi-evolution', 'rsi-evolution', 'rsi-evolution'] satisfies SchemaName[]
 const validate = compileSchemas()
 const readVector = (name: string) => JSON.parse(readFileSync(join(directory, name), 'utf8'))
 
-it('covers the eight shared Draft 2020-12 vectors', () => {
-  expect(files.map(name => Number(name.slice(0, 2)))).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+it('covers the twelve shared Draft 2020-12 vectors', () => {
+  expect(files.map(name => Number(name.slice(0, 2)))).toEqual(Array.from({ length: 12 }, (_, i) => i + 1))
 })
 it.each(files)('validates all wire records in %s', name => {
   const { schema, records } = readVector(name)

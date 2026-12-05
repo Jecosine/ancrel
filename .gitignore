@@ -8,6 +8,7 @@ build/
 .next/
 .turbo/
 .vite/
+__pycache__/
 .astro/
 *.tsbuildinfo
 

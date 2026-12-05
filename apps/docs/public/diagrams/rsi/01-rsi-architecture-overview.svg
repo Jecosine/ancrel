@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-CN" width="1040" height="640" viewBox="0 0 1040 640" role="img" aria-labelledby="title description">
   <title id="title">Ancrel RSI 宏观架构（三平面分工与层级）</title>
-  <desc id="description">人类工作台与 AI Agent 通过统一命令入口进入引擎。草稿、评估和发布共享耐久任务与事件流，提示词当前已支持，策略规则、求解器和记忆系统仍在规划中。</desc>
+  <desc id="description">人类工作台与 AI Agent 通过统一命令入口进入引擎。草稿、评估和发布共享耐久任务与事件流，已支持提示词、求解器、容器强隔离和进化引擎。策略规则和记忆系统仍在规划中。</desc>
   <defs>
     <style>
     :root { --bg: #0c0d10; --card: #171a21; --inset: #111419; --rule: #39404e; --ink: #eef1f7; --muted: #b1bac9; --wire: #8a96a8; --blue: #a3baff; --blue-bg: #1b263d; --blue-stroke: #485e8a; --violet: #c6afff; --violet-bg: #2a2239; --violet-stroke: #625279; --green: #85dac3; --green-bg: #142c29; --green-stroke: #3e6a61; --amber: #ebc482; --amber-bg: #31281d; --amber-stroke: #736044; }
@@ -68,15 +68,19 @@
   <g>
     <rect x="216" y="336" width="240" height="72" rx="8" class="panel violet"/>
     <path class="icon" stroke="var(--violet)" transform="translate(236 360.0)" d="M4 3H16V7 M8 7H20V21H8Z M4 3V17"/>
-    <text x="276" y="370.0" text-anchor="start" class="title">草稿与隔离</text>
-    <text x="276" y="391.0" text-anchor="start" class="small">编辑前版本核对</text>
+    <text x="276" y="370.0" text-anchor="start" class="title">容器强隔离</text>
+    <rect x="389" y="352" width="56" height="22" rx="5" fill="var(--green-bg)" stroke="var(--green-stroke)"/>
+    <text x="417" y="368" text-anchor="middle" class="small" style="fill:var(--green)">已支持</text>
+    <text x="276" y="391.0" text-anchor="start" class="small">草稿版本核对 · 容器断网</text>
   </g>
   <path class="wire " d="M336 408 V432" marker-end="url(#arrow)"/>
   <g>
     <rect x="484" y="336" width="240" height="72" rx="8" class="panel amber"/>
     <path class="icon" stroke="var(--amber)" transform="translate(504 360.0)" d="M3 20V4 M3 20H21 M7 16V12 M12 16V8 M17 16V5"/>
-    <text x="544" y="370.0" text-anchor="start" class="title">受限评估</text>
-    <text x="544" y="391.0" text-anchor="start" class="small">限时限量验证</text>
+    <text x="544" y="370.0" text-anchor="start" class="title">进化引擎</text>
+    <rect x="657" y="352" width="56" height="22" rx="5" fill="var(--green-bg)" stroke="var(--green-stroke)"/>
+    <text x="685" y="368" text-anchor="middle" class="small" style="fill:var(--green)">已支持</text>
+    <text x="544" y="391.0" text-anchor="start" class="small">预算控制 · 分级评估</text>
   </g>
   <path class="wire " d="M604 408 V432" marker-end="url(#arrow)"/>
   <g>
@@ -109,10 +113,10 @@
   </g>
   <path class="wire " d="M708 528 V560" marker-end="url(#arrow)"/>
   <g>
-    <rect x="616" y="560" width="184" height="48" rx="8" class="panel" stroke-dasharray="5 4" style="stroke:var(--wire)"/>
+    <rect x="616" y="560" width="184" height="48" rx="8" class="panel green"/>
     <text x="632" y="590" class="section">求解器</text>
-    <rect x="728" y="573" width="56" height="22" rx="5" fill="var(--inset)" stroke="var(--rule)"/>
-    <text x="756" y="589" text-anchor="middle" class="small" style="fill:var(--muted)">规划中</text>
+    <rect x="728" y="573" width="56" height="22" rx="5" fill="var(--green-bg)" stroke="var(--green-stroke)"/>
+    <text x="756" y="589" text-anchor="middle" class="small" style="fill:var(--green)">已支持</text>
   </g>
   <path class="wire " d="M916 528 V560" marker-end="url(#arrow)"/>
   <g>

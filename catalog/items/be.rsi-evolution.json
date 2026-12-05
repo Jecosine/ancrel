@@ -6,7 +6,7 @@
   "owner": "backend-infra",
   "summary": "在同一预算下比较草稿生成策略，用独立封存样本判断改进是否可信。",
   "stability": "experimental",
-  "unlisted": true,
+  "unlisted": false,
   "package": {
     "ecosystem": "pypi",
     "name": "ancrel-rsi-evolution"

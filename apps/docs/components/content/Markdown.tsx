@@ -17,6 +17,10 @@ export function Props({ item }: { item: string }) {
     </table></div></section>
 }
 
+function CodeBlock({ children }: { children?: ReactNode }) {
+  return <pre tabIndex={0}>{children}</pre>
+}
+
 export function Demo({ id }: { id: string }) {
   const item = getItem(id)
   const { entry, code, expectedPath } = getExample(id)
@@ -26,11 +30,11 @@ export function Demo({ id }: { id: string }) {
     <pre tabIndex={0}><code>{code}</code></pre>
     <h3>运行命令</h3><pre tabIndex={0}><code>{item.examples[0].command}</code></pre>
     <a href={releaseHref(item.api.contractRef)}>接口数据格式</a>
-    <h3>预期结果</h3><Expected components={{ h1: 'h4', h2: 'h4' }} />
+    <h3>预期结果</h3><Expected components={{ h1: 'h4', h2: 'h4', pre: CodeBlock }} />
   </section>
   return <section className="ac-docs-example"><header><h2>Live example</h2><a href={releaseHref('playground/' + id + '/')}>Open playground ↗</a></header>
     <LiveDemo id={id} /><h3>App.tsx</h3><pre tabIndex={0}><code>{code}</code></pre>
-    <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4' }} />
+    <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4', pre: CodeBlock }} />
   </section>
 }
 
@@ -65,7 +69,7 @@ function linkTo(href: string, source: string) {
 export function Markdown({ page, Content }: { page: NavPage; Content: DocData['body'] }) {
   return <Content components={{
     Demo, Props, StateMatrix, TokenRef,
-    pre: ({ children }: { children?: ReactNode }) => <pre tabIndex={0}>{children}</pre>,
+    pre: CodeBlock,
     Include: ({ path }: { path: string }) => page.itemId && path === getExample(page.itemId).entry
       ? <Demo id={page.itemId} /> : <pre tabIndex={0}><code>{getInclude(path)}</code></pre>,
     table: ({ children }: { children?: ReactNode }) => <div className="ac-docs-table-scroll"><table>{children}</table></div>,

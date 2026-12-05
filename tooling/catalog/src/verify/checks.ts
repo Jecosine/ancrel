@@ -46,7 +46,8 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   const checked = new Set<string>()
   for (const method of ['HEAD', 'GET']) {
     for (const [path, policy] of [
-      [prefix + 'registry.json', 'public, max-age=31536000, immutable'],
+      [prefix + 'registry.json', 'public, max-age=300'],
+      [prefix + 'diagrams/rsi/01-rsi-architecture-overview.svg', 'public, max-age=31536000, immutable'],
       ['/registry.json', 'public, max-age=300'],
     ]) {
       const response = await fetch(local + path, { method, redirect: 'manual' })
@@ -78,10 +79,18 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   const descriptors = (await loadDescriptors(root)).filter(d => !d.unlisted)
   const ids = descriptors.map(d => d.id).sort()
   assert(descriptors.filter(d => d.layer === 'frontend').length >= 32, 'Missing Wave 1b frontend descriptors')
-  const [major, minor] = version.split('.').map(Number)
+  const [major, minor, patch] = version.split(/[-+]/, 1)[0].split('.').map(Number)
   if (major > 0 || minor >= 3) {
     for (const id of ['be.task-runtime', 'be.rsi-kernel', 'be.rsi-studio-template']) {
       assert(ids.includes(id), 'Missing Wave 2 backend descriptor: ' + id)
+    }
+  }
+  const prerelease = version.split('+', 1)[0].includes('-')
+  if (major > 0 || minor > 4 || (minor === 4 && (patch > 0 || !prerelease))) {
+    assert(descriptors.filter(d => d.layer === 'backend').length >= 5, 'Expected at least five public backend items')
+    assert(items.length >= 37, 'Expected at least 37 public items')
+    for (const id of ['be.rsi-evolution', 'be.rsi-solver-starter']) {
+      assert(ids.includes(id), 'Missing published backend descriptor: ' + id)
     }
   }
   assert.deepEqual(items.map(i => i.id), ids, 'Registry IDs differ from the published catalog')

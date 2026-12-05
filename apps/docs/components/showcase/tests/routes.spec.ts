@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 
-const release = process.env.ANCREL_RELEASE || '0.3.0'
+const release = process.env.ANCREL_RELEASE || '0.4.0'
 const { items }: { items: { id: string; layer: string }[] } = JSON.parse(readFileSync('../../.release/' + release + '/registry.json', 'utf8'))
 const playgrounds = items.filter(item => item.layer === 'frontend').map(item => 'playground/' + item.id + '/')
 

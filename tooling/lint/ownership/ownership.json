@@ -293,6 +293,24 @@
     "tooling/lint/leak/scan.mjs",
     "examples/consumers/**",
     ".github/workflows/ci.yml",
-    "packages/backend/python/*/ancrel.export.json"
+    "packages/backend/python/*/ancrel.export.json",
+    "tooling/lint/ownership/ownership.json",
+    ".gitignore",
+    "catalog/items/be.*.json",
+    "deploy/cloudflare-docs/**",
+    ".github/workflows/deploy-docs-cloudflare.yml",
+    "content/guides/{rsi-architecture,architecture}.mdx",
+    "content/guides/{cli,theming-and-density}.mdx",
+    "content/start/{next-tailwind-v4,vite-tailwind-v3}.mdx",
+    "content/backend/{rsi-evolution,rsi-studio-template}.mdx",
+    "examples/be.rsi-studio-template/console/**",
+    "examples/be.rsi-evolution/expected.md",
+    "tooling/cli/test/cli.test.ts",
+    "tooling/lint/test/leak.test.mjs",
+    "research/diagrams/rsi/{01-rsi-architecture-overview,03-rsi-extension-boundary}.svg",
+    "packages/backend/python/*/pyproject.toml",
+    "packages/backend/python/uv.lock",
+    "packages/backend/python/{task-runtime,rsi-kernel,rsi-evolution,rsi-studio-template}/src/*/__init__.py",
+    "packages/backend/python/rsi-studio-template/src/ancrel_rsi_studio_template/app.py"
   ]
 }

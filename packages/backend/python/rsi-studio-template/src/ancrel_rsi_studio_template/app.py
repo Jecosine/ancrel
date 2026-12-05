@@ -23,6 +23,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from . import __version__
 from .adapters.commit import PromptApprovalPolicy, WorkspaceFileCommitAdapter
 from .adapters.ontology import canonical
 from .adapters.verbs import PromptDomainVerbs
@@ -226,7 +227,7 @@ def create_app(
             if owned:
                 durable.store.close()
 
-    app = FastAPI(title="Prompt Studio", version="0.3.0", lifespan=lifespan)
+    app = FastAPI(title="Prompt Studio", version=__version__, lifespan=lifespan)
     app.state.command_handler = commands
     app.state.studio = durable
 

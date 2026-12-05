@@ -5,13 +5,15 @@ import { createSearchIndex } from '../lib/search.mjs'
 import { readContent } from '../lib/content.mjs'
 
 const root = resolve('../..')
-const release = process.env.ANCREL_RELEASE || '0.3.0'
+const release = process.env.ANCREL_RELEASE || '0.4.0'
 const read = (path) => readFileSync(resolve(root, path), 'utf8')
 const model = JSON.parse(read('.release/' + release + '/model.json'))
 const db = createSearchIndex()
 const aliases = {
   'be.task-runtime': '任务运行时 租约 cursor resume task runtime',
   'be.rsi-kernel': '内核 审批 写回 RSI kernel',
+  'be.rsi-evolution': '进化引擎 盲测 预算 Pareto MAP-Elites',
+  'be.rsi-solver-starter': '求解器 排程 组合优化 Solver Starter',
   'be.rsi-studio-template': '工作室模板 提示词 Prompt Studio template',
   'fe.activity-rail': '活动栏 导航栏', 'fe.badge': '徽标 标签', 'fe.button': '按钮',
   'fe.checkbox': '复选框', 'fe.field': '字段 输入框', 'fe.icon-button': '图标按钮',

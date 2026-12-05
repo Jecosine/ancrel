@@ -6,7 +6,7 @@
   "owner": "backend-infra",
   "summary": "在固定预算内试验排程策略，用独立的容量校验和封存样本审查候选版本。",
   "stability": "experimental",
-  "unlisted": true,
+  "unlisted": false,
   "package": {
     "ecosystem": "pypi",
     "name": "ancrel-rsi-solver-starter"

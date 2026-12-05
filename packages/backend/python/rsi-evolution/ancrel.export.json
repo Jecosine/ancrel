@@ -3,7 +3,7 @@
   "ecosystem": "pypi",
   "language": "python",
   "name": "ancrel-rsi-evolution",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "entrypoint": "ancrel_rsi_evolution",
   "contractRef": "/schemas/rsi-evolution.v1.json",
   "testCommand": "uv run pytest rsi-evolution/tests"

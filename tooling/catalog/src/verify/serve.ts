@@ -36,7 +36,7 @@ export async function serve(directory = siteRoot, port = 0) {
       const body = request.method === 'HEAD' ? undefined : await readFile(file)
       response.writeHead(200, {
         'X-Content-Type-Options': 'nosniff',
-        'Cache-Control': path.startsWith('/v/') ? 'public, max-age=31536000, immutable' : 'public, max-age=300',
+        'Cache-Control': path.startsWith('/v/') && !['.html', '.md', '.json', 'schemas/*.json'].includes(key) ? 'public, max-age=31536000, immutable' : 'public, max-age=300',
       }).end(body)
     } catch (error) {
       const missing = ['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? '')

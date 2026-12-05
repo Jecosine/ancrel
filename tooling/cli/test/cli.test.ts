@@ -11,7 +11,7 @@ import { hasRawColorOverride } from '../src/raw-color.js'
 import { checkVersions } from '../src/versions.js'
 
 const repo = resolve(import.meta.dirname, '../../..')
-const release = '0.3.0'
+const release = process.env.ANCREL_RELEASE ?? '0.4.0'
 const uiVersion = '0.2.0'
 const packageVersions = new Map([['@ancrel/ui', uiVersion]])
 const dir = join(repo, '.release', release)
@@ -67,14 +67,15 @@ it.each([['show'], ['list', '--bogus'], ['list', '--theme', 'dark'], ['tokens', 
 it('lists the published IDs and applies all filters', async () => {
   const { data, source } = await run('list', ...dirArgs)
   const ids = data.items.map((i: { id: string }) => i.id)
-  expect(ids).toHaveLength(35)
+  expect(ids).toHaveLength(37)
   expect(ids.filter((id: string) => id.startsWith('fe.'))).toHaveLength(32)
   expect(ids).toEqual([...ids].sort())
   expect(source.verifiedSha256).toBe(true)
   const filtered = await run('list', '--layer', 'frontend', '--kind', 'react-component', '--tag', 'typescript', '--query', 'fe.button', ...dirArgs)
   expect(filtered.data.items).toMatchObject([{ id: 'fe.button', package: '@ancrel/ui', exportPath: '@ancrel/ui' }])
   expect((await run('list', '--layer', 'backend', ...dirArgs)).data.items).toMatchObject([
-    { id: 'be.rsi-kernel' }, { id: 'be.rsi-studio-template' }, { id: 'be.task-runtime' },
+    { id: 'be.rsi-evolution' }, { id: 'be.rsi-kernel' }, { id: 'be.rsi-solver-starter' },
+    { id: 'be.rsi-studio-template' }, { id: 'be.task-runtime' },
   ])
 })
 it('shows the API, token and example contracts and suggests nearby IDs', async () => {

@@ -73,7 +73,8 @@ async function fileMarker(file, path) {
 
 export async function scan(root = projectRoot) {
   const findings = []
-  async function walk(dir, artifact, optional = false) {
+  const sourceRoots = new Set(['packages/backend/python/rsi-evolution', 'packages/backend/python/rsi-solver-starter'])
+  async function walk(dir, artifact, optional = false, source = false) {
     let entries
     try { entries = await readdir(dir, { withFileTypes: true }) }
     catch (error) { if (optional && error.code === 'ENOENT') return; throw error }
@@ -81,9 +82,9 @@ export async function scan(root = projectRoot) {
       const file = join(dir, entry.name)
       const path = relative(root, file).replaceAll('\\', '/')
       if (entry.isDirectory()) {
-        if (artifact || !['node_modules', '.venv', '.mypy_cache', '.ruff_cache', '__pycache__'].includes(entry.name))
-          await walk(file, artifact || entry.name === 'dist')
-      } else if (artifact || /^packages\/backend\/python\/[^/]+\/ancrel\.export\.json$/.test(path)) {
+        if (artifact || !['node_modules', '.venv', '.mypy_cache', '.ruff_cache', '.pytest_cache', '__pycache__', '.packages'].includes(entry.name))
+          await walk(file, artifact || entry.name === 'dist', false, source || sourceRoots.has(path))
+      } else if (artifact || source || /^packages\/backend\/python\/[^/]+\/ancrel\.export\.json$/.test(path)) {
         let marker = findMarker(path)
         if (!marker && entry.isFile()) marker = await fileMarker(file, path)
         if (!marker && entry.isSymbolicLink()) marker = findMarker(await readlink(file))
@@ -92,6 +93,9 @@ export async function scan(root = projectRoot) {
     }
   }
   await walk(join(root, 'packages'), false, true)
+  for (const example of ['be.rsi-evolution', 'be.rsi-solver-starter']) {
+    await walk(join(root, 'examples', example), false, true, true)
+  }
   await walk(join(root, 'tooling/cli/dist'), true, true)
   await walk(join(root, '.release'), true, true)
   return findings
