@@ -124,11 +124,11 @@ class ReleasePreviewManager:
             raise PreviewExpiredError("Preview has expired")
         if not ctx.base_revision:
             raise InvalidRequestError("Publish requires base_revision")
+        snapshot = self.journal.adapter.inspect_target(preview.target_uri)
         if (
             ctx.base_revision != preview.base_revision
             or digest(material) != preview.material_sha256
-            or self.journal.adapter.inspect_target(preview.target_uri).digest
-            != preview.target_pre_sha256
+            or (not snapshot.conflicted and snapshot.digest != preview.target_pre_sha256)
         ):
             raise RevisionConflictError("Material, base revision or target changed since preview")
         evaluation = EvaluationRun.model_validate_json(row["evaluation"])
@@ -153,4 +153,10 @@ class ReleasePreviewManager:
             if head(db, preview.scope_id) != preview.base_revision:
                 raise RevisionConflictError("Accepted revision changed")
             entry = self.journal._intent(db, preview, approval, artifact)
-        return self.journal._apply(entry, material)
+            if snapshot.conflicted:
+                self.journal._transition(db, entry, "CONFLICT_HELD", snapshot.digest)
+        if snapshot.conflicted:
+            raise WritebackConflictHeldError(
+                "External target requires review", details=snapshot.model_dump(mode="json")
+            )
+        return self.journal._apply(entry, material, ctx)

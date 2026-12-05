@@ -1,3 +1,7 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
 from typing import Literal, Protocol
 
 from ancrel_task_runtime.models import Identifier, JsonObject, Sha256, WireModel
@@ -8,6 +12,31 @@ from ..models import EvaluationRun, ExternalRevert, Ratio, ReleasePreview, Verdi
 
 class TargetSnapshot(WireModel):
     digest: Sha256
+    version: str | None = None
+    conflicted: bool = False
+
+
+@dataclass(frozen=True)
+class CommitIdentity:
+    """Trusted journal identity supplied outside the approved artifact bytes."""
+
+    release_id: str
+    preview_id: str
+    operation_id: str | None = None
+    trace_id: str | None = None
+    reverting: bool = False
+
+
+commit_identity: ContextVar[CommitIdentity | None] = ContextVar("commit_identity", default=None)
+
+
+@contextmanager
+def bind_commit(identity: CommitIdentity) -> Iterator[None]:
+    token = commit_identity.set(identity)
+    try:
+        yield
+    finally:
+        commit_identity.reset(token)
 
 
 class ApplyResult(WireModel):
