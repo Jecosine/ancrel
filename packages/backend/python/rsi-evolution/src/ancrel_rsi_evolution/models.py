@@ -17,6 +17,11 @@ Quantity = Annotated[FiniteFloat, Field(ge=0)]
 ArmId = Literal["incumbent", "single_shot", "best_of_n", "reflective_evolution"]
 ArchiveKind = Literal["pareto", "map_elites"]
 Tier = Literal["tier0_invariants", "tier1_dev_benchmark", "tier2_sealed_holdout"]
+CASCADE_TIER_ORDER: tuple[Tier, ...] = (
+    "tier0_invariants",
+    "tier1_dev_benchmark",
+    "tier2_sealed_holdout",
+)
 
 
 class BudgetLimits(WireModel):
@@ -363,3 +368,182 @@ class EvolutionCheckpoint(WireModel):
     nodes: tuple[CandidateNode, ...]
     budget: BudgetSnapshot
     next_operation_id: Identifier | None
+
+
+class ScopedCodePolicy(WireModel):
+    """Trusted scope configuration pinned when the workspace is opened."""
+
+    mutable_globs: Annotated[tuple[Identifier, ...], Field(min_length=1)]
+    immutable_globs: Annotated[tuple[Identifier, ...], Field(min_length=1)]
+    immutable_manifest_sha256: Sha256
+    forbidden_imports: tuple[Identifier, ...] = (
+        "subprocess",
+        "socket",
+        "ctypes",
+        "shutil",
+        "urllib",
+        "http",
+        "ftplib",
+        "multiprocessing",
+        "importlib",
+        "os",
+        "sys",
+    )
+    forbidden_calls: tuple[Identifier, ...] = ("eval", "exec", "__import__", "compile", "open")
+    max_changed_files: PositiveInt = 16
+    max_diff_bytes: PositiveInt = 256 * 1024
+
+
+class CodeMutationDiagnostic(WireModel):
+    code: Identifier
+    path: str
+    message: Identifier
+    line: PositiveInt | None = None
+
+
+class ScopedDiffResult(WireModel):
+    """Accepted changes have a deterministic patch. A rejection carries diagnostics."""
+
+    changed_paths: tuple[Identifier, ...]
+    patch: UnifiedDiffPayload | None
+    diagnostics: tuple[CodeMutationDiagnostic, ...] = ()
+
+    @model_validator(mode="after")
+    def check_result(self) -> Self:
+        if (self.patch is None) != bool(self.diagnostics):
+            raise ValueError("A rejected diff requires diagnostics and an accepted diff a patch")
+        return self
+
+
+class TrajectoryStep(WireModel):
+    session_id: Identifier
+    turn_index: NonNegativeInt
+    timestamp: AwareDatetime
+    memory_state_digest: Sha256
+    observation: JsonObject
+    expected_behavior: JsonObject | None = None
+
+
+class TierSpec(WireModel):
+    tier: Tier
+    suite_id: Identifier
+
+
+class CascadeConfig(WireModel):
+    tiers: tuple[TierSpec, TierSpec, TierSpec]
+
+    @model_validator(mode="after")
+    def check_order(self) -> Self:
+        if tuple(spec.tier for spec in self.tiers) != CASCADE_TIER_ORDER:
+            raise ValueError("Expected invariant, development and sealed tiers in order")
+        return self
+
+
+class FrozenHoldoutRequest(WireModel):
+    """Host-resolved artifact readable by the independent judge under its own identity."""
+
+    candidate_digest: Sha256
+    artifact_uri: Identifier
+    incumbent_digest: Sha256
+    holdout_window_id: Identifier
+    reference_digests: tuple[Sha256, ...] = ()
+
+
+class CascadeEvaluationResult(CascadeEvaluationReport):
+    """Solver specialization of the existing CascadeEvaluationReport wire format."""
+
+    @model_validator(mode="after")
+    def check_cascade(self) -> Self:
+        if tuple(outcome.tier for outcome in self.tier_outcomes) != CASCADE_TIER_ORDER:
+            raise ValueError("All three tier outcomes are required in evaluation order")
+        first, *later = self.tier_outcomes
+        if first.verdict == "passed" and not self.aggregate_metrics.hard_invariants_passed:
+            raise ValueError("Passing Tier-0 requires passing hard-invariant evidence")
+        if first.verdict == "failed":
+            if (
+                self.eval_run.verdict != "failed"
+                or self.aggregate_metrics.hard_invariants_passed
+                or not first.counterexamples
+                or first.short_circuited
+                or (first.metrics is not None and first.metrics.hard_invariants_passed)
+            ):
+                raise ValueError("A Tier-0 veto requires failed invariants and a counterexample")
+            for tier in later:
+                if (
+                    not tier.short_circuited
+                    or tier.verdict != "not_evaluated"
+                    or tier.reason_code != "short_circuited_by_tier0_veto"
+                    or tier.duration_ms
+                    or tier.metrics
+                    or tier.counterexamples
+                    or tier.bottleneck_profile
+                    or tier.sealed_summary
+                ):
+                    raise ValueError("Tier-0 veto must short-circuit both remaining tiers")
+        return self
+
+
+class BehaviorAxisSpec(WireModel):
+    """Declare categories or ascending numeric cut points (equality enters the upper bin)."""
+
+    name: Identifier
+    categories: tuple[Identifier, ...] = ()
+    cut_points: tuple[FiniteFloat, ...] = ()
+
+    @model_validator(mode="after")
+    def check_bins(self) -> Self:
+        if bool(self.categories) == bool(self.cut_points):
+            raise ValueError("Specify either categories or numeric cut points")
+        if len(set(self.categories)) != len(self.categories):
+            raise ValueError("Duplicate category")
+        if tuple(sorted(set(self.cut_points))) != self.cut_points:
+            raise ValueError("Cut points must be strictly increasing")
+        return self
+
+
+class MapElitesConfig(WireModel):
+    """Cell keys are compact JSON arrays of ordered coordinates (labels or bin indices).
+
+    Fitness axes are compared lexicographically within a cell.
+    """
+
+    axes: Annotated[tuple[BehaviorAxisSpec, ...], Field(min_length=1)]
+    fitness_axes: Annotated[
+        tuple[tuple[Identifier, Literal["minimize", "maximize"]], ...], Field(min_length=1)
+    ]
+
+    @model_validator(mode="after")
+    def check_axis_names(self) -> Self:
+        if len({axis.name for axis in self.axes}) != len(self.axes):
+            raise ValueError("Duplicate behavior axis")
+        if len({name for name, _ in self.fitness_axes}) != len(self.fitness_axes):
+            raise ValueError("Duplicate fitness axis")
+        return self
+
+
+class ProfileHotspot(WireModel):
+    """One entry in the development tier's bottleneck_profile['hotspots'] array."""
+
+    path: Identifier
+    function: Identifier
+    cpu_seconds: Quantity
+    calls: NonNegativeInt
+    case_id: Identifier | None = None
+
+
+class CodeMutatorContext(MutationContext):
+    """Development-only feedback and ordered numeric parameter choices."""
+
+    counterexamples: tuple[CounterexampleTrace, ...] = ()
+    hotspots: tuple[ProfileHotspot, ...] = ()
+    parameter_specs: dict[
+        Identifier, Annotated[tuple[int | FiniteFloat, ...], Field(min_length=1)]
+    ] = Field(default_factory=dict)
+
+
+class ExperimentRunSummary(WireModel):
+    arm_id: ArmId
+    experiment_id: Identifier
+    winner_candidate_id: Identifier
+    winner_digest: Sha256
+    consumed_budget: BudgetUsage

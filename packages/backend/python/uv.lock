@@ -10,12 +10,14 @@ resolution-markers = [
 members = [
     "ancrel-rsi-evolution",
     "ancrel-rsi-kernel",
+    "ancrel-rsi-solver-starter",
     "ancrel-rsi-studio-template",
     "ancrel-task-runtime",
 ]
 
 [manifest.dependency-groups]
 dev = [
+    { name = "ancrel-rsi-solver-starter", editable = "rsi-solver-starter" },
     { name = "ancrel-rsi-studio-template", editable = "rsi-studio-template" },
     { name = "httpx" },
     { name = "jsonschema", extras = ["format"] },
@@ -56,6 +58,31 @@ dependencies = [
 requires-dist = [
     { name = "ancrel-task-runtime", editable = "task-runtime" },
     { name = "pydantic", specifier = ">=2.10,<3" },
+]
+
+[[package]]
+name = "ancrel-rsi-solver-starter"
+version = "0.4.0"
+source = { editable = "rsi-solver-starter" }
+dependencies = [
+    { name = "ancrel-rsi-evolution" },
+    { name = "ancrel-rsi-kernel" },
+    { name = "ancrel-task-runtime" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "pydantic" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ancrel-rsi-evolution", editable = "rsi-evolution" },
+    { name = "ancrel-rsi-kernel", editable = "rsi-kernel" },
+    { name = "ancrel-task-runtime", editable = "task-runtime" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "httpx", specifier = ">=0.28" },
+    { name = "pydantic", specifier = ">=2.10,<3" },
+    { name = "uvicorn", specifier = ">=0.32" },
 ]
 
 [[package]]

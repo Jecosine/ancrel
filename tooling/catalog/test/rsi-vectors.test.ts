@@ -8,13 +8,14 @@ import { root } from './data.js'
 const directory = join(root, 'schemas/golden-vectors/rsi-v1')
 const targets = ['cli-envelope', 'cli-envelope', 'rsi-ontology', 'rsi-task',
   'rsi-task', 'rsi-eval', 'rsi-release', 'rsi-release'] as const
-const vectors = readdirSync(directory).filter(f => f.endsWith('.json')).sort().map(file =>
+const filenames = readdirSync(directory).filter(f => f.endsWith('.json')).sort()
+const vectors = filenames.map(file =>
   JSON.parse(readFileSync(join(directory, file), 'utf8')))
 
 it('validates every interoperability record against its offline schema', () => {
-  expect(readdirSync(directory)).toEqual(expect.arrayContaining([
-    '09-evolution-experiment-and-budget.json', '12-fair-budget-blind-comparison.json',
-  ]))
+  expect(filenames.map(file => file.slice(0, 2))).toEqual(
+    Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')),
+  )
   expect(vectors.slice(0, 8).map(v => v.schema)).toEqual(targets.map(name => name + '.v1.json'))
   for (const [index, vector] of vectors.entries()) {
     const target = index < targets.length ? targets[index] : 'rsi-evolution'

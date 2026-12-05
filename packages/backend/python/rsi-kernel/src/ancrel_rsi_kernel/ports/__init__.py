@@ -1,10 +1,10 @@
 """Domain adapter, execution and security protocols."""
 
-from .commit import ApprovalPolicy, CommitAdapter
+from .commit import ApprovalPolicy, CommitAdapter, RolloutAdapter, RolloutState, ShadowReport
 from .evidence import Evaluator, EvidenceAdapter
 from .ontology import ArtifactStore, OntologyAdapter
 from .runtime import AgentExecutor, ExecutorCapabilities, HostToolGateway
-from .sandbox import SandboxCapability, SandboxRunner
+from .sandbox import SandboxCapability, SandboxExecutionSpec, SandboxResult, SandboxRunner
 from .secrets import Redactor, SecretProvider
 from .verbs import DomainVerbPlugin
 
@@ -20,7 +20,12 @@ __all__ = [
     "HostToolGateway",
     "OntologyAdapter",
     "Redactor",
+    "RolloutAdapter",
+    "RolloutState",
     "SandboxCapability",
+    "SandboxExecutionSpec",
+    "SandboxResult",
     "SandboxRunner",
     "SecretProvider",
+    "ShadowReport",
 ]
