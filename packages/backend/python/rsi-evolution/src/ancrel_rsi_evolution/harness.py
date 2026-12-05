@@ -4,13 +4,18 @@ from typing import Literal
 
 from .errors import HoldoutQueryLimitExceededError
 from .loop import EvolutionLoop
+from .map_elites import MapElitesArchive
 from .models import (
     ArmId,
     BlindTestArmResult,
     BlindTestComparison,
+    BudgetUsage,
     CandidateNode,
     Experiment,
     HoldoutResult,
+    ModelRequest,
+    MutationContext,
+    MutationProposal,
 )
 from .mutators import ReflectiveDiffMutator
 from .ports import SealedHoldoutEvaluator
@@ -21,6 +26,46 @@ LiteralRecommendation = Literal[
 ]
 
 ARMS: tuple[ArmId, ...] = ("incumbent", "single_shot", "best_of_n", "reflective_evolution")
+
+
+class _BlindMutator(ReflectiveDiffMutator):
+    """Expose the accepted incumbent and its source in both phases, with no diagnostics."""
+
+    def __init__(self, delegate: ReflectiveDiffMutator) -> None:
+        super().__init__(delegate.provider, max_tokens=delegate.max_tokens)
+        self.delegate = delegate
+        self.operator_id = delegate.operator_id
+
+    @staticmethod
+    def _blind(ctx: MutationContext) -> MutationContext:
+        parent = ctx.parent.model_copy(
+            update={
+                "failure_summary": None,
+                "metrics": None,
+                "tier_outcomes": (),
+                "eval_run_id": None,
+                "pareto_rank": None,
+                "map_elites_cell": None,
+                "is_pareto_frontier": False,
+            }
+        )
+        return MutationContext(
+            operation_id=ctx.operation_id,
+            parent=parent,
+            parent_payload=ctx.parent_payload,
+            feedback="",
+            rng_seed=ctx.rng_seed,
+        )
+
+    def prepare_request(
+        self, ctx: MutationContext, ceiling: BudgetUsage | None = None
+    ) -> ModelRequest:
+        return self.delegate.prepare_request(self._blind(ctx), ceiling)
+
+    async def propose_prepared(
+        self, ctx: MutationContext, request: ModelRequest
+    ) -> MutationProposal:
+        return await self.delegate.propose_prepared(self._blind(ctx), request)
 
 
 class FairBudgetBenchmarkHarness:
@@ -37,6 +82,7 @@ class FairBudgetBenchmarkHarness:
         if minimum_gain < 0:
             raise ValueError("Minimum gain must be nonnegative")
         self.loop = loop
+        self._mutator = loop.mutator
         self.holdout = holdout
         self.provider = loop.mutator.provider
         self.objective = objective
@@ -58,7 +104,12 @@ class FairBudgetBenchmarkHarness:
                 incumbent=base.incumbent,
                 codec=base.codec,
                 evaluator=base.evaluator,
-                mutator=base.mutator,
+                mutator=_BlindMutator(self._mutator)
+                if arm in ("single_shot", "best_of_n")
+                else self._mutator,
+                archive=MapElitesArchive.from_config(config.experiment_id, base.archive.config)
+                if isinstance(base.archive, MapElitesArchive)
+                else None,
                 store=base.store,
                 mutation_budget=base.mutation_budget,
                 evaluation_budget=base.evaluation_budget,
@@ -72,10 +123,13 @@ class FairBudgetBenchmarkHarness:
                 raise ValueError("No feasible development winner")
             winner = next(n for n in frontier if n.candidate_id == exp.best_candidate_id)
             winners.append((arm, exp, winner))
+        frozen = {arm: winner.artifact_sha256 for arm, _, winner in winners}
         results = []
         for arm, exp, winner in winners:
             references = (
-                tuple(w.artifact_sha256 for _, _, w in winners[:-1]) if arm == ARMS[-1] else ()
+                tuple(frozen[baseline] for baseline in ARMS[:-1])
+                if arm == ARMS[-1]
+                else (frozen["best_of_n"],)
             )
             result = await self.holdout.evaluate_holdout(
                 winner.artifact_sha256,
