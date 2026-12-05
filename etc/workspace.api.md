@@ -296,18 +296,42 @@ export {};
 
 ```ts
 import * as React_2 from 'react';
-import type { ReactNode } from 'react';
 export declare function sanitizeHref(href: string): string | null;
 export declare const SimpleMarkdown: React_2.ForwardRefExoticComponent<SimpleMarkdownProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface SimpleMarkdownProps {
     source: string;
     streaming?: boolean;
     frontmatter?: 'strip' | 'ignore';
-    renderMath?: (expression: string, options: {
+    className?: string;
+}
+export {};
+```
+
+## `./markdown/math`
+
+```json
+{
+  "types": "./dist/markdown/math/index.d.ts",
+  "import": "./dist/markdown/math/index.js"
+}
+```
+
+`types`
+
+```ts
+import * as React_2 from 'react';
+declare interface SimpleMarkdownProps {
+    source: string;
+    streaming?: boolean;
+    frontmatter?: 'strip' | 'ignore';
+    className?: string;
+}
+export declare const SimpleMarkdownWithMath: React_2.ForwardRefExoticComponent<SimpleMarkdownWithMathProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface SimpleMarkdownWithMathProps extends SimpleMarkdownProps {
+    renderMath?: (latex: string, options: {
         display: boolean;
         streaming: boolean;
-    }) => ReactNode;
-    className?: string;
+    }) => React_2.ReactNode;
 }
 export {};
 ```

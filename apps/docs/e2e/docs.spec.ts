@@ -98,6 +98,27 @@ test('wide workspace supports keyboard resizing and retains the committed width'
   await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 16))
   await page.reload()
   await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 16))
+  for (const [side, landmark] of [['left', 'sidebar'], ['right', 'inspector']]) {
+    const panel = page.getByRole('complementary', { name: landmark, exact: true })
+    const handle = panel.getByRole('separator', { name: 'Resize ' + side + ' panel' })
+    const points = await handle.evaluate(el => {
+      const rect = el.getBoundingClientRect()
+      const y = rect.top + rect.height / 2
+      return {
+        x: rect.left + rect.width / 2, y,
+        hittable: [0.25, 0.75].every(ratio => el.contains(document.elementFromPoint(rect.left + rect.width * ratio, y))),
+      }
+    })
+    const bounds = (await panel.boundingBox())!
+    expect(points.x).toBeCloseTo(side === 'left' ? bounds.x + bounds.width : bounds.x, 0)
+    expect(points.hittable).toBe(true)
+    const before = Number(await handle.getAttribute('aria-valuenow'))
+    await page.mouse.move(points.x, points.y)
+    await page.mouse.down()
+    await page.mouse.move(points.x + (side === 'left' ? 12 : -12), points.y)
+    await page.mouse.up()
+    await expect(handle).toHaveAttribute('aria-valuenow', String(before + 12))
+  }
 })
 
 for (const width of [375, 767]) test('switches between single panes at ' + width, async ({ page }) => {
@@ -273,59 +294,69 @@ test('runs the released button example alongside its static source', async ({ pa
   await expect(page.locator('.ac-docs-example > pre code')).toContainText("from '@ancrel/ui'")
 })
 
-for (const theme of ['light', 'dark']) test('uses math and the reading recipe in ' + theme, async ({ page, baseURL, request }) => {
-  const errors: string[] = []
-  const external: string[] = []
-  const origin = new URL(baseURL!).origin
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
-  await page.route(/^https?:/, route => {
-    if (new URL(route.request().url()).origin === origin) return route.continue()
-    external.push(route.request().url())
-    return route.abort()
-  })
-  await page.addInitScript(theme => localStorage.setItem('ac-docs:theme', theme), theme)
-  for (const path of ['docs/frontend/math/', 'playground/fe.math/?theme=' + theme, 'docs/recipes/anchored-side-chat/']) {
-    await page.goto('/' + path)
-    await expect(page).toHaveURL(new URL(path, baseURL).href)
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-    await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
-    if (path.startsWith('docs/recipes/')) {
-      const current = page.getByRole('navigation', { name: 'Page tree' }).locator('[aria-current="page"]')
-      await expect(current).toBeVisible()
-      await expect(current).toHaveText('边读边问，回到原文审核变更')
-      const raw = 'raw/recipes/anchored-side-chat.md'
-      await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', '/v/' + release + '/' + raw)
-      const response = await request.get(raw, { headers: { Accept: 'text/markdown' } })
-      expect(response.status()).toBe(200)
-      expect(await response.text()).toContain('# 边读边问，回到原文审核变更')
-    } else {
-      if (path.startsWith('docs/')) {
-        await page.getByRole('button', { name: 'Finish expression' }).click()
-        await expect(page.locator('.ac-docs-demo output')).toHaveText('Valid expression')
-      } else {
-        const specimen = page.locator('.ac-play-specimen').first()
-        await expect(specimen).toHaveAttribute('data-theme', theme)
-        const source = page.getByRole('textbox', { name: 'source', exact: true })
-        await source.fill('\\frac{1}')
-        await expect(specimen.locator('output')).toContainText(/parse error/i)
-        await source.fill('x^2')
-        await expect(specimen.locator('output')).toHaveText('Valid expression')
-      }
-      await expect(page.locator('.ac-Math math').first()).toBeAttached()
-      const loaded = await page.evaluate(async () => {
-        const faces = Array.from(document.fonts).filter(face => face.family.includes('KaTeX'))
-        await Promise.all(faces.map(face => face.load()))
-        return faces.filter(face => face.status === 'loaded').length
+const mathAndRecipe = ['docs/frontend/math/', 'playground/fe.math/', 'docs/recipes/anchored-side-chat/']
+for (const theme of ['light', 'dark'] as const) for (const width of [320, 1440]) {
+  test.describe(`math and recipe at ${width}px in ${theme}`, () => {
+    test.use({ viewport: { width, height: 900 }, colorScheme: theme })
+    for (const route of mathAndRecipe) test(route, async ({ page, baseURL, request }) => {
+      const errors: string[] = []
+      const external: string[] = []
+      const origin = new URL(baseURL!).origin
+      page.on('pageerror', error => errors.push(error.message))
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+      await page.route(/^https?:/, route => {
+        if (new URL(route.request().url()).origin === origin) return route.continue()
+        external.push(route.request().url())
+        return route.abort()
       })
-      expect(loaded).toBeGreaterThan(0)
-    }
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
-    expect(violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]), path).toEqual([])
-  }
-  expect(external).toEqual([])
-  expect(errors).toEqual([])
-})
+      await page.addInitScript(theme => localStorage.setItem('ac-docs:theme', theme), theme)
+      const path = route.startsWith('playground/') ? route + '?theme=' + theme : route
+      await page.goto('/' + path)
+      await expect(page).toHaveURL(new URL(path, baseURL).href)
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+      if (path.startsWith('docs/recipes/')) {
+        if (width === 320) await page.getByRole('button', { name: 'Contents', exact: true }).click()
+        const current = page.getByRole('navigation', { name: 'Page tree' }).locator('[aria-current="page"]')
+        await expect(current).toBeVisible()
+        await expect(current).toHaveText('边读边问，回到原文审核变更')
+        if (width === 320) await page.getByRole('button', { name: 'Back to page' }).click()
+        const raw = 'raw/recipes/anchored-side-chat.md'
+        await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', '/v/' + release + '/' + raw)
+        const response = await request.get(raw, { headers: { Accept: 'text/markdown' } })
+        expect(response.status()).toBe(200)
+        expect(await response.text()).toContain('# 边读边问，回到原文审核变更')
+      } else {
+        if (path.startsWith('docs/')) {
+          await page.getByRole('button', { name: 'Finish expression' }).click()
+          await expect(page.locator('.ac-docs-demo output')).toHaveText('Valid expression')
+        } else {
+          const specimen = page.locator('.ac-play-specimen').first()
+          await expect(specimen).toHaveAttribute('data-theme', theme)
+          const source = page.getByRole('textbox', { name: 'source', exact: true })
+          await source.fill('\\frac{1}')
+          await expect(specimen.locator('output')).toContainText(/parse error/i)
+          await source.fill('x^2')
+          await page.getByRole('checkbox', { name: 'markdown', exact: true }).check()
+          await expect(specimen.locator('output')).toHaveText('Valid expression')
+        }
+        await expect(page.locator('.ac-Math math').first()).toBeAttached()
+        const loaded = await page.evaluate(async () => {
+          const faces = Array.from(document.fonts).filter(face => face.family.includes('KaTeX'))
+          await Promise.all(faces.map(face => face.load()))
+          return faces.filter(face => face.status === 'loaded').length
+        })
+        expect(loaded).toBeGreaterThan(0)
+      }
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      const { violations } = await new AxeBuilder({ page }).analyze()
+      expect(violations.map(issue => [issue.id, issue.nodes.map(node => node.target)])).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      expect(external).toEqual([])
+      expect(errors).toEqual([])
+    })
+  })
+}
 
 test('resumes the client-core example from a snapshot', async ({ page }) => {
   await page.goto('docs/frontend/client-core/')

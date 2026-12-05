@@ -30,6 +30,10 @@
     "./transcript": {
       "types": "./dist/transcript/index.d.ts",
       "import": "./dist/transcript/index.js"
+    },
+    "./markdown/math": {
+      "types": "./dist/markdown/math/index.d.ts",
+      "import": "./dist/markdown/math/index.js"
     }
   },
   "scripts": {

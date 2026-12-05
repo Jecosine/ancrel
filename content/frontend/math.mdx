@@ -25,11 +25,17 @@ export function Distance() {
 
 ## 接入流式 Markdown
 
-安装 `@ancrel/workspace`，从 `@ancrel/workspace/markdown` 导入 `SimpleMarkdown`。每次收到新片段时传入已累积的全文，接收完成后把 `streaming` 设为 `false`。
+只显示普通 Markdown 时，从 `@ancrel/workspace/markdown` 导入 `SimpleMarkdown`。需要在正文里显示公式时，改用下面的入口，并用 `renderMath` 指定公式的显示方式。每次收到新片段时传入已累积的全文，接收完成后把 `streaming` 设为 `false`。
 
 ```tsx
-<SimpleMarkdown source={text} streaming={receiving}
-  renderMath={(tex, { display, streaming }) => <MathExpr source={tex} display={display} fallback={streaming ? 'raw' : 'error'} />} />
+import { MathExpr } from '@ancrel/math'
+import { SimpleMarkdownWithMath } from '@ancrel/workspace/markdown/math'
+
+export function Answer({ text, receiving }: { text: string; receiving: boolean }) {
+  return <SimpleMarkdownWithMath source={text} streaming={receiving}
+    renderMath={(tex, { display, streaming }) =>
+      <MathExpr source={tex} display={display} fallback={streaming ? 'raw' : 'error'} />} />
+}
 ```
 
 用 `$x^2$` 写行内公式，用 `$$x^2$$` 或独立的两行 `$$` 包住整段推导。代码中的美元符号、转义的美元符号和普通价格会保留。尚未闭合的公式分隔符保持可读。已传入组件的表达式若语法不完整，默认显示原文。设置 `fallback="error"` 可显示诊断，也可以传入自己的提示元素。

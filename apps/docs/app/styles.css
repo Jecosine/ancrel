@@ -122,7 +122,7 @@ html[data-theme="light"] .ac-docs-diagram [data-diagram-theme="light"] { display
   .ac-docs-shell > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit { display: flex; flex-direction: column; overflow-y: auto; }
   .ac-docs-shell > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit > [data-pane="center"] { order: -1; }
   .ac-docs-shell > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit > [data-pane] { display: block; flex: none; overflow: visible; }
-  .ac-docs-shell > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit > .ac-ResizeHandle { display: none; }
+  .ac-docs-shell > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit > aside > .ac-ResizeHandle { display: none; }
   .ac-docs-prose { padding: 24px 16px 48px; }
   .ac-docs-search-trigger { margin-left: 0; }
   .ac-docs-hero h1 { font-size: 30px; }

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ResizableSplit } from '../split/index.js'
+import { SplitLayout } from '../split/index.js'
 import type { WorkspaceShellProps, ShellPane } from './types.js'
 
 function focusPane(pane: HTMLElement) {
@@ -59,8 +59,9 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
     className="ac-WorkspaceShell-pane" data-pane="main" tabIndex={-1}>{children}</Main>
   function side(name: 'sidebar' | 'inspector', content: React.ReactNode) {
     if (content == null) return undefined
-    return <aside ref={trackPane}
-      className="ac-WorkspaceShell-pane" data-pane={name} aria-label={name} tabIndex={-1}>{content}</aside>
+    const Pane = narrow ? 'aside' : 'div'
+    return <Pane ref={trackPane}
+      className="ac-WorkspaceShell-pane" data-pane={name} aria-label={narrow ? name : undefined} tabIndex={-1}>{content}</Pane>
   }
   const left = side('sidebar', sidebar)
   const right = side('inspector', inspector)
@@ -81,7 +82,10 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
       {rail}
       <div className="ac-WorkspaceShell-content">
         {narrow ? { main, sidebar: left, inspector: right }[pane]
-          : <ResizableSplit {...split} left={left} right={right}>{main}</ResizableSplit>}
+          : <SplitLayout {...split} left={left} right={right} wrapSide={(side, parts) =>
+            <aside data-pane={side} className="ac-WorkspaceShell-side" aria-label={side === 'left' ? 'sidebar' : 'inspector'}>
+              {parts}
+            </aside>}>{main}</SplitLayout>}
       </div>
     </div>
     {statusBar != null && <div className="ac-WorkspaceShell-status">{statusBar}</div>}

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import '@ancrel/math/styles.css'
 import { MathExpr, validateLatex } from '@ancrel/math'
-import { SimpleMarkdown } from '@ancrel/workspace/markdown'
+import { SimpleMarkdownWithMath } from '@ancrel/workspace/markdown/math'
 
 export default function App() {
   const [streaming, setStreaming] = useState(true)
@@ -14,7 +14,7 @@ export default function App() {
   return <section aria-label="Integral">
     <p>Integrate <MathExpr source="x^2" /> over the unit interval.</p>
     <MathExpr source={integral} display ariaLabel="Integral of x squared from zero to one" />
-    <SimpleMarkdown source={'Result: $' + fraction + '$'} streaming={streaming}
+    <SimpleMarkdownWithMath source={'Result: $' + fraction + '$'} streaming={streaming}
       renderMath={(tex, { display }) => <MathExpr source={tex} display={display} />} />
     <output>{validation.valid ? 'Valid expression' : 'Waiting for denominator'}</output>
     <button type="button" onClick={() => setStreaming(!streaming)}>

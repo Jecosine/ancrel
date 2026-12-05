@@ -1,5 +1,6 @@
 import katex from 'katex'
-import { codeSpans, lineMath, readDisplay } from '../../../../shared/prose-math.mjs'
+import { codeSpans } from '../../../../shared/code-spans.mjs'
+import { lineMath, readDisplay } from '../../../../shared/prose-math.mjs'
 import type { LatexDiagnostic, LatexValidationResult, ValidateLatexOptions } from './types.js'
 
 export const symbolId = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/

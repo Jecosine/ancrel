@@ -84,9 +84,13 @@ function configured(config: SideConfig | undefined, preferred?: number) {
   return config && { requested: preferred ?? config.defaultWidth, min: config.minWidth, max: config.maxWidth }
 }
 
-export const ResizableSplit = React.forwardRef<HTMLDivElement, ResizableSplitProps>(function ResizableSplit(
+interface SplitLayoutProps extends ResizableSplitProps {
+  wrapSide?: (side: Side, children: React.ReactNode) => React.ReactNode
+}
+
+export const SplitLayout = React.forwardRef<HTMLDivElement, SplitLayoutProps>(function ResizableSplit(
   { left, children, right, leftConfig, rightConfig, minCenterWidth = 360, persistKey,
-    storage = localStorageAdapter, onWidthsChange, labels, className }, ref,
+    storage = localStorageAdapter, onWidthsChange, labels, className, wrapSide }, ref,
 ) {
   const root = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => root.current!, [])
@@ -145,19 +149,22 @@ export const ResizableSplit = React.forwardRef<HTMLDivElement, ResizableSplitPro
       onResize={width => preview(side, width)} onCommit={width => commit(side, width)}
       onReset={() => commit(side)} />
   }
+  function sidePanel(side: Side, content: React.ReactNode) {
+    const pair = <>
+      {side === 'right' && handle(side)}
+      <div data-pane={side} id={`${id}-${side}`}>{content}</div>
+      {side === 'left' && handle(side)}
+    </>
+    return wrapSide ? wrapSide(side, pair) : pair
+  }
   return (
     <div ref={root} data-ac="ResizableSplit" className={['ac-ResizableSplit', className].filter(Boolean).join(' ')}
       style={{ '--ac-private-split-left': leftPx, '--ac-private-split-right': rightPx } as React.CSSProperties}>
-      {hasLeft && <>
-        <div data-pane="left" id={`${id}-left`}>{left}</div>
-        {handle('left')}
-      </>}
+      {hasLeft && sidePanel('left', left)}
       <div data-pane="center">{children}</div>
-      {hasRight && <>
-        {handle('right')}
-        <div data-pane="right" id={`${id}-right`}>{right}</div>
-      </>}
+      {hasRight && sidePanel('right', right)}
     </div>
   )
 })
-ResizableSplit.displayName = 'ResizableSplit'
+SplitLayout.displayName = 'ResizableSplit'
+export const ResizableSplit: React.ForwardRefExoticComponent<ResizableSplitProps & React.RefAttributes<HTMLDivElement>> = SplitLayout

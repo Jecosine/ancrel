@@ -15,7 +15,8 @@
     "symbol": "MathExpr"
   },
   "constraints": [
-    "Pass an expression without surrounding dollar delimiters."
+    "Pass an expression without surrounding dollar delimiters.",
+    "To render LaTeX in Markdown, import SimpleMarkdownWithMath from @ancrel/workspace/markdown/math and supply renderMath."
   ],
   "antiPatterns": [
     "Loading the math stylesheet in an application that never renders formulas."

@@ -101,7 +101,7 @@ jobs:
           pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile esm-only --entrypoints .
           pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile node16 --entrypoints ./tailwind-v3
           pnpm exec attw .release/tarballs/ancrel-ui-*.tgz --profile esm-only --entrypoints .
-          pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard ./markdown ./diff ./transcript
+          pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard ./markdown ./markdown/math ./diff ./transcript
           pnpm exec attw .release/tarballs/ancrel-client-core-*.tgz --profile esm-only --entrypoints .
           pnpm exec attw .release/tarballs/ancrel-math-*.tgz --profile esm-only --entrypoints .
       - run: pnpm registry:build --force

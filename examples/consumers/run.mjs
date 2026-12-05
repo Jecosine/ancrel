@@ -172,6 +172,19 @@ async function inspect(browser, dir, name) {
   }
 }
 
+function checkMarkdownSize(directory) {
+  const input = 'import { SimpleMarkdown } from "@ancrel/workspace/markdown"; ' +
+    'export function Article({text}) { return <SimpleMarkdown source={text}/> }'
+  const bundle = execFileSync(join(directory, 'node_modules/.bin/esbuild'), [
+    '--loader=tsx', '--bundle', '--format=esm', '--platform=browser', '--target=es2022',
+    '--jsx=automatic', '--external:react', '--minify', '--legal-comments=none',
+  ], { cwd: directory, input })
+  const compressed = execFileSync('gzip', ['-9', '-nc'], { input: bundle })
+  const sizes = `Plain SimpleMarkdown consumer: ${bundle.length} bytes raw, ${compressed.length} bytes gzip`
+  console.log(sizes)
+  assert.ok(bundle.length <= 7679 && compressed.length <= 3299, sizes)
+}
+
 const tarballs = await pack()
 const browser = await chromium.launch()
 try {
@@ -181,6 +194,7 @@ try {
       assert.ok(!dir.startsWith(root + sep), 'fixture must be outside the repository')
       await install(dir, name, tarballs)
       if (name === vite) {
+        checkMarkdownSize(dir)
         execFileSync('pnpm', ['exec', 'vitest', 'run', '--config', 'examples/consumers/rsi-vectors/vitest.config.ts'], {
           cwd: root, stdio: 'inherit', env: { ...process.env, ANCREL_CONSUMER_DIR: dir },
         })
