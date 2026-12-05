@@ -26,6 +26,6 @@ if __name__ == "__main__":
 
     service.provider = OfflineStubProvider(17, script=propose)
     with TestClient(app) as client:
-        run = client.post("/api/v1/experiments", json={"max_generations": 1, "max_evaluations": 1})
+        run = client.post("/api/v1/experiments", json={"max_generations": 1, "max_evaluations": 2})
         assert run.json()["status"] == "budget_exhausted" and len(denied) == 1
         print("Sealed case access denied during proposal")

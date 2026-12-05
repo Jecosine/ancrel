@@ -53,7 +53,7 @@
     <rect x="624" y="96" width="384" height="80" rx="8" class="panel violet"/>
     <path class="icon" stroke="var(--violet)" transform="translate(644 124.0)" d="M4 6H20V19H4Z M12 6V3 M8 11V13 M16 11V13 M10 16H14"/>
     <text x="684" y="134.0" text-anchor="start" class="title">AI Agent</text>
-    <text x="684" y="155.0" text-anchor="start" class="small">CLI · Skill</text>
+    <text x="684" y="155.0" text-anchor="start" class="small">CLI · 操作说明</text>
   </g>
   <path class="wire " d="M392 176 V216" marker-end="url(#arrow)"/>
   <path class="wire " d="M816 176 V216" marker-end="url(#arrow)"/>
@@ -100,7 +100,7 @@
   <path class="wire " d="M292 528 V560" marker-end="url(#arrow)"/>
   <g>
     <rect x="200" y="560" width="184" height="48" rx="8" class="panel green"/>
-    <text x="216" y="590" class="section">Prompt</text>
+    <text x="210" y="590" class="caption">Prompt Studio</text>
     <rect x="312" y="573" width="56" height="22" rx="5" fill="var(--green-bg)" stroke="var(--green-stroke)"/>
     <text x="340" y="589" text-anchor="middle" class="small" style="fill:var(--green)">已支持</text>
   </g>

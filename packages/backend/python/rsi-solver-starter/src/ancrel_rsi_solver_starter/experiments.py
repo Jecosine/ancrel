@@ -12,10 +12,11 @@ from ancrel_rsi_evolution.code_mutators import ParameterTuningMutator, ProfileGu
 from ancrel_rsi_evolution.code_ontology import ScopedCodeOntologyAdapter
 from ancrel_rsi_evolution.harness import FairBudgetBenchmarkHarness
 from ancrel_rsi_evolution.holdout import SealedProcessHoldoutEvaluator
-from ancrel_rsi_evolution.loop import EvolutionLoop, SQLiteExperimentStore
+from ancrel_rsi_evolution.loop import EvolutionLoop, SQLiteExperimentStore, evaluated_candidate
 from ancrel_rsi_evolution.models import (
     BehaviorAxisSpec,
     BudgetLimits,
+    CandidateEvaluation,
     CandidateNode,
     EvolutionConfig,
     MapElitesConfig,
@@ -49,6 +50,13 @@ from pydantic import NonNegativeInt
 
 from .cascade import SolverEvaluation
 from .observations import ComparisonObservations
+from .offline import (
+    EVALUATION_CEILING,
+    OfflineCodeMutator,
+    OfflineComparisonEvaluator,
+    structural_node,
+)
+from .receipts import BaselineReceipts
 from .tiers import BUCKETS, DEV, FAMILIES, PACKAGE, PARAMETERS, SCHEDULER
 from .workspace import SolverCodec, variant
 
@@ -130,10 +138,12 @@ class Experiments:
         judge: JudgeFactory | None,
         mutator: MutationOperator | None,
         comparison_observations: Path | None,
+        receipts: BaselineReceipts | None,
     ) -> None:
         self.tasks, self.codec, self.evaluation, self.revision = tasks, codec, evaluation, revision
         self.archive, self.helper, self.provider, self.judge = archive, helper, provider, judge
         self.comparison_observations = comparison_observations
+        self.receipts = receipts
         self.mutator = mutator
         self.store = SQLiteExperimentStore(root / "experiments.sqlite3")
         self.dev_suite = "solver-dev-" + digest((DEV / "cases.jsonl").read_bytes())
@@ -153,22 +163,23 @@ class Experiments:
         config = options.config(key, revision)
         evaluator: CandidateEvaluator = self.evaluation(options.seed, None)
         if comparison and self.comparison_observations is not None:
-            evaluator = ComparisonObservations(self.comparison_observations, evaluator)
+            evaluator = ComparisonObservations(
+                self.comparison_observations,
+                evaluator,
+                use_recorded_timing=self.provider is not None
+                and not isinstance(self.provider, OfflineStubProvider),
+            )
         check = self.store.load(key)
         if check:
             incumbent = next(n for n in check.nodes if n.candidate_id == config.incumbent_id)
         else:
             incumbent = self.codec.freeze(config.incumbent_id, self.revision(revision))
-            dev = await evaluator.evaluate(incumbent, operation_id=key + "/baseline")
-            incumbent = incumbent.model_copy(
-                update={
-                    "status": "evaluated",
-                    "verdict": dev.verdict,
-                    "tier_outcomes": dev.tier_outcomes,
-                    "metrics": dev.metrics,
-                    "eval_run_id": dev.eval_run_id,
-                }
-            )
+            if self.receipts and (
+                receipt := self.receipts.load(
+                    self.receipts.key(revision, incumbent.artifact_sha256, options.seed)
+                )
+            ):
+                incumbent = evaluated_candidate(incumbent, receipt, 0)
         provider = self.provider or OfflineStubProvider(options.seed, script=self.offline)
         archive = (
             self.archive(key, GRID) if options.archive == "map_elites" and self.archive else None
@@ -183,7 +194,12 @@ class Experiments:
                     parameter_specs={"priority_threshold": (0, 2, 3, 4, 5)},
                 )
             elif isinstance(self.codec.scoped, ScopedCodeOntologyAdapter):
-                mutator = ProfileGuidedCodeMutator(provider, ontology=self.codec.scoped)
+                operator = (
+                    OfflineCodeMutator
+                    if isinstance(provider, OfflineStubProvider)
+                    else ProfileGuidedCodeMutator
+                )
+                mutator = operator(provider, ontology=self.codec.scoped)
             else:
                 mutator = ReflectiveDiffMutator(provider, max_tokens=4096)
         return EvolutionLoop(
@@ -199,13 +215,31 @@ class Experiments:
                 if isinstance(mutator, ParameterTuningMutator)
                 else usage(tokens=24000, cost=0.05, wall=15, generations=1)
             ),
-            evaluation_budget=usage(cpu=48, wall=65, evaluations=1),
+            evaluation_budget=EVALUATION_CEILING,
         )
 
     async def execute(self, ctx: RunContextProtocol) -> RunOutcome:
         options = Options.model_validate(ctx.payload["options"])
         loop = await self.loop(ctx.lease.task_id, str(ctx.payload["revision"]), options)
-        return await loop.execute(ctx)
+        outcome = await loop.execute(ctx)
+        self.remember_baseline(loop)
+        return outcome
+
+    def remember_baseline(self, loop: EvolutionLoop) -> None:
+        node = loop.incumbent
+        if self.receipts and node.eval_run_id and node.metrics:
+            self.receipts.remember(
+                self.receipts.key(
+                    loop.config.base_revision, node.artifact_sha256, loop.config.seed
+                ),
+                CandidateEvaluation(
+                    eval_run_id=node.eval_run_id,
+                    verdict=node.verdict,
+                    metrics=node.metrics,
+                    tier_outcomes=node.tier_outcomes,
+                    feedback=node.failure_summary or "",
+                ),
+            )
 
     def key(self, ctx: CommandContext, body: JsonObject) -> IdempotencyContext:
         return IdempotencyContext(
@@ -339,6 +373,19 @@ class Experiments:
             )
         )
         loop = await self.loop(key, revision, options, comparison=True)
+        # Establish the common starting point once under its own durable budget.
+        await loop.run(arm="incumbent")
+        if loop.incumbent.status != "evaluated":
+            raise ValueError("Budget cannot fund the common incumbent evaluation")
+        self.remember_baseline(loop)
+        if isinstance(loop.mutator, ReflectiveDiffMutator) and isinstance(
+            loop.mutator.provider, OfflineStubProvider
+        ):
+            loop.incumbent = structural_node(loop.incumbent)
+            loop.evaluator = OfflineComparisonEvaluator(loop.evaluator)
+            if self.archive and options.archive == "map_elites":
+                grid = MapElitesConfig(axes=(GRID.axes[1],), fitness_axes=(GRID.fitness_axes[0],))
+                loop.archive = self.archive(key, grid)
         result = await FairBudgetBenchmarkHarness(
             loop, self.judge(key, options.seed), objective="optimality_gap"
         ).run_blind_test(comparison_id=key, dev_suite_id=self.dev_suite, holdout_window_id=WINDOW)

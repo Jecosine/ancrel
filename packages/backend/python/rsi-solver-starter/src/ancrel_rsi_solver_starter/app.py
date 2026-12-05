@@ -40,6 +40,7 @@ from .cascade import DisabledJudge, SolverEvaluation
 from .experiments import SCOPE, ArchiveFactory, Experiments, JudgeFactory, preset_judge
 from .host import Host
 from .policy import scoped_ontology
+from .receipts import BaselineReceipts
 from .routes import ROUTES
 from .tiers import WORKSPACE, BenchmarkTier, Execution, Mode
 from .workspace import SolverCodec
@@ -72,12 +73,16 @@ def create_app(
 ) -> FastAPI:
     root = (root or Path(os.getenv("SOLVER_WORKSPACE", ".solver-starter"))).resolve()
     profile = mode or TypeAdapter(Mode).validate_python(os.getenv("SOLVER_MODE", "production"))
+    receipts = None
     if sandbox is None and profile == "production":
         sandbox = ContainerSandboxRunner(
             image or os.getenv("SOLVER_IMAGE") or DEFAULT_IMAGE,
             runtime_binary=runtime_binary,
             socket=runtime_socket or os.getenv("SOLVER_RUNTIME_SOCKET"),
         )
+        if cascade is None and cascade_type is None:
+            root.mkdir(parents=True, exist_ok=True)
+            receipts = BaselineReceipts(root / "baselines.sqlite3", sandbox.image)
     execution = Execution(profile, sandbox)
     codec = SolverCodec(
         root / "frozen",
@@ -137,6 +142,7 @@ def create_app(
         sealed,
         mutator,
         comparison_observations,
+        receipts,
     )
     runner = TaskRunner(tasks, [host.experiments], poll_seconds=0.05)
     handler = CommandHandler(host.db, lambda schema, value: None)

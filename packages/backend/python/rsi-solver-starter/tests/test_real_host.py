@@ -1,3 +1,4 @@
+import hashlib
 import json
 import logging
 import runpy
@@ -298,11 +299,11 @@ def test_parameter_search_without_provider(tmp_path: Path, runtime: Path) -> Non
                 "max_llm_tokens": 0,
                 "max_cost_usd": 0,
                 "max_generations": 1,
-                "max_evaluations": 1,
+                "max_evaluations": 2,
             },
         ).json()
         assert result["status"] == "budget_exhausted"
-        assert result["budget_usage"]["consumed_evaluations"] == 1
+        assert result["budget_usage"]["consumed_evaluations"] == 2
         assert (
             result["budget_usage"]["consumed_llm_tokens"]
             == result["budget_usage"]["consumed_cost_usd"]
@@ -364,7 +365,7 @@ def test_f11_sealed_feedback_quota_and_release(
             assert response.is_success, response.text
             return response.json()
 
-        exp = post("experiments", {"max_generations": 1, "max_evaluations": 1})
+        exp = post("experiments", {"max_generations": 1, "max_evaluations": 2})
         key = exp["experiment_id"]
         assert exp["status"] == "budget_exhausted" and prompts
         d = post("drafts", {"experiment_id": key})
@@ -413,6 +414,53 @@ def test_f11_sealed_feedback_quota_and_release(
         assert all(sentinel not in item for item in observed)
         for flags in commands(runtime):
             assert all(str(sealed_dir) not in arg for arg in flags)
+
+
+@pytest.mark.parametrize("evaluations,cpu,wall", [(0, 0, 0), (1, 1, 600), (1, 48, 0)])
+def test_f13_cold_baseline_refuses_before_launch(
+    tmp_path: Path, runtime: Path, evaluations: int, cpu: int, wall: int
+) -> None:
+    app = host(tmp_path / "host", runtime)
+    with TestClient(app) as client:
+        response = client.post(
+            API + "experiments",
+            json={
+                "max_evaluations": evaluations,
+                "max_sandbox_cpu_seconds": cpu,
+                "max_wall_clock_seconds": wall,
+            },
+        )
+        assert response.is_success
+        result = response.json()
+        assert result["status"] == "budget_exhausted"
+        assert all(value == 0 for value in result["budget_usage"].values())
+        checkpoint = app.state.host.experiments.store.load(result["experiment_id"])
+        assert checkpoint.budget.operations == ()
+        assert checkpoint.experiment.budget_usage.model_dump() == result["budget_usage"]
+        assert not any(cmd[0] == "run" for cmd in commands(runtime))
+
+
+def test_f13_baseline_uses_one_slot_and_reuses_only_matching_receipt(
+    tmp_path: Path, runtime: Path
+) -> None:
+    app = host(tmp_path / "host", runtime)
+    with TestClient(app) as client:
+        result = client.post(API + "experiments", json={"max_evaluations": 1}).json()
+        checkpoint = app.state.host.experiments.store.load(result["experiment_id"])
+        (op,) = checkpoint.budget.operations
+        assert op.operation_id.endswith("/baseline")
+        assert op.actual.consumed_evaluations == 1
+        assert op.actual.consumed_sandbox_cpu_seconds == 1.5
+        assert op.reserved.consumed_sandbox_cpu_seconds == 48
+        assert checkpoint.experiment.budget_usage == op.actual
+        for seed, expected in [(17, "passed"), (18, "not_evaluated")]:
+            next_run = client.post(
+                API + "experiments", json={"seed": seed, "max_evaluations": 0}
+            ).json()
+            saved = app.state.host.experiments.store.load(next_run["experiment_id"])
+            assert saved.nodes[0].verdict == expected
+            assert saved.budget.operations == ()
+        assert sum(cmd[0] == "run" for cmd in commands(runtime)) == 4
 
 
 def test_f13_checkpoint_resume_after_process_exit(
@@ -466,19 +514,20 @@ def test_f13_checkpoint_resume_after_process_exit(
         assert status["status"] == "budget_exhausted", status
         check = service.store.load(key)
         assert check.experiment.budget_usage.fits(check.experiment.budget_limits)
-        assert check.experiment.budget_usage.consumed_evaluations == 3
+        assert check.experiment.budget_usage.consumed_evaluations == 4
         assert len(later) == 2 and set(completed).isdisjoint(later)
-        assert [r.operation_id for r in check.budget.operations] == completed[1:] + later
-        assert check.budget.operations[:4] == before.budget.operations
+        assert [r.operation_id for r in check.budget.operations] == completed + later
+        assert check.budget.operations[:5] == before.budget.operations
         assert all(r.actual for r in check.budget.operations)
-        assert check.experiment.budget_usage.consumed_sandbox_cpu_seconds == 3 * 4 * 0.375
+        assert check.experiment.budget_usage.consumed_sandbox_cpu_seconds == 4 * 4 * 0.375
         grid = c.get(API + f"experiments/{key}/grid").json()
         assert before.experiment.archive_snapshot.cells.keys() <= grid["cells"].keys()
         assert c.get(API + f"experiments/{key}/pareto").json()["frontier_ids"]
 
 
+@pytest.mark.parametrize("recorded", [False, True], ids=["cold", "recorded"])
 def test_f14_independent_four_arm_comparisons(
-    tmp_path: Path, runtime: Path, sealed_dir: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, runtime: Path, sealed_dir: Path, monkeypatch: pytest.MonkeyPatch, recorded: bool
 ) -> None:
     prompts = trace_prompts(monkeypatch)
     schema_dir = EXAMPLE.parents[1] / "schemas"
@@ -490,13 +539,12 @@ def test_f14_independent_four_arm_comparisons(
     validator = Draft202012Validator(schema, registry=registry)
     outputs = []
     launch_counts = []
-    for label in ("capture", "replay"):
+    for label in ("cold-first", "cold-second"):
         before_launches = sum(cmd[0] == "run" for cmd in commands(runtime))
-        # Separate task/checkpoint/model/quota databases. Both studies have the same
-        # measured development inputs, including wall time, CPU and profiler samples.
-        recording = tmp_path / (label + ".sqlite3")
-        if label == "replay":
-            shutil.copyfile(tmp_path / "capture.sqlite3", recording)
+        assert not (tmp_path / label).exists()
+        recording = tmp_path / (label + ".sqlite3") if recorded else None
+        if recording and label == "cold-second":
+            shutil.copyfile(tmp_path / "cold-first.sqlite3", recording)
         with TestClient(
             host(tmp_path / label, runtime, sealed_dir, comparison_observations=recording)
         ) as c:
@@ -523,6 +571,19 @@ def test_f14_independent_four_arm_comparisons(
         16,
     ]  # Incumbent and three independently evaluated mutations per study.
     assert outputs[0] == outputs[1]
+    first, second = map(json.loads, outputs)
+    assert first["recommendation"] == second["recommendation"]
+    assert [a["sealed_holdout"]["comparisons"] for a in first["arms"]] == [
+        a["sealed_holdout"]["comparisons"] for a in second["arms"]
+    ]
+    assert hashlib.sha256(outputs[0]).digest() == hashlib.sha256(outputs[1]).digest()
+    print(
+        "F14",
+        len(outputs[0]),
+        hashlib.sha256(outputs[0]).hexdigest(),
+        first["recommendation"],
+        [a["sealed_holdout"]["comparisons"] for a in first["arms"]],
+    )
     assert len(prompts) == 6
     for op, evidence in prompts:
         if "/reflective_evolution/" in op:

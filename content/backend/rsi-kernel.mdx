@@ -5,7 +5,7 @@ description: 用独立草稿、逐条评估、人工批准和写入回执保护�
 
 # RSI 内核如何保护一次发布
 
-当两个人同时编辑，或者服务恰好在写文件后重启时，审核者仍需要知道获批的是哪一版、哪些内容已经生效。`ancrel-rsi-kernel` 负责保存这条记录。[5 分钟快速上手（后端 / Prompt Demo）](/docs/start/prompt-studio/)
+当两个人同时编辑，或者服务恰好在写文件后重启时，审核者仍需要知道获批的是哪一版、哪些内容已经生效。`ancrel-rsi-kernel` 负责保存这条记录。[5 分钟快速上手（后端 / Prompt Studio）](/docs/start/prompt-studio/)
 
 | 内核替你管理 | 你的应用提供 |
 | --- | --- |
@@ -51,6 +51,8 @@ previews = ReleasePreviewManager(journal, tier_order=tiers)
 ```
 
 ### 验证影子流量与灰度切换
+
+Ancrel 当前只提供可选的路由接口与进程内参考桩（`InMemoryRolloutAdapter`），不内置生产流量路由或灰度基础设施；面向记忆系统的完整渐进发布能力仍在规划中。
 
 宿主可以实现 `RolloutAdapter`，在影子窗口记录观察结果，再逐步调整候选版本的流量比例。`ancrel_rsi_kernel.rollout.InMemoryRolloutAdapter` 提供进程内参考实现，便于验证接入代码。撤销灰度会把路由切回原版本。需要还原已经写入的业务文件时，仍须单独授权外部还原，并核对目标指纹。
 

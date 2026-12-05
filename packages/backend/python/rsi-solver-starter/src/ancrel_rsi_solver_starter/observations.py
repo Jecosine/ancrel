@@ -39,7 +39,9 @@ def deterministic_evidence(result: CandidateEvaluation) -> bytes:
                     ),
                     "metrics": metrics(tier.metrics),
                     "profile": {
-                        k: v for k, v in tier.bottleneck_profile.items() if k != "hotspots"
+                        k: v
+                        for k, v in tier.bottleneck_profile.items()
+                        if k not in {"hotspots", "largest_gaps"}
                     },
                 }
                 for tier in result.tier_outcomes
@@ -51,9 +53,12 @@ def deterministic_evidence(result: CandidateEvaluation) -> bytes:
 class ComparisonObservations:
     """A host-managed recording for a fixed solver, runtime image and hardware profile."""
 
-    def __init__(self, path: Path, evaluator: CandidateEvaluator) -> None:
+    def __init__(
+        self, path: Path, evaluator: CandidateEvaluator, *, use_recorded_timing: bool = True
+    ) -> None:
         self.path = path
         self.evaluator = evaluator
+        self.use_recorded_timing = use_recorded_timing
         with sqlite3.connect(path) as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS observations (operation TEXT, sha TEXT, result TEXT, "
@@ -75,4 +80,4 @@ class ComparisonObservations:
         reference = CandidateEvaluation.model_validate_json(row[0])
         if deterministic_evidence(reference) != deterministic_evidence(observed):
             raise ValueError("Development results differ from the recorded study")
-        return reference
+        return reference if self.use_recorded_timing else observed

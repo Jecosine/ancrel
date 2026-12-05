@@ -101,7 +101,7 @@ def _winner(frontier: tuple[CandidateNode, ...], incumbent: CandidateNode) -> st
     return min(frontier, key=key).candidate_id
 
 
-def _evaluated(
+def evaluated_candidate(
     proposed: CandidateNode, result: CandidateEvaluation, elapsed: float
 ) -> CandidateNode:
     tiers = list(result.tier_outcomes)
@@ -160,8 +160,8 @@ class EvolutionLoop:
         archive: CandidateArchive | None = None,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        if incumbent.candidate_id != config.incumbent_id or incumbent.status != "evaluated":
-            raise ValueError("A frozen evaluated incumbent is required")
+        if incumbent.candidate_id != config.incumbent_id:
+            raise ValueError("The frozen incumbent must match the configured ID")
         if mutation_budget.consumed_generations != 1 or evaluation_budget.consumed_evaluations != 1:
             raise ValueError(
                 "Reserve one generation per mutation and one evaluation per evaluation"
@@ -239,7 +239,7 @@ class EvolutionLoop:
                 return previous
             pending = checkpoint.next_operation_id
             created = previous.created_at
-        else:
+        elif self.incumbent.status == "evaluated":
             self.archive.add(self.incumbent)
 
         def save(
@@ -297,10 +297,42 @@ class EvolutionLoop:
             elapsed = (datetime.now(UTC) - created).total_seconds()
             return max(0.0, cfg.budget_limits.max_wall_clock_seconds - elapsed)
 
+        async def evaluate(proposed: CandidateNode, eval_id: str) -> CandidateNode:
+            started = self.clock()
+            async with asyncio.timeout(
+                min(remaining_wall(), self.evaluation_budget.consumed_wall_clock_seconds)
+            ):
+                result = await self.evaluator.evaluate(proposed, operation_id=eval_id)
+            meter = result.metrics.cost_metrics or usage()
+            actual = meter.model_copy(
+                update={
+                    "consumed_evaluations": 1,
+                    "consumed_wall_clock_seconds": max(
+                        self.clock() - started, meter.consumed_wall_clock_seconds
+                    ),
+                }
+            )
+            budget.commit(eval_id, actual, fence_token=fence)
+            node = evaluated_candidate(proposed, result, actual.consumed_wall_clock_seconds)
+            self.archive.add(node)
+            nodes[proposed.candidate_id] = node
+            return node
+
         try:
             if pending:
                 # Publish the new lease before re-entering any interrupted operation.
                 save("running", pending)
+            self.incumbent = nodes[cfg.incumbent_id]
+            if self.incumbent.status == "proposed":
+                check()
+                baseline_id = cfg.experiment_id + "/baseline"
+                if pending == baseline_id:
+                    # Its reserved ceiling covers ambiguous delivery after a crash.
+                    raise BudgetExhaustedError("Baseline execution was interrupted")
+                budget.reserve(baseline_id, self.evaluation_budget, fence_token=fence)
+                save("running", baseline_id)
+                self.incumbent = await evaluate(self.incumbent, baseline_id)
+                save("running", None)
             while True:
                 check()
                 count = sum(n.status == "evaluated" for n in nodes.values()) - 1
@@ -383,24 +415,7 @@ class EvolutionLoop:
                     nodes[candidate_id] = proposed
                     save("running", eval_id)
                 check()
-                started = self.clock()
-                async with asyncio.timeout(
-                    min(remaining_wall(), self.evaluation_budget.consumed_wall_clock_seconds)
-                ):
-                    result = await self.evaluator.evaluate(proposed, operation_id=eval_id)
-                meter = result.metrics.cost_metrics or usage()
-                actual = meter.model_copy(
-                    update={
-                        "consumed_evaluations": 1,
-                        "consumed_wall_clock_seconds": max(
-                            self.clock() - started, meter.consumed_wall_clock_seconds
-                        ),
-                    }
-                )
-                budget.commit(eval_id, actual, fence_token=fence)
-                node = _evaluated(proposed, result, actual.consumed_wall_clock_seconds)
-                self.archive.add(node)
-                nodes[candidate_id] = node
+                await evaluate(proposed, eval_id)
                 pending = None
                 save("running", None)
         except (BudgetExhaustedError, TimeoutError):

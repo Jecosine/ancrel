@@ -151,6 +151,12 @@ class Host:
         elif tier != "development":
             raise InvalidRequestError("Unknown tier selection")
         report = await self.evaluate(seed, judge).report(node, new_id(), frozen)
+        receipts = self.experiments.receipts
+        if receipts and frozen is None:
+            receipts.remember(
+                receipts.key(draft.base_revision, node.artifact_sha256, seed),
+                SolverEvaluation.development_result(report),
+            )
         self.record("evaluation", report.eval_run.eval_run_id, report.model_dump(mode="json"))
         return report.model_dump(mode="json")
 

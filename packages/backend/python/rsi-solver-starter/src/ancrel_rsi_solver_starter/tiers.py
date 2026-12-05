@@ -221,6 +221,12 @@ class BenchmarkTier:
             ),
             bottleneck_profile={
                 "hotspots": hotspots,
+                "largest_gaps": [
+                    {"case_id": case["id"], "gap": gap}
+                    for case, gap in sorted(
+                        zip(cases, gaps, strict=False), key=lambda pair: (-pair[1], pair[0]["id"])
+                    )[:5]
+                ],
                 "case_ids": [c["id"] for c in cases],
                 "completed": len(gaps),
             },

@@ -50,7 +50,7 @@ if __name__ == "__main__":
         save(step, fence_token=fence_token)
         if (
             step.next_operation_id is None
-            and step.experiment.budget_usage.consumed_evaluations == 2
+            and step.experiment.budget_usage.consumed_evaluations == 3
         ):
             (root / "task-id").write_text(step.experiment.task_id)
             os._exit(72)
@@ -58,6 +58,6 @@ if __name__ == "__main__":
     store.save = crash
     with TestClient(app) as client:
         response = client.post(
-            "/api/v1/experiments", json={"max_generations": 4, "max_evaluations": 3}
+            "/api/v1/experiments", json={"max_generations": 4, "max_evaluations": 4}
         )
         raise AssertionError(response.text)

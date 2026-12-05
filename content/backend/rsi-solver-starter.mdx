@@ -37,13 +37,18 @@ uv run ancrel-solver-starter experiment grid "$exp"
 
 ## 哪些文件可以改
 
+下表路径相对于包内示例工作区 `packages/backend/python/rsi-solver-starter/src/ancrel_rsi_solver_starter/solver_workspace/`；环境变量 `$SOLVER_WORKSPACE` 只保存草稿、评估证据与任务数据库。
+
 | 位置 | 内容与权限 |
 | --- | --- |
-| `solver_workspace/solver/heuristics/scheduler.py` | 可变排程策略。示例可选贪心、局部搜索、带禁忌记忆的邻域搜索，并可调整迭代次数。 |
-| `solver_workspace/solver/heuristics/parameters.json` | `priority_threshold` 从零到五。零保留输入顺序，正值让达到该权重的作业优先进入贪心排程。 |
-| `solver_workspace/solver/verifier/feasibility.py` | 宿主控制的数学规则。独立检查候选返回的作业编号、机器和开始时刻。 |
-| `solver_workspace/benchmarks/dev/` | 开发实例和已知下界。搜索期间可以读取，候选无权修改。 |
-| `examples/be.rsi-solver-starter/sealed_benchmarks/` | 单独分发的演示窗口。生产窗口由独立裁判账户保管，搜索进程只接收汇总结果。 |
+| `solver/heuristics/scheduler.py` | 可变排程策略。示例可选贪心、局部搜索、带禁忌记忆的邻域搜索，并可调整迭代次数。 |
+| `solver/heuristics/parameters.json` | `priority_threshold` 从零到五。零保留输入顺序，正值让达到该权重的作业优先进入贪心排程。 |
+| `solver/verifier/feasibility.py` | 宿主控制的数学规则。独立检查候选返回的作业编号、机器和开始时刻。 |
+| `benchmarks/dev/` | 开发实例和已知下界。搜索期间可以读取，候选无权修改。 |
+
+内置示例通过 `draft patch` 提交候选（如 `--search-family`、`--iterations` 或 `parameters.json`），不直接改写磁盘源码；如需演化自定义求解算法，请复制该工作区后再接入。
+
+演示用的封存窗口在仓库根目录下的 `examples/be.rsi-solver-starter/sealed_benchmarks/`。生产窗口由独立裁判账户保管，搜索进程只接收汇总结果。
 
 本机调试只执行随包策略与已声明的参数。生产服务默认对多文件修改检查路径、不可变文件摘要和 Python 语法树，再将冻结的代码交给 Docker 或 Podman。请提前加载固定摘要的镜像，可用 `SOLVER_IMAGE` 指定包含 Python 的镜像，用 `SOLVER_RUNTIME_SOCKET` 选择守护进程。容器禁用网络，根文件系统只读，并限制资源。运行器不可用时，评估接口返回 HTTP 503。
 
@@ -55,7 +60,7 @@ uv run ancrel-solver-starter experiment grid "$exp"
 
 Pareto 前沿保留在差距、耗时、内存之间各有优势的候选。MAP-Elites 网格按平均运行时长与搜索家族分格，同一格里优先保留差距较小的候选，平局时优先耗时较短的。默认使用 MAP-Elites 从格内精英选择父代。使用 `--archive pareto` 可切换为 Pareto 档案。
 
-使用 `--strategy parameter_tuning` 可以只搜索数值参数，模型用量为零。四组对照使用同一模型和预算，只有反思搜索组能看到开发集诊断。真实耗时和 CPU 用量会随运行环境变化。需要逐字节复现报告时，可在宿主工厂传入 `comparison_observations=Path("study.sqlite3")`，保存开发集实测结果，并将其复制给使用相同输入的新实验环境。每次对照仍独立运行模型和求解器，重新校验可行性、目标值与搜索分类；结果一致才沿用已记录的计时和采样信息，再选出赢家并查询封存评估。发布评估始终重新执行。
+使用 `--strategy parameter_tuning` 可以只搜索数值参数，模型用量为零。四组对照使用同一模型和预算，只有反思搜索组能看到开发集诊断。首次实验会先为基线预留一次开发评估。已有同版本、同种子和执行配置的可信回执时，可以直接复用。离线盲测先准备公共基线，再为每组分配相同的搜索预算。固定种子下，候选按开发集差距和搜索家族筛选，模型根据目标差距最大的算例选择改动。每次评估按预留的 CPU 和墙钟上限计入对照预算，因此两次从空目录启动也能得到相同报告。容器在每次评估中执行真实的时间限制，发布评估仍报告实测耗时、CPU 和内存。
 
 ## 接入 Rust 或 C++ 程序
 
@@ -64,3 +69,7 @@ Pareto 前沿保留在差距、耗时、内存之间各有优势的候选。MAP-
 ## 在浏览器里复核
 
 运行示例目录下的 `console/install.sh` 和 `pnpm -C console dev`。页面通过 HTTP 查询候选和差异，通过 SSE 接收实验进展。选中网格中的候选可查看它相对父代的修改。审核者可打开赢家草稿、请求封存评估，核对三个层级及修改内容，再填写理由批准发布。发布会更新工作区采用的求解器版本，撤回会创建指回旧材料的新版本。
+
+## 下一步
+
+[了解内核如何保护发布](/docs/backend/rsi-kernel/) · [比较搜索预算与盲测结果](/docs/backend/rsi-evolution/) · [查看自改进引擎的整体流程](/docs/guides/rsi-architecture/)

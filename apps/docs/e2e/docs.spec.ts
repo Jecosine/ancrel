@@ -75,7 +75,7 @@ test('all three RSI diagrams render and repaint when the reader switches theme',
 
 for (const theme of ['light', 'dark'] as const) test('diagram labels fit in ' + theme, async ({ page }) => {
   await page.emulateMedia({ colorScheme: theme })
-  for (const name of ['01-rsi-architecture-overview', '03-rsi-extension-boundary']) {
+  for (const name of ['01-rsi-architecture-overview', '02-rsi-lifecycle-flow', '03-rsi-extension-boundary']) {
     await page.goto('diagrams/rsi/' + name + '.svg')
     const collisions = await page.locator('svg text').evaluateAll(labels => {
       const boxes = labels.map(label => label.getBoundingClientRect())

@@ -205,6 +205,10 @@ class SolverEvaluation(CandidateEvaluator):
 
     async def evaluate(self, candidate: CandidateNode, *, operation_id: str) -> CandidateEvaluation:
         report = await self.report(candidate, operation_id)
+        return self.development_result(report)
+
+    @staticmethod
+    def development_result(report: CascadeEvaluationResult) -> CandidateEvaluation:
         return CandidateEvaluation(
             eval_run_id=report.eval_run.eval_run_id,
             verdict="passed"
