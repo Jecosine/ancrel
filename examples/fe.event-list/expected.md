@@ -1,1 +1,1 @@
-Receive batch adds two groups. The repeated sequence displays Complete once. Newest first moves that group to the top while the first two text chunks still read Ready.
+Receive batch adds a tool read and a tool write. The repeated sequence displays the last arrival once. The two text chunks still read “Reading the build log.” as one group. Newest first moves the tool write to the top while the run notice moves to the bottom.

@@ -19,6 +19,8 @@ description: 按序号去重、合并事件并在动画帧中批量刷新。
 
 为一次订阅创建一个缓冲区，收到事件后调用 `push`。下一动画帧只发布一次已排序的完整快照，可以直接把回调设为 React 的状态更新函数。没有动画帧接口的环境会使用可取消的定时器。`flush()` 可立即发布待处理的变更，重复调用不会重复通知；订阅关闭或组件卸载时调用 `dispose()` 取消待处理的回调、释放记录。
 
+<Gallery item="fe.event-list" />
+
 <Props item="fe.event-list" />
 
 <StateMatrix item="fe.event-list" />

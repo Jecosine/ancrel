@@ -1,1 +1,1 @@
-Select A, go to the next page, and select C. Pin selected (2) updates both pages. Return to the first page to see Atlas pinned and Beacon unpinned.
+Select #1284, go to the next page, and select #1281. Rerun selected (2) queues both builds across pages. Return to the first page to see #1284 queued while #1283 is still running and #1282 stays failed. **Longest** sorts the builds by duration and returns to the first page.
