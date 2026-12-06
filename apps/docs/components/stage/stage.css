@@ -76,8 +76,9 @@
   .ac-Stage-canvas {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    place-items: center;
-    place-content: center;
+    /* `safe` keeps an over-wide child at the start edge, where it can still scroll to. */
+    place-items: safe center;
+    place-content: safe center;
     gap: var(--ac-sys-space-gap);
     min-block-size: calc(var(--ac-sys-size-row) * 6);
     padding: var(--ac-sys-space-section);

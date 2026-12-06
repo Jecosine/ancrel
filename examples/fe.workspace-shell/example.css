@@ -1,7 +1,10 @@
 /* The shell fills its parent, so the example gives that parent a definite height. */
 .ac-WorkspaceExample {
   block-size: calc(var(--ac-sys-size-row) * 16);
-  min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 20));
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
 }
 
 .ac-WorkspaceExample-icon {
@@ -18,8 +21,10 @@
 .ac-WorkspaceExample-title,
 .ac-WorkspaceExample-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--ac-sys-space-snug);
+  min-inline-size: 0;
+  gap: var(--ac-sys-space-hair) var(--ac-sys-space-snug);
   padding-inline: var(--ac-sys-space-inset);
   font-size: var(--ac-sys-type-meta-size);
   line-height: var(--ac-sys-type-meta-lineHeight);
