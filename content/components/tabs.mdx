@@ -3,7 +3,9 @@ title: 局部标签页 · Tabs
 description: 在同一页面内用鼠标或键盘选择一个内容面板。
 ---
 
-同一文档的预览和源码可以放在一组标签页里。给 `TabList` 加上 `aria-label` 或 `aria-labelledby`，为每个 `Tab` 和对应的 `TabPanel` 设置相同的 `value`。同组标签的值须唯一。若每一项都有独立地址，或需要在新窗口打开页面，请使用 `ActivityRail` 的导航链接。
+# 局部标签页 · Tabs
+
+`Tabs` 只在同一页面内切换面板，不改变地址。若每一项都有独立地址，或需要在新窗口打开，请改用 `ActivityRail` 的导航链接。同一文档的预览和源码可以放在一组标签页里。给 `TabList` 加上 `aria-label` 或 `aria-labelledby`，为每个 `Tab` 和对应的 `TabPanel` 设置相同的 `value`。同组标签的值须唯一。
 
 <Demo id="fe.tabs" />
 

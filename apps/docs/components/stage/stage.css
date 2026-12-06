@@ -30,6 +30,11 @@
     border-start-end-radius: var(--ac-private-stage-radius);
   }
 
+  /* A workbench example keeps whole words; the prose around a stage must not leak `anywhere` into it. */
+  .ac-Stage-canvas :is([data-ac="WorkspaceShell"], .ac-WorkspaceExample) {
+    overflow-wrap: normal;
+  }
+
   .ac-Stage-title {
     min-inline-size: 0;
     font-size: var(--ac-sys-type-meta-size);

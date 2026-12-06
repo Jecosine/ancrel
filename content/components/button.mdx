@@ -1,3 +1,8 @@
+---
+title: Button · 操作按钮
+description: 触发一个操作，支持主要、危险、等待与分组用法。
+---
+
 # Button · 操作按钮
 
 在同一组操作中，用 `primary` 表示主要操作，`danger` 表示破坏性操作。表单中的普通按钮默认不会提交。需要提交表单时显式传入 `type="submit"`。一组互斥的视图用 `ac-ButtonGroup` 包住按钮，并用 `aria-pressed` 标出当前项。
@@ -5,6 +10,17 @@
 <Demo id="fe.button" />
 
 <Gallery item="fe.button" />
+
+## 分组与当前项
+
+一组互斥的视图用 `ac-ButtonGroup` 包住，给组设置名称，并用 `aria-pressed` 标出当前项：
+
+```tsx
+<div className="ac-ButtonGroup" role="group" aria-label="查看范围">
+  <Button aria-pressed={scope === 'page'} onClick={() => setScope('page')}>本页</Button>
+  <Button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>全文</Button>
+</div>
+```
 
 ## 等待操作完成
 

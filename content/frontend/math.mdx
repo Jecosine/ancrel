@@ -5,7 +5,11 @@ description: 在 React 页面和流式 Markdown 中显示 LaTeX 公式，使用�
 
 # 数学公式
 
-在技术报告、推导过程或聊天回复里，可以用 `MathExpr` 显示 LaTeX。读屏软件可以读取公式的 MathML。只有需要显示公式的应用才需要安装 `@ancrel/math`。其他应用继续单独使用 `@ancrel/workspace`，来自 KaTeX、HTML 解析器、公式样式和字体的开销都是 0 字节。
+在技术报告、推导过程或聊天回复里，可以用 `MathExpr` 显示 LaTeX。读屏软件可以读取公式的 MathML。只有需要显示公式的应用才需要安装 `@ancrel/math`。其他应用继续单独使用 `@ancrel/workspace`，来自 KaTeX、HTML 解析器、公式样式和字体的体积都不会增加打包体积。
+
+<Include path="examples/fe.math/App.tsx" />
+
+<Gallery item="fe.math" />
 
 ## 在页面里显示公式
 
@@ -53,10 +57,6 @@ if (!result.valid) {
 }
 ```
 
-课程自定的写作规则可以与此检查并用。术语词典的语法、符号释义以及教学用的 FormulaLens 由应用实现。需要连接释义面板时，可用 `\htmlData{ac-symbol=radius}{r}` 标记符号，在 `onSymbolInteract` 中读取符号标识和动作。普通公式可以直接使用这个标记，严格模式按 KaTeX 的标准拒绝 HTML 扩展。
-
-<Gallery item="fe.math" />
+应用自定的写作规范可以与此检查并用。术语词典的语法和符号释义由应用实现。需要连接释义面板时，可用 `\htmlData{ac-symbol=radius}{r}` 标记符号，在 `onSymbolInteract` 中读取符号标识和动作。普通公式可以直接使用这个标记，严格模式按 KaTeX 的标准拒绝 HTML 扩展。
 
 <Props item="fe.math" />
-
-<Include path="examples/fe.math/App.tsx" />

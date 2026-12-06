@@ -1,16 +1,29 @@
-# ActivityRail
+---
+title: 活动导航栏 · ActivityRail
+description: 用一列图标加短标签在少量并列目的地之间导航。
+---
 
-Use the rail for a short list of peer destinations. Give the navigation landmark an `aria-label`, supply a stable `id`, `label` and decorative `icon` per item, and set `selectedId` when navigation completes.
+# 活动导航栏 · ActivityRail
+
+`ActivityRail` 适合放在工作台左侧，承载少量并列的目的地。目的地超过一屏、需要层级或搜索时，请改用完整的侧栏导航。给导航地标设置 `aria-label`，为每一项提供稳定的 `id`、`label` 和装饰性的 `icon`，导航完成后设置 `selectedId`。
 
 <Demo id="fe.activity-rail" />
 
-Tab enters the item list once. Up and Down wrap through enabled destinations. Home and End jump to either end. Enter or Space activates the focused destination. The current page carries `aria-current="page"`; moving focus alone preserves selection. The footer accepts independently focusable controls.
-
-An item with `href` renders a link. For a router, pass `renderLink` and forward its props, including children and keyboard handler, to the focusable link. Setting `showLabels={false}` hides the visible labels while preserving accessible names. A numeric badge displays at most 99+ and announces the exact count. A dot adds “new” to the name. Return the complete localized name from `formatBadgeLabel`.
-
-The width comes from <TokenRef path="comp.rail.width" />. Labels use <TokenRef path="sys.type.meta.size" />. Import `@ancrel/tokens/css` and `@ancrel/workspace/styles.css` in the application entry point.
-
 <Gallery item="fe.activity-rail" />
+
+## 键盘操作
+
+Tab 只进入列表一次。上下方向键在可用的目的地之间循环，Home 和 End 跳到两端，Enter 或空格激活当前项。当前页面带有 `aria-current="page"`；仅移动焦点不会改变选中项。页脚可放入各自可聚焦的控件。
+
+## 链接与角标
+
+带 `href` 的项渲染为链接。使用路由库时，传入 `renderLink`，并把它收到的属性（包括子元素和键盘处理函数）转交给可聚焦的链接。设置 `showLabels={false}` 会隐藏可见标签，但保留无障碍名称。
+
+数字角标最多显示 99+，同时向读屏软件播报准确数字。圆点角标会在名称后追加“new”。需要本地化时，通过 `formatBadgeLabel` 返回完整的名称。
+
+## 样式
+
+宽度取自 <TokenRef path="comp.rail.width" />，标签字号取自 <TokenRef path="sys.type.meta.size" />。在应用入口引入 `@ancrel/tokens/css` 和 `@ancrel/workspace/styles.css`。
 
 <Props item="fe.activity-rail" />
 

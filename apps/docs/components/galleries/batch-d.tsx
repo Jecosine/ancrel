@@ -88,14 +88,14 @@ const matchesDeployment = (row: Deployment, query: string, scope: 'all' | 'pinne
     (scope === 'all' || row.pinned) && (environment === '' || row.environment === environment)
 }
 
-function DeploymentExplorer() {
+function DeploymentExplorer({ compact = false }: { compact?: boolean }) {
   const [query, setQuery] = useState('')
   const [scope, setScope] = useState<'all' | 'pinned'>('all')
   const [environment, setEnvironment] = useState('')
   const active = Number(query !== '') + Number(scope === 'pinned') + Number(environment !== '')
   const rows = deployments.filter(row => matchesDeployment(row, query, scope, environment))
   return <div className="ac-BatchD-stack">
-    <FilterBar label="Find a deployment" placeholder="Project or commit" value={query} onValueChange={setQuery}
+    <FilterBar label={compact ? 'Find a compact deployment' : 'Find a deployment'} placeholder="Project or commit" value={query} onValueChange={setQuery}
       filters={<>
         <div className="ac-ButtonGroup" role="group" aria-label="Deployment scope">
           <Button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>All</Button>
@@ -112,7 +112,7 @@ function DeploymentExplorer() {
         <Badge tone={active ? 'accent' : 'neutral'}>{`Active filters: ${active}`}</Badge>
         <Button disabled={!active} onClick={() => { setQuery(''); setScope('all'); setEnvironment('') }}>Reset filters</Button>
       </>} />
-    <DataTable label="Deployments" columns={deploymentColumns} rows={rows} rowKey={row => row.id}
+    <DataTable label={compact ? 'Compact deployments' : 'Deployments'} columns={deploymentColumns} rows={rows} rowKey={row => row.id}
       emptyState={<EmptyState title="No deployment matches" description="Reset a filter, or search for another project or commit." />} />
   </div>
 }
@@ -165,7 +165,7 @@ export function FilterBarGallery() {
     </ShowcaseSection>
     <ShowcaseSection title="紧凑工具栏密度" description="同一组筛选条件在 compact 密度下的控件高度与间距。密度由舞台画布提供，示例本身不设置。">
       <ShowcaseStage id="fe.filter-bar.compact" title="FilterBar · compact density" layout="wide" defaultDensity="compact" playground={false}>
-        <div className="ac-BatchD-table"><DeploymentExplorer /></div>
+        <div className="ac-BatchD-table"><DeploymentExplorer compact /></div>
       </ShowcaseStage>
     </ShowcaseSection>
   </>
@@ -242,7 +242,7 @@ function BuildTable() {
         </Button>
       </div>
     </div>
-    <DataTable label="Builds" columns={buildColumns} rows={rows} rowKey={row => row.id}
+    <DataTable label="Release builds" columns={buildColumns} rows={rows} rowKey={row => row.id}
       selectedKeys={selected} onSelectionChange={setSelected}
       pagination={page} totalRows={builds.length} onPaginationChange={setPage} />
   </div>
@@ -502,7 +502,7 @@ function ReviewWorkspace({ label, pane }: { label: string; pane?: ShellPane }) {
     </div>}
     rail={<ActivityRail aria-label={label + ' sections'} items={projectItems({ badges: true })} selectedId="deployments" />}
     sidebar={<FileTree label={label + ' files'} />}
-    inspector={<aside aria-label={label + ' details'} className="ac-BatchD-stack" data-tight="">
+    inspector={<div className="ac-BatchD-stack" data-tight="">
       <p className="ac-BatchD-heading">Deployment</p>
       <dl className="ac-BatchD-facts">
         <dt>Build</dt><dd className="ac-BatchD-mono">#1284</dd>
@@ -511,7 +511,7 @@ function ReviewWorkspace({ label, pane }: { label: string; pane?: ShellPane }) {
         <dt>Duration</dt><dd className="ac-BatchD-num">2m 14s</dd>
         <dt>Author</dt><dd>Linnea Okafor</dd>
       </dl>
-    </aside>}
+    </div>}
     statusBar={<div className="ac-BatchD-spread">
       <span className="ac-BatchD-meta">Build #1284 · 2m 14s</span>
       <span className="ac-BatchD-meta">eu-central-1</span>

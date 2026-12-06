@@ -1,26 +1,24 @@
 ---
-title: Unified diff block
-description: Read server-generated unified diffs and build lightweight local previews.
+title: 统一差异块 · UnifiedDiffBlock
+description: 阅读服务端生成的 unified diff，并构建轻量的本地预览。
 ---
 
-# Unified diff block
+# 统一差异块 · UnifiedDiffBlock
 
-Pass unified diff text directly to `UnifiedDiffBlock` from `@ancrel/workspace/diff`. File and hunk headers stay visible. Each hunk starts its own old and new line numbers. The left gutter advances on removals, the right gutter advances on additions, and context advances both. Literal plus, minus and space prefixes identify the operation when colors are unavailable.
+`UnifiedDiffBlock` 用来展示一份已经生成好的 unified diff，不负责生成权威补丁。把 diff 文本直接传给 `@ancrel/workspace/diff` 里的 `UnifiedDiffBlock`，文件头和块头都保持可见。每个块独立计数新旧行号：左侧行号在删除行上递增，右侧行号在新增行上递增，上下文行同时递增。没有颜色时，字面的加号、减号和空格前缀仍能标明操作类型。
 
 <Gallery item="fe.unified-diff-block" />
 
-## Local previews
+## 本地预览
 
-Use `computeUnifiedDiffText(before, after, path?)` to preview edits to a single text file. It looks ahead at most five lines, includes two lines of context around each change and merges overlapping context. Identical strings produce an empty preview.
+用 `computeUnifiedDiffText(before, after, path?)` 预览单个文本文件的修改。它最多向前查看五行，在每处改动周围保留两行上下文，并合并重叠的上下文。两个字符串相同时得到空预览。
 
-Use `computeClientFileDiffs(before, after)` for two maps of path to text. It returns changed paths in sorted order, each with a change kind and a preview produced by the same bounded algorithm. Both helpers are preview-only. Repeated lines or moves beyond the lookahead can produce a different alignment from a version-control tool. Generate authoritative patches on the server and pass that text to the component for review.
+两组“路径到文本”的映射用 `computeClientFileDiffs(before, after)`。它按排序后的路径返回有变化的文件，每一项带有改动类型，以及由同一套有界算法生成的预览。这两个函数都只用于预览：重复的行或超出向前查看范围的移动，可能得到与版本控制工具不同的对齐结果。权威补丁请在服务端生成，再把文本交给组件供评审。
 
-## Presentation
+## 呈现
 
-Supply a descriptive `label` when a page contains several diffs. Each region supports horizontal scrolling and keyboard focus. Load the token and workspace stylesheets to apply the mono font, tabular line numbers and change colors.
+页面上有多个差异时，为每个都提供描述性的 `label`。每个区域都支持横向滚动和键盘聚焦。引入令牌和工作台样式表，即可得到等宽字体、等宽数字的行号和改动配色。
 
-<TokenRef path="sys.diff.add.bg" />
-
-<TokenRef path="sys.diff.remove.bg" />
+新增行背景使用 <TokenRef path="sys.diff.add.bg" />，删除行背景使用 <TokenRef path="sys.diff.remove.bg" />。
 
 <Props item="fe.unified-diff-block" />

@@ -33,7 +33,7 @@ const diff = [
 
 export default function App() {
   return <section aria-label="Review workspace" className="ac-WorkspaceExample">
-    <WorkspaceShell
+    <WorkspaceShell mainAs="div" narrowBreakpoint={640}
       titleBar={<div className="ac-WorkspaceExample-title">
         <span className="ac-WorkspaceExample-name">atlas-api</span>
         <Badge variant="outline">main</Badge>
@@ -41,13 +41,13 @@ export default function App() {
       </div>}
       rail={<ActivityRail aria-label="Project sections" items={railItems} selectedId="deployments" />}
       sidebar={<nav aria-label="Changed files" className="ac-WorkspaceExample-pane">
-        <h2>Changed files</h2>
+        <h3>Changed files</h3>
         <div className="ac-WorkspaceExample-files">
           {files.map(file => <Button key={file} variant="ghost" size="sm">{file}</Button>)}
         </div>
       </nav>}
       inspector={<div className="ac-WorkspaceExample-pane">
-        <h2>Deployment</h2>
+        <h3>Deployment</h3>
         <dl className="ac-WorkspaceExample-facts">
           <dt>Build</dt><dd>#1284</dd>
           <dt>Commit</dt><dd>9f3c1ab</dd>
@@ -65,7 +65,7 @@ export default function App() {
         labels: { leftHandle: 'Resize file list', rightHandle: 'Resize deployment details' },
       }}>
       <div className="ac-WorkspaceExample-pane">
-        <h1>Focus ring for the selected rail item</h1>
+        <h3>Focus ring for the selected rail item</h3>
         <p>The selected destination now keeps its accent indicator while it has keyboard focus; the ring is added, never swapped.</p>
         <pre className="ac-WorkspaceExample-diff" tabIndex={0}><code>{diff.join('\n')}</code></pre>
       </div>

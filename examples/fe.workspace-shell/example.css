@@ -9,6 +9,12 @@
   block-size: var(--ac-sys-size-icon);
 }
 
+.ac-WorkspaceExample-title > *,
+.ac-WorkspaceExample-status > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .ac-WorkspaceExample-title,
 .ac-WorkspaceExample-status {
   display: flex;
@@ -26,6 +32,8 @@
 }
 
 .ac-WorkspaceExample-name {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-weight: var(--ac-sys-type-label-weight);
   color: var(--ac-sys-ink-primary);
 }
@@ -38,8 +46,7 @@
   padding: var(--ac-sys-space-inset);
 }
 
-.ac-WorkspaceExample-pane h1,
-.ac-WorkspaceExample-pane h2 {
+.ac-WorkspaceExample-pane h3 {
   margin: 0;
   font-size: var(--ac-sys-type-label-size);
   font-weight: var(--ac-sys-type-label-weight);
@@ -52,6 +59,7 @@
 }
 
 .ac-WorkspaceExample-files {
+  overflow-wrap: normal;
   display: grid;
   justify-items: start;
   gap: var(--ac-sys-space-hair);

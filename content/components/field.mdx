@@ -1,6 +1,11 @@
+---
+title: 字段与文本输入
+description: 用标签、说明和错误提示包裹一个输入控件。
+---
+
 # 字段与文本输入
 
-把一个 `TextInput`、`Select` 或 `Checkbox` 放入 `Field`。点击标签即可聚焦或激活控件。需要必填标记时，在 `Field` 上设置 `required`，浏览器也会执行原生必填校验。
+`Field` 只负责标签、说明和错误的关联，一次包裹一个控件。一组语义相关的多个选项（如单选组）请用原生 `fieldset` 和 `legend`。把一个 `TextInput`、`Select` 或 `Checkbox` 放入 `Field`。点击标签即可聚焦或激活控件。需要必填标记时，在 `Field` 上设置 `required`，浏览器也会执行原生必填校验。
 
 <Demo id="fe.field" />
 

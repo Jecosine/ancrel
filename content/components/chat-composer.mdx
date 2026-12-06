@@ -1,26 +1,26 @@
 ---
-title: Chat composer
-description: Send a controlled draft and interrupt a response from the keyboard.
+title: 聊天输入框 · ChatComposer
+description: 发送受控草稿，并用键盘中断正在进行的回复。
 ---
 
-# Chat composer
+# 聊天输入框 · ChatComposer
 
-Use `ChatComposer` from `@ancrel/workspace` when the application owns the draft and the lifetime of a response. Supply the current `value`, store edits in `onValueChange`, and use the string passed to `onSend`. Whitespace-only drafts disable sending. The callback receives the original spacing and newlines.
+当应用自己管理草稿和回复的生命周期时，使用 `@ancrel/workspace` 的 `ChatComposer`。传入当前的 `value`，在 `onValueChange` 中保存编辑，并使用 `onSend` 收到的字符串。只有空白的草稿不能发送；回调拿到的是保留原始空格和换行的文本。
 
 <Demo id="fe.chat-composer" />
 
-## Keyboard and focus
-
-The default shortcut is Enter. Set `shortcut="mod-enter"` for Command+Enter on Apple platforms or Ctrl+Enter elsewhere. Shift+Enter inserts a newline. The shared IME handler leaves Enter available for selecting a candidate, including when the browser delivers Enter just after composition ends.
-
-Set `busy` while a response is in progress and supply `onInterrupt` to show the stop action. Escape interrupts from the textarea or a focused control in the footer. The composer respects a nested control that already handled Escape and consumes the event when it interrupts. An enclosing overlay can handle an unconsumed Escape during bubbling.
-
-## Labels and layout
-
-Give the textarea an accessible `label`. Supply `sendLabel`, `interruptLabel` and `placeholder` for localized text. Place accessory controls in the footer with `leading` and `trailing`. The `compact` layout starts at one row. Long drafts scroll inside the textarea and users can resize it vertically. The ref points to the textarea.
-
-Load the token, UI and workspace stylesheets at the application entry point.
-
 <Gallery item="fe.chat-composer" />
+
+## 键盘与焦点
+
+默认的发送快捷键是 Enter。设置 `shortcut="mod-enter"` 后，Apple 平台用 Command+Enter，其他平台用 Ctrl+Enter。Shift+Enter 始终插入换行。输入法正在选词时，Enter 留给输入法使用，包括浏览器在组合结束后才送达 Enter 的情况。
+
+回复进行中设置 `busy`，并提供 `onInterrupt` 来显示停止操作。在文本框或页脚的聚焦控件上按 Escape 会中断回复。嵌套控件已经处理过 Escape 时，输入框不会重复处理；输入框自己中断时会消耗该事件。外层浮层可以在冒泡阶段处理未被消耗的 Escape。
+
+## 标签与布局
+
+为文本框提供可访问的 `label`。需要本地化文案时，传入 `sendLabel`、`interruptLabel` 和 `placeholder`。用 `leading` 和 `trailing` 在页脚放置附属控件。`compact` 布局从一行开始，长草稿在文本框内部滚动，用户可以纵向拖动调整高度。ref 指向文本框。
+
+在应用入口引入令牌、UI 和工作台样式表。
 
 <Props item="fe.chat-composer" />

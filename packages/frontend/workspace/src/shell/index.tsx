@@ -53,15 +53,17 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
     onNarrowPaneChange?.(next)
   }
 
+  const top = Main === 'main'
   // Only the visible pane mounts in narrow mode.
   const trackPane = narrow ? (node: HTMLElement | null) => { active.current = node } : undefined
   const main = <Main ref={trackPane}
-    className="ac-WorkspaceShell-pane" data-pane="main" tabIndex={-1}>{children}</Main>
+    className="ac-WorkspaceShell-pane" data-pane="main" tabIndex={0}>{children}</Main>
   function side(name: 'sidebar' | 'inspector', content: React.ReactNode) {
     if (content == null) return undefined
-    const Pane = narrow ? 'aside' : 'div'
+    // An embedded shell sits inside a host landmark, so its side panes stay plain containers.
+    const Pane = narrow && top ? 'aside' : 'div'
     return <Pane ref={trackPane}
-      className="ac-WorkspaceShell-pane" data-pane={name} aria-label={narrow ? name : undefined} tabIndex={-1}>{content}</Pane>
+      className="ac-WorkspaceShell-pane" data-pane={name} aria-label={narrow && top ? name : undefined} tabIndex={0}>{content}</Pane>
   }
   const left = side('sidebar', sidebar)
   const right = side('inspector', inspector)
@@ -83,9 +85,9 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
       <div className="ac-WorkspaceShell-content">
         {narrow ? { main, sidebar: left, inspector: right }[pane]
           : <SplitLayout {...split} left={left} right={right} wrapSide={(side, parts) =>
-            <aside data-pane={side} className="ac-WorkspaceShell-side" aria-label={side === 'left' ? 'sidebar' : 'inspector'}>
-              {parts}
-            </aside>}>{main}</SplitLayout>}
+            top
+              ? <aside data-pane={side} className="ac-WorkspaceShell-side" aria-label={side === 'left' ? 'sidebar' : 'inspector'}>{parts}</aside>
+              : <div data-pane={side} className="ac-WorkspaceShell-side">{parts}</div>}>{main}</SplitLayout>}
       </div>
     </div>
     {statusBar != null && <div className="ac-WorkspaceShell-status">{statusBar}</div>}

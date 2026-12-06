@@ -7,8 +7,10 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 it('shows the file list, the review and the deployment details side by side', () => {
   const view = render(<App />)
-  expect(view.getByRole('complementary', { name: 'sidebar' })).toBeTruthy()
-  expect(view.getByRole('complementary', { name: 'inspector' })).toBeTruthy()
+  // Embedded in a page, the side panes are plain containers, not extra landmarks.
+  expect(view.queryByRole('complementary')).toBeNull()
+  expect(view.getByRole('navigation', { name: 'Changed files' })).toBeTruthy()
+  expect(view.getByRole('heading', { name: 'Deployment' })).toBeTruthy()
   expect(view.getByRole('separator', { name: 'Resize file list' })).toBeTruthy()
   expect(view.getByRole('separator', { name: 'Resize deployment details' })).toBeTruthy()
   expect(view.getByRole('heading', { name: 'Focus ring for the selected rail item' })).toBeTruthy()
