@@ -23,7 +23,9 @@
 }
 
 .ac-WorkspaceShell-title {
-  height: var(--ac-sys-size-titleBar);
+  /* A wrapped title grows instead of clipping; a single line stays at the bar height. */
+  min-height: var(--ac-sys-size-titleBar);
+  height: auto;
   overflow-x: auto;
 }
 
