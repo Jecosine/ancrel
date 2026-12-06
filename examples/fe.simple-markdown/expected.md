@@ -1,1 +1,1 @@
-The reading list appears immediately. The trailing table stays as text until you select Finish stream. The second cell then reads “Read pages 1 | 2”. Replay stream returns to the pending table.
+The reading list, its task checkboxes and the fenced code block appear immediately. The trailing table stays as text until you select Finish stream. The second cell then reads “Read pages 1 | 2”. The link whose destination is not an allowed scheme keeps its label as plain text. Replay stream returns to the pending table.

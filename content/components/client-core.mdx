@@ -13,6 +13,8 @@ The example reads a snapshot, then resumes a GET feed from the cursor in that sn
 
 <Include path="examples/fe.client-core/App.tsx" />
 
+<Gallery item="fe.client-core" />
+
 An HTTP client can take a Fetch implementation and a `headers` object or factory. The client calls the factory for each request and awaits its result. Request headers override defaults case-insensitively. `json<T>()` returns `undefined` for a 204 or an empty body. `text()` reads plain text, unwraps JSON strings and objects with a string `content` field, and pretty-prints other JSON values.
 
 An unsuccessful HTTP response throws `HttpError`. Use `status` for the HTTP status and `code` and `details` for structured error information. For an unparseable error body, `rawBody` preserves the server's text.

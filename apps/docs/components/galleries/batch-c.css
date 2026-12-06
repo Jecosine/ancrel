@@ -1,0 +1,138 @@
+/*
+ * Batch C page arrangements.
+ *
+ * Only the few one-off layouts the eight gallery pages need: a specimen stack, a
+ * source/rendered pair, an image frame and a compact diff. Everything else is the
+ * component's own CSS or the shared stage. Nothing here sets a colour, a theme or a
+ * type scale — the stage canvas provides those.
+ */
+@layer ac.docs {
+  .ac-BatchC-stack {
+    display: grid;
+    gap: var(--ac-sys-space-snug);
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .ac-BatchC-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ac-sys-space-snug);
+    min-inline-size: 0;
+  }
+
+  .ac-BatchC-fill { inline-size: 100%; min-inline-size: 0; }
+
+  /* A source block beside the rendered result. The mono scale comes from the canvas. */
+  .ac-BatchC-source {
+    margin: 0;
+    padding: var(--ac-sys-space-inset);
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+    border-radius: var(--ac-sys-radius-md);
+    background: var(--ac-sys-surface-sunken);
+    color: var(--ac-sys-ink-secondary);
+    font-family: var(--ac-sys-type-family-mono);
+    font-size: var(--ac-sys-type-code-size);
+    line-height: var(--ac-sys-type-code-lineHeight);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .ac-BatchC-pair {
+    display: grid;
+    gap: var(--ac-sys-space-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-size-row) * 6)), 1fr));
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /* Image frames. The specimen supplies the intrinsic ratio; the frame only crops. */
+  .ac-BatchC-frame {
+    display: grid;
+    gap: var(--ac-sys-space-tight);
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .ac-BatchC-cover {
+    inline-size: 100%;
+    block-size: calc(var(--ac-sys-size-row) * 4);
+    object-fit: cover;
+    border-radius: var(--ac-sys-radius-md);
+    background: var(--ac-sys-surface-sunken);
+  }
+
+  .ac-BatchC-contain {
+    inline-size: 100%;
+    block-size: calc(var(--ac-sys-size-row) * 4);
+    object-fit: contain;
+    border-radius: var(--ac-sys-radius-md);
+    background: var(--ac-sys-surface-sunken);
+  }
+
+  /* A long alternative text stays readable without stretching the cell. */
+  .ac-BatchC-clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-inline-size: 100%;
+  }
+
+  /* The composer specimen: a labelled field, its actions and the event log. */
+  .ac-BatchC-composer {
+    display: grid;
+    gap: var(--ac-sys-space-snug);
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .ac-BatchC-textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: calc(var(--ac-sys-size-row) * 2);
+    padding: var(--ac-sys-space-snug);
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+    border-radius: var(--ac-sys-radius-md);
+    background: var(--ac-sys-surface-panel);
+    color: var(--ac-sys-ink-primary);
+    font-family: var(--ac-sys-type-family-sans);
+    font-size: var(--ac-sys-type-ui-size);
+    line-height: var(--ac-sys-type-ui-lineHeight);
+    resize: vertical;
+  }
+
+  .ac-BatchC-textarea:is(:focus-visible, [data-state="focus"]) {
+    border-color: var(--ac-sys-action-focus);
+    box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+    outline: none;
+  }
+
+  /* The compact diff keeps both gutters and every change sign; it only tightens the
+     leading and the padding so a long patch fits a narrow column. */
+  .ac-BatchC-diffCompact {
+    padding: var(--ac-sys-space-tight);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+  }
+
+  .ac-BatchC-scroll {
+    overflow: auto;
+    max-inline-size: 100%;
+  }
+
+  .ac-BatchC-caption {
+    color: var(--ac-sys-ink-muted);
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+  }
+
+  /* Tabular numerals, so a value that changes does not shift the text beside it. */
+  .ac-BatchC-numeric {
+    font-family: var(--ac-sys-type-family-mono);
+    font-variant-numeric: var(--ac-sys-type-numeric);
+    color: var(--ac-sys-ink-secondary);
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+  }
+}
