@@ -1,0 +1,209 @@
+/*
+ * Batch D galleries.
+ *
+ * Page-local arrangement for the eight workspace and composite component pages. It only
+ * lays things out: every colour, size, radius and type value is a token, so the stage
+ * canvas still owns theme and density. A specimen never sets its own.
+ */
+@layer ac.docs {
+  .ac-BatchD-stack {
+    display: grid;
+    gap: var(--ac-sys-space-gap);
+    min-inline-size: 0;
+  }
+
+  .ac-BatchD-stack[data-tight] { gap: var(--ac-sys-space-snug); }
+
+  .ac-BatchD-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ac-sys-space-snug);
+    min-inline-size: 0;
+  }
+
+  .ac-BatchD-row[data-align="start"] { align-items: flex-start; }
+
+  .ac-BatchD-spread {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ac-sys-space-snug);
+    min-inline-size: 0;
+  }
+
+  /* A framed surface for content a component does not frame itself. */
+  .ac-BatchD-pane {
+    display: grid;
+    gap: var(--ac-sys-space-snug);
+    min-inline-size: 0;
+    padding: var(--ac-sys-space-inset);
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+    border-radius: var(--ac-sys-radius-md);
+    background: var(--ac-sys-surface-panel);
+    color: var(--ac-sys-ink-primary);
+  }
+
+  .ac-BatchD-pane[data-sunken] { background: var(--ac-sys-surface-sunken); }
+  .ac-BatchD-pane[data-flush] { padding: 0; overflow: hidden; }
+
+  .ac-BatchD-paneHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ac-sys-space-snug);
+  }
+
+  .ac-BatchD-heading {
+    margin: 0;
+    font-family: var(--ac-sys-type-family-sans);
+    font-size: var(--ac-sys-type-label-size);
+    font-weight: var(--ac-sys-type-label-weight);
+    line-height: var(--ac-sys-type-label-lineHeight);
+    color: var(--ac-sys-ink-primary);
+  }
+
+  .ac-BatchD-meta {
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+    color: var(--ac-sys-ink-muted);
+  }
+
+  .ac-BatchD-body {
+    margin: 0;
+    font-size: var(--ac-sys-type-body-size);
+    line-height: var(--ac-sys-type-body-lineHeight);
+    color: var(--ac-sys-ink-secondary);
+  }
+
+  .ac-BatchD-secondary { color: var(--ac-sys-ink-secondary); }
+
+  .ac-BatchD-mono {
+    font-family: var(--ac-sys-type-family-mono);
+    font-variant-numeric: var(--ac-sys-type-numeric);
+  }
+
+  .ac-BatchD-num { font-variant-numeric: var(--ac-sys-type-numeric); }
+
+  .ac-BatchD-icon {
+    inline-size: var(--ac-sys-size-icon);
+    block-size: var(--ac-sys-size-icon);
+    flex: none;
+  }
+
+  /* A definition list of facts: term on the leading edge, value on the trailing edge. */
+  .ac-BatchD-facts {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    gap: var(--ac-sys-space-tight) var(--ac-sys-space-inset);
+    margin: 0;
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+  }
+
+  .ac-BatchD-facts dt { color: var(--ac-sys-ink-muted); }
+
+  .ac-BatchD-facts dd {
+    margin: 0;
+    color: var(--ac-sys-ink-primary);
+    overflow-wrap: anywhere;
+  }
+
+  /* A reset list of rows that are not a table: file trees, notes, log lines. */
+  .ac-BatchD-list {
+    display: grid;
+    gap: var(--ac-sys-space-hair);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-inline-size: 0;
+  }
+
+  .ac-BatchD-listItem {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ac-sys-space-snug);
+    min-inline-size: 0;
+    padding-block: var(--ac-sys-space-hair);
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+    color: var(--ac-sys-ink-secondary);
+  }
+
+  .ac-BatchD-listItem > :first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+
+  .ac-BatchD-log {
+    margin: 0;
+    padding: var(--ac-sys-space-inset);
+    overflow: auto;
+    border-radius: var(--ac-sys-radius-md);
+    background: var(--ac-sys-surface-sunken);
+    color: var(--ac-sys-ink-secondary);
+    font-family: var(--ac-sys-type-family-mono);
+    font-size: var(--ac-sys-type-code-size);
+    line-height: var(--ac-sys-type-code-lineHeight);
+    font-variant-numeric: var(--ac-sys-type-numeric);
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  .ac-BatchD-log[data-wrap] { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .ac-BatchD-log ins,
+  .ac-BatchD-log del {
+    display: inline-block;
+    inline-size: 100%;
+    text-decoration: none;
+  }
+
+  .ac-BatchD-log ins { background: var(--ac-sys-diff-add-bg); color: var(--ac-sys-diff-add-fg); }
+  .ac-BatchD-log del { background: var(--ac-sys-diff-remove-bg); color: var(--ac-sys-diff-remove-fg); }
+
+  /* Specimens that need a definite size. */
+  .ac-BatchD-transcript { block-size: calc(var(--ac-sys-size-row) * 9); }
+
+  .ac-BatchD-shell { block-size: calc(var(--ac-sys-size-row) * 15); }
+
+  .ac-BatchD-shell[data-short] { block-size: calc(var(--ac-sys-size-row) * 11); }
+
+  /* A container narrower than the shell's breakpoint, so it folds to one pane. */
+  .ac-BatchD-narrow {
+    inline-size: min(100%, calc(var(--ac-sys-size-row) * 10));
+    margin-inline: auto;
+  }
+
+  .ac-BatchD-split { block-size: calc(var(--ac-sys-size-row) * 10); }
+
+  .ac-BatchD-split--short { block-size: calc(var(--ac-sys-size-row) * 5); }
+
+  .ac-BatchD-handle {
+    display: grid;
+    block-size: calc(var(--ac-sys-size-row) * 3);
+  }
+
+  .ac-BatchD-composer { inline-size: min(100%, calc(var(--ac-sys-size-row) * 14)); }
+
+  /* Cells that hold a full-width specimen align it to the top instead of centring it. */
+  .ac-BatchD-gallery .ac-Stage-cellBody {
+    place-items: start stretch;
+    min-inline-size: 0;
+  }
+
+  .ac-BatchD-gallery--center .ac-Stage-cellBody { place-items: center; }
+
+  /* A rail is narrow, so its cells may be narrower than the default track. */
+  .ac-BatchD-gallery--rails {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-size-row) * 3)), 1fr));
+  }
+
+  .ac-BatchD-table { min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 18)); }
+
+  .ac-BatchD-scroll { overflow: auto; min-inline-size: 0; }
+
+  @media (max-width: 767px) {
+    .ac-BatchD-shell { block-size: calc(var(--ac-sys-size-row) * 12); }
+    .ac-BatchD-split { block-size: calc(var(--ac-sys-size-row) * 8); }
+    .ac-BatchD-split--short { block-size: calc(var(--ac-sys-size-row) * 5); }
+  }
+}

@@ -7,23 +7,28 @@ import { Transcript, type TranscriptMessage } from '@ancrel/workspace/transcript
 import '@ancrel/tokens/css'
 import '@ancrel/ui/styles.css'
 import '@ancrel/workspace/styles.css'
+import './example.css'
+
+const reply = 'The failing step is `pnpm test`. `computeEffectiveWidths` reads `container.width` before the observer reports one.\n\n- Keep the configured widths for the **first frame**.\n- Add a test for a container that has not been measured yet.'
+const partial = 'The failing step is `pnpm test`. `computeEffectiveWidths` reads `container.width` before the'
 
 export default function App() {
   const [phase, setPhase] = useState<'empty' | 'streaming' | 'done'>('empty')
   const messages: TranscriptMessage[] = [
-    { id: 'q', role: 'Reader', content: 'What changed?' },
-    { id: 'trace', role: 'trace', content: 'Compared two revisions.' },
-    { id: 'reply', role: 'Editor', content: phase === 'done' ? '**Added** an index.' : 'Comparing…' },
+    { id: 'question', role: 'You', content: 'Why did build #1282 fail on fix/split-handle?' },
+    { id: 'log', role: 'tool', content: 'read build-1282.log · 412 lines\nmatch: "TypeError: Cannot read properties of undefined (reading \'width\')" at src/split/widths.ts:48' },
+    { id: 'trace', role: 'trace', content: 'Compared widths.ts on fix/split-handle with main: 1 file changed, 6 insertions, 2 deletions.' },
+    { id: 'reply', role: 'Assistant', content: phase === 'done' ? reply : partial },
   ]
-  return <>
+  return <div className="ac-TranscriptExample">
     <Button disabled={phase === 'done'} onClick={() => setPhase(phase === 'empty' ? 'streaming' : 'done')}>
       {phase === 'empty' ? 'Start review' : 'Finish review'}
     </Button>
-    {phase === 'empty' ? <EmptyState title="Start a review to see the conversation" /> :
+    {phase === 'empty' ? <EmptyState title="Start a review to see the conversation" description="The assistant reads the build log and the changed files before it answers." /> :
       <Transcript label="Review conversation" messages={messages} renderMessage={message =>
         typeof message.content === 'string'
           ? <SimpleMarkdown source={message.content} streaming={phase === 'streaming' && message.id === 'reply'} />
           : message.content} />}
     {phase === 'streaming' && <LoadingState label="Receiving reply" inline />}
-  </>
+  </div>
 }

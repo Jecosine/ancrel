@@ -1,9 +1,21 @@
 // @vitest-environment jsdom
-import { expect, it, vi } from 'vitest'
-import { act, fireEvent, render } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import App from './App.js'
 
-it('opens contents and returns to the report in a narrow container', () => {
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+it('shows the file list, the review and the deployment details side by side', () => {
+  const view = render(<App />)
+  expect(view.getByRole('complementary', { name: 'sidebar' })).toBeTruthy()
+  expect(view.getByRole('complementary', { name: 'inspector' })).toBeTruthy()
+  expect(view.getByRole('separator', { name: 'Resize file list' })).toBeTruthy()
+  expect(view.getByRole('separator', { name: 'Resize deployment details' })).toBeTruthy()
+  expect(view.getByRole('heading', { name: 'Focus ring for the selected rail item' })).toBeTruthy()
+  expect(view.getByRole('button', { name: 'Deployments (12)' }).getAttribute('aria-current')).toBe('page')
+})
+
+it('opens the file list and returns to the review in a narrow container', () => {
   let resizeShell: () => void
   vi.stubGlobal('ResizeObserver', class {
     constructor(private callback: ResizeObserverCallback) {}
@@ -17,13 +29,10 @@ it('opens contents and returns to the report in a narrow container', () => {
     unobserve() {}
     disconnect() {}
   })
-  try {
-    const view = render(<App />)
-    act(() => resizeShell())
-    fireEvent.click(view.getByRole('button', { name: 'Show sidebar' }))
-    expect(document.activeElement).toBe(view.getByRole('button', { name: 'Contents' }))
-    fireEvent.click(view.getByRole('button', { name: 'Back to main' }))
-    expect(view.getByRole('heading', { name: 'Overview' })).toBeTruthy()
-    view.unmount()
-  } finally { vi.unstubAllGlobals() }
+  const view = render(<App />)
+  act(() => resizeShell())
+  fireEvent.click(view.getByRole('button', { name: 'Show sidebar' }))
+  expect(document.activeElement).toBe(view.getByRole('button', { name: 'rail.tsx' }))
+  fireEvent.click(view.getByRole('button', { name: 'Back to main' }))
+  expect(view.getByRole('heading', { name: 'Focus ring for the selected rail item' })).toBeTruthy()
 })

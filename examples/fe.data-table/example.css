@@ -1,0 +1,25 @@
+.ac-BuildExample {
+  display: grid;
+  gap: var(--ac-sys-space-gap);
+  min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 16));
+}
+
+.ac-BuildExample-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ac-sys-space-gap);
+}
+
+.ac-BuildExample-toolbar > :last-child {
+  margin-inline-start: auto;
+}
+
+.ac-BuildExample-mono {
+  font-family: var(--ac-sys-type-family-mono);
+  font-variant-numeric: var(--ac-sys-type-numeric);
+}
+
+.ac-BuildExample-num {
+  font-variant-numeric: var(--ac-sys-type-numeric);
+}

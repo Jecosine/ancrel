@@ -1,1 +1,1 @@
-Tab enters on Overview. Arrow Down focuses Updates. Its badge displays 99+ and its accessible name includes 121. Enter selects Updates. Saved has a dot and announces “Saved (new)”.
+Tab enters on Overview. Arrow Down focuses Deployments. Its badge displays 99+ and its accessible name includes 121. Enter selects Deployments and the detail pane follows. Logs has a dot and announces “Logs (new)”. Settings is disabled, so Arrow Down from Saved wraps to Overview.

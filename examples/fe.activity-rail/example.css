@@ -1,0 +1,36 @@
+.ac-RailExample {
+  display: flex;
+  align-items: stretch;
+  gap: var(--ac-sys-space-gap);
+  min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 12));
+  min-block-size: calc(var(--ac-sys-size-row) * 7);
+}
+
+.ac-RailExample-icon {
+  inline-size: var(--ac-sys-size-icon);
+  block-size: var(--ac-sys-size-icon);
+}
+
+.ac-RailExample-detail {
+  display: grid;
+  align-content: start;
+  gap: var(--ac-sys-space-snug);
+  flex: 1;
+  min-inline-size: 0;
+  padding: var(--ac-sys-space-inset);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-md);
+  background: var(--ac-sys-surface-panel);
+}
+
+.ac-RailExample-detail h2 {
+  margin: 0;
+  font-size: var(--ac-sys-type-heading-3-size);
+  font-weight: var(--ac-sys-type-heading-3-weight);
+  line-height: var(--ac-sys-type-heading-3-lineHeight);
+}
+
+.ac-RailExample-detail p {
+  margin: 0;
+  color: var(--ac-sys-ink-secondary);
+}
