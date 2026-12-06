@@ -9,6 +9,8 @@ description: 并行展示状态通知，为每条消息分配独立的标识符�
 
 <Demo id="fe.toast" />
 
+<Gallery item="fe.toast" />
+
 ## 控制消息的生命周期
 
 `push` 返回此条消息的 ID。两次推入相同文字会得到不同 ID，各自按照自己的期限关闭。调用 `dismiss(id)` 或点击消息旁的关闭按钮可提前移除对应消息。Provider 卸载时会清理所有待执行的计时器。

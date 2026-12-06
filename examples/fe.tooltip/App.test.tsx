@@ -16,3 +16,15 @@ it('demonstrates the tooltip interaction through the public package', () => {
   expect(screen.queryByRole('tooltip')).toBeNull()
   expect(document.activeElement).toBe(button)
 })
+
+it('keeps the accessible name of an icon-only trigger and shows its hint on focus', () => {
+  render(<App />)
+  const copy = screen.getByRole('button', { name: 'Copy link' })
+  act(() => copy.focus())
+  expect(screen.getByRole('tooltip').textContent).toBe('Copy a link to this page')
+  act(() => copy.blur())
+  expect(screen.queryByRole('tooltip')).toBeNull()
+  const notes = screen.getByRole('button', { name: 'Release notes' })
+  fireEvent.mouseEnter(notes)
+  expect(screen.getByRole('tooltip').textContent).toMatch(/without the hover delay/)
+})
