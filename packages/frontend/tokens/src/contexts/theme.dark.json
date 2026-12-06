@@ -7,23 +7,23 @@
       },
       "chrome": {
         "$type": "color",
-        "$value": "{ref.color.x111115}"
+        "$value": "{ref.color.x121216}"
       },
       "panel": {
         "$type": "color",
-        "$value": "{ref.color.x16161a}"
+        "$value": "{ref.color.x18181d}"
       },
       "raised": {
         "$type": "color",
-        "$value": "{ref.color.x212127}"
+        "$value": "{ref.color.x202027}"
       },
       "overlay": {
         "$type": "color",
-        "$value": "{ref.color.x292930}"
+        "$value": "{ref.color.x2a2a33}"
       },
       "sunken": {
         "$type": "color",
-        "$value": "{ref.color.x0a0a0d}"
+        "$value": "{ref.color.x07070a}"
       }
     },
     "ink": {
@@ -51,15 +51,19 @@
     "border": {
       "subtle": {
         "$type": "color",
-        "$value": "{ref.color.x292930}"
+        "$value": "{ref.color.x242429}"
       },
       "default": {
         "$type": "color",
-        "$value": "{ref.color.x373740}"
+        "$value": "{ref.color.x2e2e36}"
       },
       "control": {
         "$type": "color",
-        "$value": "{ref.color.x858591}"
+        "$value": "{ref.color.x73737f}"
+      },
+      "hairline": {
+        "$type": "color",
+        "$value": "{ref.color.whiteA08}"
       }
     },
     "action": {
@@ -86,6 +90,10 @@
       "focus": {
         "$type": "color",
         "$value": "{ref.color.xcdb2ea}"
+      },
+      "focusRing": {
+        "$type": "color",
+        "$value": "{ref.color.xcdb2eaA35}"
       }
     },
     "status": {
@@ -180,6 +188,10 @@
       "overlay": {
         "$type": "shadow",
         "$value": "{ref.shadow.dark.overlay}"
+      },
+      "card": {
+        "$type": "shadow",
+        "$value": "{ref.shadow.dark.card}"
       }
     }
   }
