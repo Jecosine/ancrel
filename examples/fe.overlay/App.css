@@ -1,3 +1,11 @@
+.ac-PreviewNote {
+  margin: 0 0 var(--ac-sys-space-snug);
+  max-inline-size: calc(var(--ac-sys-space-section) * 14);
+  color: var(--ac-sys-ink-secondary);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+}
+
 .ac-PreviewBackdrop {
   position: fixed;
   inset: 0;
@@ -8,9 +16,26 @@
 }
 
 .ac-PreviewPanel {
+  display: grid;
+  gap: var(--ac-sys-space-snug);
+  justify-items: start;
+  max-inline-size: calc(var(--ac-sys-space-section) * 12);
   padding: var(--ac-sys-space-section);
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-surface-panel);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
   border-radius: var(--ac-sys-radius-md);
   box-shadow: var(--ac-sys-elevation-overlay);
+}
+
+.ac-PreviewTitle {
+  margin: 0;
+  font-size: var(--ac-sys-type-heading-3-size);
+  font-weight: var(--ac-sys-type-heading-3-weight);
+  line-height: var(--ac-sys-type-heading-3-lineHeight);
+}
+
+.ac-PreviewBody {
+  margin: 0;
+  color: var(--ac-sys-ink-secondary);
 }

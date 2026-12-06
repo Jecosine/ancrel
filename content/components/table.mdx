@@ -4,6 +4,8 @@
 
 <Demo id="fe.table" />
 
+<Gallery item="fe.table" />
+
 ## 滚动、排序与状态
 
 把表格放入可滚动容器后，`stickyHeader` 让表头停留在容器顶部。`sort` 向读屏软件描述当前顺序，调用方负责排列数据。用 `selected` 表示已选行。首次加载时可显示带可见文字的 `LoadingState`，读屏软件会礼貌播报。加载完成且没有记录时，`EmptyState` 可以提供说明和下一步操作。将状态置于表格内部时，用一个跨列的 `TableCell` 包住它。
