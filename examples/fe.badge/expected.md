@@ -1,3 +1,3 @@
 # Expected behavior
 
-Next to **Design notes**, **Internal** appears on an accent background and **Markdown** has an outline. Both categories are readable as text and have no tab stop.
+Each document row shows its format and visibility as text: **Markdown**, **PDF** and **MDX** use an outline, while **Internal**, **Public** and **Draft** use a tinted background. Every category is readable as text, follows the theme of the surface it sits on, and has no tab stop.

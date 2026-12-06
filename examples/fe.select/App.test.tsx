@@ -14,3 +14,16 @@ it('exercises the select example through the public package', () => {
   expect(select.value).toBe('letter')
   expect(select.validity.valid).toBe(true)
 })
+
+it('keeps grouped options addressable and leaves the print option independent', () => {
+  render(<App />)
+  const tray = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Paper tray' })
+  expect(tray.value).toBe('tray-2')
+  expect(screen.getByRole('group', { name: 'Optional feeder' })).toBeTruthy()
+  fireEvent.change(tray, { target: { value: 'tray-3' } })
+  expect(tray.value).toBe('tray-3')
+  const duplex = screen.getByRole<HTMLInputElement>('checkbox', { name: 'Double-sided' })
+  expect(duplex.checked).toBe(false)
+  fireEvent.click(screen.getByText('Double-sided'))
+  expect(duplex.checked).toBe(true)
+})

@@ -14,3 +14,13 @@ it('labels every check and keeps the five monochrome glyphs distinct', () => {
   }
   expect(shapes.size).toBe(5)
 })
+
+it('pairs each result with the check and detail it belongs to', () => {
+  render(<App />)
+  const rows = screen.getAllByRole('row')
+  expect(rows).toHaveLength(6)
+  expect(screen.getByRole('row', { name: 'Links Failed 3 broken links' })).toBeTruthy()
+  for (const label of ['Passed', 'Needs review', 'Failed', 'In progress', 'Waiting']) {
+    expect(screen.getByText(label).closest('td')?.textContent).toBe(label)
+  }
+})

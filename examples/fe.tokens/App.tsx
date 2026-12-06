@@ -16,8 +16,9 @@ const panel = {
 export default function App() {
   const [theme, setTheme] = useState<Theme>('dark')
   return (
-    <section aria-label="Workspace" data-theme="light" data-density="comfortable" style={panel}>
+    <section aria-label="Workspace" data-density="comfortable" style={panel}>
       <h2>Workspace</h2>
+      <p>This panel follows the page theme at comfortable density.</p>
       <section aria-label="Local preview" data-theme={theme} data-density="compact" style={panel}>
         <h3>Local preview</h3>
         <p>Preview theme: {theme}</p>

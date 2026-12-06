@@ -1,0 +1,100 @@
+/*
+ * Batch A galleries. Page-level arrangement only: every colour, size and radius comes
+ * from a token, and the stage canvas keeps ownership of theme and density. Component
+ * rules stay in `ac.components`, which is declared after this slot.
+ */
+@layer ac.docs {
+  .ac-BatchA-stack {
+    display: grid;
+    gap: var(--ac-sys-space-gap);
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .ac-BatchA-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ac-sys-space-snug);
+  }
+
+  .ac-BatchA-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ac-sys-space-snug);
+  }
+
+  .ac-BatchA-card {
+    display: grid;
+    gap: var(--ac-sys-space-snug);
+    inline-size: 100%;
+    padding: var(--ac-sys-space-inset);
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+    border-radius: var(--ac-sys-radius-lg);
+    background: var(--ac-sys-surface-raised);
+  }
+
+  .ac-BatchA-note {
+    margin: 0;
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+    color: var(--ac-sys-ink-secondary);
+  }
+
+  .ac-BatchA-swatch {
+    display: block;
+    inline-size: 100%;
+    block-size: calc(var(--ac-sys-size-row) * 1.5);
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+    border-radius: var(--ac-sys-radius-md);
+  }
+
+  /* A border token is shown as the edge of an otherwise empty box. */
+  .ac-BatchA-swatch[data-kind="border"] {
+    border-width: calc(var(--ac-sys-space-hair) * 1.5);
+    background: transparent;
+  }
+
+  .ac-BatchA-swatch[data-kind="radius"] {
+    inline-size: min(100%, calc(var(--ac-sys-size-row) * 4));
+    block-size: var(--ac-sys-size-row);
+    border-color: var(--ac-sys-border-control);
+    background: var(--ac-sys-surface-raised);
+  }
+
+  .ac-BatchA-swatch[data-kind="elevation"] {
+    border-color: transparent;
+    background: var(--ac-sys-surface-raised);
+  }
+
+  .ac-BatchA-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ac-sys-space-snug);
+    padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+    border-radius: var(--ac-sys-radius-md);
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+  }
+
+  .ac-BatchA-surface {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ac-sys-space-snug);
+    padding: var(--ac-sys-space-inset);
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+    border-radius: var(--ac-sys-radius-md);
+  }
+
+  .ac-BatchA-sample {
+    margin: 0;
+    color: var(--ac-sys-ink-primary);
+  }
+
+  .ac-BatchA-tokenValue {
+    font-family: var(--ac-sys-type-family-mono);
+  }
+}

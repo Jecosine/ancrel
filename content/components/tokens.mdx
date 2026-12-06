@@ -4,6 +4,8 @@
 
 <Demo id="fe.tokens" />
 
+<Gallery item="fe.tokens" />
+
 ## 在局部切换外观
 
 ```tsx
@@ -33,14 +35,14 @@ export function Preview() {
 
 Tailwind v4 在样式入口引入 `@ancrel/tokens/tailwind-v4.css`，Tailwind v3 在配置的 `presets` 数组中加入 `require('@ancrel/tokens/tailwind-v3')`。两者都可在应用中使用 `bg-ac-panel`、`text-ac-ink-primary` 和 `p-ac-inset`。v3 的变量颜色不支持 `bg-ac-panel/50`，v4 支持透明度修饰符。组件本身使用普通 CSS。
 
-## 对比与偏离提案
+## 对比度与偏离
 
 普通文字最低对比度为 4.5∶1，大字和必要的非文本边界为 3∶1。控件边界使用 `sys.border.control`，装饰性分隔线使用 `sys.border.subtle`。状态使用可见文字或图形辅以颜色。强制颜色模式下，使用阴影表示抬升的组件需提供 1px 的 `CanvasText` 边界。
 
-| 提案范围 | 四个上下文的检查结果 | 发布值 |
+| 检查范围 | 四个上下文的检查结果 | 发布值 |
 | --- | --- | --- |
-| RFC §2.2 给定的表面、文字、边界、强调色与状态前景 | 所有列出的颜色对通过 | 保留提案色值 |
-| RFC 留待选定的悬停、按下、选中及状态底色 | 在实际不透明背景上检查对应前景 | 各主题的配对写入 DTCG |
+| 表面、文字、边界、强调色与状态前景 | 所有列出的颜色对通过 | 保留既定色值 |
+| 悬停、按下、选中及状态底色 | 在实际不透明背景上检查对应前景 | 各主题的配对写入交换文件 |
 
 运行 `pnpm --filter @ancrel/tokens build` 可在包目录下的 `dist/reports/contrast.json` 查阅每一对的实测比值、阈值与上下文。对比计算遵循 sRGB 相对亮度，先合成透明图层，再比较亮度。[WCAG 2.2 对比度](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 
