@@ -5,13 +5,29 @@ import App from './App.js'
 
 afterEach(cleanup)
 
-it('exercises the tabs catalog example through its public import', () => {
+it('moves the roving tab stop without changing the selected panel', () => {
   render(<App />)
-  const preview = screen.getByRole('tab', { name: 'Preview' })
-  fireEvent.keyDown(preview, { key: 'ArrowRight' })
-  const source = screen.getByRole('tab', { name: 'Source' })
-  expect(document.activeElement).toBe(source)
-  expect(screen.getByRole('tabpanel', { name: 'Preview' })).toBeTruthy()
-  fireEvent.keyDown(source, { key: 'Enter' })
-  expect(screen.getByRole('tabpanel', { name: 'Source' }).textContent).toMatch(/^# /)
+  const checks = screen.getByRole('tab', { name: 'Checks' })
+  expect(checks.getAttribute('aria-selected')).toBe('true')
+  expect(checks.getAttribute('tabindex')).toBe('0')
+  fireEvent.keyDown(checks, { key: 'ArrowRight' })
+  const artifacts = screen.getByRole('tab', { name: 'Artifacts' })
+  expect(document.activeElement).toBe(artifacts)
+  // Manual activation: the panel only changes on Enter, Space or a click.
+  expect(screen.getByRole('tabpanel', { name: 'Checks' })).toBeTruthy()
+  fireEvent.keyDown(artifacts, { key: 'Enter' })
+  expect(screen.getByRole('tabpanel', { name: 'Artifacts' }).textContent).toMatch(/docs-static\.tar\.gz/)
+})
+
+it('skips the disabled tab when the arrow keys wrap around', () => {
+  render(<App />)
+  const artifacts = screen.getByRole('tab', { name: 'Artifacts' })
+  fireEvent.keyDown(artifacts, { key: 'ArrowRight' })
+  const summary = screen.getByRole('tab', { name: 'Summary' })
+  expect(document.activeElement).toBe(summary)
+  expect(screen.getByRole('tab', { name: 'Rollback' }).hasAttribute('disabled')).toBe(true)
+  fireEvent.keyDown(summary, { key: 'End' })
+  expect(document.activeElement).toBe(artifacts)
+  fireEvent.click(summary)
+  expect(screen.getByRole('tabpanel', { name: 'Summary' }).textContent).toMatch(/Promote to production/)
 })

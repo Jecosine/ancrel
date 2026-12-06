@@ -9,17 +9,27 @@ description: 通过行键和列适配器复用分页、跨页选择及异步加�
 
 <Demo id="fe.data-table" />
 
+<Gallery item="fe.data-table" />
+
 ## 分页与批量操作
 
 `pageIndex` 从零开始，显示的页码从一开始。传入正整数 `pageSize` 和总记录数 `totalRows` 可以显示总页数。总数未知时，当前页记录数小于页长就会禁用下一页。翻页按钮通过 `onPaginationChange` 传回新页码与原页长。
 
 `selectedKeys` 保存完整的选择集合。表头复选框仅修改当前页的键，部分选中时呈现混合状态。可以像示例一样在列的 `header` 中放批量操作按钮。若筛选后需要清空选择，由父组件在变更条件时处理。
 
-## 加载与空表
+## 空表与加载中
 
-传入空数组时，`emptyState` 可以显示自定义空状态，或在正在取数时显示 UI 包的 `LoadingState`。默认空表显示 No rows。等待异步单元格组件时，表体内部的 Suspense 边界会显示加载行。
+- 传入空数组时，`emptyState` 可以显示自定义的空状态，或在正在取数时显示 UI 包的 `LoadingState`。
+- 不传 `emptyState` 时，空表显示默认的 No rows。
+- 单元格组件是异步的时，表体内部的 Suspense 边界会显示加载行。
 
-`createStaleSafeLoader(load, options)` 返回带有 `load(query)` 和 `cancel()` 的对象。复用同一实例，才能在连续查询间防抖。默认等待 260 毫秒，可通过 `debounceMs` 调整。新查询会中止旧请求。即使底层请求忽略信号，旧 Promise 也只会得到 `undefined`。最新请求失败时，调用方会收到异常。
+## 连续查询时避免旧结果
+
+查询条件频繁变化时，用 `createStaleSafeLoader(load, options)` 包装取数函数。它返回带有 `load(query)` 和 `cancel()` 的对象。
+
+- 复用同一实例，才能在连续查询间防抖。默认等待 260 毫秒，可通过 `debounceMs` 调整。
+- 新查询会中止旧请求。即使底层请求忽略信号，旧 Promise 也只会得到 `undefined`。
+- 最新请求失败时，调用方会收到异常。
 
 ```ts
 const loader = createStaleSafeLoader(fetchPage)

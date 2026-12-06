@@ -46,6 +46,14 @@
       "titleBar": {
         "$type": "dimension",
         "$value": "{ref.space.px40}"
+      },
+      "controlSm": {
+        "$type": "dimension",
+        "$value": "{ref.space.px28}"
+      },
+      "controlLg": {
+        "$type": "dimension",
+        "$value": "{ref.space.px36}"
       }
     },
     "type": {

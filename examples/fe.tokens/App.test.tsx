@@ -15,7 +15,7 @@ it('switches only the nested theme and preserves both density scopes', () => {
   expect(preview.dataset.theme).toBe('light')
   fireEvent.click(toggle)
   expect(preview.dataset.theme).toBe('dark')
-  expect(workspace.dataset.theme).toBe('light')
+  expect(workspace.hasAttribute('data-theme')).toBe(false)
   expect(workspace.dataset.density).toBe('comfortable')
   expect(preview.dataset.density).toBe('compact')
   expect(document.documentElement.hasAttribute('data-theme')).toBe(false)

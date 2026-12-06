@@ -1,6 +1,6 @@
 .ac-ActivityRail {
   box-sizing: border-box;
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
   appearance: none;
   margin: 0;
   display: flex;
@@ -41,23 +41,29 @@
   padding: var(--ac-sys-space-snug) var(--ac-sys-space-tight);
   background: transparent;
   color: var(--ac-sys-ink-secondary);
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-meta-size);
   font-weight: var(--ac-sys-type-meta-weight);
   line-height: var(--ac-sys-type-meta-lineHeight);
   text-align: center;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   cursor: pointer;
 }
 
-.ac-ActivityRail-item:hover {
+/* A disabled item answers to nothing, so it does not answer to the pointer either. */
+.ac-ActivityRail-item:not(:disabled):is(:hover, [data-state="hover"]) {
   background: var(--ac-sys-action-hover);
 }
 
+/* The selected item is layered: an accent indicator on the leading edge, the hairline
+   ring and soft shadow of elevation.card, and the selected fill underneath. */
 .ac-ActivityRail-item[aria-current="page"] {
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-action-selected);
+  box-shadow:
+    inset calc(var(--ac-sys-space-hair) * 1.5) 0 0 var(--ac-sys-action-accent),
+    var(--ac-sys-elevation-card);
 }
 
 .ac-ActivityRail-item:disabled {
@@ -74,11 +80,15 @@
   position: absolute;
   inset-inline-start: 100%;
   inset-block-start: 0;
-  transform: translate(-50%, -50%);
+  transform: translate(-15%, -60%);
   border-radius: var(--ac-sys-radius-pill);
   padding-inline: var(--ac-sys-space-hair);
   background: var(--ac-sys-status-warning-bg);
   color: var(--ac-sys-status-warning-fg);
+  font-size: var(--ac-sys-type-meta-size);
+  font-weight: var(--ac-sys-type-meta-weight);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  font-variant-numeric: var(--ac-sys-type-numeric);
   white-space: nowrap;
 }
 
@@ -97,13 +107,31 @@
   max-width: 100%;
 }
 
-.ac-ActivityRail-item:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+.ac-ActivityRail-item:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+/* A selected item keeps its indicator while focused; the ring is added, never swapped. */
+.ac-ActivityRail-item[aria-current="page"]:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    inset calc(var(--ac-sys-space-hair) * 1.5) 0 0 var(--ac-sys-action-accent),
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
 }
 
 @media (forced-colors: active) {
   .ac-ActivityRail-item { border: calc(var(--ac-sys-space-hair) / 2) solid ButtonText; }
-  .ac-ActivityRail-item[aria-current="page"] { border-color: Highlight; }
-  .ac-ActivityRail-item:focus-visible { outline-color: Highlight; }
+  .ac-ActivityRail-item[aria-current="page"] {
+    border-color: Highlight;
+    box-shadow: inset calc(var(--ac-sys-space-hair) * 1.5) 0 0 Highlight;
+  }
+  .ac-ActivityRail-item:is(:focus-visible, [data-state="focus"]),
+  .ac-ActivityRail-item[aria-current="page"]:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
   .ac-ActivityRail-badge[data-dot] { border: calc(var(--ac-sys-space-hair) / 2) solid CanvasText; }
 }

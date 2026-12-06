@@ -1,0 +1,17 @@
+'use client'
+
+import type { ComponentType } from 'react'
+import { batchAGalleries } from './batch-a'
+import { batchBGalleries } from './batch-b'
+import { batchCGalleries } from './batch-c'
+import { batchDGalleries } from './batch-d'
+
+export const galleries: Record<string, ComponentType> = {
+  ...batchAGalleries, ...batchBGalleries, ...batchCGalleries, ...batchDGalleries,
+}
+
+export function Gallery({ item }: { item: string }) {
+  const Component = galleries[item]
+  if (!Component) throw new Error('Unknown gallery ' + item)
+  return <Component />
+}

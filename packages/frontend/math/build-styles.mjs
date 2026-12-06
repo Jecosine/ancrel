@@ -11,4 +11,6 @@ const scoped = css.toString() + '\n' + await readFile('src/math/math.css', 'utf8
 await cp(join(vendor, 'fonts'), 'dist/fonts', { recursive: true })
 await cp(join(vendor, '../LICENSE'), 'dist/KaTeX-LICENSE')
 await writeFile('dist/styles.unlayered.css', scoped)
-await writeFile('dist/styles.css', '@layer ac.reset, ac.components;\n@layer ac.components {\n' + scoped + '}\n')
+// Keep the layer order identical to scripts/build-styles.mjs so a host that mixes
+// @ancrel/math with @ancrel/ui sees one coherent cascade.
+await writeFile('dist/styles.css', '@layer ac.reset, ac.docs, ac.components;\n@layer ac.components {\n' + scoped + '}\n')

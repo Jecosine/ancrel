@@ -30,7 +30,7 @@ export async function fileHashes(directory: string) {
 }
 
 export const releaseVersion = () => {
-  const value = process.env.ANCREL_RELEASE ?? '0.4.1'
+  const value = process.env.ANCREL_RELEASE ?? '0.4.2'
   if (!/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.+-]+)?$/.test(value)) throw new Error('Invalid ANCREL_RELEASE: ' + value)
   return value
 }

@@ -1,4 +1,28 @@
+.ac-EventExample {
+  display: grid;
+  gap: var(--ac-sys-space-gap);
+  min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 16));
+}
+
+.ac-EventExample-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ac-sys-space-gap);
+}
+
+.ac-EventExample-toolbar > :last-child {
+  margin-inline-start: auto;
+}
+
+.ac-EventExample-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+}
+
 .ac-EventExample-meta {
   font-family: var(--ac-sys-type-family-mono);
   font-variant-numeric: var(--ac-sys-type-numeric);
+  color: var(--ac-sys-ink-muted);
 }

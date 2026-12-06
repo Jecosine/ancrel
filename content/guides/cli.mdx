@@ -5,7 +5,7 @@ description: 在你的项目里查一个组件的公开接口，固定目录版�
 
 # 用 CLI 查询目录和检查项目
 
-想知道按钮支持哪些属性，或项目是否安装了正确的包？在你的项目里配置好组织 npm 包源，运行 `pnpm add -D @ancrel/cli@0.2.0`。**目录快照是 0.4.1，随快照使用的 CLI 和前端 npm 包是 0.2.0。** 只需读取索引时，也可以直接下载 [registry.json](/registry.json)。
+想知道按钮支持哪些属性，或项目是否安装了正确的包？在你的项目里配置好组织 npm 包源，运行 `pnpm add -D @ancrel/cli@0.2.0`。**目录快照是 0.4.2，随快照使用的 CLI 和前端 npm 包是 0.2.0。** 只需读取索引时，也可以直接下载 [registry.json](/registry.json)。
 
 ## 选择发布版本
 
@@ -13,7 +13,7 @@ description: 在你的项目里查一个组件的公开接口，固定目录版�
 
 ```json
 {
-  "release": "0.4.1",
+  "release": "0.4.2",
   "origin": "https://ancrel.prts.dev",
   "packages": ["@ancrel/ui"],
   "ignore": ["generated/**"]
@@ -36,8 +36,8 @@ pnpm exec ancrel check --project . --strict --json
 `--release-dir .release` 可直接查询本地构建。通过 HTTP 查询时，CLI 从 `/api/v1/catalog/releases.json` 选择版本，校验版本清单、索引、token 和按需获取的条目详情。校验基于下载的原始字节。在线访问应使用可信目录服务。
 
 ```sh
-pnpm exec ancrel show fe.button --release 0.4.1 --cache-dir .cache/ancrel --json
-pnpm exec ancrel show fe.button --release 0.4.1 --cache-dir .cache/ancrel --offline --json
+pnpm exec ancrel show fe.button --release 0.4.2 --cache-dir .cache/ancrel --json
+pnpm exec ancrel show fe.button --release 0.4.2 --cache-dir .cache/ancrel --offline --json
 ```
 
 默认缓存目录是 `~/.cache/ancrel/snapshots/<release>/`。首次访问会原子写入基础快照和 `integrity.json`，后续查询按需补充条目。`--offline` 只读取本地发布目录或缓存，每次使用缓存文件都重新计算 SHA-256。只运行过 `list` 的缓存可离线列举条目；离线读取详情需要提前运行对应的 `show`。网络不可达时，CLI 可以使用已校验的缓存，并在 `diagnostics` 中给出警告。摘要不符时应从可信源向新的缓存目录重新下载。
@@ -51,7 +51,7 @@ pnpm exec ancrel show fe.button --release 0.4.1 --cache-dir .cache/ancrel --offl
   "schemaVersion": "ancrel.cli.v1",
   "ok": true,
   "command": "list",
-  "release": "0.4.1",
+  "release": "0.4.2",
   "source": { "mode": "dir", "location": ".release", "verifiedSha256": true },
   "data": { "items": [] },
   "diagnostics": [],

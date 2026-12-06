@@ -1,1 +1,1 @@
-Start review opens the conversation and displays Receiving reply. Expand trace to read the comparison. Finish review replaces the partial reply with formatted text and removes the streaming indicator.
+Start review opens the conversation and displays Receiving reply. The tool and trace messages start collapsed; expand trace to read the comparison. Finish review replaces the partial reply with formatted text and removes the streaming indicator.

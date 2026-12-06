@@ -1,14 +1,33 @@
-# WorkspaceShell
+---
+title: 工作台外壳 · WorkspaceShell
+description: 把标题栏、导航栏、侧栏、主区、检查器和状态栏组装成一个可独立滚动的三栏工作台。
+---
 
-Give the parent a definite height. Place page content in `children`, side panels in `sidebar` and `inspector`, and navigation in `rail`. The optional title bar uses <TokenRef path="sys.size.titleBar" />. The status bar stays beneath the pane area.
+# 工作台外壳 · WorkspaceShell
+
+`WorkspaceShell` 适合评审、控制台这类需要同时看到导航、内容和详情的工作台。它占满父元素，所以父元素必须有确定的高度。只需要一个可调宽度的分栏、不需要标题栏和状态栏时，直接用 [ResizableSplit](/docs/frontend/resizable-split/)。
+
+页面内容放进 `children`，侧栏放进 `sidebar`，检查器放进 `inspector`，导航放进 `rail`。可选标题栏的高度取自 <TokenRef path="sys.size.titleBar" />，状态栏固定在窗格区域下方。
 
 <Demo id="fe.workspace-shell" />
 
-At container widths of 768px and above, the shell passes its panes and `split` options to ResizableSplit. Each pane scrolls independently. Use `mainAs="div"` inside an existing main landmark. Theme and density apply to this shell and its descendants, so nested previews can set either axis independently.
+<Gallery item="fe.workspace-shell" />
 
-Below `narrowBreakpoint`, the title bar provides buttons for the available side panes. Opening a pane focuses its first available control or the pane itself. Returning to the main pane restores focus to the corresponding title-bar button. Supply `labels` to translate those buttons.
+## 桌面三栏
 
-For local state, choose the starting pane with `defaultNarrowPane`. For controlled navigation, pass `narrowPane` and update it in `onNarrowPaneChange`. Install the appearance with `@ancrel/tokens/css` and `@ancrel/workspace/styles.css`.
+容器宽度达到 `narrowBreakpoint`（默认 768px）时，外壳把各窗格和 `split` 选项交给 ResizableSplit，每个窗格独立滚动。每个窗格都能用 Tab 键进入，因此即使内部没有可聚焦元素，键盘用户也能滚动阅读。
+
+把外壳嵌在已有的 `main` 地标里时，传入 `mainAs="div"`，同时侧栏和检查器会变成普通容器，页面里不会出现重复的主地标和补充地标。作为整个应用的顶层外壳时保留默认的 `main`。主题和密度只作用于这个外壳及其后代，嵌套的预览可以各自设置。
+
+## 窄容器
+
+容器宽度低于 `narrowBreakpoint` 时，只挂载当前窗格，标题栏提供打开侧栏和检查器的按钮。打开窗格后，焦点移到它的第一个可用控件，没有控件就落在窗格本身。回到主区时，焦点回到对应的标题栏按钮。通过 `labels` 翻译这些按钮的文字。
+
+本地状态用 `defaultNarrowPane` 指定初始窗格。需要受控导航时，传入 `narrowPane`，并在 `onNarrowPaneChange` 里更新它。
+
+## 样式
+
+在应用入口引入 `@ancrel/tokens/css` 和 `@ancrel/workspace/styles.css`。
 
 <Props item="fe.workspace-shell" />
 

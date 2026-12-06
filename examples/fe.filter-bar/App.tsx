@@ -1,17 +1,34 @@
 'use client'
 
 import { useState } from 'react'
-import { Badge, Button, Select } from '@ancrel/ui'
-import { FilterBar } from '@ancrel/workspace'
+import { Badge, Button, EmptyState, Select, StatusBadge } from '@ancrel/ui'
+import { DataTable, FilterBar, type DataTableColumn } from '@ancrel/workspace'
 import '@ancrel/tokens/css'
 import '@ancrel/ui/styles.css'
 import '@ancrel/workspace/styles.css'
 
-const entries = [
-  { name: 'Atlas', region: 'East', pinned: true },
-  { name: 'Beacon', region: 'East', pinned: false },
-  { name: 'Cedar', region: 'West', pinned: true },
+interface Project {
+  name: string
+  region: string
+  pinned: boolean
+  lastDeploy: string
+  status: 'success' | 'info' | 'danger'
+  statusLabel: string
+}
+
+const projects: Project[] = [
+  { name: 'Atlas', region: 'East', pinned: true, lastDeploy: '2 hours ago', status: 'success', statusLabel: 'Passed' },
+  { name: 'Beacon', region: 'East', pinned: false, lastDeploy: 'Yesterday', status: 'info', statusLabel: 'Running' },
+  { name: 'Cedar', region: 'West', pinned: true, lastDeploy: '3 days ago', status: 'danger', statusLabel: 'Failed' },
 ]
+
+const columns: DataTableColumn<Project>[] = [
+  { id: 'name', header: 'Project', cell: row => row.name },
+  { id: 'region', header: 'Region', cell: row => row.region },
+  { id: 'lastDeploy', header: 'Last deploy', cell: row => row.lastDeploy },
+  { id: 'status', header: 'Status', cell: row => <StatusBadge status={row.status} label={row.statusLabel} /> },
+]
+
 const labels = { search: 'Find a project', clear: 'Reset filters', count: (n: number) => `Active filters: ${n}` }
 
 export default function App() {
@@ -19,13 +36,13 @@ export default function App() {
   const [pinned, setPinned] = useState(false)
   const [region, setRegion] = useState('')
   const count = Number(value !== '') + Number(pinned) + Number(region !== '')
-  const results = entries.filter(item => item.name.toLowerCase().includes(value.toLowerCase())
+  const results = projects.filter(item => item.name.toLowerCase().includes(value.toLowerCase())
     && (!pinned || item.pinned) && (!region || item.region === region))
 
   return <>
     <FilterBar label={labels.search} value={value} onValueChange={setValue}
       filters={<>
-        <div role="group" aria-label="Project selection">
+        <div className="ac-ButtonGroup" role="group" aria-label="Project selection">
           <Button aria-pressed={!pinned} onClick={() => setPinned(false)}>All</Button>
           <Button aria-pressed={pinned} onClick={() => setPinned(true)}>Pinned</Button>
         </div>
@@ -39,6 +56,7 @@ export default function App() {
           {labels.clear}
         </Button>
       </>} />
-    <ul aria-label="Projects">{results.map(item => <li key={item.name}>{item.name}</li>)}</ul>
+    <DataTable label="Projects" columns={columns} rows={results} rowKey={row => row.name}
+      emptyState={<EmptyState title="No projects match" description="Reset a filter to see more projects." />} />
   </>
 }

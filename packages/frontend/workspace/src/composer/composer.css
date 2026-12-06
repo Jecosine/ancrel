@@ -3,8 +3,8 @@
   display: grid;
   gap: var(--ac-sys-space-gap);
   padding: var(--ac-sys-space-inset);
-  border: var(--ac-sys-space-hair) solid var(--ac-sys-border-control);
-  border-radius: var(--ac-sys-radius-lg);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+  border-radius: var(--ac-sys-radius-md);
   background: var(--ac-sys-surface-panel);
   color: var(--ac-sys-ink-primary);
   font-family: var(--ac-sys-type-family-sans);
@@ -25,13 +25,19 @@
   padding: var(--ac-sys-space-tight);
   background: transparent;
   color: inherit;
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-body-size);
   line-height: var(--ac-sys-type-body-lineHeight);
+  /* The shell draws the ring, so the textarea never draws one of its own — in any state,
+     including a host stylesheet that has not been layered. */
+  outline: none;
 }
 
-.ac-ChatComposer-input:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+/* One ring, on the shell, in the same form every other control uses. */
+.ac-ChatComposer:has(.ac-ChatComposer-input:is(:focus-visible, [data-state="focus"])) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
 }
 
 .ac-ChatComposer-footer {
@@ -45,4 +51,12 @@
   margin-inline-start: auto;
   color: var(--ac-sys-ink-muted);
   font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+}
+
+@media (forced-colors: active) {
+  .ac-ChatComposer:has(.ac-ChatComposer-input:is(:focus-visible, [data-state="focus"])) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
 }

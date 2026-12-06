@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const reference = 'docs/frontend/resizable-split/'
-const release = process.env.ANCREL_RELEASE || '0.4.1'
+const release = process.env.ANCREL_RELEASE || '0.4.2'
 const { nav, items }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
 const quickStart = 'docs/start/vite-tailwind-v3/'
 const pane = (name: string) => '.ac-docs-shell > .ac-WorkspaceShell-body .ac-WorkspaceShell-pane[data-pane="' + name + '"]'
@@ -25,7 +25,7 @@ test('groups release pages by concept and package while retaining their publishe
   for (const page of promoted) await expect(concepts.locator('a[href="' + prefix + 'docs/' + page.slug + '/"]')).toHaveCount(1)
   await expect(tree.locator('a[aria-current="page"]')).toHaveText('RSI 自改进引擎如何工作')
   await expect(page.locator('head link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', prefix + 'raw/guides/rsi-architecture.md')
-  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel 0.4.1')
+  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel 0.4.2')
   await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core', '数学公式'])
   await expect(top.nth(2).locator('details > summary')).toHaveText(['Runtime', 'RSI Engine & Templates'])
   const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core', '@ancrel/math': '数学公式' }
@@ -133,7 +133,7 @@ for (const width of [375, 767]) test('switches between single panes at ' + width
   await page.getByRole('button', { name: 'Details', exact: true }).click()
   await expect(page.getByRole('link', { name: 'Registry JSON' })).toBeVisible()
   await page.getByRole('button', { name: 'Back to page' }).click()
-  await expect(page.getByRole('heading', { name: 'Resizable split', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '可调分栏 · ResizableSplit', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
 })
 
@@ -254,7 +254,7 @@ test.describe('without JavaScript', () => {
     const article = page.locator('main > article')
     await expect(article.locator('h1')).toBeVisible()
     await expect(article.locator('p').first()).toBeVisible()
-    await expect(article.locator('pre code').first()).toContainText(/import|pnpm|npm/)
+    await expect(article.locator('pre code').filter({ hasText: /import|pnpm|npm/ }).first()).toBeAttached()
     if (path === quickStart) await article.locator('summary', { hasText: 'WorkspaceShell API reference' }).click()
     else await expect(article.getByText(/Focus “Resize contents”/)).toBeVisible()
     await expect(article.getByRole('table', { name: / props$/ })).toBeVisible()
@@ -278,7 +278,7 @@ for (const theme of ['dark', 'light']) test.describe('accessibility in ' + theme
         await page.goto(path)
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
         await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
-        if (path.startsWith('docs/frontend/')) await expect(page.locator('.ac-docs-demo')).toBeVisible()
+        if (path.startsWith('docs/frontend/')) await expect(page.locator('.ac-docs-demo').first()).toBeVisible()
         const { violations } = await new AxeBuilder({ page }).analyze()
         const issues = violations.filter(issue => issue.impact === 'serious' || issue.impact === 'critical')
         expect.soft(issues.map(issue => [issue.id, issue.nodes.map(node => node.target)]), path).toEqual([])

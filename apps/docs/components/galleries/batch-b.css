@@ -1,0 +1,102 @@
+/*
+ * Batch B gallery arrangements. Only page-level layout lives here; every colour, size
+ * and type step comes from a token, and every rule sits in `ac.docs` so a component
+ * rule in `ac.components` still wins.
+ */
+@layer ac.docs {
+  .ac-GalleryB-stack {
+    display: grid;
+    gap: var(--ac-sys-space-snug);
+    justify-items: start;
+    min-inline-size: 0;
+  }
+
+  .ac-GalleryB-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ac-sys-space-snug);
+    min-inline-size: 0;
+  }
+
+  /* A cell that has to show a real width: the track scrolls instead of the cell. */
+  .ac-GalleryB-narrow {
+    inline-size: 100%;
+    max-inline-size: calc(var(--ac-sys-size-row) * 9);
+    min-inline-size: 0;
+  }
+
+  .ac-GalleryB-fill {
+    inline-size: 100%;
+    min-inline-size: 0;
+    justify-self: stretch;
+  }
+
+  .ac-GalleryB-scroll {
+    inline-size: 100%;
+    max-block-size: calc(var(--ac-sys-size-row) * 7);
+    overflow: auto;
+  }
+
+  .ac-GalleryB-scroll:focus-visible {
+    box-shadow:
+      0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+      0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+    outline: none;
+  }
+
+  .ac-GalleryB-prose {
+    margin: 0;
+    max-inline-size: calc(var(--ac-sys-space-section) * 14);
+    color: var(--ac-sys-ink-secondary);
+  }
+
+  .ac-GalleryB-note {
+    margin: 0;
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+    color: var(--ac-sys-ink-muted);
+  }
+
+  /* The scoped section of the overlay gallery: it only carries a hairline so the
+     reader can see which part of the canvas owns the light, compact scope. */
+  .ac-GalleryB-scope {
+    display: grid;
+    gap: var(--ac-sys-space-snug);
+    justify-items: start;
+    padding: var(--ac-sys-space-inset);
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+    border-radius: var(--ac-sys-radius-md);
+    background: var(--ac-sys-surface-panel);
+  }
+
+  .ac-GalleryB-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ac-sys-layer-modal);
+    display: grid;
+    place-items: center;
+    padding: var(--ac-sys-space-inset);
+    background: color-mix(in srgb, var(--ac-sys-surface-canvas) 40%, transparent);
+  }
+
+  .ac-GalleryB-panel {
+    display: grid;
+    gap: var(--ac-sys-space-snug);
+    justify-items: start;
+    max-inline-size: calc(var(--ac-sys-space-section) * 12);
+    padding: var(--ac-sys-space-section);
+    color: var(--ac-sys-ink-primary);
+    background: var(--ac-sys-surface-panel);
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+    border-radius: var(--ac-sys-radius-md);
+    box-shadow: var(--ac-sys-elevation-card), var(--ac-sys-elevation-overlay);
+  }
+
+  .ac-GalleryB-panelTitle {
+    margin: 0;
+    font-size: var(--ac-sys-type-heading-3-size);
+    font-weight: var(--ac-sys-type-heading-3-weight);
+    line-height: var(--ac-sys-type-heading-3-lineHeight);
+  }
+}

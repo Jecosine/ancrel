@@ -1,17 +1,22 @@
-# IME-safe keyboard submission
+---
+title: 输入法安全提交 · IME
+description: 让文本输入在按 Enter 发送的同时，不打断输入法选词。
+---
 
-An input method editor can use Enter to accept a candidate. A text input that also sends on Enter needs to leave that keystroke available to the editor.
+# 输入法安全提交 · IME
 
-<Demo id="fe.ime" />
+输入法编辑器会用 Enter 确认候选词。如果文本输入同时在 Enter 时发送，就必须把这次按键留给输入法。已经使用 `ChatComposer` 时无需再接入，它内置了同样的处理。
 
-## Attach the React handlers
+<Gallery item="fe.ime" />
 
-Call `useImeSafeSubmit(mode, onSubmit)` from a component and spread the returned handlers onto the text input. The hook tracks composition start and end, handles browsers that report the confirming Enter after composition ends, and prevents the default only on submission. Keep draft validation and sending in the callback.
+## 接入 React 处理函数
 
-In `enter` mode, plain Enter submits. In `mod-enter` mode, Command+Enter submits on Apple platforms and Ctrl+Enter submits elsewhere. Shift+Enter remains available for a newline in both modes. Use `formatSendShortcutDisplay` for the corresponding key hint.
+在组件里调用 `useImeSafeSubmit(mode, onSubmit)`，把返回的处理函数展开到文本输入上。这个 Hook 跟踪组合的开始与结束，处理浏览器在组合结束后才报告确认 Enter 的情况，并且只在提交时阻止默认行为。草稿校验和发送逻辑放在回调里。
 
-## Work with DOM events
+`enter` 模式下，单独按 Enter 提交。`mod-enter` 模式下，Apple 平台用 Command+Enter，其他平台用 Ctrl+Enter。两种模式里，Shift+Enter 都保留给换行。用 `formatSendShortcutDisplay` 生成对应的按键提示。
 
-Import `shouldSubmit` from `@ancrel/workspace/keyboard` and pass a DOM keyboard event or an event-shaped object. It checks both wrapper and native composition flags, the legacy 229 code and the Process key. Use `guardImeEnter(handler)` when only composing Enter should be withheld from an existing handler. Other keys pass through.
+## 处理 DOM 事件
 
-For deterministic shortcut labels in server-rendered content, pass the same `isMac` option on the server and during hydration. Automatic detection reads client hints, platform, then user agent. An environment without a navigator uses the non-Mac shortcut.
+从 `@ancrel/workspace/keyboard` 导入 `shouldSubmit`，传入 DOM 键盘事件或形状相同的对象。它会同时检查包装层和原生的组合标记、旧版的 229 键码以及 Process 键。只想对已有处理函数屏蔽组合中的 Enter 时，使用 `guardImeEnter(handler)`，其他按键原样通过。
+
+在服务端渲染的内容里，要让快捷键文案保持确定，请在服务端和水合时传入相同的 `isMac` 选项。自动检测依次读取客户端提示、平台和 user agent；没有 navigator 的环境使用非 Mac 的快捷键。

@@ -37,11 +37,12 @@
   width: 100%;
   margin: 0;
   border: 0;
-  border-top: var(--ac-sys-space-hair) solid var(--ac-sys-border-default);
+  border-top: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
 }
 .ac-Markdown-pending { white-space: pre-wrap; }
 .ac-Markdown-link { color: var(--ac-sys-action-accent); text-decoration: underline; }
-.ac-Markdown-list { padding-inline-start: var(--ac-sys-space-section); list-style-type: disc; }
+/* A list indent of one inset plus one snug keeps a bullet close to the text it marks. */
+.ac-Markdown-list { padding-inline-start: calc(var(--ac-sys-space-inset) + var(--ac-sys-space-snug)); list-style-type: disc; }
 .ac-Markdown-list[data-ordered] { list-style-type: decimal; }
 .ac-Markdown-item[data-task] { list-style: none; }
 .ac-Markdown-quote {
@@ -49,7 +50,7 @@
   gap: var(--ac-sys-space-tight);
   margin: 0;
   padding-inline-start: var(--ac-sys-space-inset);
-  border-inline-start: var(--ac-sys-space-hair) solid var(--ac-sys-border-control);
+  border-inline-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
   color: var(--ac-sys-ink-secondary);
 }
 .ac-Markdown-inlineCode, .ac-Markdown-codeBlock {
@@ -57,7 +58,8 @@
   font-family: var(--ac-sys-type-family-mono);
   background: var(--ac-sys-surface-sunken);
 }
-.ac-Markdown-inlineCode { padding-inline: var(--ac-sys-space-tight); }
+/* One hairline of block padding gives the tint a shape without changing line rhythm. */
+.ac-Markdown-inlineCode { padding: calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-space-tight); }
 .ac-Markdown-code { font: inherit; }
 .ac-Markdown-codeBlock {
   margin: 0;
@@ -70,7 +72,7 @@
 .ac-Markdown-tableScroll { overflow-x: auto; }
 .ac-Markdown-table { border-collapse: collapse; }
 .ac-Markdown-cell {
-  border: var(--ac-sys-space-hair) solid var(--ac-sys-border-default);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
   padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
   text-align: left;
   vertical-align: top;

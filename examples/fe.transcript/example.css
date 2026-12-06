@@ -1,0 +1,13 @@
+.ac-TranscriptExample {
+  display: grid;
+  justify-items: start;
+  gap: var(--ac-sys-space-gap);
+  min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 16));
+}
+
+.ac-TranscriptExample > .ac-Transcript {
+  inline-size: 100%;
+  max-block-size: calc(var(--ac-sys-size-row) * 11);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-md);
+}

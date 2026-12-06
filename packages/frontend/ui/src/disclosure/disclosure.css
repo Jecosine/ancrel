@@ -1,6 +1,6 @@
 .ac-Disclosure {
   box-sizing: border-box;
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
   color: var(--ac-sys-ink-primary);
 }
 
@@ -14,15 +14,26 @@
   border-radius: var(--ac-sys-radius-md);
   min-block-size: var(--ac-sys-size-control);
   padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  font-weight: var(--ac-sys-type-ui-weight);
+  line-height: var(--ac-sys-type-ui-lineHeight);
   text-align: start;
   color: var(--ac-sys-ink-secondary);
   background: transparent;
   cursor: pointer;
 }
 
-.ac-DisclosureTrigger:hover { background: var(--ac-sys-action-hover); }
-.ac-DisclosureTrigger:focus-visible { outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus); }
+.ac-DisclosureTrigger:is(:hover, [data-state="hover"]) { background: var(--ac-sys-action-hover); }
+.ac-DisclosureTrigger[aria-expanded="true"] { color: var(--ac-sys-ink-primary); }
+
+.ac-DisclosureTrigger:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
 .ac-DisclosureChevron {
   flex: none;
   inline-size: var(--ac-sys-size-icon);
@@ -41,7 +52,8 @@
 .ac-DisclosurePanel[open]::details-content { grid-template-rows: 1fr; }
 .ac-DisclosureClip { overflow: hidden; min-block-size: 0; }
 .ac-DisclosureBody {
-  border-inline-start: var(--ac-sys-space-hair) solid var(--ac-sys-border-default);
+  /* An indent guide is decoration, so it is a hairline rather than a control edge. */
+  border-inline-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
   padding: var(--ac-sys-space-tight) var(--ac-sys-space-inset);
 }
 
@@ -52,5 +64,8 @@
 
 @media (forced-colors: active) {
   .ac-DisclosureBody { border-inline-start-color: CanvasText; }
-  .ac-DisclosureTrigger:focus-visible { outline-color: Highlight; }
+  .ac-DisclosureTrigger:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
 }

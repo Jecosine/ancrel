@@ -46,21 +46,35 @@
   user-select: none;
 }
 
+/* At rest the separator is a hairline between two panes, not a control edge. It only
+   becomes a line you can see when the pointer or the keyboard reaches it. */
 .ac-ResizeHandle::before {
   content: "";
   width: var(--ac-comp-split-handle-size);
-  background-color: var(--ac-sys-border-control);
+  background-color: var(--ac-sys-border-hairline);
   transition: background-color var(--ac-sys-motion-fast) var(--ac-sys-motion-easing);
 }
 
-.ac-ResizeHandle:hover::before,
-.ac-ResizeHandle:active::before {
-  background-color: var(--ac-sys-ink-primary);
+.ac-ResizeHandle:is(:hover, [data-state="hover"])::before {
+  background-color: var(--ac-sys-border-default);
 }
 
-.ac-ResizeHandle:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: calc(var(--ac-sys-space-hair) * -1);
+.ac-ResizeHandle:is(:active, [data-state="active"])::before,
+.ac-ResizeHandle:is(:focus-visible, [data-state="focus"])::before {
+  background-color: var(--ac-sys-ink-muted);
+}
+
+/* The handle straddles the pane edge inside a clipping split, so its ring is drawn
+   inside the hit area. */
+.ac-ResizeHandle:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    inset 0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    inset 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-ResizeHandle::before { transition: none; }
 }
 
 @media (forced-colors: active) {
@@ -68,7 +82,8 @@
     border-inline-start: var(--ac-comp-split-handle-size) solid currentColor;
   }
 
-  .ac-ResizeHandle:focus-visible {
-    outline-color: Highlight;
+  .ac-ResizeHandle:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) * -1);
   }
 }

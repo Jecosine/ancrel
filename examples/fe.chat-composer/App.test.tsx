@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, it } from 'vitest'
 import App from './App.js'
+
+afterEach(cleanup)
 
 it('runs the chat-composer example', () => {
   render(<App />)
@@ -13,4 +15,14 @@ it('runs the chat-composer example', () => {
   input.focus()
   fireEvent.keyDown(input, { key: 'Escape' })
   expect(screen.getByRole('status').textContent).toBe('Idle')
+})
+
+it('keeps a multi-line draft and reports its length', () => {
+  render(<App />)
+  const input = screen.getByRole('textbox', { name: 'Message' })
+  fireEvent.change(input, { target: { value: 'Line one\nLine two' } })
+  expect(screen.getByText('17 characters')).toBeTruthy()
+  expect((screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(false)
+  fireEvent.change(input, { target: { value: '   ' } })
+  expect((screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true)
 })

@@ -8,8 +8,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@ancrel/workspace": "workspace:*",
     "@ancrel/tokens": "workspace:*",
+    "@ancrel/ui": "workspace:*",
+    "@ancrel/workspace": "workspace:*",
     "react": "19.1.1",
     "react-dom": "19.1.1"
   },

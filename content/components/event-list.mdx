@@ -9,6 +9,8 @@ description: 按序号去重、合并事件并在动画帧中批量刷新。
 
 <Demo id="fe.event-list" />
 
+<Gallery item="fe.event-list" />
+
 ## 分组与显示顺序
 
 `groupEvents` 先去重，再按数字序号升序分组。只有相邻且 `runId` 和 `itemId` 均相同的片段才能合并。`delta` 表示文本增量，`reasoning` 表示推理片段，`tool` 或 `tool:<名称>` 表示工具轨迹。其他种类各占一组。夹在同一项的两段增量间的连续推理会保留在该组中，尾部推理另成一组。

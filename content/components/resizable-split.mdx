@@ -1,24 +1,31 @@
-# Resizable split
+---
+title: 可调分栏 · ResizableSplit
+description: 在左、中、右三栏之间放置可用键盘和指针调整宽度的分隔条。
+---
 
-Give the center pane the content that should keep its space as a workspace narrows. Put navigation on the left, supplementary content on the right, or supply just one side. Each visible side takes a default width and minimum and maximum widths in CSS pixels.
+# 可调分栏 · ResizableSplit
+
+把需要在窗口变窄时保持空间的内容放进中间栏。导航放左侧，辅助内容放右侧，也可以只提供一侧。每个可见的侧栏都需要默认宽度、最小宽度和最大宽度，单位是 CSS 像素。需要同时带标题栏和状态栏时，使用 [WorkspaceShell](/docs/frontend/workspace-shell/)，它已经内置了分栏。
 
 <Demo id="fe.resizable-split" />
 
-## Resize a panel
+<Gallery item="fe.resizable-split" />
 
-Drag a separator or focus it with Tab. Left and Right move the separator by 16 pixels in the arrow's direction. Hold Shift for a 48-pixel step. Home and End select the current bounds. Double-click, Enter or 0 restores that panel's default. Give each separator a label that identifies the pane it controls.
+## 调整宽度
 
-The center requests 360 pixels by default. When space is short, the side panes give up width in proportion to their room above minimum. If both minimums cannot fit, the layout relaxes the center reservation and may reduce the sides below their configured minimums. In very tight containers the fallback floors are 140 pixels on the left and 160 on the right. The separator announces its effective bounds.
+拖动分隔条，或者用 Tab 聚焦它。左右方向键按箭头方向移动 16 像素，按住 Shift 移动 48 像素。Home 和 End 跳到当前边界。双击、Enter 或 0 会恢复该侧栏的默认宽度。请给每个分隔条设置能说明它控制哪一栏的标签。
 
-## Remember a layout
+中间栏默认请求 360 像素。空间不足时，两侧栏按各自高出最小宽度的余量成比例让出宽度。如果两侧的最小宽度都放不下，布局会放宽对中间栏的预留，侧栏可能小于配置的最小值。在非常窄的容器里，保底宽度为左侧 140 像素、右侧 160 像素。分隔条会播报当前实际的边界。
 
-Give each workspace a distinct `persistKey`. The default adapter prefixes each key with `ac:split:v1:` and appends `:left` or `:right`. Server rendering and the first client render use the configured defaults. Saved preferences apply after hydration. Use `storage={null}` to keep widths local to the mounted split, or inject a `SplitStorage` adapter for another persistence mechanism. A reset writes an empty preference so later changes to the configured default take effect.
+## 记住布局
 
-Use `onWidthsChange` to respond to a finished drag, keyboard adjustment or reset. Pointer moves preview the layout without sending a commit. For a custom layout, `computeEffectiveWidths` supplies the side widths, center width and effective bounds to pass into `ResizeHandle`.
+为每个工作台设置不同的 `persistKey`。默认适配器会给每个键加上 `ac:split:v1:` 前缀，并追加 `:left` 或 `:right`。服务端渲染和首次客户端渲染使用配置的默认值，保存的偏好在水合之后应用。设置 `storage={null}` 让宽度只保留在当前挂载的分栏里，或者注入 `SplitStorage` 适配器使用其他持久化方式。重置会写入一个空偏好，因此之后修改默认值时会生效。
 
-## Styles
+用 `onWidthsChange` 响应一次完成的拖动、键盘调整或重置。指针移动过程中只预览布局，不会触发提交。自定义布局时，`computeEffectiveWidths` 会给出两侧宽度、中间宽度和有效边界，把它们传给 `ResizeHandle` 即可。
 
-Import `@ancrel/tokens/css` and `@ancrel/workspace/styles.css` in the host. The visible separator uses <TokenRef path="comp.split.handle.size" />. Its larger pointer target uses <TokenRef path="comp.split.handle.hitArea" /> and overlaps the pane edges without consuming their width budget.
+## 样式
+
+在宿主里引入 `@ancrel/tokens/css` 和 `@ancrel/workspace/styles.css`。可见的分隔条使用 <TokenRef path="comp.split.handle.size" />，更大的指针命中区域使用 <TokenRef path="comp.split.handle.hitArea" />，它与窗格边缘重叠，不占用窗格的宽度预算。
 
 <Props item="fe.resizable-split" />
 

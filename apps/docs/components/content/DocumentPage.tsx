@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { getItem, getReleaseModel } from '@/lib/release'
 import { releaseHref } from '@/lib/paths'
 import { getDocument } from '@/lib/source'
+import { getBreadcrumb } from '@/lib/navigation'
 import { DocsLayout } from '../shell/DocsLayout'
 import { Demo, Markdown, Props } from './Markdown'
 import { Inspector } from './Inspector'
@@ -20,7 +21,13 @@ export function DocumentPage({ slug }: { slug: string }) {
   const doc = getDocument(page)
   return <DocsLayout slug={slug} inspector={<Inspector page={page} />}>
     <article tabIndex={0} lang={doc.language} className={'ac-docs-prose' + (slug === 'index' ? ' ac-docs-home' : '')}>
-      {slug !== 'index' && <div className="ac-docs-breadcrumb">Documentation <span>/</span> {slug.split('/')[0]}</div>}
+      {slug !== 'index' && <nav className="ac-docs-breadcrumb" aria-label="Breadcrumb"><ol>
+        {getBreadcrumb(slug).map((crumb, index, all) => <li key={crumb.name + index}>
+          {crumb.href ? <a href={crumb.href}>{crumb.name}</a>
+            : <span aria-current={index === all.length - 1 ? 'page' : undefined}>{crumb.name}</span>}
+          {index < all.length - 1 && <span className="ac-docs-breadcrumb-sep" aria-hidden="true">/</span>}
+        </li>)}
+      </ol></nav>}
       <Markdown page={page} Content={doc.body} />
       {item?.layer === 'backend' && !doc.includes.includes(item.examples[0].entry) && <Demo id={item.id} />}
       {item?.layer === 'backend' && <section><h2>接口数据格式</h2>

@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import '@ancrel/math/styles.css'
+import '@ancrel/ui/styles.css'
+import { Button } from '@ancrel/ui'
 import { MathExpr, validateLatex } from '@ancrel/math'
 import { SimpleMarkdownWithMath } from '@ancrel/workspace/markdown/math'
 
@@ -17,8 +19,8 @@ export default function App() {
     <SimpleMarkdownWithMath source={'Result: $' + fraction + '$'} streaming={streaming}
       renderMath={(tex, { display }) => <MathExpr source={tex} display={display} />} />
     <output>{validation.valid ? 'Valid expression' : 'Waiting for denominator'}</output>
-    <button type="button" onClick={() => setStreaming(!streaming)}>
+    <Button onClick={() => setStreaming(!streaming)}>
       {streaming ? 'Finish expression' : 'Replay stream'}
-    </button>
+    </Button>
   </section>
 }

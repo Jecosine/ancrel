@@ -1,36 +1,69 @@
 .ac-Checkbox {
   box-sizing: border-box;
-  font: inherit;
   margin: 0;
+  /* The native control is kept: platform mixed state, keyboard model and forced-colour
+     rendering all come for free. Only its size and its ring are restyled. */
   appearance: auto;
   accent-color: var(--ac-sys-action-accent);
   inline-size: var(--ac-sys-size-icon);
   block-size: var(--ac-sys-size-icon);
+  flex: none;
 }
 
 .ac-CheckboxLabel {
   box-sizing: border-box;
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  font-weight: var(--ac-sys-type-ui-weight);
+  line-height: var(--ac-sys-type-ui-lineHeight);
   margin: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--ac-sys-space-snug);
-  min-block-size: var(--ac-sys-size-hitTarget);
+  /* The visible row matches a control row; the hit target is kept as a minimum width. */
+  min-block-size: var(--ac-sys-size-control);
+  min-inline-size: var(--ac-sys-size-hitTarget);
   color: var(--ac-sys-ink-primary);
+  cursor: pointer;
 }
 
-.ac-CheckboxLabel:has(.ac-Checkbox:disabled) { color: var(--ac-sys-ink-disabled); }
+.ac-CheckboxLabel:has(.ac-Checkbox:disabled) {
+  color: var(--ac-sys-ink-disabled);
+  cursor: default;
+}
 
+/* Invalid and focus are two different meanings, so they use two different channels:
+   invalid is a box-shadow edge plus halo, focus is its own edge plus halo. Neither can
+   erase the other, and when both apply the invalid edge stays visible inside the focus
+   halo. */
 .ac-Checkbox[aria-invalid="true"] {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-status-danger-border);
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-status-danger-border),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5)
+      color-mix(in srgb, var(--ac-sys-status-danger-border) 35%, transparent);
 }
 
-.ac-Checkbox:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: var(--ac-sys-space-hair);
+.ac-Checkbox:focus {
+  outline: none;
+}
+
+.ac-Checkbox:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+.ac-Checkbox[aria-invalid="true"]:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-status-danger-fg),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
 }
 
 @media (forced-colors: active) {
-  .ac-Checkbox:focus-visible { outline-color: Highlight; }
+  .ac-Checkbox:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
   .ac-CheckboxLabel:has(.ac-Checkbox:disabled) { color: GrayText; }
 }

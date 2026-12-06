@@ -23,7 +23,9 @@
 }
 
 .ac-WorkspaceShell-title {
-  height: var(--ac-sys-size-titleBar);
+  /* A wrapped title grows instead of clipping; a single line stays at the bar height. */
+  min-height: var(--ac-sys-size-titleBar);
+  height: auto;
   overflow-x: auto;
 }
 
@@ -46,7 +48,8 @@
   min-width: 0;
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--ac-sys-border-control) transparent;
+  /* A scrollbar is chrome, not a control edge. */
+  scrollbar-color: var(--ac-sys-border-default) transparent;
   background: var(--ac-sys-surface-panel);
 }
 
@@ -64,24 +67,40 @@
 
 .ac-WorkspaceShell-trigger {
   appearance: none;
-  font: inherit;
+  box-sizing: border-box;
   margin: 0;
+  min-block-size: var(--ac-sys-size-controlSm);
+  padding: 0 var(--ac-sys-space-snug);
   background: var(--ac-sys-surface-panel);
   color: var(--ac-sys-ink-primary);
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
-  border-radius: var(--ac-sys-radius-sm);
-  padding: var(--ac-sys-space-hair) var(--ac-sys-space-snug);
+  border-radius: var(--ac-sys-radius-md);
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  font-weight: var(--ac-sys-type-ui-weight);
+  line-height: var(--ac-sys-type-ui-lineHeight);
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.ac-WorkspaceShell-trigger:focus-visible,
-.ac-WorkspaceShell-pane:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: calc(-1 * var(--ac-sys-space-hair));
+.ac-WorkspaceShell-trigger:is(:hover, [data-state="hover"]) { background: var(--ac-sys-action-hover); }
+.ac-WorkspaceShell-trigger:is(:active, [data-state="active"]) { background: var(--ac-sys-action-pressed); }
+
+/* Both the trigger and the pane are inset rings: the title bar scrolls and the pane
+   clips its own contents, so a ring drawn outside them would be cut off. */
+.ac-WorkspaceShell-trigger:is(:focus-visible, [data-state="focus"]),
+.ac-WorkspaceShell-pane:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    inset 0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    inset 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
 }
 
 @media (forced-colors: active) {
   .ac-WorkspaceShell-trigger { border-color: ButtonText; }
-  .ac-WorkspaceShell-trigger:focus-visible,
-  .ac-WorkspaceShell-pane:focus-visible { outline-color: Highlight; }
+  .ac-WorkspaceShell-trigger:is(:focus-visible, [data-state="focus"]),
+  .ac-WorkspaceShell-pane:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) * -1);
+  }
 }

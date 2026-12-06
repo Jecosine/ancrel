@@ -1,17 +1,37 @@
 'use client'
 
 import { useState } from 'react'
+import { Checkbox } from '@ancrel/ui'
 import { UnifiedDiffBlock, computeClientFileDiffs } from '@ancrel/workspace/diff'
+import '@ancrel/ui/styles.css'
 
-const serverDiff = '--- a/notes.txt\n+++ b/notes.txt\n@@ -1,2 +1,2 @@\n Title\n-First edition\n+Second edition'
-const files = computeClientFileDiffs({ 'notes.txt': 'Title\nFirst edition\n' },
-  { 'notes.txt': 'Title\nWorking draft\n' })
+// The reviewed patch comes from the server. The local preview is a bounded approximation
+// of the same edit, shown while the author is still typing.
+const serverDiff = [
+  '--- a/notes.txt',
+  '+++ b/notes.txt',
+  '@@ -1,4 +1,4 @@',
+  ' Title',
+  '-First edition',
+  '+Second edition',
+  ' Author',
+  '@@ -8,3 +8,4 @@',
+  ' Appendix',
+  '+Errata sheet',
+  ' Index',
+].join('\n')
+
+const files = computeClientFileDiffs(
+  { 'notes.txt': 'Title\nFirst edition\n', 'summary.txt': 'Pages: 12\n' },
+  { 'notes.txt': 'Title\nWorking draft\n', 'summary.txt': 'Pages: 14\n' },
+)
 
 export default function App() {
   const [local, setLocal] = useState(false)
   return <>
-    <label><input type="checkbox" checked={local} onChange={event => setLocal(event.target.checked)} />
-      Show local preview</label>
-    <UnifiedDiffBlock label={local ? 'Local preview' : 'Server diff'} diff={local ? files[0].diff : serverDiff} />
+    <Checkbox checked={local} onCheckedChange={next => setLocal(next)} label="Show local preview" />
+    {local
+      ? files.map(file => <UnifiedDiffBlock key={file.path} label={'Local preview · ' + file.path} diff={file.diff} />)
+      : <UnifiedDiffBlock label="Server diff" diff={serverDiff} />}
   </>
 }

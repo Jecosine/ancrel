@@ -1,12 +1,23 @@
+---
+title: IconButton · 图标按钮
+description: 空间有限的工具栏上的图标操作。
+---
+
 # IconButton · 图标按钮
 
 空间有限的工具栏可以使用图标按钮。通过 `icon` 传入图形，通过 `aria-label` 提供朗读名称，例如“固定笔记”。`size="sm"` 缩小图形，点击区域仍至少为 <TokenRef path="sys.size.hitTarget" />。
 
 <Demo id="fe.icon-button" />
 
+<Gallery item="fe.icon-button" />
+
 ## 切换状态
 
 对开关操作传入受控的 `pressed`，并在 `onClick` 中更新它。两种状态沿用同一个名称，屏幕阅读器会另外报告按下状态。单次操作可以省略 `pressed`。
+
+## 变体
+
+`ghost` 适合放在已经有内容的表面上，`secondary` 保留控件边界，适合独立出现。两者都可以和文字按钮排在同一行，高度与字号保持一致。
 
 <Props item="fe.icon-button" />
 

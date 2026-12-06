@@ -1,0 +1,16 @@
+/*
+ * Font bridge.
+ *
+ * The token package names its families ("Geist" / "Geist Mono"), while next/font
+ * exposes the families it actually loaded through `--font-geist-sans` and
+ * `--font-geist-mono`. This re-points the two token families at the loaded fonts, so a
+ * component that binds `type.family.sans` renders in the same face as the page.
+ *
+ * It stays unlayered on purpose: `@ancrel/tokens/css` is unlayered and writes the same
+ * custom properties on `:where(:root)`, so a layered rule here would lose to it. The
+ * `:root` selector also outranks `:where(:root)` on specificity.
+ */
+:root {
+  --ac-sys-type-family-sans: var(--font-geist-sans, "Geist"), "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif;
+  --ac-sys-type-family-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
+}

@@ -1,5 +1,6 @@
 @import './button/button.css';
 @import './icon-button/icon-button.css';
+@import './button-group/button-group.css';
 @import './badge/badge.css';
 @import './status-badge/status-badge.css';
 @import './field/field.css';

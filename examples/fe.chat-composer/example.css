@@ -1,0 +1,29 @@
+.ac-ComposerExample {
+  display: grid;
+  gap: var(--ac-sys-space-gap);
+  min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 14));
+}
+
+.ac-ComposerExample-meta,
+.ac-ComposerExample-delivery {
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-ComposerExample-delivery {
+  font-variant-numeric: var(--ac-sys-type-numeric);
+}
+
+.ac-ComposerExample-messages {
+  display: grid;
+  gap: var(--ac-sys-space-tight);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-ComposerExample-messages:empty {
+  display: none;
+}

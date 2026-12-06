@@ -5,7 +5,6 @@
 .ac-StatusBadge {
   box-sizing: border-box;
   appearance: none;
-  font: inherit;
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-meta-size);
   font-weight: var(--ac-sys-type-meta-weight);
@@ -46,12 +45,14 @@
   border-color: var(--ac-sys-status-info-border);
 }
 
+/* The glyph is smaller than the icon slot so a status shape and a status word read as
+   one mark rather than two differently sized boxes. */
 .ac-StatusBadge [data-slot="icon"] {
   display: inline-grid;
   place-items: center;
   flex: none;
-  inline-size: var(--ac-sys-size-icon);
-  block-size: var(--ac-sys-size-icon);
+  inline-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-tight));
+  block-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-tight));
 }
 
 .ac-StatusBadge [data-slot="icon"] > :first-child {
@@ -59,9 +60,10 @@
   block-size: 100%;
 }
 
-.ac-StatusBadge:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: var(--ac-sys-space-hair);
+.ac-StatusBadge:is(:focus-visible, [data-state="focus"]) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
 }
 
 @media (forced-colors: active) {
@@ -69,7 +71,8 @@
     border-color: CanvasText;
   }
 
-  .ac-StatusBadge:focus-visible {
-    outline-color: Highlight;
+  .ac-StatusBadge:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
   }
 }

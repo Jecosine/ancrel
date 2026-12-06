@@ -6,7 +6,9 @@ import { GeistMono } from 'geist/font/mono'
 import '@ancrel/tokens/css'
 import '@ancrel/ui/styles.css'
 import '@ancrel/workspace/styles.css'
+import './fonts.css'
 import './styles.css'
+import '../components/stage/stage.css'
 
 export const metadata: Metadata = { icons: { icon: releaseHref('mark.svg') }, title: { default: 'Ancrel documentation', template: '%s · Ancrel' } }
 const preferences = `(() => {

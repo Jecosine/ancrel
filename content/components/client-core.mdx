@@ -1,36 +1,38 @@
 ---
-title: HTTP and streaming events
-description: Read HTTP responses, resume a GET feed, and consume a POST command stream in Node, browsers, and workers.
+title: HTTP 与流式事件 · client-core
+description: 在 Node、浏览器和 Worker 中读取 HTTP 响应、恢复 GET 事件流，并消费 POST 命令流。
 ---
 
-# HTTP and streaming events
+# HTTP 与流式事件 · client-core
 
-`@ancrel/client-core` uses the Fetch and Web Streams APIs available in Node 22+, browsers, and workers. Each stream is a lazy async iterable. Iteration starts the request. Breaking out of the loop releases its reader.
+`@ancrel/client-core` 使用 Node 22+、浏览器和 Worker 都具备的 Fetch 与 Web Streams API。每个流都是惰性的异步可迭代对象：开始迭代才发出请求，跳出循环会释放它的读取器。它不包含任何界面组件。
 
-## Read a snapshot and follow updates
+## 读取快照并跟随更新
 
-The example reads a snapshot, then resumes a GET feed from the cursor in that snapshot. A trailing slash in `baseUrl` makes relative paths resolve inside that directory. A leading slash in a request path resolves from the origin.
+示例先读取一份快照，再从快照里的游标恢复 GET 事件流。`baseUrl` 以斜杠结尾时，相对路径在该目录内解析；请求路径以斜杠开头则从源站点根解析。
 
 <Include path="examples/fe.client-core/App.tsx" />
 
-An HTTP client can take a Fetch implementation and a `headers` object or factory. The client calls the factory for each request and awaits its result. Request headers override defaults case-insensitively. `json<T>()` returns `undefined` for a 204 or an empty body. `text()` reads plain text, unwraps JSON strings and objects with a string `content` field, and pretty-prints other JSON values.
+<Gallery item="fe.client-core" />
 
-An unsuccessful HTTP response throws `HttpError`. Use `status` for the HTTP status and `code` and `details` for structured error information. For an unparseable error body, `rawBody` preserves the server's text.
+HTTP 客户端可以接收一个 Fetch 实现，以及 `headers` 对象或工厂函数。客户端每次请求都会调用工厂并等待它的结果。请求头不区分大小写地覆盖默认值。`json<T>()` 在 204 或空响应体时返回 `undefined`。`text()` 读取纯文本，展开 JSON 字符串以及带字符串 `content` 字段的对象，其他 JSON 值则格式化输出。
 
-## Decode or resume a feed
+失败的 HTTP 响应会抛出 `HttpError`。用 `status` 读取 HTTP 状态，用 `code` 和 `details` 读取结构化错误信息。错误响应体无法解析时，`rawBody` 保留服务器返回的原文。
 
-`decodeSse(body, { signal })` yields frames with raw string `data`. Each `data:` line adds one line to the payload, including empty lines. Comments are ignored. The decoder retains the last valid ID across frames, clears it on an empty ID, and exposes a valid `retry:` value on its frame. The final data frame is delivered even when the transport ends without a blank line.
+## 解码或恢复事件流
 
-`subscribe()` sends the cursor in both the `after` query parameter and the `Last-Event-ID` header. Choose when an observed ID becomes the cursor for the next connection.
+`decodeSse(body, { signal })` 返回帧序列，帧的 `data` 是原始字符串。每个 `data:` 行都会向负载追加一行，包括空行。注释行被忽略。解码器在各帧之间保留最后一个有效的 ID，遇到空 ID 时清除它，并把有效的 `retry:` 值放在对应帧上。即使传输结束时没有空行，最后一个数据帧也会被交付。
 
-- `on-id` (default) commits as soon as a complete ID line arrives. A disconnect during the remaining lines can therefore advance beyond an unfinished event.
-- `on-dispatch` commits when a complete data frame is dispatched. A disconnect during an event resumes from the last dispatched frame.
+`subscribe()` 把游标同时放在查询参数 `after` 和请求头 `Last-Event-ID` 里发送。由你选择观察到的 ID 什么时候成为下一次连接的游标。
 
-A terminal predicate sees every dispatched frame. When it returns true, the terminal frame is the final value. For a clean EOF without a terminal frame, `onUnexpectedEof` accepts `close` (default), `reconnect`, or `error`. The error policy throws an `HttpError` with code `UNEXPECTED_EOF`.
+- `on-id`（默认）收到完整的 ID 行就立即提交。因此，在剩余行到达前断线，游标可能超过尚未完成的事件。
+- `on-dispatch` 在完整的数据帧被派发时才提交。事件中途断线时，会从最后一个已派发的帧恢复。
 
-Failed connections and interrupted GET reads retry after 1200 ms by default. Each consecutive failure multiplies the delay by 1.8 up to 10000 ms. A successful connection resets the delay. The `backoff` option accepts `initialMs`, `factor`, `maxMs`, and fractional `jitter`. Jitter defaults to zero. The reconnect schedule uses these settings. Passing an `AbortSignal` stops reads and pending retries.
+终止谓词会看到每一个被派发的帧。它返回 true 时，该终止帧就是最后一个值。如果没有终止帧就正常结束（EOF），`onUnexpectedEof` 接受 `close`（默认）、`reconnect` 或 `error`。`error` 策略会抛出代码为 `UNEXPECTED_EOF` 的 `HttpError`。
 
-## Stream a command result
+连接失败和被中断的 GET 读取默认在 1200 毫秒后重试。每次连续失败都把延迟乘以 1.8，上限为 10000 毫秒，成功连接会重置延迟。`backoff` 选项接受 `initialMs`、`factor`、`maxMs` 和小数形式的 `jitter`，抖动默认为零。重连计划使用这些设置。传入 `AbortSignal` 可以停止读取和等待中的重试。
+
+## 消费命令结果流
 
 ```ts
 import { postStream } from '@ancrel/client-core'
@@ -44,8 +46,8 @@ for await (const frame of postStream('commands', { text: 'Hello' }, {
 }
 ```
 
-`postStream()` submits JSON once and requests an event stream. Its default completion predicate recognizes SSE events named `done` or `interrupted`. Supply `isDone` when the server encodes completion in the payload. An EOF before completion throws `HttpError` with code `UNEXPECTED_EOF` and the response status.
+`postStream()` 只提交一次 JSON，并请求事件流。默认的完成判断会识别名为 `done` 或 `interrupted` 的 SSE 事件。服务器把完成信息编码在负载里时，传入 `isDone`。在完成之前遇到 EOF，会抛出带有 `UNEXPECTED_EOF` 代码和响应状态的 `HttpError`。
 
-### Migration from a POST 404 fallback
+### 从 POST 404 回退迁移
 
-The previous application retried a missing streaming endpoint with a separate ordinary POST. Here a 404 reaches the caller as an `HttpError`. Automatic redirects are disabled for command requests to prevent resubmission. Applications supporting older servers can select an endpoint before sending or use their own idempotency protocol to handle an ambiguous submission.
+旧应用在流式端点缺失时，会用另一个普通 POST 重试。现在 404 会以 `HttpError` 的形式交给调用方。命令请求会禁用自动重定向，防止重复提交。需要支持较旧服务器的应用，可以在发送前选择端点，或者用自己的幂等协议处理结果不明的提交。

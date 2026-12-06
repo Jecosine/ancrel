@@ -9,7 +9,7 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
 ) {
   return <div ref={ref} role="search" aria-label={label} data-ac="FilterBar"
     className={['ac-FilterBar', className].filter(Boolean).join(' ')}>
-    <TextInput type="search" aria-label={label} placeholder={placeholder} value={value}
+    <TextInput type="text" role="searchbox" aria-label={label} placeholder={placeholder} value={value}
       onChange={event => onValueChange(event.currentTarget.value)} />
     {filters}
     {actions ?? (value !== '' && <>

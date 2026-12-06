@@ -5,7 +5,8 @@
 .ac-Button {
   box-sizing: border-box;
   appearance: none;
-  font: inherit;
+  /* Controls bind the UI type scale explicitly. `font: inherit` would let a host
+     body size (15px in the docs site) leak into a row of otherwise matching controls. */
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-ui-size);
   font-weight: var(--ac-sys-type-ui-weight);
@@ -20,8 +21,19 @@
   color: var(--ac-sys-ink-primary);
   background-color: var(--ac-sys-surface-raised);
   cursor: pointer;
-  transition-property: background-color, color, border-color;
+  transition-property: background-color, color, border-color, box-shadow;
   transition-duration: var(--ac-sys-motion-fast);
+}
+
+.ac-Button[data-size="sm"] {
+  min-block-size: var(--ac-sys-size-controlSm);
+  padding: var(--ac-sys-space-hair) var(--ac-sys-space-snug);
+}
+
+/* `lg` is CSS-only in v0.4.2: ControlSize stays 'sm' | 'md' so no public union widens. */
+.ac-Button[data-size="lg"] {
+  min-block-size: var(--ac-sys-size-controlLg);
+  padding: var(--ac-sys-space-tight) calc(var(--ac-sys-space-inset) * 1.5);
 }
 
 .ac-Button[data-variant="ghost"] {
@@ -38,22 +50,19 @@
 .ac-Button[data-variant="danger"] {
   background-color: var(--ac-sys-status-danger-bg);
   color: var(--ac-sys-status-danger-fg);
-  border-color: var(--ac-sys-status-danger-fg);
+  border-color: var(--ac-sys-status-danger-border);
 }
 
-.ac-Button[data-size="sm"] {
-  min-block-size: calc(var(--ac-sys-size-control) - var(--ac-sys-space-tight));
-  padding: var(--ac-sys-space-hair) var(--ac-sys-space-snug);
-}
-
-/* Both labels size the same grid cell, including when the translation is longer. */
+/* An idle button reserves no width for the loading label, so a compact segmented
+   row is not padded out by the word "Loading". While busy both labels share one
+   grid cell, which keeps the committed width stable even for a longer translation. */
 .ac-Button > [data-slot="content"],
-.ac-Button > [data-slot="loading"] {
+.ac-Button > [data-slot="loading"]:not([aria-hidden="true"]) {
   grid-area: 1 / 1;
 }
 
-.ac-Button > [aria-hidden="true"] {
-  visibility: hidden;
+.ac-Button > [data-slot="loading"][aria-hidden="true"] {
+  display: none;
 }
 
 .ac-Button > [data-slot="content"] {
@@ -63,15 +72,79 @@
   gap: var(--ac-sys-space-snug);
 }
 
-.ac-Button:enabled:hover {
+.ac-Button > [data-slot="content"][aria-hidden="true"] {
+  visibility: hidden;
+}
+
+/*
+ * Forced states. Every interactive rule pairs its pseudo-class with the matching
+ * `data-state` value so a specimen can render hover, active and focus as a static
+ * sample: `data-state` goes on the element the pseudo-class applies to, which is the
+ * element the component spreads its props onto. `:is()` keeps the specificity of the
+ * original rule, so the cascade is unchanged for real pointer and keyboard input.
+ */
+.ac-Button:enabled:is(:hover, [data-state="hover"]) {
   color: var(--ac-sys-ink-primary);
   background-color: var(--ac-sys-action-hover);
   border-color: var(--ac-sys-border-control);
 }
 
-.ac-Button:enabled:active {
+.ac-Button:enabled:is(:active, [data-state="active"]) {
   color: var(--ac-sys-ink-primary);
   background-color: var(--ac-sys-action-pressed);
+}
+
+/* Every intent keeps its own hue through hover and active instead of collapsing to
+   the neutral action colours. Mixing towards ink.primary lightens the accent in dark
+   and darkens it in light, which is the conventional direction in both themes. */
+.ac-Button[data-variant="ghost"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-action-hover);
+  border-color: var(--ac-sys-border-default);
+}
+
+.ac-Button[data-variant="ghost"]:enabled:is(:active, [data-state="active"]) {
+  background-color: var(--ac-sys-action-pressed);
+  border-color: var(--ac-sys-border-default);
+}
+
+.ac-Button[data-variant="primary"]:enabled:is(:hover, [data-state="hover"]) {
+  color: var(--ac-sys-action-accentInk);
+  background-color: color-mix(in srgb, var(--ac-sys-action-accent) 88%, var(--ac-sys-ink-primary));
+  border-color: color-mix(in srgb, var(--ac-sys-action-accent) 88%, var(--ac-sys-ink-primary));
+}
+
+.ac-Button[data-variant="primary"]:enabled:is(:active, [data-state="active"]) {
+  color: var(--ac-sys-action-accentInk);
+  background-color: color-mix(in srgb, var(--ac-sys-action-accent) 76%, var(--ac-sys-ink-primary));
+  border-color: color-mix(in srgb, var(--ac-sys-action-accent) 76%, var(--ac-sys-ink-primary));
+}
+
+.ac-Button[data-variant="danger"]:enabled:is(:hover, [data-state="hover"]) {
+  color: var(--ac-sys-status-danger-fg);
+  background-color: color-mix(in srgb, var(--ac-sys-status-danger-fg) 14%, var(--ac-sys-status-danger-bg));
+  border-color: color-mix(in srgb, var(--ac-sys-status-danger-fg) 40%, var(--ac-sys-status-danger-border));
+}
+
+.ac-Button[data-variant="danger"]:enabled:is(:active, [data-state="active"]) {
+  color: var(--ac-sys-status-danger-fg);
+  background-color: color-mix(in srgb, var(--ac-sys-status-danger-fg) 24%, var(--ac-sys-status-danger-bg));
+  border-color: color-mix(in srgb, var(--ac-sys-status-danger-fg) 60%, var(--ac-sys-status-danger-border));
+}
+
+/* A toggle button keeps a persistent selected surface after the pointer leaves, so a
+   segmented row can be read at rest. Declared last so it wins over every variant. */
+.ac-Button[aria-pressed="true"]:enabled {
+  color: var(--ac-sys-ink-primary);
+  background-color: var(--ac-sys-action-selected);
+  border-color: var(--ac-sys-action-accent);
+}
+
+.ac-Button[aria-pressed="true"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: color-mix(in srgb, var(--ac-sys-action-accent) 14%, var(--ac-sys-action-selected));
+}
+
+.ac-Button[aria-pressed="true"]:enabled:is(:active, [data-state="active"]) {
+  background-color: color-mix(in srgb, var(--ac-sys-action-accent) 24%, var(--ac-sys-action-selected));
 }
 
 .ac-Button:disabled {
@@ -99,9 +172,13 @@
   block-size: 100%;
 }
 
-.ac-Button:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: var(--ac-sys-space-hair);
+/* The one focus ring: the control's own 1px edge turns into action.focus and a 3px
+   focusRing halo sits outside it. `space.hair` is density-invariant, so the halo is
+   the same width in comfortable and compact. */
+.ac-Button:is(:focus-visible, [data-state="focus"]) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -115,8 +192,15 @@
     border-color: ButtonText;
   }
 
-  .ac-Button:focus-visible {
-    outline-color: Highlight;
+  /* box-shadow is dropped in forced colours, so the ring falls back to an outline. */
+  .ac-Button:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
+
+  .ac-Button[aria-pressed="true"]:enabled {
+    border-color: Highlight;
+    border-block-end-width: var(--ac-sys-space-tight);
   }
 
   .ac-Button[data-variant]:disabled {

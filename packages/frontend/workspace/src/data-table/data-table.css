@@ -1,13 +1,31 @@
 .ac-DataTable {
   box-sizing: border-box;
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-ui-lineHeight);
   margin: 0;
   min-inline-size: 0;
   background: var(--ac-sys-surface-panel);
   color: var(--ac-sys-ink-primary);
+  /* The frame belongs to the DataTable: the Table inside drops its own so the two never
+     stack into a double edge. */
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-md);
+  overflow: hidden;
+}
+
+.ac-DataTable .ac-Table {
+  border: 0;
+  border-radius: 0;
 }
 
 .ac-DataTable-scroll { overflow-x: auto; }
+.ac-DataTable-scroll:focus-visible {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
 
 .ac-DataTable-pagination {
   display: flex;
@@ -16,5 +34,6 @@
   flex-wrap: wrap;
   gap: var(--ac-sys-space-gap);
   padding: var(--ac-sys-space-inset);
+  border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
   font-variant-numeric: var(--ac-sys-type-numeric);
 }

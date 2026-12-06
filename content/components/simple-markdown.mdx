@@ -1,26 +1,26 @@
 ---
-title: Simple Markdown
-description: Render links, lists, tables and streaming Markdown in a React view.
+title: 简易 Markdown · SimpleMarkdown
+description: 在 React 视图里渲染链接、列表、表格和流式 Markdown。
 ---
 
-# Simple Markdown
+# 简易 Markdown · SimpleMarkdown
 
-Import `SimpleMarkdown` from `@ancrel/workspace/markdown` and pass a Markdown string as `source`. Headings, blockquotes, code spans and fences, nested lists, task lists, tables and inline emphasis render as React elements. HTML in the source remains visible as text.
+`SimpleMarkdown` 适合渲染聊天回复、说明文字这类受信任程度不一的短文本。它不执行 HTML，也不含数学公式；需要公式时改用 `SimpleMarkdownWithMath`。从 `@ancrel/workspace/markdown` 导入 `SimpleMarkdown`，把 Markdown 字符串作为 `source` 传入。标题、引用、行内代码与代码围栏、嵌套列表、任务列表、表格和行内强调都会渲染成 React 元素；源文本中的 HTML 按文本原样显示。
 
-<Demo id="fe.simple-markdown" />
+<Gallery item="fe.simple-markdown" />
 
-## Streaming and frontmatter
+## 流式输出与 frontmatter
 
-Pass the accumulated text with `streaming` enabled while chunks arrive. An open code fence shows all code received so far. A trailing table stays readable as plain text until a blank line or following block closes it. Set `streaming` to false on the final update to render the table immediately. A backslash escapes a literal pipe in a cell, and pipes inside code spans stay together.
+内容分块到达时，传入累积文本并启用 `streaming`。未闭合的代码围栏会显示目前收到的全部代码。位于末尾的表格在空行或后续块把它闭合之前，以纯文本显示。最后一次更新时把 `streaming` 设为 false，表格会立即渲染。反斜杠可以转义单元格里的字面竖线，代码片段里的竖线保持原样。
 
-The default `frontmatter="ignore"` renders the input as ordinary Markdown. Use `frontmatter="strip"` to remove a leading block delimited by two lines of three hyphens. An unfinished block stays visible.
+默认的 `frontmatter="ignore"` 把输入当作普通 Markdown。用 `frontmatter="strip"` 可以去掉开头由两行三连短横线包围的块；未结束的块保持可见。
 
-## Links and typography
+## 链接与排版
 
-The subpath also exports `sanitizeHref(href)`. It returns an accepted destination or `null`. HTTP, HTTPS, mail, relative paths, queries and fragments are supported. Links with a rejected destination retain their label. External HTTP links open with opener isolation.
+同一个子路径还导出 `sanitizeHref(href)`，它返回被接受的目标地址或 `null`。支持 HTTP、HTTPS、邮件链接、相对路径、查询串和片段。目标被拒绝的链接只保留文字。外部 HTTP 链接会以隔离 opener 的方式打开。
 
-Load `@ancrel/tokens/css` and `@ancrel/workspace/styles.css`. The default scale is `md`. Set `className` to `ac-Markdown-sm` for smaller body text or `ac-Markdown-compact` for a tighter line height and block spacing. `ac-Markdown-md` selects the default scale explicitly.
+引入 `@ancrel/tokens/css` 和 `@ancrel/workspace/styles.css`。默认字号档位是 `md`。把 `className` 设为 `ac-Markdown-sm` 得到更小的正文，设为 `ac-Markdown-compact` 得到更紧凑的行高和块间距，`ac-Markdown-md` 显式选择默认档位。
 
-<TokenRef path="sys.surface.sunken" />
+代码块背景使用 <TokenRef path="sys.surface.sunken" />。
 
 <Props item="fe.simple-markdown" />

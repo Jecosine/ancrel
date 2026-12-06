@@ -1,8 +1,9 @@
 import { cache } from 'react'
 import { loader, type VirtualFile } from 'fumadocs-core/source'
+import type { Node } from 'fumadocs-core/page-tree'
 import { getReleaseModel, itemName } from './release'
 import { getDocument } from './source'
-import { releaseHref } from './paths'
+import { docHref, releaseHref } from './paths'
 
 const concepts = ['rsi-architecture', 'architecture', 'cli']
 const packages = ['tokens', 'ui', 'workspace', 'client-core', 'math']
@@ -42,3 +43,25 @@ export const getNavigation = cache(() => {
   }
   return loader({ baseUrl: releaseHref('docs'), source: { files } }).pageTree
 })
+
+export interface Crumb { name: string; href?: string }
+
+/** The full path to a page through the navigation tree, e.g. Documentation / Frontend / UI / Button. */
+export function getBreadcrumb(slug: string): Crumb[] {
+  const tree = getNavigation()
+  const target = docHref(slug)
+  const trail: Crumb[] = []
+  const walk = (nodes: Node[], ancestors: Crumb[]): boolean => {
+    for (const node of nodes) {
+      if (node.type === 'page') {
+        if (node.url + '/' !== target) continue
+        trail.push(...ancestors, { name: String(node.name) })
+        return true
+      }
+      if (node.type === 'folder' && walk(node.children, [...ancestors, { name: String(node.name) }])) return true
+    }
+    return false
+  }
+  walk(tree.children, [{ name: String(tree.name), href: releaseHref() }])
+  return trail
+}

@@ -1,6 +1,8 @@
 .ac-FilterBar {
   box-sizing: border-box;
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-ui-lineHeight);
   margin: 0;
   display: flex;
   flex-wrap: wrap;
@@ -9,4 +11,8 @@
   padding: var(--ac-sys-space-inset);
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-surface-panel);
+  /* A filter bar is a container, so its edge is a hairline and its corner matches the
+     controls it holds. */
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-md);
 }

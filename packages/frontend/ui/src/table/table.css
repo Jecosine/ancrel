@@ -1,12 +1,18 @@
 .ac-Table {
   box-sizing: border-box;
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-ui-lineHeight);
   margin: 0;
   inline-size: 100%;
   border-collapse: separate;
   border-spacing: 0;
   background-color: var(--ac-sys-surface-panel);
   color: var(--ac-sys-ink-primary);
+  /* A container edge is decorative, so it takes the hairline rather than the control
+     border the cells inside it already use. */
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-md);
 }
 
 .ac-TableCaption {
@@ -19,18 +25,42 @@
   box-sizing: border-box;
   height: var(--ac-sys-size-row);
   padding: var(--ac-sys-space-tight) var(--ac-sys-space-inset);
-  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-subtle);
+  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
   text-align: start;
+}
+
+/* A header is a label: same scale as the cells, separated by weight. */
+.ac-TableHead {
+  font-weight: var(--ac-sys-type-label-weight);
+  line-height: var(--ac-sys-type-label-lineHeight);
 }
 
 .ac-TableHeader {
   background-color: var(--ac-sys-surface-raised);
 }
 
+/* The header band is the only opaque cell background, so it is the only one that has
+   to be rounded to stay inside the frame. */
+.ac-Table > .ac-TableHeader > .ac-TableRow:first-child > .ac-TableHead:first-child {
+  border-start-start-radius: calc(var(--ac-sys-radius-md) - calc(var(--ac-sys-space-hair) / 2));
+}
+
+.ac-Table > .ac-TableHeader > .ac-TableRow:first-child > .ac-TableHead:last-child {
+  border-start-end-radius: calc(var(--ac-sys-radius-md) - calc(var(--ac-sys-space-hair) / 2));
+}
+
+.ac-Table > .ac-TableBody > .ac-TableRow:last-child > :is(.ac-TableHead, .ac-TableCell) {
+  border-block-end: 0;
+}
+
 .ac-Table[data-sticky-header="true"] > .ac-TableHeader {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--ac-sys-layer-sticky);
+}
+
+.ac-Table[data-sticky-header="true"] > .ac-TableHeader > .ac-TableRow > .ac-TableHead {
+  box-shadow: inset 0 calc(var(--ac-sys-space-hair) / 2 * -1) 0 var(--ac-sys-border-default);
 }
 
 .ac-TableHead[data-numeric="true"], .ac-TableCell[data-numeric="true"] {
@@ -42,16 +72,26 @@
   font-family: var(--ac-sys-type-family-mono);
 }
 
+.ac-TableRow:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-action-hover);
+}
+
 .ac-TableRow[data-selected="true"] {
   background-color: var(--ac-sys-action-selected);
 }
 
-.ac-TableRow:focus-visible, .ac-Table:focus-visible, .ac-TableCell:focus-visible, .ac-TableHead:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: var(--ac-sys-space-hair);
+.ac-TableRow:is(:focus-visible, [data-state="focus"]), .ac-Table:is(:focus-visible, [data-state="focus"]), .ac-TableCell:is(:focus-visible, [data-state="focus"]), .ac-TableHead:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
 }
 
 @media (forced-colors: active) {
   .ac-TableHead, .ac-TableCell { border-color: CanvasText; }
   .ac-TableRow[data-selected="true"] { outline: var(--ac-sys-space-hair) solid Highlight; }
+  .ac-TableRow:is(:focus-visible, [data-state="focus"]), .ac-Table:is(:focus-visible, [data-state="focus"]), .ac-TableCell:is(:focus-visible, [data-state="focus"]), .ac-TableHead:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) * -1);
+  }
 }

@@ -36,7 +36,7 @@ it('uses zero-specificity root and attribute scopes and never publishes ref vari
   }
   verify(css.cssRules)
   expect(main + bridge).not.toContain('--ac-ref-')
-  expect(value(root, panel)).toBe('#16161a')
+  expect(value(root, panel)).toBe('#18181d')
   expect(value(root, cssVarName('sys.space.inset'))).toBe('0.75rem')
 })
 
@@ -45,7 +45,7 @@ it('resolves nested themes and densities on their own elements', () => {
   document.body.innerHTML = '<div data-theme="light" data-density="compact"><div data-theme="dark" data-density="comfortable"></div></div>'
   const [outer, inner] = document.querySelectorAll('div')
   expect(value(outer, panel)).toBe('#ffffff')
-  expect(value(inner, panel)).toBe('#16161a')
+  expect(value(inner, panel)).toBe('#18181d')
   expect(value(outer, cssVarName('sys.space.inset'))).toBe('0.5rem')
   expect(value(inner, cssVarName('sys.space.inset'))).toBe('0.75rem')
   expect(value(outer, cssVarName('comp.split.handle.hitArea'))).toBe('2rem')
@@ -57,14 +57,14 @@ it('bridges the class-based root until an explicit theme takes precedence', () =
   sheet(bridge)
   expect(value(root, panel)).toBe('#ffffff')
   root.classList.add('dark')
-  expect(value(root, panel)).toBe('#16161a')
+  expect(value(root, panel)).toBe('#18181d')
   root.dataset.theme = 'light'
   root.dataset.density = 'compact'
   expect(value(root, panel)).toBe('#ffffff')
   expect(value(root, cssVarName('sys.size.row'))).toBe('2rem')
   root.classList.remove('dark')
   root.dataset.theme = 'dark'
-  expect(value(root, panel)).toBe('#16161a')
+  expect(value(root, panel)).toBe('#18181d')
 })
 
 it('sets all three durations to zero when the reduced-motion media query matches', () => {

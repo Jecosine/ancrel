@@ -39,7 +39,7 @@ export function DataTable<Row>(props: DataTableProps<Row>): React.ReactElement |
     ? rows.length >= pagination.pageSize : pagination.pageIndex + 1 < pageCount)
 
   return <div data-ac="DataTable" className={['ac-DataTable', className].filter(Boolean).join(' ')}>
-    <div className="ac-DataTable-scroll">
+    <div className="ac-DataTable-scroll" role="region" aria-label={label} tabIndex={0}>
       <Table aria-label={label}>
         <TableHeader><TableRow>
           {selectable && <TableHead><Checkbox aria-label="Select page" disabled={!keys.length || !onSelectionChange}

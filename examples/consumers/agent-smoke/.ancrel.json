@@ -1,5 +1,5 @@
 {
   "catalogBase": "http://127.0.0.1:4173",
-  "release": "0.4.1",
+  "release": "0.4.2",
   "packageVersions": { "@ancrel/eslint-plugin": "0.2.0", "@ancrel/tokens": "0.2.0", "@ancrel/ui": "0.2.0" }
 }
