@@ -1,17 +1,43 @@
-.ac-Math { color: var(--ac-sys-ink-primary); }
+.ac-Math {
+  color: var(--ac-sys-ink-primary);
+  font-family: var(--ac-sys-type-family-sans);
+}
 .ac-Math[data-display="block"] {
   display: block;
   box-sizing: border-box;
   max-width: 100%;
   overflow-x: auto;
+  /* Display math is a block of content, so it binds the body scale instead of
+     inheriting whatever size the host happens to use. Inline math follows its text. */
+  font-size: var(--ac-sys-type-body-size);
+  line-height: var(--ac-sys-type-body-lineHeight);
 }
 .ac-Math[data-display="block"]:not([data-bare]) {
   padding: var(--ac-sys-space-inset);
   background: var(--ac-sys-surface-sunken);
-  border: var(--ac-sys-space-hair) solid var(--ac-sys-border-default);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
   border-radius: var(--ac-sys-radius-md);
 }
-.ac-Math:focus-visible { outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus); }
+.ac-Math:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+/* The framed block owns the ring in the bordered form, so it never shows two. */
+.ac-Math[data-display="block"]:not([data-bare]):is(:focus-visible, [data-state="focus"]) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
 .ac-Math .katex-display { margin: 0; }
 .ac-Math .ac-Math-raw { font-family: var(--ac-sys-type-family-mono); white-space: pre-wrap; }
 .ac-Math .ac-Math-error { background: var(--ac-sys-status-danger-bg); color: var(--ac-sys-status-danger-fg); }
+
+@media (forced-colors: active) {
+  .ac-Math[data-display="block"]:not([data-bare]) { border-color: CanvasText; }
+  .ac-Math:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
+}

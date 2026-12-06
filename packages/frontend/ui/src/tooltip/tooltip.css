@@ -2,7 +2,11 @@
   z-index: var(--ac-sys-layer-popover);
   appearance: none;
   margin: 0;
-  font: inherit;
+  /* A tooltip is a caption, so it sits one step below the body scale it annotates. */
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-meta-size);
+  font-weight: var(--ac-sys-type-meta-weight);
+  line-height: var(--ac-sys-type-meta-lineHeight);
   padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-surface-overlay);

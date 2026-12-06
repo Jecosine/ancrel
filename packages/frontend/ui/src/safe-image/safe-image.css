@@ -1,6 +1,6 @@
 .ac-SafeImage {
   box-sizing: border-box;
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
   margin: 0;
   max-inline-size: 100%;
 }
@@ -10,10 +10,12 @@
   align-items: center;
   gap: var(--ac-sys-space-tight);
   padding: var(--ac-sys-space-tight);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-subtle);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
   border-radius: var(--ac-sys-radius-sm);
   color: var(--ac-sys-ink-secondary);
   background-color: var(--ac-sys-surface-sunken);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
 }
 
 .ac-SafeImageIcon {
@@ -22,12 +24,17 @@
   flex-shrink: 0;
 }
 
-.ac-SafeImage:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: var(--ac-sys-space-hair);
+.ac-SafeImage:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
 }
 
 @media (forced-colors: active) {
   .ac-SafeImage[data-fallback="true"] { border-color: CanvasText; }
-  .ac-SafeImage:focus-visible { outline-color: Highlight; }
+  .ac-SafeImage:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
 }

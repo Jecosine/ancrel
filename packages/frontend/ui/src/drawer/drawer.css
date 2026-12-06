@@ -1,7 +1,7 @@
 .ac-DrawerBackdrop {
   justify-content: right;
   z-index: var(--ac-sys-layer-modal);
-  background: color-mix(in srgb, var(--ac-sys-surface-canvas) 30%, transparent);
+  background: var(--ac-sys-elevation-scrim);
 }
 
 .ac-DrawerBackdrop[data-side="left"] { justify-content: left; }
@@ -14,14 +14,15 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--ac-sys-space-inset);
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-surface-panel);
-  border-left: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
-  box-shadow: var(--ac-sys-elevation-overlay);
+  /* The sheet's own edge is structural, not a control boundary. */
+  border-left: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  box-shadow: var(--ac-sys-elevation-card), var(--ac-sys-elevation-overlay);
 }
 
 .ac-Drawer[data-side="left"] {
   border-left: 0;
-  border-right: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  border-right: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
 }

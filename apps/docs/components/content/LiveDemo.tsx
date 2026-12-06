@@ -40,8 +40,12 @@ const demos: Record<string, ComponentType> = {
   'fe.workspace-shell': dynamic(() => import('../../../../examples/fe.workspace-shell/App')),
 }
 
+/**
+ * The specimen only. Its frame, ground and local theme come from the `ShowcaseStage`
+ * the page renders around it, so an example never styles its own container.
+ */
 export function LiveDemo({ id }: { id: string }) {
   const Example = demos[id]
   if (!Example) throw new Error('Missing live demo for ' + id)
-  return <div className="ac-docs-demo"><Example /></div>
+  return <Example />
 }

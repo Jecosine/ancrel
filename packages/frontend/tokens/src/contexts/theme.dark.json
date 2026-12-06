@@ -192,6 +192,10 @@
       "card": {
         "$type": "shadow",
         "$value": "{ref.shadow.dark.card}"
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "{ref.color.blackA68}"
       }
     }
   }

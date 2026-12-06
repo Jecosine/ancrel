@@ -11,9 +11,13 @@
   min-inline-size: 0;
 }
 
-.ac-FocusScope:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: var(--ac-sys-space-hair);
+/* A focus scope receives focus programmatically when a layer opens, so its ring is drawn
+   inside the layer rather than around it. */
+.ac-FocusScope:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
 }
 
 .ac-Backdrop {
@@ -35,7 +39,10 @@
 
 .ac-ModalTitle {
   margin: 0;
-  font-size: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-heading-3-size);
+  font-weight: var(--ac-sys-type-heading-3-weight);
+  line-height: var(--ac-sys-type-heading-3-lineHeight);
 }
 
 .ac-ModalDescription {
@@ -80,4 +87,11 @@
   .ac-Floating[data-placement="top"] { bottom: anchor(top); left: anchor(left); }
   .ac-Floating[data-placement="left"] { right: anchor(left); top: anchor(top); }
   .ac-Floating[data-placement="right"] { left: anchor(right); top: anchor(top); }
+}
+
+@media (forced-colors: active) {
+  .ac-FocusScope:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) * -1);
+  }
 }

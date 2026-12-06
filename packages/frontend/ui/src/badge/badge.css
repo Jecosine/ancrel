@@ -5,7 +5,6 @@
 .ac-Badge {
   box-sizing: border-box;
   appearance: none;
-  font: inherit;
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-meta-size);
   font-weight: var(--ac-sys-type-meta-weight);
@@ -51,18 +50,21 @@
   border-color: var(--ac-sys-status-info-border);
 }
 
+/* An outline badge keeps its tone in the text and takes a structural border. Taking
+   currentColor made a row of badges shout with the loudest edge on the page. */
 .ac-Badge[data-variant="outline"] {
   background-color: transparent;
-  border-color: currentColor;
+  border-color: var(--ac-sys-border-default);
 }
 
 .ac-Badge[data-variant="outline"][data-tone="accent"] {
   color: var(--ac-sys-action-accent);
 }
 
-.ac-Badge:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: var(--ac-sys-space-hair);
+.ac-Badge:is(:focus-visible, [data-state="focus"]) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
 }
 
 @media (forced-colors: active) {
@@ -70,7 +72,8 @@
     border-color: CanvasText;
   }
 
-  .ac-Badge:focus-visible {
-    outline-color: Highlight;
+  .ac-Badge:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
   }
 }

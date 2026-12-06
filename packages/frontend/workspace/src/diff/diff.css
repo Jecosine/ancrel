@@ -6,6 +6,8 @@
   padding: var(--ac-sys-space-inset);
   background: var(--ac-sys-surface-sunken);
   color: var(--ac-sys-ink-primary);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-md);
   font-family: var(--ac-sys-type-family-mono);
   font-size: var(--ac-sys-type-code-size);
   line-height: var(--ac-sys-type-code-lineHeight);
@@ -27,7 +29,7 @@
   color: var(--ac-sys-diff-gutter);
   background: var(--ac-sys-surface-sunken);
   text-align: end;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--ac-sys-type-numeric);
   user-select: none;
 }
 
@@ -45,6 +47,17 @@
   color: var(--ac-sys-ink-secondary);
   font-weight: var(--ac-sys-type-heading-3-weight);
 }
-.ac-UnifiedDiffBlock:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+
+.ac-UnifiedDiffBlock:is(:focus-visible, [data-state="focus"]) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+@media (forced-colors: active) {
+  .ac-UnifiedDiffBlock { border-color: CanvasText; }
+  .ac-UnifiedDiffBlock:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
 }

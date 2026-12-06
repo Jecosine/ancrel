@@ -12,4 +12,6 @@
 .ac-play-specimen > :is(.ac-ResizableSplit, .ac-WorkspaceShell) { min-width: min(100%, calc(var(--ac-sys-size-row) * 8)); }
 .ac-play-scroll .ac-play-specimen > :is(.ac-ResizableSplit, .ac-WorkspaceShell) { width: calc(var(--ac-sys-size-row) * 10); }
 .ac-play-specimen > .ac-WorkspaceShell { height: calc(var(--ac-sys-size-row) * 5); }
-.ac-play-specimen textarea { font: inherit; max-width: 100%; }
+/* A bare textarea in a specimen inherits the specimen's type; a component's own
+   textarea, such as the composer's, keeps its own scale. */
+.ac-play-specimen textarea:not([class]) { font: inherit; max-width: 100%; }

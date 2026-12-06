@@ -1,6 +1,8 @@
 'use client'
 
+import { Button } from '@ancrel/ui'
 import { formatSendShortcutDisplay, shouldSubmit } from '@ancrel/workspace/keyboard'
+import '@ancrel/ui/styles.css'
 
 export default function App() {
   return (
@@ -19,7 +21,7 @@ export default function App() {
           }
         }} />
       </label>
-      <button type="submit">Send {formatSendShortcutDisplay('enter')}</button>
+      <Button type="submit">Send {formatSendShortcutDisplay('enter')}</Button>
       <output name="sent" aria-label="Last sent message" />
     </form>
   )

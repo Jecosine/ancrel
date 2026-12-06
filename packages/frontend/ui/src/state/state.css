@@ -1,6 +1,8 @@
 .ac-EmptyState, .ac-LoadingState {
   box-sizing: border-box;
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-ui-lineHeight);
   margin: 0;
   padding: var(--ac-sys-space-section) var(--ac-sys-space-inset);
   color: var(--ac-sys-ink-primary);
@@ -18,7 +20,9 @@
 }
 
 .ac-EmptyStateTitle {
+  font-size: var(--ac-sys-type-heading-3-size);
   font-weight: var(--ac-sys-type-heading-3-weight);
+  line-height: var(--ac-sys-type-heading-3-lineHeight);
 }
 
 .ac-LoadingState {
@@ -37,7 +41,8 @@
   box-sizing: border-box;
   inline-size: var(--ac-sys-size-icon);
   block-size: var(--ac-sys-size-icon);
-  border: var(--ac-sys-space-hair) solid var(--ac-sys-border-control);
+  /* A one-pixel stroke: a spinner is a status mark, not a control edge. */
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
   border-block-start-color: var(--ac-sys-action-accent);
   border-radius: var(--ac-sys-radius-pill);
 }

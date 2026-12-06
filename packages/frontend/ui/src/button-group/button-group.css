@@ -1,0 +1,59 @@
+/*
+ * Segmented control track. A pure CSS primitive: no TypeScript export, so the public
+ * API surface is untouched. Compose it with `role="group"` plus `aria-pressed` buttons.
+ *
+ *   <div className="ac-ButtonGroup" role="group" aria-label="Project selection">
+ *     <Button aria-pressed={!pinned} …>All</Button>
+ *     <Button aria-pressed={pinned} …>Pinned</Button>
+ *   </div>
+ *
+ * Adjacent buttons overlap by their shared border width instead of drawing two, and
+ * only the two outer corners stay rounded.
+ */
+.ac-ButtonGroup {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+}
+
+.ac-ButtonGroup > .ac-Button {
+  position: relative;
+  border-radius: 0;
+}
+
+.ac-ButtonGroup > .ac-Button + .ac-Button {
+  margin-inline-start: calc(var(--ac-sys-space-hair) / 2 * -1);
+}
+
+.ac-ButtonGroup > .ac-Button:first-child {
+  border-start-start-radius: var(--ac-sys-radius-md);
+  border-end-start-radius: var(--ac-sys-radius-md);
+}
+
+.ac-ButtonGroup > .ac-Button:last-child {
+  border-start-end-radius: var(--ac-sys-radius-md);
+  border-end-end-radius: var(--ac-sys-radius-md);
+}
+
+.ac-ButtonGroup > .ac-Button:only-child {
+  border-radius: var(--ac-sys-radius-md);
+}
+
+/* The hovered, focused or selected segment has to paint above its neighbours, or the
+   neighbour's border would cover the one that is currently being read. */
+.ac-ButtonGroup > .ac-Button:enabled:is(:hover, [data-state="hover"]),
+.ac-ButtonGroup > .ac-Button:is(:focus-visible, [data-state="focus"]),
+.ac-ButtonGroup > .ac-Button[aria-pressed="true"] {
+  z-index: 1;
+}
+
+@media (forced-colors: active) {
+  /* Overlapping borders would collapse into one line, so give each segment its own. */
+  .ac-ButtonGroup > .ac-Button + .ac-Button {
+    margin-inline-start: 0;
+  }
+
+  .ac-ButtonGroup > .ac-Button + .ac-Button {
+    border-inline-start-width: 0;
+  }
+}

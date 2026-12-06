@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { Button } from '@ancrel/ui'
 import { cssVar, type Theme } from '@ancrel/tokens'
 import '@ancrel/tokens/css'
+import '@ancrel/ui/styles.css'
 
 const panel = {
   backgroundColor: cssVar('sys.surface.panel'),
@@ -19,9 +21,9 @@ export default function App() {
       <section aria-label="Local preview" data-theme={theme} data-density="compact" style={panel}>
         <h3>Local preview</h3>
         <p>Preview theme: {theme}</p>
-        <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+        <Button size="sm" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           Switch preview theme
-        </button>
+        </Button>
       </section>
     </section>
   )

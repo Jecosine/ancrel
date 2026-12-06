@@ -1,6 +1,11 @@
 .ac-TextInputFrame {
   box-sizing: border-box;
-  font: inherit;
+  /* The frame and the native input bind the UI type scale explicitly so a row of
+     TextInput / Select / Button shares one size regardless of the host body size. */
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  font-weight: var(--ac-sys-type-ui-weight);
+  line-height: var(--ac-sys-type-ui-lineHeight);
   margin: 0;
   display: inline-flex;
   align-items: center;
@@ -11,16 +16,23 @@
   background-color: var(--ac-sys-surface-sunken);
   color: var(--ac-sys-ink-primary);
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
-  border-radius: var(--ac-sys-radius-sm);
+  border-radius: var(--ac-sys-radius-md);
 }
 
 .ac-TextInputFrame[data-size="sm"] {
-  min-block-size: calc(var(--ac-sys-size-icon) + 3 * var(--ac-sys-space-tight));
+  min-block-size: var(--ac-sys-size-controlSm);
+}
+
+.ac-TextInputFrame[data-size="lg"] {
+  min-block-size: var(--ac-sys-size-controlLg);
 }
 
 .ac-TextInput {
   box-sizing: border-box;
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
   margin: 0;
   appearance: none;
   flex: 1;
@@ -32,29 +44,77 @@
   color: inherit;
 }
 
-.ac-TextInputFrame:has(.ac-TextInput:focus-visible) {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: var(--ac-sys-space-hair);
-}
-
-.ac-TextInput:focus-visible {
+/*
+ * One focus, one ring. The frame draws it; the native input never does.
+ *
+ * The suppression below is unconditional on purpose. Guarding it behind
+ * `:focus-visible` would let a host stylesheet that matches `:focus` or a UA outline
+ * win in the cases the guard misses, which is exactly how a second inner ring appears.
+ * It only holds because consumers load this package layered: `ac.components` beats the
+ * `ac.docs` slot a host writes its base CSS into.
+ */
+.ac-TextInput,
+.ac-TextInput:focus,
+.ac-TextInput:is(:focus-visible, [data-state="focus"]) {
   outline: none;
 }
 
+/* A search input's native decorations are painted by the host engine and cannot take
+   a token, so they are removed; the caller supplies the clear affordance instead. */
+.ac-TextInput::-webkit-search-decoration,
+.ac-TextInput::-webkit-search-cancel-button,
+.ac-TextInput::-webkit-search-results-button,
+.ac-TextInput::-webkit-search-results-decoration {
+  appearance: none;
+  display: none;
+}
+
+.ac-TextInputFrame:has(.ac-TextInput:is(:focus-visible, [data-state="focus"])) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+/* Invalid is encoded as border plus a danger halo, never as an outline, so it can
+   coexist with the focus ring instead of being replaced by it. */
 .ac-TextInputFrame[data-invalid="true"] {
   border-color: var(--ac-sys-status-danger-border);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5)
+    color-mix(in srgb, var(--ac-sys-status-danger-border) 35%, transparent);
+}
+
+/* Invalid and focused: still one ring, with a danger edge inside the focus halo so
+   both meanings survive. */
+.ac-TextInputFrame[data-invalid="true"]:has(.ac-TextInput:is(:focus-visible, [data-state="focus"])) {
+  border-color: var(--ac-sys-status-danger-fg);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
 }
 
 .ac-TextInputFrame[data-disabled="true"], .ac-TextInput:disabled {
   color: var(--ac-sys-ink-disabled);
 }
 
-.ac-TextInput::placeholder, .ac-TextInputAdornment {
+.ac-TextInputFrame[data-disabled="true"] {
+  border-color: var(--ac-sys-border-default);
+  background-color: var(--ac-sys-surface-panel);
+}
+
+.ac-TextInput::placeholder {
   color: var(--ac-sys-ink-muted);
+}
+
+.ac-TextInputAdornment {
+  color: var(--ac-sys-ink-muted);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
 }
 
 @media (forced-colors: active) {
   .ac-TextInputFrame { border-color: ButtonText; }
-  .ac-TextInputFrame:has(.ac-TextInput:focus-visible) { outline-color: Highlight; }
+  .ac-TextInputFrame:has(.ac-TextInput:is(:focus-visible, [data-state="focus"])) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
+  .ac-TextInputFrame[data-invalid="true"] { border-color: Mark; }
   .ac-TextInputFrame[data-disabled="true"] { border-color: GrayText; }
 }

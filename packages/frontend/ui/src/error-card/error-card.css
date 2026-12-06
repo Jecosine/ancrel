@@ -7,7 +7,9 @@
   border-radius: var(--ac-sys-radius-md);
   background: var(--ac-sys-status-danger-bg);
   color: var(--ac-sys-status-danger-fg);
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-ui-lineHeight);
   overflow-wrap: anywhere;
 }
 
@@ -17,6 +19,32 @@
   color: var(--ac-sys-status-warning-fg);
 }
 
+/* info, success, neutral and accent are notices rather than failures: each keeps its own
+   tone instead of being folded into danger. */
+.ac-ErrorCard[data-tone="info"] {
+  border-color: var(--ac-sys-status-info-border);
+  background: var(--ac-sys-status-info-bg);
+  color: var(--ac-sys-status-info-fg);
+}
+
+.ac-ErrorCard[data-tone="success"] {
+  border-color: var(--ac-sys-status-success-border);
+  background: var(--ac-sys-status-success-bg);
+  color: var(--ac-sys-status-success-fg);
+}
+
+.ac-ErrorCard[data-tone="neutral"] {
+  border-color: var(--ac-sys-border-default);
+  background: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-ErrorCard[data-tone="accent"] {
+  border-color: var(--ac-sys-action-accent);
+  background: var(--ac-sys-action-selected);
+  color: var(--ac-sys-ink-primary);
+}
+
 .ac-ErrorCardHeader, .ac-ErrorCardActions {
   display: flex;
   flex-wrap: wrap;
@@ -24,14 +52,30 @@
   gap: var(--ac-sys-space-snug);
 }
 
-.ac-ErrorCardTitle { font-weight: var(--ac-sys-type-heading-3-weight); }
-.ac-ErrorCardCode { font-family: var(--ac-sys-type-family-mono); }
+.ac-ErrorCardTitle {
+  font-size: var(--ac-sys-type-heading-3-size);
+  font-weight: var(--ac-sys-type-heading-3-weight);
+  line-height: var(--ac-sys-type-heading-3-lineHeight);
+}
+
+.ac-ErrorCardCode {
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-code-size);
+  line-height: var(--ac-sys-type-code-lineHeight);
+}
+
 .ac-ErrorCardDetail { color: var(--ac-sys-ink-primary); }
 
-.ac-ErrorCard:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+.ac-ErrorCard:is(:focus-visible, [data-state="focus"]) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
 }
+
 @media (forced-colors: active) {
   .ac-ErrorCard[data-tone] { border-color: CanvasText; }
-  .ac-ErrorCard:focus-visible { outline-color: Highlight; }
+  .ac-ErrorCard:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
 }

@@ -4,17 +4,24 @@ import { posix } from 'node:path'
 import { docHref, releaseHref } from '@/lib/paths'
 import { getExample, getInclude, getItem, getRawMarkdown, getReleaseModel, type NavPage } from '@/lib/release'
 import { getExpectedBehavior } from '@/lib/source'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './DocsTable'
 import { LiveDemo } from './LiveDemo'
+import { ComponentGallery, GalleryCell, ShowcaseSection, ShowcaseStage, StateRow } from '../stage'
 import { Mark } from '../shell/Mark'
 
 export function Props({ item }: { item: string }) {
   const entry = getItem(item)
   if (entry.kind !== 'react-component') return null
   return <section><h2>Props</h2><div className="ac-docs-table-scroll">
-    <table aria-label={entry.api.symbol + ' props'}><thead><tr>{['Prop', 'Type', 'Required', 'Default'].map(name => <th key={name}>{name}</th>)}</tr></thead>
-      <tbody>{entry.api.props.map(prop => <tr key={prop.name}><th scope="row"><code>{prop.name}</code></th>
-        <td><code>{prop.type.replace(/import\("(?:\/|[A-Z]:)[^"]+"\)\.(?=[\w$])/g, '')}</code></td><td>{prop.required ? 'Yes' : 'No'}</td><td>{prop.default ?? '—'}</td></tr>)}</tbody>
-    </table></div></section>
+    <Table aria-label={entry.api.symbol + ' props'}>
+      <TableHeader><TableRow>{['Prop', 'Type', 'Required', 'Default'].map(name => <TableHead key={name}>{name}</TableHead>)}</TableRow></TableHeader>
+      <TableBody>{entry.api.props.map(prop => <TableRow key={prop.name}>
+        <TableHead scope="row"><code>{prop.name}</code></TableHead>
+        <TableCell mono>{prop.type.replace(/import\("(?:\/|[A-Z]:)[^"]+"\)\.(?=[\w$])/g, '')}</TableCell>
+        <TableCell>{prop.required ? 'Yes' : 'No'}</TableCell>
+        <TableCell mono>{prop.default ?? '—'}</TableCell>
+      </TableRow>)}</TableBody>
+    </Table></div></section>
 }
 
 function CodeBlock({ children }: { children?: ReactNode }) {
@@ -32,10 +39,12 @@ export function Demo({ id }: { id: string }) {
     <a href={releaseHref(item.api.contractRef)}>接口数据格式</a>
     <h3>预期结果</h3><Expected components={{ h1: 'h4', h2: 'h4', pre: CodeBlock }} />
   </section>
-  return <section className="ac-docs-example"><header><h2>Live example</h2><a href={releaseHref('playground/' + id + '/')}>Open playground ↗</a></header>
-    <LiveDemo id={id} /><h3>App.tsx</h3><pre tabIndex={0}><code>{code}</code></pre>
+  return <>
+    <ShowcaseStage id={id} title="Live example" titleLevel={2} code={code} codeFilename="App.tsx">
+      <LiveDemo id={id} />
+    </ShowcaseStage>
     <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4', pre: CodeBlock }} />
-  </section>
+  </>
 }
 
 function StateMatrix({ item }: { item: string }) {
@@ -44,8 +53,10 @@ function StateMatrix({ item }: { item: string }) {
   const raw = getRawMarkdown(page)
   const rows = [...raw.matchAll(/^\* ([\w-]+) — (dark\/compact, dark\/comfortable, light\/compact, light\/comfortable)$/gm)]
   if (!rows.length) throw new Error('Missing published state matrix for ' + item)
-  return <section><h2>State matrix</h2><table aria-label="State matrix"><thead><tr><th>State</th><th>Theme / density</th></tr></thead>
-    <tbody>{rows.map(([, state, contexts]) => <tr key={state}><th scope="row">{state}</th><td>{contexts}</td></tr>)}</tbody></table></section>
+  return <section><h2>State matrix</h2><div className="ac-docs-table-scroll"><Table aria-label="State matrix">
+    <TableHeader><TableRow><TableHead>State</TableHead><TableHead>Theme / density</TableHead></TableRow></TableHeader>
+    <TableBody>{rows.map(([, state, contexts]) => <TableRow key={state}><TableHead scope="row">{state}</TableHead><TableCell>{contexts}</TableCell></TableRow>)}</TableBody>
+  </Table></div></section>
 }
 
 function TokenRef({ path }: { path: string }) {
@@ -69,6 +80,7 @@ function linkTo(href: string, source: string) {
 export function Markdown({ page, Content }: { page: NavPage; Content: DocData['body'] }) {
   return <Content components={{
     Demo, Props, StateMatrix, TokenRef,
+    ShowcaseStage, ComponentGallery, GalleryCell, ShowcaseSection, StateRow,
     pre: CodeBlock,
     Include: ({ path }: { path: string }) => page.itemId && path === getExample(page.itemId).entry
       ? <Demo id={page.itemId} /> : <pre tabIndex={0}><code>{getInclude(path)}</code></pre>,

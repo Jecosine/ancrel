@@ -21,6 +21,7 @@ export type SysTokenPath =
   | 'sys.elevation.card'
   | 'sys.elevation.overlay'
   | 'sys.elevation.raised'
+  | 'sys.elevation.scrim'
   | 'sys.ink.disabled'
   | 'sys.ink.inverse'
   | 'sys.ink.muted'

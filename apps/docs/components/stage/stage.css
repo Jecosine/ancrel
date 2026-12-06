@@ -1,0 +1,352 @@
+/*
+ * Showcase stage.
+ *
+ * Everything here lives in `ac.docs`, the slot a host writes its base CSS into, so a
+ * component rule in `ac.components` always wins over a stage rule. The one exception is
+ * the segmented view control: it reuses `.ac-Button` / `.ac-ButtonGroup`, and its state
+ * rules have to sit in the component layer to beat the button's own base rules.
+ */
+@layer ac.docs {
+  .ac-Stage {
+    display: grid;
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+    border-radius: var(--ac-sys-radius-lg);
+    background: var(--ac-sys-surface-panel);
+    /* The frame never clips: a focus halo that crosses the frame edge stays whole. The
+       corners are rounded on the children that actually paint a background. */
+    --ac-private-stage-radius: calc(var(--ac-sys-radius-lg) - calc(var(--ac-sys-space-hair) / 2));
+  }
+
+  .ac-Stage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ac-sys-space-snug);
+    min-block-size: var(--ac-sys-size-control);
+    padding: var(--ac-sys-space-tight) var(--ac-sys-space-inset);
+    border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+    background: var(--ac-sys-surface-chrome);
+    border-start-start-radius: var(--ac-private-stage-radius);
+    border-start-end-radius: var(--ac-private-stage-radius);
+  }
+
+  .ac-Stage-title {
+    min-inline-size: 0;
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+    color: var(--ac-sys-ink-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .ac-Stage-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ac-sys-space-tight);
+    margin-inline-start: auto;
+  }
+
+  /* The copy announcement is for assistive technology only; it must not become a
+     `status` landmark, because a demo may already own one. */
+  .ac-Stage-live {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ac-Stage-link {
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+    color: var(--ac-sys-action-accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .ac-Stage-link:hover { text-decoration: underline; }
+
+  /* The canvas. A hairline frame and a dotted ground give the specimen a size reference
+     without competing with its own borders. */
+  .ac-Stage-canvas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    place-content: center;
+    gap: var(--ac-sys-space-gap);
+    min-block-size: calc(var(--ac-sys-size-row) * 6);
+    padding: var(--ac-sys-space-section);
+    overflow: auto;
+    background-color: var(--ac-sys-surface-canvas);
+    background-image: radial-gradient(
+      circle at center,
+      var(--ac-sys-border-hairline) calc(var(--ac-sys-space-hair) / 2),
+      transparent calc(var(--ac-sys-space-hair) / 2 + 1px)
+    );
+    background-size: calc(var(--ac-sys-space-hair) * 8) calc(var(--ac-sys-space-hair) * 8);
+    background-position: center;
+    border-end-start-radius: var(--ac-private-stage-radius);
+    border-end-end-radius: var(--ac-private-stage-radius);
+  }
+
+  .ac-Stage-canvas:first-child {
+    border-start-start-radius: var(--ac-private-stage-radius);
+    border-start-end-radius: var(--ac-private-stage-radius);
+  }
+
+  .ac-Stage-canvas[data-canvas="grid"] {
+    background-image:
+      linear-gradient(to right, var(--ac-sys-border-hairline) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--ac-sys-border-hairline) 1px, transparent 1px);
+  }
+
+  .ac-Stage-canvas[data-canvas="sunken"] { background-color: var(--ac-sys-surface-sunken); }
+  .ac-Stage-canvas[data-canvas="plain"] { background-image: none; }
+
+  /* `wide` fills the width and starts at the top; `flush` removes the padding so a
+     surface can run edge to edge. */
+  .ac-Stage-canvas[data-layout="wide"] {
+    place-items: start stretch;
+    place-content: start;
+    padding: var(--ac-sys-space-inset);
+  }
+
+  .ac-Stage-canvas[data-layout="flush"] {
+    place-items: stretch;
+    place-content: start;
+    min-block-size: 0;
+    padding: 0;
+  }
+
+  .ac-Stage-canvas[data-align="start"] {
+    align-items: start;
+    align-content: start;
+  }
+
+  .ac-Stage-canvas[data-min-height="sm"] { min-block-size: calc(var(--ac-sys-size-row) * 4); }
+  .ac-Stage-canvas[data-min-height="lg"] { min-block-size: calc(var(--ac-sys-size-row) * 8); }
+  .ac-Stage-canvas[data-layout="flush"][data-min-height] { min-block-size: 0; }
+
+  /* The view toggle is a radio group, so the panel switch works without JavaScript. */
+  .ac-Stage[data-view="toggle"] .ac-Stage-codeHead,
+  .ac-Stage[data-view="toggle"] .ac-Stage-code {
+    display: none;
+  }
+
+  .ac-Stage[data-view="toggle"]:has(.ac-Stage-view input[value="code"]:checked) .ac-Stage-canvas {
+    display: none;
+  }
+
+  .ac-Stage[data-view="toggle"]:has(.ac-Stage-view input[value="code"]:checked) .ac-Stage-codeHead {
+    display: flex;
+  }
+
+  .ac-Stage[data-view="toggle"]:has(.ac-Stage-view input[value="code"]:checked) .ac-Stage-code {
+    display: block;
+  }
+
+  .ac-Stage-codeHead {
+    display: flex;
+    align-items: center;
+    gap: var(--ac-sys-space-snug);
+    padding: var(--ac-sys-space-tight) var(--ac-sys-space-inset);
+    border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+    background: var(--ac-sys-surface-chrome);
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+    color: var(--ac-sys-ink-muted);
+  }
+
+  .ac-Stage-codeName {
+    font-family: var(--ac-sys-type-family-mono);
+    color: var(--ac-sys-ink-secondary);
+  }
+
+  .ac-Stage-codeLang {
+    margin-inline-start: auto;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .ac-Stage-code {
+    margin: 0;
+    padding: var(--ac-sys-space-inset);
+    overflow: auto;
+    tab-size: 2;
+    background: var(--ac-sys-surface-sunken);
+    color: var(--ac-sys-ink-primary);
+    font-family: var(--ac-sys-type-family-mono);
+    font-size: var(--ac-sys-type-code-size);
+    line-height: var(--ac-sys-type-code-lineHeight);
+    border-end-start-radius: var(--ac-private-stage-radius);
+    border-end-end-radius: var(--ac-private-stage-radius);
+  }
+
+  /* Specimen geometry the examples rely on. */
+  .ac-Stage-canvas .ac-ResizableSplit { min-block-size: calc(var(--ac-sys-size-row) * 3); }
+  .ac-Stage-canvas .ac-ResizableSplit [data-pane] > * { padding: var(--ac-sys-space-snug); }
+
+  /* Gallery, sections and state rows. */
+  .ac-Stage-gallery {
+    display: grid;
+    gap: var(--ac-sys-space-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-size-row) * 5)), 1fr));
+  }
+
+  .ac-Stage-gallery[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+  .ac-Stage-gallery[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ac-Stage-gallery[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ac-Stage-gallery[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .ac-Stage-cell {
+    display: grid;
+    gap: var(--ac-sys-space-tight);
+    margin: 0;
+    padding: var(--ac-sys-space-inset);
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+    border-radius: var(--ac-sys-radius-md);
+    background: var(--ac-sys-surface-panel);
+  }
+
+  .ac-Stage-cellBody {
+    display: grid;
+    place-items: center;
+    min-block-size: calc(var(--ac-sys-size-row) * 2);
+  }
+
+  .ac-Stage-cellCaption {
+    display: grid;
+    gap: var(--ac-sys-space-hair);
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+  }
+
+  .ac-Stage-cellLabel {
+    font-family: var(--ac-sys-type-family-mono);
+    color: var(--ac-sys-ink-secondary);
+  }
+
+  .ac-Stage-cellHint { color: var(--ac-sys-ink-muted); }
+
+  .ac-Stage-section {
+    display: grid;
+    gap: var(--ac-sys-space-inset);
+    margin-block: var(--ac-sys-space-section);
+  }
+
+  .ac-Stage-sectionHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ac-sys-space-snug);
+  }
+
+  .ac-Stage-sectionActions { margin-inline-start: auto; }
+
+  /* Prose owns `h2` / `h3` inside the article, so the section title needs the extra
+     class to win at equal layer and specificity. */
+  .ac-docs-prose .ac-Stage-sectionTitle,
+  .ac-Stage-sectionTitle {
+    margin: 0;
+    font-size: var(--ac-sys-type-heading-3-size);
+    font-weight: var(--ac-sys-type-heading-3-weight);
+    line-height: var(--ac-sys-type-heading-3-lineHeight);
+    letter-spacing: normal;
+    color: var(--ac-sys-ink-primary);
+  }
+
+  .ac-Stage-sectionDescription {
+    margin: 0;
+    color: var(--ac-sys-ink-secondary);
+  }
+
+  .ac-Stage-stateRow {
+    display: grid;
+    grid-template-columns: minmax(0, calc(var(--ac-sys-size-row) * 4)) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--ac-sys-space-inset);
+    padding-block: var(--ac-sys-space-tight);
+    border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  }
+
+  .ac-Stage-stateRow:last-child { border-block-end: 0; }
+
+  .ac-Stage-stateLabel { display: grid; gap: var(--ac-sys-space-hair); }
+
+  .ac-Stage-stateName {
+    font-family: var(--ac-sys-type-family-mono);
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+    color: var(--ac-sys-ink-secondary);
+  }
+
+  .ac-Stage-stateHint {
+    font-size: var(--ac-sys-type-meta-size);
+    line-height: var(--ac-sys-type-meta-lineHeight);
+    color: var(--ac-sys-ink-muted);
+  }
+
+  .ac-Stage-stateBody {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ac-sys-space-snug);
+  }
+
+  @media (max-width: 767px) {
+    .ac-Stage-gallery[data-columns="3"],
+    .ac-Stage-gallery[data-columns="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ac-Stage-stateRow { grid-template-columns: minmax(0, 1fr); }
+    .ac-Stage-canvas { padding: var(--ac-sys-space-inset); }
+  }
+}
+
+/*
+ * The segmented view control. The labels reuse the button primitive so the group gets
+ * the same collapsed borders and radii as any other `.ac-ButtonGroup`; these rules only
+ * add the checked and focus states a radio group needs. They live in `ac.components`
+ * because they have to beat `.ac-Button`'s own base rules at equal layer.
+ */
+@layer ac.components {
+  .ac-Stage-view > .ac-Button { position: relative; }
+
+  .ac-Stage-view > .ac-Button > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .ac-Stage-view > .ac-Button:hover {
+    background-color: var(--ac-sys-action-hover);
+    border-color: var(--ac-sys-border-default);
+  }
+
+  .ac-Stage-view > .ac-Button:has(input:checked) {
+    z-index: 1;
+    color: var(--ac-sys-ink-primary);
+    background-color: var(--ac-sys-action-selected);
+    border-color: var(--ac-sys-action-accent);
+  }
+
+  .ac-Stage-view > .ac-Button:has(input:focus-visible) {
+    z-index: 2;
+    border-color: var(--ac-sys-action-focus);
+    box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  }
+
+  /* A stage may hold a specimen that needs a real width to be legible. */
+  /* A split needs room to be worth dragging, but never more than the canvas has. */
+  .ac-Stage-canvas > .ac-ResizableSplit { min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 16)); }
+
+  @media (forced-colors: active) {
+    .ac-Stage-view > .ac-Button:has(input:checked) { border-color: Highlight; }
+    .ac-Stage-view > .ac-Button:has(input:focus-visible) {
+      outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+      outline-offset: calc(var(--ac-sys-space-hair) / 2);
+    }
+  }
+}

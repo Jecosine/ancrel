@@ -5,7 +5,6 @@
 .ac-IconButton {
   box-sizing: border-box;
   appearance: none;
-  font: inherit;
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-ui-size);
   font-weight: var(--ac-sys-type-ui-weight);
@@ -15,14 +14,26 @@
   display: inline-grid;
   place-items: center;
   vertical-align: middle;
-  min-block-size: var(--ac-sys-size-hitTarget);
+  /* The visible box matches the controls it sits beside; the hit target is kept as a
+     minimum width so the pointer still gets a comfortable area. */
+  min-block-size: var(--ac-sys-size-control);
   min-inline-size: var(--ac-sys-size-hitTarget);
   padding: var(--ac-sys-space-tight);
   color: var(--ac-sys-ink-primary);
   background-color: var(--ac-sys-surface-raised);
   cursor: pointer;
-  transition-property: background-color, color, border-color;
+  transition-property: background-color, color, border-color, box-shadow;
   transition-duration: var(--ac-sys-motion-fast);
+}
+
+.ac-IconButton[data-size="sm"] {
+  min-block-size: var(--ac-sys-size-controlSm);
+  min-inline-size: var(--ac-sys-size-controlSm);
+}
+
+.ac-IconButton[data-size="lg"] {
+  min-block-size: var(--ac-sys-size-controlLg);
+  min-inline-size: var(--ac-sys-size-controlLg);
 }
 
 .ac-IconButton[data-variant="ghost"] {
@@ -30,20 +41,34 @@
   border-color: transparent;
 }
 
-.ac-IconButton:enabled:hover {
+.ac-IconButton:enabled:is(:hover, [data-state="hover"]) {
   color: var(--ac-sys-ink-primary);
   background-color: var(--ac-sys-action-hover);
   border-color: var(--ac-sys-border-control);
 }
 
-.ac-IconButton:enabled:active {
+.ac-IconButton:enabled:is(:active, [data-state="active"]) {
   color: var(--ac-sys-ink-primary);
   background-color: var(--ac-sys-action-pressed);
+}
+
+/* A ghost icon button should not gain the brightest border on hover; the surface
+   change alone carries the state. */
+.ac-IconButton[data-variant="ghost"]:enabled:is(:hover, [data-state="hover"]) {
+  border-color: var(--ac-sys-border-default);
+}
+
+.ac-IconButton[data-variant="ghost"]:enabled:is(:active, [data-state="active"]) {
+  border-color: var(--ac-sys-border-default);
 }
 
 .ac-IconButton[aria-pressed="true"]:enabled {
   background-color: var(--ac-sys-action-selected);
   border-color: var(--ac-sys-action-accent);
+}
+
+.ac-IconButton[aria-pressed="true"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: color-mix(in srgb, var(--ac-sys-action-accent) 14%, var(--ac-sys-action-selected));
 }
 
 .ac-IconButton:disabled {
@@ -71,9 +96,10 @@
   block-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
 }
 
-.ac-IconButton:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: var(--ac-sys-space-hair);
+.ac-IconButton:is(:focus-visible, [data-state="focus"]) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -87,8 +113,9 @@
     border-color: ButtonText;
   }
 
-  .ac-IconButton:focus-visible {
-    outline-color: Highlight;
+  .ac-IconButton:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
   }
 
   .ac-IconButton[aria-pressed="true"]:enabled {

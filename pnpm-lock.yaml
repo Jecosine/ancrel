@@ -650,6 +650,9 @@ importers:
 
   examples/fe.ime:
     dependencies:
+      '@ancrel/ui':
+        specifier: workspace:*
+        version: link:../../packages/frontend/ui
       '@ancrel/workspace':
         specifier: workspace:*
         version: link:../../packages/frontend/workspace
@@ -684,6 +687,9 @@ importers:
       '@ancrel/math':
         specifier: workspace:*
         version: link:../../packages/frontend/math
+      '@ancrel/ui':
+        specifier: workspace:*
+        version: link:../../packages/frontend/ui
       '@ancrel/workspace':
         specifier: workspace:*
         version: link:../../packages/frontend/workspace
@@ -919,6 +925,9 @@ importers:
 
   examples/fe.simple-markdown:
     dependencies:
+      '@ancrel/ui':
+        specifier: workspace:*
+        version: link:../../packages/frontend/ui
       '@ancrel/workspace':
         specifier: workspace:*
         version: link:../../packages/frontend/workspace
@@ -1089,6 +1098,9 @@ importers:
       '@ancrel/tokens':
         specifier: workspace:*
         version: link:../../packages/frontend/tokens
+      '@ancrel/ui':
+        specifier: workspace:*
+        version: link:../../packages/frontend/ui
       react:
         specifier: 19.1.1
         version: 19.1.1
@@ -1222,6 +1234,9 @@ importers:
       '@ancrel/tokens':
         specifier: workspace:*
         version: link:../../packages/frontend/tokens
+      '@ancrel/ui':
+        specifier: workspace:*
+        version: link:../../packages/frontend/ui
       '@ancrel/workspace':
         specifier: workspace:*
         version: link:../../packages/frontend/workspace

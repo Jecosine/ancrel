@@ -39,9 +39,23 @@
 
 .ac-Transcript-message {
   padding: var(--ac-sys-space-inset);
-  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-subtle);
+  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
 }
 
 .ac-Transcript-body { margin-block-start: var(--ac-sys-space-snug); }
 
-.ac-Transcript:focus-visible { outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus); }
+.ac-EventList:is(:focus-visible, [data-state="focus"]),
+.ac-Transcript:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+@media (forced-colors: active) {
+  .ac-EventList:is(:focus-visible, [data-state="focus"]),
+  .ac-Transcript:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) * -1);
+  }
+}

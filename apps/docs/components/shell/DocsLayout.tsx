@@ -9,10 +9,15 @@ function containsCurrent(node: Node, current?: string): boolean {
   return node.type === 'page' && node.url + '/' === current
 }
 
+function countPages(nodes: Node[]): number {
+  return nodes.reduce((total, node) => total + (node.type === 'page' ? 1
+    : node.type === 'folder' ? countPages(node.children) : 0), 0)
+}
+
 function Tree({ nodes, current }: { nodes: Node[]; current?: string }) {
   return <ul>{nodes.map(node => {
     if (node.type === 'folder') return <li key={node.$id ?? String(node.name)}>
-      <details open={node.defaultOpen || containsCurrent(node, current)}><summary>{node.name}</summary>
+      <details open={node.defaultOpen || containsCurrent(node, current)}><summary data-count={countPages(node.children) || undefined}>{node.name}</summary>
         <Tree nodes={node.children} current={current} /></details></li>
     if (node.type !== 'page') return null
     const href = node.url + '/'

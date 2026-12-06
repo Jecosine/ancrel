@@ -1,6 +1,8 @@
 .ac-DialogBackdrop {
   z-index: var(--ac-sys-layer-modal);
-  background: color-mix(in srgb, var(--ac-sys-surface-canvas) 40%, transparent);
+  /* A dedicated scrim token: mixing the page surface over itself is invisible in dark,
+     and mixing ink.inverse is invisible in light. */
+  background: var(--ac-sys-elevation-scrim);
   align-items: center;
   justify-content: center;
   padding: var(--ac-sys-space-inset);
@@ -15,10 +17,12 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--ac-sys-space-inset);
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-surface-panel);
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
   border-radius: var(--ac-sys-radius-md);
-  box-shadow: var(--ac-sys-elevation-overlay);
+  /* elevation.card contributes the inset hairline ring that carries the layer in dark;
+     elevation.overlay contributes the depth a modal needs over a scrim. */
+  box-shadow: var(--ac-sys-elevation-card), var(--ac-sys-elevation-overlay);
 }

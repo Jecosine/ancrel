@@ -1,3 +1,3 @@
-The File name label focuses a required text input. Its hint asks for the file extension. Typing a name makes the native required constraint pass.
+The **File name** label focuses a required text input framed by a path prefix and an extension hint. Its description asks for the file extension. Saving an empty name shows **Enter a file name before saving.** and marks the control invalid; typing a name and saving reports **Saved *name*.**
 
 From the workspace root, build `@ancrel/tokens` and `@ancrel/ui`, then run `pnpm --filter @ancrel/example-field test`.

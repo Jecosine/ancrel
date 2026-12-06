@@ -1,32 +1,81 @@
 .ac-Select {
   box-sizing: border-box;
-  font: inherit;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  font-weight: var(--ac-sys-type-ui-weight);
+  line-height: var(--ac-sys-type-ui-lineHeight);
   margin: 0;
-  appearance: auto;
-  /* The native picker inherits color-scheme from the nearest token theme. */
+  /* Only the closed trigger is restyled. The element stays a native <select>, so the
+     platform picker, its keyboard model and its option semantics are untouched. */
+  appearance: none;
   min-inline-size: 0;
   min-block-size: var(--ac-sys-size-control);
-  padding-inline: var(--ac-sys-space-snug);
+  padding-inline: var(--ac-sys-space-snug) calc(var(--ac-sys-space-inset) + var(--ac-sys-size-icon));
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
-  border-radius: var(--ac-sys-radius-sm);
+  border-radius: var(--ac-sys-radius-md);
   background-color: var(--ac-sys-surface-sunken);
+  /* Two half-square gradients meet into one downward caret. Drawn from tokens so it
+     follows the theme, and replaced by the platform arrow in forced colours. */
+  background-image:
+    linear-gradient(45deg, var(--ac-sys-ink-muted) 50%, transparent 50%),
+    linear-gradient(315deg, var(--ac-sys-ink-muted) 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position:
+    calc(100% - var(--ac-sys-space-inset) + var(--ac-sys-space-hair)) center,
+    calc(100% - var(--ac-sys-space-inset) - calc(var(--ac-sys-space-tight) * 1.5) + var(--ac-sys-space-hair)) center;
+  background-size: calc(var(--ac-sys-space-tight) * 1.5) calc(var(--ac-sys-space-tight) * 1.5);
   color: var(--ac-sys-ink-primary);
+  cursor: pointer;
 }
 
 .ac-Select[data-size="sm"] {
-  min-block-size: calc(var(--ac-sys-size-icon) + 3 * var(--ac-sys-space-tight));
+  min-block-size: var(--ac-sys-size-controlSm);
 }
 
-.ac-Select[aria-invalid="true"] { border-color: var(--ac-sys-status-danger-border); }
-.ac-Select:disabled { color: var(--ac-sys-ink-disabled); }
+.ac-Select[data-size="lg"] {
+  min-block-size: var(--ac-sys-size-controlLg);
+}
 
-.ac-Select:focus-visible {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: var(--ac-sys-space-hair);
+.ac-Select:disabled {
+  color: var(--ac-sys-ink-disabled);
+  border-color: var(--ac-sys-border-default);
+  background-color: var(--ac-sys-surface-panel);
+  cursor: default;
+}
+
+.ac-Select[aria-invalid="true"] {
+  border-color: var(--ac-sys-status-danger-border);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5)
+    color-mix(in srgb, var(--ac-sys-status-danger-border) 35%, transparent);
+}
+
+.ac-Select:focus {
+  outline: none;
+}
+
+.ac-Select:is(:focus-visible, [data-state="focus"]) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+.ac-Select[aria-invalid="true"]:is(:focus-visible, [data-state="focus"]) {
+  border-color: var(--ac-sys-status-danger-fg);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
 }
 
 @media (forced-colors: active) {
-  .ac-Select { border-color: ButtonText; }
-  .ac-Select:focus-visible { outline-color: Highlight; }
+  .ac-Select {
+    appearance: auto;
+    background-image: none;
+    border-color: ButtonText;
+  }
+
+  .ac-Select:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
+
+  .ac-Select[aria-invalid="true"] { border-color: Mark; }
   .ac-Select:disabled { border-color: GrayText; }
 }

@@ -36,3 +36,19 @@ it('updates a message and removes obsolete slots without retaining prior actions
   expect(screen.queryByText('E_PAGE')).toBeNull()
   expect(screen.queryByRole('button')).toBeNull()
 })
+
+it('keeps a notice tone instead of folding it into danger', () => {
+  render(<ErrorCard title="Upload queued" tone="info" code="E_QUEUE" />)
+  const notice = screen.getByRole('status', { name: 'Upload queued' })
+  expect(notice.getAttribute('data-tone')).toBe('info')
+  expect(within(notice).getByText('E_QUEUE').getAttribute('data-tone')).toBe('info')
+})
+
+it('passes every tone through to the card', () => {
+  for (const tone of ['neutral', 'accent', 'success', 'info', 'warning', 'danger'] as const) {
+    const { unmount } = render(<ErrorCard title={`${tone} notice`} tone={tone} />)
+    const card = screen.getByRole(tone === 'danger' || tone === 'warning' ? 'alert' : 'status')
+    expect(card.getAttribute('data-tone')).toBe(tone)
+    unmount()
+  }
+})

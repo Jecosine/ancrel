@@ -13,3 +13,18 @@ it('exercises the field example through the public package', () => {
   fireEvent.change(input, { target: { value: 'readme.txt' } })
   expect(input.validity.valid).toBe(true)
 })
+
+it('links the validation message to the control and reports a valid save', () => {
+  render(<App />)
+  const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'File name' })
+  const form = input.closest('form')!
+  fireEvent.submit(form)
+  expect(input.getAttribute('aria-invalid')).toBe('true')
+  const describedBy = input.getAttribute('aria-describedby')!.split(' ')
+  expect(document.getElementById(describedBy[describedBy.length - 1])?.textContent).toBe('Enter a file name before saving.')
+  expect(screen.getByRole('status').textContent).toBe('')
+  fireEvent.change(input, { target: { value: 'readme.txt' } })
+  fireEvent.submit(form)
+  expect(input.getAttribute('aria-invalid')).toBeNull()
+  expect(screen.getByRole('status').textContent).toBe('Saved readme.txt.')
+})

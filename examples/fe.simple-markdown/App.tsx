@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { Button } from '@ancrel/ui'
 import { SimpleMarkdown } from '@ancrel/workspace/markdown'
+import '@ancrel/ui/styles.css'
 
 const source = [
   '## Reading list', '', '- [x] Read the [overview](#overview)', '',
@@ -11,9 +13,9 @@ const source = [
 export default function App() {
   const [streaming, setStreaming] = useState(true)
   return <>
-    <button type="button" onClick={() => setStreaming(!streaming)}>
+    <Button size="sm" onClick={() => setStreaming(!streaming)}>
       {streaming ? 'Finish stream' : 'Replay stream'}
-    </button>
+    </Button>
     <SimpleMarkdown source={source} streaming={streaming} className="ac-Markdown-sm" />
   </>
 }
