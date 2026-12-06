@@ -13,7 +13,7 @@ import type { ReleaseModel } from '../model.js'
 
 const markdown = unified().use(remarkParse).use(remarkGfm, { tablePipeAlign: false }).use(remarkStringify, { fences: true })
 const mdx = markdown().use(remarkFrontmatter).use(remarkMdx)
-const attributes = { Demo: 'id', Props: 'item', StateMatrix: 'item', TokenRef: 'path', Include: 'path' }
+const attributes = { Demo: 'id', Props: 'item', StateMatrix: 'item', Gallery: 'item', TokenRef: 'path', Include: 'path' }
 const contexts = ['dark/compact', 'dark/comfortable', 'light/compact', 'light/comfortable']
 
 function table(rows: string[][]): Table {
@@ -64,6 +64,8 @@ export async function projectMarkdown(root: string, file: string, source: string
         return [code(await input(value), extname(value).slice(1) || 'text')]
       }
       if (!item) return fail('Unknown item ' + value)
+      // Galleries are visual-only; the agent-readable page already carries Props, Demo and StateMatrix.
+      if (tag === 'Gallery') return item.layer === 'frontend' ? [] : fail('Gallery requires a frontend item')
       if (tag === 'Demo' || tag === 'Include') {
         const entry = item.examples[0]?.entry
         if (!entry) return fail('Missing example for ' + value)

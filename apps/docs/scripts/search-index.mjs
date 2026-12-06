@@ -5,7 +5,7 @@ import { createSearchIndex } from '../lib/search.mjs'
 import { readContent } from '../lib/content.mjs'
 
 const root = resolve('../..')
-const release = process.env.ANCREL_RELEASE || '0.4.1'
+const release = process.env.ANCREL_RELEASE || '0.4.2'
 const read = (path) => readFileSync(resolve(root, path), 'utf8')
 const model = JSON.parse(read('.release/' + release + '/model.json'))
 const db = createSearchIndex()

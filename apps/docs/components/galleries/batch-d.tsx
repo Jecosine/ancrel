@@ -290,7 +290,7 @@ export function DataTableGallery() {
 /* --------------------------------------------------------------- ActivityRail */
 
 function projectItems({ badges = false, disabled = false, href = false } = {}): ActivityRailItem[] {
-  const link = (path: string) => href ? { href: '/projects/atlas/' + path } : {}
+  const link = (path: string) => href ? { href: '#' + path } : {}
   return [
     { id: 'overview', label: 'Overview', icon: Icon.grid, ...link('overview') },
     { id: 'deployments', label: 'Deployments', icon: Icon.upload, ...(badges && { badge: 121 }), ...link('deployments') },

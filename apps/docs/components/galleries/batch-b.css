@@ -38,6 +38,13 @@
     overflow: auto;
   }
 
+  .ac-GalleryB-scroll:focus-visible {
+    box-shadow:
+      0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+      0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+    outline: none;
+  }
+
   .ac-GalleryB-prose {
     margin: 0;
     max-inline-size: calc(var(--ac-sys-space-section) * 14);

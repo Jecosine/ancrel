@@ -7,6 +7,7 @@ import { getExpectedBehavior } from '@/lib/source'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './DocsTable'
 import { LiveDemo } from './LiveDemo'
 import { ComponentGallery, GalleryCell, ShowcaseSection, ShowcaseStage, StateRow } from '../stage'
+import { Gallery } from '../galleries'
 import { Mark } from '../shell/Mark'
 
 export function Props({ item }: { item: string }) {
@@ -79,7 +80,7 @@ function linkTo(href: string, source: string) {
 }
 export function Markdown({ page, Content }: { page: NavPage; Content: DocData['body'] }) {
   return <Content components={{
-    Demo, Props, StateMatrix, TokenRef,
+    Demo, Props, StateMatrix, TokenRef, Gallery,
     ShowcaseStage, ComponentGallery, GalleryCell, ShowcaseSection, StateRow,
     pre: CodeBlock,
     Include: ({ path }: { path: string }) => page.itemId && path === getExample(page.itemId).entry

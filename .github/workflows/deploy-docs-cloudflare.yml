@@ -18,7 +18,7 @@ jobs:
       name: CF
       url: https://ancrel.prts.dev
     env:
-      ANCREL_RELEASE: '0.4.1'
+      ANCREL_RELEASE: '0.4.2'
       ANCREL_DOCS_CUSTOM_DOMAIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN }}
       ANCREL_ORIGIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN && format('https://{0}', vars.ANCREL_DOCS_CUSTOM_DOMAIN) || 'http://127.0.0.1:4173' }}
     steps:

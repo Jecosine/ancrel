@@ -20,6 +20,12 @@
 }
 
 .ac-DataTable-scroll { overflow-x: auto; }
+.ac-DataTable-scroll:focus-visible {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
 
 .ac-DataTable-pagination {
   display: flex;

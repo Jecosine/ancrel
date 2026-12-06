@@ -53,7 +53,7 @@ const jobs: Job[] = [
 ]
 
 const history: Job[] = [
-  { id: 'h1', name: 'Release 0.4.1', status: 'success', label: 'Published', files: 41, duration: 232 },
+  { id: 'h1', name: 'Release 0.4.2', status: 'success', label: 'Published', files: 41, duration: 232 },
   { id: 'h2', name: 'Release 0.4.0', status: 'success', label: 'Published', files: 96, duration: 251 },
   { id: 'h3', name: 'Release 0.3.9', status: 'warning', label: 'Rolled back', files: 18, duration: 177 },
   { id: 'h4', name: 'Release 0.3.8', status: 'success', label: 'Published', files: 64, duration: 199 },
@@ -323,7 +323,7 @@ export function TableGallery() {
             <div className="ac-GalleryB-fill"><JobTable caption="Build jobs" sort="descending" /></div>
           </GalleryCell>
           <GalleryCell label="stickyHeader" hint="The header stays at the top of its scroll container.">
-            <div className="ac-GalleryB-fill ac-GalleryB-scroll">
+            <div className="ac-GalleryB-fill ac-GalleryB-scroll" role="region" aria-label="Release history table" tabIndex={0}>
               <JobTable caption="Release history" rows={history} stickyHeader sort="ascending" />
             </div>
           </GalleryCell>

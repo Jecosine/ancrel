@@ -5,7 +5,7 @@ description: 为应用选择与锁文件版本一致的 Ancrel 组件、设计�
 
 ## 选择条目
 
-0.4.1 目录有 38 个公开条目，包括 33 项前端功能（`fe.*`）和 5 个 Python 后端包（`be.*`）。如果页面需要显示公式，可选用 `fe.math`。从 `@ancrel/math` 导入 `MathExpr` 和 `validateLatex`，并加载 `@ancrel/math/styles.css`。字体随包提供。
+0.4.2 目录有 38 个公开条目，包括 33 项前端功能（`fe.*`）和 5 个 Python 后端包（`be.*`）。如果页面需要显示公式，可选用 `fe.math`。从 `@ancrel/math` 导入 `MathExpr` 和 `validateLatex`，并加载 `@ancrel/math/styles.css`。字体随包提供。
 
 1. 从应用的 `.ancrel.json` 读取 `origin`（或 `catalogBase`）和 `release`。从 `pnpm-lock.yaml` 读取当前项目实际使用的 npm 版本，或从 `uv.lock` 读取当前环境的 Python 包版本。核对配置指定的版本。同一目录可以收录不同版本的包，保留项目指定的版本。
 2. 获取 `<catalogBase>/v/<release>/registry.json`，核对索引中的 `release` 和 `baseUrl`。按功能、所在层、包名和稳定性选择条目。机器查询使用索引和条目接口，概览见同一版本的 `llms.txt`。
