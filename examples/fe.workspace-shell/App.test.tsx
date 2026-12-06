@@ -12,7 +12,7 @@ it('shows the file list, the review and the deployment details side by side', ()
   expect(view.getByRole('separator', { name: 'Resize file list' })).toBeTruthy()
   expect(view.getByRole('separator', { name: 'Resize deployment details' })).toBeTruthy()
   expect(view.getByRole('heading', { name: 'Focus ring for the selected rail item' })).toBeTruthy()
-  expect(view.getByRole('button', { name: 'Deployments (12)' }).getAttribute('aria-current')).toBe('page')
+  expect(view.getByRole('button', { name: 'Deploys (12)' }).getAttribute('aria-current')).toBe('page')
 })
 
 it('opens the file list and returns to the review in a narrow container', () => {

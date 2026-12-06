@@ -47,7 +47,7 @@
   line-height: var(--ac-sys-type-meta-lineHeight);
   text-align: center;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   cursor: pointer;
 }
 
@@ -80,7 +80,7 @@
   position: absolute;
   inset-inline-start: 100%;
   inset-block-start: 0;
-  transform: translate(-50%, -50%);
+  transform: translate(-15%, -60%);
   border-radius: var(--ac-sys-radius-pill);
   padding-inline: var(--ac-sys-space-hair);
   background: var(--ac-sys-status-warning-bg);

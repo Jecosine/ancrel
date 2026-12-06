@@ -15,8 +15,8 @@ function icon(paths: ReactNode) {
 
 const railItems: ActivityRailItem[] = [
   { id: 'overview', label: 'Overview', icon: icon(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>) },
-  { id: 'deployments', label: 'Deployments', icon: icon(<><path d="M12 3v12" /><path d="m7 8 5-5 5 5" /><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></>), badge: 12 },
-  { id: 'environments', label: 'Environments', icon: icon(<><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></>) },
+  { id: 'deployments', label: 'Deploys', icon: icon(<><path d="M12 3v12" /><path d="m7 8 5-5 5 5" /><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></>), badge: 12 },
+  { id: 'environments', label: 'Envs', icon: icon(<><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></>) },
   { id: 'logs', label: 'Logs', icon: icon(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m7 9 3 3-3 3" /><path d="M12 15h5" /></>) },
 ]
 
