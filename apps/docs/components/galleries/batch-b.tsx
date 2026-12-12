@@ -122,7 +122,7 @@ function ControlledTabs() {
     <div className="ac-GalleryB-stack">
       <div className="ac-ButtonGroup" role="group" aria-label="Release view">
         {releasePanels.map(panel => (
-          <Button key={panel.value} aria-pressed={value === panel.value} onClick={() => setValue(panel.value)}>
+          <Button key={panel.value} size="sm" aria-pressed={value === panel.value} onClick={() => setValue(panel.value)}>
             {panel.label}
           </Button>
         ))}

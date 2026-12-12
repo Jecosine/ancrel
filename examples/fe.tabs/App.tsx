@@ -7,6 +7,7 @@ import {
 } from '@ancrel/ui'
 import '@ancrel/tokens/css'
 import '@ancrel/ui/styles.css'
+import './example.css'
 
 interface Check {
   name: string
@@ -37,7 +38,7 @@ export default function App() {
   const [view, setView] = useState('checks')
   return (
     <Tabs value={view} onValueChange={setView}>
-      <TabList aria-label="Release 0.4.3">
+      <TabList aria-label="Release 0.4.3" className="ac-TabsExample-list">
         <Tab value="summary">Summary</Tab>
         <Tab value="checks">Checks</Tab>
         <Tab value="artifacts">Artifacts</Tab>
@@ -48,7 +49,7 @@ export default function App() {
         <Button variant="primary">Promote to production</Button>
       </TabPanel>
       <TabPanel value="checks">
-        <Table caption="Release checks">
+        <Table caption="Release checks" className="ac-TabsExample-table">
           <TableHeader>
             <TableRow>
               <TableHead>Check</TableHead>

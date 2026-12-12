@@ -170,6 +170,8 @@
   /* A container narrower than the shell's breakpoint, so it folds to one pane. */
   .ac-BatchD-narrow {
     inline-size: min(100%, calc(var(--ac-sys-size-row) * 10));
+    max-inline-size: 100%;
+    min-inline-size: 0;
     margin-inline: auto;
   }
 

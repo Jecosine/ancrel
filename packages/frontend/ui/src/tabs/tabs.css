@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--ac-sys-space-inset);
+  min-inline-size: 0;
+  max-inline-size: 100%;
   color: var(--ac-sys-ink-primary);
   font-family: var(--ac-sys-type-family-sans);
 }
@@ -9,6 +11,7 @@
 .ac-Tabs[data-orientation="vertical"] { flex-direction: row; }
 
 .ac-TabList {
+  box-sizing: border-box;
   display: flex;
   align-self: flex-start;
   max-inline-size: 100%;
@@ -21,7 +24,10 @@
   border-radius: var(--ac-sys-radius-md);
 }
 
-.ac-TabList[aria-orientation="vertical"] { flex-direction: column; }
+.ac-TabList[aria-orientation="vertical"] {
+  flex-direction: column;
+  flex-shrink: 0;
+}
 
 .ac-Tab {
   box-sizing: border-box;
