@@ -180,7 +180,8 @@
   .ac-BatchD-split--short { block-size: calc(var(--ac-sys-size-row) * 5); }
 
   .ac-BatchD-handle {
-    display: grid;
+    display: flex;
+    justify-content: center;
     block-size: calc(var(--ac-sys-size-row) * 3);
   }
 
