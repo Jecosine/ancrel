@@ -1003,6 +1003,13 @@
           "unit": "rem"
         }
       },
+      "px86": {
+        "$type": "dimension",
+        "$value": {
+          "value": 5.375,
+          "unit": "rem"
+        }
+      },
       "px9999": {
         "$type": "dimension",
         "$value": {

@@ -99,6 +99,11 @@ async function checkSite(site: string, root: string, local: string, allowMachine
     assert(items.length >= 38, 'Expected at least 38 public items')
     assert(ids.includes('fe.math'), 'Missing published frontend descriptor: fe.math')
   }
+  if (major > 0 || minor > 4 || (minor === 4 && patch >= 3)) {
+    assert(descriptors.filter(d => d.layer === 'frontend').length >= 34, 'Expected at least 34 public frontend items')
+    assert(items.length >= 39, 'Expected at least 39 public items')
+    assert(ids.includes('fe.nav-tree'), 'Missing published frontend descriptor: fe.nav-tree')
+  }
   assert.deepEqual(paths.filter(p => p.startsWith('registry/')), ids.map(id => 'registry/' + id + '.json'))
   const itemDocs: string[] = []
   const pageLinks = new Map<string, string[]>()

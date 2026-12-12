@@ -19,7 +19,7 @@ interface Panel {
 }
 
 const releasePanels: Panel[] = [
-  { value: 'summary', label: 'Summary', body: 'Release 0.4.2 is ready to promote.' },
+  { value: 'summary', label: 'Summary', body: 'Release 0.4.3 is ready to promote.' },
   { value: 'checks', label: 'Checks', body: 'Three checks passed and one is near its budget.' },
   { value: 'artifacts', label: 'Artifacts', body: 'Three artifacts are published with the release.' },
 ]
@@ -53,7 +53,7 @@ const jobs: Job[] = [
 ]
 
 const history: Job[] = [
-  { id: 'h1', name: 'Release 0.4.2', status: 'success', label: 'Published', files: 41, duration: 232 },
+  { id: 'h1', name: 'Release 0.4.3', status: 'success', label: 'Published', files: 41, duration: 232 },
   { id: 'h2', name: 'Release 0.4.0', status: 'success', label: 'Published', files: 96, duration: 251 },
   { id: 'h3', name: 'Release 0.3.9', status: 'warning', label: 'Rolled back', files: 18, duration: 177 },
   { id: 'h4', name: 'Release 0.3.8', status: 'success', label: 'Published', files: 64, duration: 199 },
@@ -165,7 +165,7 @@ export function TabsGallery() {
     </ShowcaseSection>
 
     <ShowcaseSection title="Selection and state matrix"
-      description="The selected tab carries an accent underline; the other states are drawn on the tab itself.">
+      description="The selected tab rises as a framed card inside the sunken track and retains its elevated look under keyboard focus.">
       <ShowcaseStage id="fe.tabs-gallery-states" title="Tabs states" playground={false}
         layout="wide" align="start" canvas="plain" minHeight="sm">
           <StateRow label="rest" hint="aria-selected on the active tab">
@@ -236,7 +236,7 @@ export function DisclosureGallery() {
             </Disclosure>
           </GalleryCell>
           <GalleryCell label="nested" hint="Three levels, each with its own state.">
-            <Disclosure summary="Release 0.4.2" defaultOpen>
+            <Disclosure summary="Release 0.4.3" defaultOpen>
               <Disclosure summary="Checks">
                 <Disclosure summary="Bundle budget">
                   <p className="ac-GalleryB-prose">The bundle is at 92% of its budget.</p>
@@ -455,7 +455,7 @@ function BusyConfirm() {
   }
   return <>
     <Button onClick={() => setOpen(true)}>Publish release</Button>
-    <Dialog open={open} onOpenChange={setOpen} busy={busy} title="Publish release 0.4.2"
+    <Dialog open={open} onOpenChange={setOpen} busy={busy} title="Publish release 0.4.3"
       description="The registry snapshot is immutable once it is published."
       footer={<>
         <Button variant="ghost" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button>
@@ -659,7 +659,7 @@ function FormPopover() {
         <Field label="Branch" description="The pipeline runs on this branch.">
           <Select value={branch} onChange={event => setBranch(event.currentTarget.value)}>
             <option value="main">main</option>
-            <option value="release/0.4.2">release/0.4.2</option>
+            <option value="release/0.4.3">release/0.4.3</option>
           </Select>
         </Field>
         <Field label="Note" description="Shown on the run summary.">
@@ -830,7 +830,7 @@ export function ToastGallery() {
   return (
     <ToastProvider durationMs={4500}>
       <ShowcaseSection title="Tones"
-        description="Each tone is carried by a thicker leading edge and a tinted surface; the danger tone is announced assertively.">
+        description="Each tone combines a uniform hairline semantic border, a subtle status indicator dot, and a tinted surface; the danger tone is announced assertively.">
         <ShowcaseStage id="fe.toast-gallery-tones" title="Toast tones" playground={false}
           layout="wide" align="start" canvas="plain" minHeight="sm">
           <ComponentGallery columns={2}>
@@ -864,7 +864,7 @@ export function ToastGallery() {
           </ComponentGallery>
         </ShowcaseStage>
       </ShowcaseSection>
-      <ToastViewport />
+      <ToastViewport aria-label="Gallery notifications" />
     </ToastProvider>
   )
 }

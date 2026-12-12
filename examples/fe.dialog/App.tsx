@@ -40,9 +40,9 @@ export default function App() {
 
   return <>
     <Button variant="primary" onClick={() => { setReviewed(false); setOpen(true) }}>Deploy to production</Button>
-    {deployed && <p role="status">Release 0.4.2 is live in production.</p>}
+    {deployed && <p role="status">Release 0.4.3 is live in production.</p>}
     <Dialog open={open} onOpenChange={setOpen} busy={busy}
-      title="Deploy release 0.4.2"
+      title="Deploy release 0.4.3"
       description="Three component pages change in this release."
       footer={<>
         <Button variant="ghost" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button>

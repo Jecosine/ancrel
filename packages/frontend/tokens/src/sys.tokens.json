@@ -370,7 +370,7 @@
     "internal": {
       "railWidth": {
         "$type": "dimension",
-        "$value": "{ref.space.px70}"
+        "$value": "{ref.space.px86}"
       },
       "drawerMaxWidth": {
         "$type": "dimension",

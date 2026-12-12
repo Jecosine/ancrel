@@ -120,6 +120,47 @@ export declare interface FilterBarProps {
     actions?: ReactNode;
     className?: string;
 }
+export declare const NavTree: React_2.ForwardRefExoticComponent<NavTreeProps & React_2.RefAttributes<HTMLElement>>;
+export declare type NavTreeCountVisibility = 'collapsed' | 'always' | 'never';
+export declare interface NavTreeGroupNode {
+    id: string;
+    label: ReactNode;
+    icon?: ReactNode;
+    count?: number;
+    defaultOpen?: boolean;
+    open?: boolean;
+    children: readonly NavTreeNode[];
+}
+export declare interface NavTreeLeafNode {
+    id: string;
+    label: ReactNode;
+    href?: string;
+    icon?: ReactNode;
+    active?: boolean;
+    disabled?: boolean;
+    children?: undefined;
+}
+export declare interface NavTreeLinkProps {
+    href: string;
+    className: string;
+    children: ReactNode;
+    'aria-current'?: 'page';
+    onClick?: React_2.MouseEventHandler<HTMLAnchorElement>;
+}
+export declare type NavTreeNode = NavTreeLeafNode | NavTreeGroupNode;
+export declare interface NavTreeProps {
+    'aria-label'?: string;
+    heading?: ReactNode;
+    nodes: readonly NavTreeNode[];
+    activeId?: string | null;
+    expandedIds?: readonly string[];
+    defaultExpandedIds?: readonly string[];
+    onExpandedChange?(id: string, open: boolean): void;
+    onSelect?(id: string, event: React_2.MouseEvent<HTMLElement>): void;
+    countVisibility?: NavTreeCountVisibility;
+    renderLink?(props: NavTreeLinkProps, node: NavTreeLeafNode): ReactElement;
+    className?: string;
+}
 export declare interface PaginationState {
     pageIndex: number;
     pageSize: number;

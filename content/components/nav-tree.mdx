@@ -1,0 +1,42 @@
+---
+title: 侧栏导航树 · NavTree
+description: 用渐进增强的多级折叠列表与中轴导轨承载文档目录、包分层导航与工作台文件列表。
+---
+
+# 侧栏导航树 · NavTree
+
+`NavTree` 适合放在工作台侧栏或文档站目录区，承载具有分组层级、数量超过一屏的页面链接或文件条目。若只有少量顶层并列目的地，请使用 [ActivityRail](/docs/frontend/activity-rail/)；若只是在正文或日志内部折叠一段补充说明，请使用 [Disclosure](/docs/frontend/disclosure/)。
+
+<Demo id="fe.nav-tree" />
+
+<Gallery item="fe.nav-tree" />
+
+## 渐进增强与展开控制
+
+分组节点基于原生 `<details>` 与 `<summary>` 构建，隐藏浏览器默认的实心三角标记，改用单线圆头旋转箭头，并在子列表左侧绘制与父级箭头几何中轴严格对齐的 `1px` 笔直导轨线。即使页面尚未完成脚本水合或禁用了脚本，读者依然可以直接展开分组并点击链接跳转。
+
+非受控模式下，可通过节点的 `defaultOpen` 或顶层 `defaultExpandedIds` 指定初始展开项；命中 `activeId`（匹配叶节点的 `id` 或 `href`）的祖先分组会自动展开。需要由应用完全接管展开集合时，传入 `expandedIds` 并在 `onExpandedChange(id, open)` 中更新状态。
+
+## 链接、路由适配与动作节点
+
+带有 `href` 的叶节点默认渲染为 `<a>`，激活项设置 `aria-current="page"`：在左侧笔直导轨上叠加一段笔直的 `1.5px` 强调色指示线，并在右侧间隔处渲染无边框柔和胶囊底色，避免圆角容器内嵌单侧边框带来的弯曲伪影。接入客户端路由组件时，传入 `renderLink(props, node)` 并将全部属性原样转发给可聚焦的链接元素。
+
+未设置 `href` 的叶节点渲染为 `<button type="button">`，点击时触发 `onSelect(id, event)`，适合在工作台侧栏中切换当前审阅的文件或配置项。顶层或特殊叶节点可通过 `icon` 传入装饰性单线图标。
+
+## 折叠计数与地标唯一性
+
+分组节点可提供 `count` 数字，并通过 `countVisibility` 控制显示时机：
+
+- `'collapsed'`（默认）：仅在分组折叠时显示等宽弱化数字，展开后自动隐藏，既提示未展开分支的规模，又避免整列散落数字干扰阅读。
+- `'always'`：折叠与展开态均保留计数。
+- `'never'`：完全隐藏计数。
+
+作为页面主导航或侧栏主导航使用时，传入唯一的 `aria-label`（例如 `aria-label="Page tree"`），组件会渲染语义化 `<nav>` 地标；在同一页面并排展示多个预览实例或嵌入已有导航容器内时，省略 `aria-label`，组件会退化为普通容器元素，确保页面不会产生重复或未命名的导航地标。
+
+## 样式
+
+在应用入口引入 `@ancrel/tokens/css` 和 `@ancrel/workspace/styles.css`。行高与导轨几何会自动跟随容器的 `comfortable` 与 `compact` 密度令牌缩放，并保持箭头中心轴与竖向导轨线对齐。
+
+<Props item="fe.nav-tree" />
+
+<StateMatrix item="fe.nav-tree" />

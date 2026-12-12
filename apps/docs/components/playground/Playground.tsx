@@ -22,6 +22,7 @@ import { Sample as FieldSample } from './samples/field'
 import { Sample as FilterBarSample } from './samples/filter-bar'
 import { Sample as IconButtonSample } from './samples/icon-button'
 import { Sample as ImeSample } from './samples/ime'
+import { Sample as NavTreeSample } from './samples/nav-tree'
 import { Sample as OverlaySample } from './samples/overlay'
 import { Sample as PopoverSample } from './samples/popover'
 import { Sample as ProgressSample } from './samples/progress'
@@ -57,6 +58,7 @@ const samples = {
   'fe.icon-button': IconButtonSample,
   'fe.ime': ImeSample,
   'fe.math': dynamic(() => import('./samples/math').then(module => module.Sample)),
+  'fe.nav-tree': NavTreeSample,
   'fe.overlay': OverlaySample,
   'fe.popover': PopoverSample,
   'fe.progress': ProgressSample,

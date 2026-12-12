@@ -10,9 +10,10 @@
 .ac-build-pane { padding: var(--ac-sys-space-inset); }
 .ac-build-pane h2 { font-size: var(--ac-sys-type-heading-3-size); margin: 0 0 var(--ac-sys-space-inset); }
 .ac-build-pane h3 { font-size: var(--ac-sys-type-body-size); }
+.ac-build-icon { display: block; inline-size: 18px; block-size: 18px; }
 .ac-build-link { color: var(--ac-sys-action-accent); background: none; border: none; padding: 0; cursor: pointer; font: inherit; text-align: start; }
 .ac-build-link:hover, .ac-build-link[aria-pressed="true"] { text-decoration: underline; }
-.ac-build-files { padding-inline-start: var(--ac-sys-space-inset); }
+.ac-build-tree { padding: 0; margin-block-end: var(--ac-sys-space-inset); background: transparent; }
 .ac-build-filters label { display: grid; gap: var(--ac-sys-space-tight); max-width: 100%; }
 .ac-build-log { padding: var(--ac-sys-space-inset); background: var(--ac-sys-surface-sunken);
   font: var(--ac-sys-type-code-size)/var(--ac-sys-type-code-lineHeight) var(--ac-sys-type-family-mono);
@@ -24,8 +25,16 @@
 .ac-build-footer { padding: var(--ac-sys-space-tight) var(--ac-sys-space-inset); }
 @media (max-width: 58em) {
   .ac-build-shell .ac-WorkspaceShell-body { flex-direction: column; }
-  .ac-build-shell .ac-ActivityRail { width: 100%; }
-  .ac-build-shell .ac-ActivityRail-list { flex-direction: row; }
+  .ac-build-shell .ac-ActivityRail { width: 100%; min-width: 0; padding: var(--ac-sys-space-hair) var(--ac-sys-space-tight); }
+  .ac-build-shell .ac-ActivityRail-list { display: flex; flex-direction: row; justify-content: space-around; }
+  .ac-build-shell .ac-ActivityRail-item[aria-current="page"]::before {
+    inset-inline-start: 50%;
+    inset-block: auto calc(var(--ac-sys-space-hair) * -1);
+    transform: translateX(-50%);
+    inline-size: var(--ac-sys-size-icon);
+    block-size: var(--ac-sys-space-hair);
+    border-radius: var(--ac-sys-radius-pill) var(--ac-sys-radius-pill) 0 0;
+  }
   .ac-build-shell .ac-WorkspaceShell-content > .ac-ResizableSplit { display: block; overflow: auto; }
   .ac-build-shell .ac-ResizeHandle { display: none; }
 }

@@ -44,7 +44,23 @@ export const getExample = cache((id: string) => {
   return { entry, code: read(snapshot, entry), expectedPath: dirname(entry) + '/expected.md' }
 })
 
+const displayNames: Record<string, string> = {
+  'fe.overlay': 'Overlay',
+  'fe.toast': 'Toast',
+  'fe.ime': 'IME',
+  'fe.tokens': 'Tokens',
+  'fe.client-core': 'Client Core',
+  'be.task-runtime': 'Task Runtime',
+  'be.rsi-kernel': 'RSI Kernel',
+  'be.rsi-evolution': 'RSI Evolution',
+  'be.rsi-studio-template': 'RSI Studio Template',
+  'be.rsi-solver-starter': 'RSI Solver Starter',
+}
+
 export function itemName(item: RegistryItem) {
   if (item.kind === 'react-component') return item.api.symbol
-  return item.id.slice(3)
+  if (displayNames[item.id]) return displayNames[item.id]
+  return item.id.slice(3).split('-').map(part =>
+    /^(?:ime|rsi|sse|http|cli|ui|api)$/i.test(part) ? part.toUpperCase() : part[0]!.toUpperCase() + part.slice(1),
+  ).join(' ')
 }

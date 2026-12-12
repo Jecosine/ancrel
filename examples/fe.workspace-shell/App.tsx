@@ -1,8 +1,8 @@
 'use client'
 
-import type { ReactNode } from 'react'
-import { Badge, Button, StatusBadge } from '@ancrel/ui'
-import { ActivityRail, WorkspaceShell, type ActivityRailItem } from '@ancrel/workspace'
+import { useState, type ReactNode } from 'react'
+import { Badge, StatusBadge } from '@ancrel/ui'
+import { ActivityRail, NavTree, WorkspaceShell, type ActivityRailItem, type NavTreeNode } from '@ancrel/workspace'
 import '@ancrel/tokens/css'
 import '@ancrel/ui/styles.css'
 import '@ancrel/workspace/styles.css'
@@ -20,18 +20,27 @@ const railItems: ActivityRailItem[] = [
   { id: 'logs', label: 'Logs', icon: icon(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m7 9 3 3-3 3" /><path d="M12 15h5" /></>) },
 ]
 
-const files = ['rail.tsx', 'rail.css', 'rail.test.tsx']
+const fileNodes: NavTreeNode[] = [
+  { id: 'rail.tsx', label: 'rail.tsx' },
+  { id: 'rail.css', label: 'rail.css' },
+  { id: 'rail.test.tsx', label: 'rail.test.tsx' },
+]
 
 const diff = [
   ' .ac-ActivityRail-item[aria-current="page"] {',
   '   color: var(--ac-sys-ink-primary);',
   '-  background: var(--ac-sys-surface-raised);',
-  '+  background: var(--ac-sys-action-selected);',
-  '+  box-shadow: inset 1.5px 0 0 var(--ac-sys-action-accent);',
+  '+  background: color-mix(in srgb, var(--ac-sys-action-accent) 11%, transparent);',
   ' }',
+  '+.ac-ActivityRail-item[aria-current="page"]::before {',
+  '+  inline-size: var(--ac-sys-space-hair);',
+  '+  block-size: var(--ac-sys-size-icon);',
+  '+  background: var(--ac-sys-action-accent);',
+  '+}',
 ]
 
 export default function App() {
+  const [selectedFile, setSelectedFile] = useState('rail.css')
   return <section aria-label="Review workspace" className="ac-WorkspaceExample">
     <WorkspaceShell mainAs="div" narrowBreakpoint={640}
       titleBar={<div className="ac-WorkspaceExample-title">
@@ -40,12 +49,8 @@ export default function App() {
         <StatusBadge status="success" label="Deployed" />
       </div>}
       rail={<ActivityRail aria-label="Project sections" items={railItems} selectedId="deployments" />}
-      sidebar={<nav aria-label="Changed files" className="ac-WorkspaceExample-pane">
-        <h3>Changed files</h3>
-        <div className="ac-WorkspaceExample-files">
-          {files.map(file => <Button key={file} variant="ghost" size="sm">{file}</Button>)}
-        </div>
-      </nav>}
+      sidebar={<NavTree aria-label="Changed files" heading="Changed files" className="ac-WorkspaceExample-tree"
+        nodes={fileNodes} activeId={selectedFile} onSelect={setSelectedFile} />}
       inspector={<div className="ac-WorkspaceExample-pane">
         <h3>Deployment</h3>
         <dl className="ac-WorkspaceExample-facts">
@@ -66,7 +71,7 @@ export default function App() {
       }}>
       <div className="ac-WorkspaceExample-pane">
         <h3>Focus ring for the selected rail item</h3>
-        <p>The selected destination now keeps its accent indicator while it has keyboard focus; the ring is added, never swapped.</p>
+        <p>The selected destination pairs a borderless soft capsule with a straight outer-edge indicator bar, keeping both visible under keyboard focus.</p>
         <pre className="ac-WorkspaceExample-diff" tabIndex={0}><code>{diff.join('\n')}</code></pre>
       </div>
     </WorkspaceShell>

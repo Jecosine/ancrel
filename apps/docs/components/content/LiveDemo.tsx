@@ -22,6 +22,7 @@ const demos: Record<string, ComponentType> = {
   'fe.icon-button': dynamic(() => import('../../../../examples/fe.icon-button/App')),
   'fe.ime': dynamic(() => import('../../../../examples/fe.ime/App')),
   'fe.math': dynamic(() => import('../../../../examples/fe.math/App')),
+  'fe.nav-tree': dynamic(() => import('../../../../examples/fe.nav-tree/App')),
   'fe.overlay': dynamic(() => import('../../../../examples/fe.overlay/App')),
   'fe.popover': dynamic(() => import('../../../../examples/fe.popover/App')),
   'fe.progress': dynamic(() => import('../../../../examples/fe.progress/App')),

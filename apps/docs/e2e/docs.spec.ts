@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const reference = 'docs/frontend/resizable-split/'
-const release = process.env.ANCREL_RELEASE || '0.4.2'
+const release = process.env.ANCREL_RELEASE || '0.4.3'
 const { nav, items }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
 const quickStart = 'docs/start/vite-tailwind-v3/'
 const pane = (name: string) => '.ac-docs-shell > .ac-WorkspaceShell-body .ac-WorkspaceShell-pane[data-pane="' + name + '"]'
@@ -15,8 +15,8 @@ test('groups release pages by concept and package while retaining their publishe
   await page.goto('docs/guides/rsi-architecture/')
   const tree = page.getByRole('navigation', { name: 'Page tree' })
   const top = tree.locator(':scope > ul > li > details')
-  await expect(top.locator(':scope > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend', 'Guides', '组合配方', '设计记录（归档）'])
-  await expect(tree.locator(':scope > a')).toHaveText(['Overview', 'Catalog'])
+  await expect(top.locator(':scope > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend', 'Guides', 'Recipes', 'Archive'])
+  await expect(tree.locator(':scope > ul > li > a')).toHaveText(['Overview', 'Catalog'])
   await expect(top.locator(':scope[open] > summary')).toHaveText(['Start & Concepts', 'Frontend', 'Backend'])
   const prefix = '/v/' + release + '/'
   const concepts = top.nth(0)
@@ -25,10 +25,10 @@ test('groups release pages by concept and package while retaining their publishe
   for (const page of promoted) await expect(concepts.locator('a[href="' + prefix + 'docs/' + page.slug + '/"]')).toHaveCount(1)
   await expect(tree.locator('a[aria-current="page"]')).toHaveText('RSI 自改进引擎如何工作')
   await expect(page.locator('head link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', prefix + 'raw/guides/rsi-architecture.md')
-  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel 0.4.2')
-  await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core', '数学公式'])
+  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel 0.4.3')
+  await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core', 'Math'])
   await expect(top.nth(2).locator('details > summary')).toHaveText(['Runtime', 'RSI Engine & Templates'])
-  const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core', '@ancrel/math': '数学公式' }
+  const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core', '@ancrel/math': 'Math' }
   for (const item of items) {
     const name = item.layer === 'frontend' ? packages[item.package.name] : item.id === 'be.task-runtime' ? 'Runtime' : 'RSI Engine & Templates'
     const section = tree.locator('details').filter({ has: page.locator('summary', { hasText: new RegExp('^' + name + '$') }) }).last()
@@ -196,7 +196,7 @@ test('filters the catalog by URL and updates the query in place', async ({ page 
 test('filters the catalog to the published backend items', async ({ page }) => {
   await page.goto('docs/catalog/?layer=backend')
   const links = page.getByRole('table').getByRole('link')
-  await expect(links).toHaveText(items.filter(i => i.layer === 'backend').map(i => i.id.slice(3)))
+  await expect(links).toHaveText(['RSI Evolution', 'RSI Kernel', 'RSI Solver Starter', 'RSI Studio Template', 'Task Runtime'])
 })
 
 test('preserves the catalog query and fragment through the public redirect', async ({ page, baseURL }) => {
@@ -213,10 +213,16 @@ test('lists frontend playgrounds and backend contracts at the public playground 
   await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(items.filter(item => item.layer === 'frontend').length)
   const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
   const links = section.getByRole('link')
-  expect(items.length).toBeGreaterThanOrEqual(38)
+  expect(items.length).toBeGreaterThanOrEqual(39)
   await expect(links).toHaveCount(items.filter(item => item.layer === 'backend').length)
-  for (const id of ['task-runtime', 'rsi-kernel', 'rsi-studio-template', 'rsi-evolution', 'rsi-solver-starter']) {
-    await expect(section.getByRole('link', { name: id, exact: true })).toHaveAttribute('href', '/v/' + release + '/docs/backend/' + id + '/')
+  for (const [id, name] of [
+    ['task-runtime', 'Task Runtime'],
+    ['rsi-kernel', 'RSI Kernel'],
+    ['rsi-studio-template', 'RSI Studio Template'],
+    ['rsi-evolution', 'RSI Evolution'],
+    ['rsi-solver-starter', 'RSI Solver Starter'],
+  ] as const) {
+    await expect(section.getByRole('link', { name, exact: true })).toHaveAttribute('href', '/v/' + release + '/docs/backend/' + id + '/')
   }
 })
 

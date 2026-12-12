@@ -1,0 +1,1 @@
+Frontend and UI start open because Field is the active page; Workspace and Backend start collapsed and display their item counts until expanded. Clicking Workspace rotates its chevron and reveals NavTree and WorkspaceShell along a straight 1px guide rail aligned to the parent chevron axis. Selecting NavTree moves aria-current="page" and updates the detail pane.

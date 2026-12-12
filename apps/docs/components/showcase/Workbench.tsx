@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { ActivityRail, WorkspaceShell, type ShellPane } from '@ancrel/workspace'
+import { useEffect, useState, type ReactNode } from 'react'
+import { ActivityRail, NavTree, WorkspaceShell, type ActivityRailItem, type ShellPane } from '@ancrel/workspace'
 import { Badge, Button, EmptyState, LoadingState, Select, StatusBadge, Table, TableBody, TableCell,
   TableHead, TableHeader, TableRow, TextInput, type Status } from '@ancrel/ui'
 import { DEFAULT_CONTEXT, DENSITIES, THEMES, type Theme, type Density } from '@ancrel/tokens'
@@ -11,7 +11,29 @@ import { releaseHref } from '@/lib/paths'
 type Project = { id: string; run: number; status: string; seconds: number; initialLines?: number
   log: { time: string; level: string; message: string }[]; files: { path: string; diff: string }[] }
 const statuses: Record<string, Status> = { Passed: 'success', Running: 'info', Failed: 'danger', Queued: 'neutral' }
-const views = [{ id: 'all', label: 'All runs', icon: '▦' }, { id: 'active', label: 'Active', icon: '◷' }, { id: 'failed', label: 'Failed', icon: '!' }]
+
+function railIcon(paths: ReactNode) {
+  return (
+    <svg className="ac-build-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {paths}
+    </svg>
+  )
+}
+
+const fileIcon = (
+  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <path d="M9.5 2.25H4.75a1.5 1.5 0 0 0-1.5 1.5v8.5a1.5 1.5 0 0 0 1.5 1.5h6.5a1.5 1.5 0 0 0 1.5-1.5V5.5L9.5 2.25Z" />
+    <path d="M9.5 2.25V5.5h3.25" />
+  </svg>
+)
+
+const views: ActivityRailItem[] = [
+  { id: 'all', label: 'All runs', icon: railIcon(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>) },
+  { id: 'active', label: 'Active', icon: railIcon(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v4.75l3 1.75" /></>) },
+  { id: 'failed', label: 'Failed', icon: railIcon(<><circle cx="12" cy="12" r="8.5" /><path d="M12 8v4.5M12 15.75h.01" /></>) },
+]
 
 export function Workbench({ projects }: { projects: Project[] }) {
   const [theme, setTheme] = useState<Theme>(DEFAULT_CONTEXT.theme)
@@ -64,7 +86,7 @@ export function Workbench({ projects }: { projects: Project[] }) {
       labels={{ showSidebar: 'Projects', showInspector: 'Changed files', backToMain: 'Back to log' }}
       split={{ leftConfig: { defaultWidth: 354, minWidth: 250, maxWidth: 500 },
         rightConfig: { defaultWidth: 308, minWidth: 220, maxWidth: 480 }, minCenterWidth: 280 }}
-      titleBar={<div className="ac-build-toolbar"><strong>Run #{project.run}</strong>
+      titleBar={<div role="region" aria-label="Run controls" className="ac-build-toolbar"><strong>Run #{project.run}</strong>
         <label>Theme <Select size="sm" value={theme} onChange={e => setTheme(e.target.value as Theme)}
           options={THEMES.map(value => ({ value, label: value }))} /></label>
         <label>Density <Select size="sm" value={density} onChange={e => setDensity(e.target.value as Density)}
@@ -80,10 +102,13 @@ export function Workbench({ projects }: { projects: Project[] }) {
           <TableCell><button type="button" className="ac-build-link" aria-pressed={row === project} onClick={() => selectProject(row)}>{row.id}</button></TableCell>
           <TableCell><StatusBadge status={statuses[status(row)]} label={status(row)} /></TableCell>
           <TableCell numeric>{elapsed(row)}s</TableCell></TableRow>)}</TableBody></Table></section>}
-      inspector={<section className="ac-build-pane"><h2>Changed files</h2><ul className="ac-build-files">{project.files.map((entry, i) =>
-        <li key={entry.path}><button type="button" className="ac-build-link" aria-pressed={i === fileIndex} onClick={() => setFileIndex(i)}>{entry.path}</button></li>)}</ul>
+      inspector={<section className="ac-build-pane"><h2>Changed files</h2>
+        <NavTree aria-label="Changed files" className="ac-build-tree"
+          nodes={project.files.map(entry => ({ id: entry.path, label: entry.path, icon: fileIcon }))}
+          activeId={file.path}
+          onSelect={path => setFileIndex(project.files.findIndex(entry => entry.path === path))} />
         <h3>Unified diff</h3><UnifiedDiffBlock diff={file.diff} /></section>}
-      statusBar={<span className="ac-build-footer">{project.id} · {cursor} of {project.log.length} records</span>}>
+      statusBar={<footer className="ac-build-footer">{project.id} · {cursor} of {project.log.length} records</footer>}>
       <section className="ac-build-pane"><h2>Build log</h2>
         <p><strong>{project.id}</strong> <StatusBadge status={statuses[status(project)]} label={status(project)} /></p>
         <div className="ac-build-filters"><label>Filter log<TextInput type="search" value={filter} onChange={e => setFilter(e.target.value)} /></label>

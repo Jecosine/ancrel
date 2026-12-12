@@ -199,6 +199,11 @@
 
   .ac-BatchD-table { min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 18)); }
 
+  .ac-BatchD-navTree {
+    block-size: 100%;
+    background: transparent;
+  }
+
   .ac-BatchD-scroll { overflow: auto; min-inline-size: 0; }
 
   @media (max-width: 767px) {
