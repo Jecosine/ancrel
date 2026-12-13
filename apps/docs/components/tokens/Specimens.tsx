@@ -11,7 +11,7 @@ export function Specimens({ rulers, motions }: { rulers: TokenIndexEntry[]; moti
     <Table aria-label="Tabular numerals"><TableHeader><TableRow><TableHead>Run</TableHead><TableHead numeric>Elapsed</TableHead></TableRow></TableHeader>
       <TableBody>{['00:11:17', '00:28:49'].map((time, i) => <TableRow key={time}><TableCell>Build {i + 1}</TableCell>
         <TableCell numeric>{time}</TableCell></TableRow>)}</TableBody></Table>
-    <pre><code>const panel = cssVar('sys.surface.panel')</code></pre></section>
+    <pre tabIndex={0}><code>const panel = cssVar('sys.surface.panel')</code></pre></section>
     <section><h2>Spacing &amp; row height</h2>
       <div className="ac-token-rulers">{rulers.map(({ path, cssVar: name }) =>
         <div key={path}><code>{path}</code><span aria-hidden="true" style={{ inlineSize: 'var(' + name + ')' }} /></div>)}</div>

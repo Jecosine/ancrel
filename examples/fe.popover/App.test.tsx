@@ -27,7 +27,7 @@ it('keeps the branch control usable and reports the combined filter count', () =
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Filter checks' }))
   const branch = screen.getByRole('combobox', { name: 'Branch' })
-  fireEvent.change(branch, { target: { value: 'release/0.4.2' } })
+  fireEvent.change(branch, { target: { value: 'release/0.4.3' } })
   fireEvent.click(screen.getByRole('checkbox', { name: 'Only checks I triggered' }))
   expect(screen.getByText('2 active filters')).toBeTruthy()
   fireEvent.keyDown(branch, { key: 'Escape' })

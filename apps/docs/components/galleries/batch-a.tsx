@@ -676,7 +676,7 @@ const inks: { path: SysTokenPath; text: string }[] = [
 const typeScale: { size: SysTokenPath; lineHeight: SysTokenPath; weight: SysTokenPath; mono?: boolean; text: string }[] = [
   { size: 'sys.type.heading.1.size', lineHeight: 'sys.type.heading.1.lineHeight', weight: 'sys.type.heading.1.weight', text: '构建日志与版本记录' },
   { size: 'sys.type.heading.2.size', lineHeight: 'sys.type.heading.2.lineHeight', weight: 'sys.type.heading.2.weight', text: 'Build notes and release history' },
-  { size: 'sys.type.heading.3.size', lineHeight: 'sys.type.heading.3.lineHeight', weight: 'sys.type.heading.3.weight', text: 'Release 0.4.2 · 38 checks' },
+  { size: 'sys.type.heading.3.size', lineHeight: 'sys.type.heading.3.lineHeight', weight: 'sys.type.heading.3.weight', text: 'Release 0.4.3 · 39 checks' },
   { size: 'sys.type.body.size', lineHeight: 'sys.type.body.lineHeight', weight: 'sys.type.body.weight', text: '正文用于说明与叙述，行高跟随密度。' },
   { size: 'sys.type.label.size', lineHeight: 'sys.type.label.lineHeight', weight: 'sys.type.label.weight', text: 'Label · 表单标签与按钮文字' },
   { size: 'sys.type.ui.size', lineHeight: 'sys.type.ui.lineHeight', weight: 'sys.type.ui.weight', text: 'UI · 控件内的文字' },

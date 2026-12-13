@@ -1,0 +1,273 @@
+.ac-NavTree {
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: var(--ac-sys-space-inset);
+  padding-inline: calc(var(--ac-sys-space-snug) + var(--ac-sys-space-hair));
+  background: var(--ac-sys-surface-chrome);
+  color: var(--ac-sys-ink-primary);
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-ui-lineHeight);
+}
+
+.ac-NavTree-eyebrow {
+  margin: 0;
+  margin-block-end: calc(var(--ac-sys-space-snug) + var(--ac-sys-space-hair));
+  padding-inline: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+  color: var(--ac-sys-ink-muted);
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: calc(var(--ac-sys-type-meta-size) - (var(--ac-sys-space-hair) / 2));
+  font-weight: var(--ac-sys-type-meta-weight);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ac-NavTree-list,
+.ac-NavTree-sub {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ac-sys-space-hair) / 2);
+}
+
+.ac-NavTree-rootGroup {
+  margin-block-start: var(--ac-sys-space-tight);
+}
+
+.ac-NavTree-item {
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+
+.ac-NavTree-details {
+  margin: 0;
+}
+
+/* Strip native browser solid disclosure triangle across Chromium, WebKit and Gecko. */
+.ac-NavTree-trigger {
+  list-style: none;
+}
+
+.ac-NavTree-trigger::-webkit-details-marker,
+.ac-NavTree-trigger::marker {
+  display: none;
+  content: "";
+}
+
+.ac-NavTree-trigger,
+.ac-NavTree-link {
+  box-sizing: border-box;
+  appearance: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  inline-size: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+  min-block-size: var(--ac-sys-size-controlSm);
+  padding-block: calc(var(--ac-sys-space-tight) - (var(--ac-sys-space-hair) / 2));
+  padding-inline: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair)) var(--ac-sys-space-snug);
+  border-radius: var(--ac-sys-radius-md);
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-ui-lineHeight);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition-property: background-color, box-shadow;
+  transition-duration: var(--ac-sys-motion-fast);
+  transition-timing-function: var(--ac-sys-motion-easing);
+}
+
+.ac-NavTree-trigger {
+  color: var(--ac-sys-ink-secondary);
+  font-weight: var(--ac-sys-type-label-weight);
+}
+
+.ac-NavTree-details[open] > .ac-NavTree-trigger {
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-NavTree-link {
+  padding-inline: var(--ac-sys-space-snug);
+  color: var(--ac-sys-ink-secondary);
+  font-weight: var(--ac-sys-type-ui-weight);
+}
+
+.ac-NavTree-link--withIcon {
+  padding-inline: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair)) var(--ac-sys-space-snug);
+}
+
+.ac-NavTree-link:disabled {
+  color: var(--ac-sys-ink-disabled);
+  cursor: default;
+}
+
+.ac-NavTree-label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 14px box with 1.45px rounded single-line stroke chevron and optional leading icon. */
+.ac-NavTree-chevron,
+.ac-NavTree-leadIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  block-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-NavTree-chevron {
+  transition-property: transform;
+  transition-duration: var(--ac-sys-motion-normal);
+  transition-timing-function: var(--ac-sys-motion-easing);
+}
+
+.ac-NavTree-details:not([open]) > .ac-NavTree-sub .ac-NavTree-trigger,
+.ac-NavTree-details:not([open]) > .ac-NavTree-sub .ac-NavTree-link,
+.ac-NavTree-details:not([open]) > .ac-NavTree-sub .ac-NavTree-chevron {
+  transition: none;
+}
+
+.ac-NavTree-details[open] > .ac-NavTree-trigger > .ac-NavTree-chevron {
+  transform: rotate(90deg);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-NavTree-trigger:is(:hover, [data-state="hover"]) > .ac-NavTree-chevron,
+.ac-NavTree-link:not(:disabled):is(:hover, [data-state="hover"]) > .ac-NavTree-leadIcon {
+  color: var(--ac-sys-ink-primary);
+}
+
+/* Quiet tabular-nums count rendered as a flex pseudo-element so summary text stays pure. */
+.ac-NavTree-trigger[data-count]::after {
+  content: attr(data-count);
+  flex: none;
+  margin-inline-start: auto;
+  color: color-mix(in srgb, var(--ac-sys-ink-muted) 85%, var(--ac-sys-surface-chrome));
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: calc(var(--ac-sys-type-meta-size) - var(--ac-sys-space-hair));
+  font-weight: var(--ac-sys-type-ui-weight);
+  font-variant-numeric: var(--ac-sys-type-numeric);
+}
+
+.ac-NavTree-details[open] > .ac-NavTree-trigger[data-count]:not([data-count-visibility="always"])::after {
+  display: none;
+}
+
+/* Algebraic axis lock across comfortable and compact densities:
+   chevron center = P_start (tight + hair) + I_chevron ((icon - hair) / 2) = tight + icon/2 + hair/2.
+   Subtracting half of the 1px rail (hair/4) places the 1px rail center dead-on the chevron axis. */
+.ac-NavTree-sub {
+  position: relative;
+  margin-block-start: calc(var(--ac-sys-space-hair) / 2);
+  margin-block-end: calc(var(--ac-sys-space-tight) - (var(--ac-sys-space-hair) / 2));
+  margin-inline-start: calc(var(--ac-sys-space-tight) + (var(--ac-sys-size-icon) / 2) + (var(--ac-sys-space-hair) / 4));
+  padding-inline-start: calc(var(--ac-sys-space-snug) - (var(--ac-sys-space-hair) / 4));
+}
+
+.ac-NavTree-sub::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: calc(var(--ac-sys-space-tight) - (var(--ac-sys-space-hair) / 2));
+  inline-size: calc(var(--ac-sys-space-hair) / 2);
+  background: var(--ac-sys-border-hairline);
+}
+
+.ac-NavTree-sub--activeBranch::before {
+  background: color-mix(in srgb, var(--ac-sys-ink-primary) 13%, transparent);
+}
+
+.ac-NavTree-trigger:is(:hover, [data-state="hover"]),
+.ac-NavTree-link:not(:disabled):is(:hover, [data-state="hover"]) {
+  background: color-mix(in srgb, var(--ac-sys-ink-primary) 5%, transparent);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-NavTree-trigger:is(:active, [data-state="active"]),
+.ac-NavTree-link:not(:disabled):is(:active, [data-state="active"]) {
+  background: color-mix(in srgb, var(--ac-sys-ink-primary) 8%, transparent);
+  color: var(--ac-sys-ink-primary);
+}
+
+/* Hover projects a razor-straight neutral segment onto the coaxial 1px vertical rail. */
+.ac-NavTree-sub > .ac-NavTree-item > .ac-NavTree-link:not(:disabled):is(:hover, [data-state="hover"]):not([aria-current="page"])::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc((var(--ac-sys-space-snug) - (var(--ac-sys-space-hair) * 0.125)) * -1);
+  inset-block: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+  inline-size: calc(var(--ac-sys-space-hair) * 0.75);
+  border-radius: var(--ac-sys-radius-pill);
+  background: var(--ac-sys-border-control);
+}
+
+/* Active leaf: detached borderless soft micro-capsule + razor-straight 1.5px accent bar on the rail. */
+.ac-NavTree-link[aria-current="page"] {
+  background: color-mix(in srgb, var(--ac-sys-action-accent) 10.5%, transparent);
+  color: var(--ac-sys-ink-primary);
+  font-weight: var(--ac-sys-type-label-weight);
+}
+
+.ac-NavTree-link[aria-current="page"] > .ac-NavTree-leadIcon {
+  color: var(--ac-sys-action-accent);
+}
+
+.ac-NavTree-sub > .ac-NavTree-item > .ac-NavTree-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc((var(--ac-sys-space-snug) - (var(--ac-sys-space-hair) * 0.125)) * -1);
+  inset-block: var(--ac-sys-space-tight);
+  inline-size: calc(var(--ac-sys-space-hair) * 0.75);
+  border-radius: var(--ac-sys-radius-pill);
+  background: var(--ac-sys-action-accent);
+}
+
+.ac-NavTree-trigger:is(:focus-visible, [data-state="focus"]),
+.ac-NavTree-link:is(:focus-visible, [data-state="focus"]) {
+  outline: none;
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-NavTree-trigger,
+  .ac-NavTree-link,
+  .ac-NavTree-chevron {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ac-NavTree-link[aria-current="page"] {
+    outline: 1px solid Highlight;
+  }
+
+  .ac-NavTree-sub::before {
+    background: CanvasText;
+  }
+
+  .ac-NavTree-sub > .ac-NavTree-item > .ac-NavTree-link[aria-current="page"]::before {
+    background: Highlight;
+  }
+
+  .ac-NavTree-trigger:is(:focus-visible, [data-state="focus"]),
+  .ac-NavTree-link:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
+}

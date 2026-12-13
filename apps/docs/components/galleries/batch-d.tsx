@@ -9,8 +9,8 @@
 import { useCallback, useMemo, useState, type ComponentType, type KeyboardEvent, type MouseEvent } from 'react'
 import { Badge, Button, Disclosure, EmptyState, IconButton, LoadingState, Select, StatusBadge, type Status, type Tone } from '@ancrel/ui'
 import {
-  ActivityRail, ChatComposer, DataTable, FilterBar, ResizableSplit, ResizeHandle, WorkspaceShell,
-  type ActivityRailItem, type DataTableColumn, type PaginationState, type ShellPane, type SplitWidths,
+  ActivityRail, ChatComposer, DataTable, FilterBar, NavTree, ResizableSplit, ResizeHandle, WorkspaceShell,
+  type ActivityRailItem, type DataTableColumn, type NavTreeNode, type PaginationState, type ShellPane, type SplitWidths,
 } from '@ancrel/workspace'
 import { SimpleMarkdown } from '@ancrel/workspace/markdown'
 import {
@@ -305,7 +305,7 @@ const stayOnPage = (_id: string, event: MouseEvent | KeyboardEvent) => event.pre
 
 export function ActivityRailGallery() {
   return <>
-    <ShowcaseSection title="默认、选中、角标、禁用与键盘聚焦" description={'选中项带 aria-current="page"、强调色指示与卡片阴影。数字角标最多显示 99+，读屏仍读出精确数量；圆点表示有新内容。禁用项不参与键盘漫游。'}>
+    <ShowcaseSection title="默认、选中、角标、禁用与键盘聚焦" description={'选中项带 aria-current="page"、无边框柔和胶囊与贴齐外侧直边缘的独立直立指示条。数字角标最多显示 99+，读屏仍读出精确数量；圆点表示有新内容。禁用项不参与键盘漫游。'}>
       <ShowcaseStage id="fe.activity-rail.states" title="ActivityRail · item states" layout="wide" playground={false}>
         <ComponentGallery className="ac-BatchD-gallery ac-BatchD-gallery--center ac-BatchD-gallery--rails">
           <GalleryCell label="默认" hint="未选中任何项">
@@ -493,7 +493,22 @@ export function ResizableSplitGallery() {
 
 /* ------------------------------------------------------------- WorkspaceShell */
 
+const workspaceFileNodes: readonly NavTreeNode[] = [
+  {
+    id: 'split-group',
+    label: 'src/split',
+    count: 3,
+    defaultOpen: true,
+    children: [
+      { id: 'src/split/widths.ts', label: 'widths.ts' },
+      { id: 'src/split/widths.test.ts', label: 'widths.test.ts' },
+      { id: 'src/split/handle.tsx', label: 'handle.tsx' },
+    ],
+  },
+]
+
 function ReviewWorkspace({ label, pane }: { label: string; pane?: ShellPane }) {
+  const [selectedFile, setSelectedFile] = useState('src/split/widths.ts')
   return <WorkspaceShell mainAs="div" defaultNarrowPane={pane}
     titleBar={<div className="ac-BatchD-row">
       <span className="ac-BatchD-heading">atlas-api</span>
@@ -501,7 +516,8 @@ function ReviewWorkspace({ label, pane }: { label: string; pane?: ShellPane }) {
       <StatusBadge status="success" label="Deployed" />
     </div>}
     rail={<ActivityRail aria-label={label + ' sections'} items={projectItems({ badges: true })} selectedId="deployments" />}
-    sidebar={<FileTree label={label + ' files'} />}
+    sidebar={<NavTree aria-label={label + ' files'} heading="Changed files" className="ac-BatchD-navTree"
+      nodes={workspaceFileNodes} activeId={selectedFile} onSelect={setSelectedFile} />}
     inspector={<div className="ac-BatchD-stack" data-tight="">
       <p className="ac-BatchD-heading">Deployment</p>
       <dl className="ac-BatchD-facts">
@@ -784,11 +800,239 @@ export function EventListGallery() {
   </>
 }
 
+/* ------------------------------------------------------------------- NavTree */
+
+const treeLineSvg = {
+  width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.4,
+  strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false,
+} as const
+
+const TreeIcon = {
+  overview: <svg {...treeLineSvg}><rect x="2.5" y="2.5" width="11" height="11" rx="2.25" /><path d="M2.5 6.25h11M6.25 6.25v7.25" /></svg>,
+  catalog: <svg {...treeLineSvg}><rect x="2.5" y="2.5" width="4.25" height="4.25" rx="1" /><rect x="9.25" y="2.5" width="4.25" height="4.25" rx="1" /><rect x="2.5" y="9.25" width="4.25" height="4.25" rx="1" /><rect x="9.25" y="9.25" width="4.25" height="4.25" rx="1" /></svg>,
+  file: <svg {...treeLineSvg}><path d="M9.5 2.25H4.75a1.5 1.5 0 0 0-1.5 1.5v8.5a1.5 1.5 0 0 0 1.5 1.5h6.5a1.5 1.5 0 0 0 1.5-1.5V5.5L9.5 2.25Z" /><path d="M9.5 2.25V5.5h3.25" /></svg>,
+}
+
+const docsTreeNodes: readonly NavTreeNode[] = [
+  { id: 'overview', label: 'Overview', href: '#overview', icon: TreeIcon.overview },
+  { id: 'catalog', label: 'Catalog', href: '#catalog', icon: TreeIcon.catalog },
+  {
+    id: 'start',
+    label: 'Start & Concepts',
+    count: 4,
+    defaultOpen: true,
+    children: [
+      { id: 'next-tw4', label: 'Next.js 与 Tailwind v4', href: '#next-tw4' },
+      { id: 'vite-tw3', label: 'Vite 6 与 Tailwind v3', href: '#vite-tw3' },
+    ],
+  },
+  {
+    id: 'frontend',
+    label: 'Frontend',
+    count: 34,
+    defaultOpen: true,
+    children: [
+      {
+        id: 'ui',
+        label: 'UI',
+        count: 19,
+        children: [
+          { id: 'error-card', label: 'ErrorCard', href: '#error-card' },
+          { id: 'field', label: 'Field', href: '#field' },
+          { id: 'tabs', label: 'Tabs', href: '#tabs' },
+        ],
+      },
+      {
+        id: 'workspace',
+        label: 'Workspace',
+        count: 12,
+        children: [
+          { id: 'activity-rail', label: 'ActivityRail', href: '#activity-rail' },
+          { id: 'nav-tree', label: 'NavTree', href: '#nav-tree' },
+          { id: 'workspace-shell', label: 'WorkspaceShell', href: '#workspace-shell' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'backend',
+    label: 'Backend',
+    count: 5,
+    children: [
+      { id: 'task-runtime', label: 'Task Runtime', href: '#task-runtime' },
+      { id: 'rsi-kernel', label: 'RSI Kernel', href: '#rsi-kernel' },
+    ],
+  },
+]
+
+const repoTreeNodes: readonly NavTreeNode[] = [
+  {
+    id: 'pkg-workspace',
+    label: 'packages/frontend/workspace',
+    count: 4,
+    defaultOpen: true,
+    children: [
+      {
+        id: 'dir-nav-tree',
+        label: 'src/nav-tree',
+        count: 3,
+        defaultOpen: true,
+        children: [
+          { id: 'nav-tree-index', label: 'index.tsx', icon: TreeIcon.file },
+          { id: 'nav-tree-css', label: 'nav-tree.css', icon: TreeIcon.file },
+          { id: 'nav-tree-types', label: 'types.ts', icon: TreeIcon.file },
+        ],
+      },
+      {
+        id: 'dir-rail',
+        label: 'src/rail',
+        count: 1,
+        children: [
+          { id: 'rail-css', label: 'rail.css', icon: TreeIcon.file },
+        ],
+      },
+    ],
+  },
+]
+
+const stateMatrixNodes: readonly NavTreeNode[] = [
+  { id: 'top-overview', label: 'Overview', href: '#top-overview', icon: TreeIcon.overview },
+  {
+    id: 'group-ui',
+    label: 'UI Components',
+    count: 4,
+    defaultOpen: true,
+    children: [
+      { id: 'item-error-card', label: 'ErrorCard', href: '#item-error-card' },
+      { id: 'item-field', label: 'Field', href: '#item-field' },
+      { id: 'item-locked', label: 'DeprecatedSlot', disabled: true },
+    ],
+  },
+]
+
+function InteractiveDocsTree({ label, compact = false }: { label: string; compact?: boolean }) {
+  const [active, setActive] = useState('field')
+  return (
+    <div className="ac-BatchD-pane" data-flush="">
+      <NavTree
+        aria-label={label}
+        heading={compact ? 'Compact Tree' : 'Documentation'}
+        nodes={docsTreeNodes}
+        activeId={active}
+        onSelect={(id, event) => {
+          event.preventDefault()
+          setActive(id)
+        }}
+      />
+    </div>
+  )
+}
+
+function InteractiveRepoTree({ label }: { label: string }) {
+  const [active, setActive] = useState('nav-tree-css')
+  return (
+    <div className="ac-BatchD-pane" data-flush="">
+      <NavTree
+        aria-label={label}
+        heading="Changed files"
+        nodes={repoTreeNodes}
+        activeId={active}
+        onSelect={setActive}
+      />
+    </div>
+  )
+}
+
+export function NavTreeGallery() {
+  return <>
+    <ShowcaseSection title="多级文档目录与工作台文件树" description="父级采用 14px 圆头单线旋转箭头，子列表 1px 笔直发丝导轨严格对齐父级箭头几何中轴。链接模式支持路由适配与前置图标，动作模式用于工作台文件选择。">
+      <ShowcaseStage id="fe.nav-tree.hierarchy" title="NavTree · documentation and workspace file trees" layout="wide" playground={false}>
+        <ComponentGallery columns={2} className="ac-BatchD-gallery">
+          <GalleryCell label="多级文档导航树" hint="前置单线图标 · 活动分支导轨微亮 · 折叠分组静音计数">
+            <InteractiveDocsTree label="Documentation preview tree" />
+          </GalleryCell>
+          <GalleryCell label="工作台文件选择树" hint="无 href 叶节点渲染为 button · 点击切换当前文件">
+            <InteractiveRepoTree label="Changed files preview tree" />
+          </GalleryCell>
+        </ComponentGallery>
+      </ShowcaseStage>
+    </ShowcaseSection>
+    <ShowcaseSection title="悬停、激活、键盘聚焦与禁用状态矩阵" description="悬停在笔直导轨上点亮中性细线段并浮现微胶囊底色；激活态在导轨上叠加 1.5px 笔直强调色竖线段，右侧物理脱开渲染柔和无框胶囊。">
+      <ShowcaseStage id="fe.nav-tree.states" title="NavTree · hover, active, focus and disabled states" layout="wide" playground={false}>
+        <ComponentGallery columns={4} className="ac-BatchD-gallery">
+          <GalleryCell label="常态与禁用" hint="未选中 · 末项 disabled">
+            <div className="ac-BatchD-pane" data-flush="">
+              <NavTree heading="Default" nodes={stateMatrixNodes} />
+            </div>
+          </GalleryCell>
+          <GalleryCell label="悬停态" hint="data-state=hover · 导轨中性直立细线">
+            <div className="ac-BatchD-pane" data-flush="">
+              <NavTree heading="Hover" nodes={stateMatrixNodes}
+                renderLink={(props, node) => <a {...props} onClick={e => e.preventDefault()}
+                  data-state={node.id === 'item-error-card' ? 'hover' : undefined} />} />
+            </div>
+          </GalleryCell>
+          <GalleryCell label="激活态" hint='aria-current="page" · 1.5px 笔直强调线段'>
+            <div className="ac-BatchD-pane" data-flush="">
+              <NavTree heading="Active" nodes={stateMatrixNodes} activeId="item-field"
+                renderLink={props => <a {...props} onClick={e => e.preventDefault()} />} />
+            </div>
+          </GalleryCell>
+          <GalleryCell label="键盘聚焦" hint="data-state=focus · 单层聚焦环不吞激活指示条">
+            <div className="ac-BatchD-pane" data-flush="">
+              <NavTree heading="Focus" nodes={stateMatrixNodes} activeId="item-field"
+                renderLink={(props, node) => <a {...props} onClick={e => e.preventDefault()}
+                  data-state={node.id === 'item-field' ? 'focus' : undefined} />} />
+            </div>
+          </GalleryCell>
+        </ComponentGallery>
+      </ShowcaseStage>
+    </ShowcaseSection>
+    <ShowcaseSection title="折叠计数静音策略" description="默认 collapsed 仅在折叠分组右侧显示等宽弱化数字，展开后自动隐藏以消除整列数字噪音；也可切换为 always 或 never。">
+      <ShowcaseStage id="fe.nav-tree.counts" title="NavTree · countVisibility modes" layout="wide" playground={false}>
+        <ComponentGallery columns={3} className="ac-BatchD-gallery">
+          <GalleryCell label='countVisibility="collapsed"' hint="默认：仅未展开分组显示计数">
+            <div className="ac-BatchD-pane" data-flush="">
+              <NavTree heading="Collapsed only" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="collapsed"
+                renderLink={props => <a {...props} onClick={e => e.preventDefault()} />} />
+            </div>
+          </GalleryCell>
+          <GalleryCell label='countVisibility="always"' hint="展开与折叠分组均保留计数">
+            <div className="ac-BatchD-pane" data-flush="">
+              <NavTree heading="Always visible" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="always"
+                renderLink={props => <a {...props} onClick={e => e.preventDefault()} />} />
+            </div>
+          </GalleryCell>
+          <GalleryCell label='countVisibility="never"' hint="隐藏全部计数角标">
+            <div className="ac-BatchD-pane" data-flush="">
+              <NavTree heading="Hidden counts" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="never"
+                renderLink={props => <a {...props} onClick={e => e.preventDefault()} />} />
+            </div>
+          </GalleryCell>
+        </ComponentGallery>
+      </ShowcaseStage>
+    </ShowcaseSection>
+    <ShowcaseSection title="紧凑密度中轴锁定" description="切换到 compact 密度后，行高与间距同步收紧，1px 笔直导轨依旧严格居中对齐父级 14px 折叠箭头中轴。">
+      <ShowcaseStage id="fe.nav-tree.compact" title="NavTree · compact density alignment" layout="wide" defaultDensity="compact" playground={false}>
+        <ComponentGallery columns={2} className="ac-BatchD-gallery">
+          <GalleryCell label="紧凑文档目录" hint="compact · 箭头与导轨同轴">
+            <InteractiveDocsTree label="Compact documentation preview tree" compact />
+          </GalleryCell>
+          <GalleryCell label="紧凑工作台文件树" hint="compact · 文件树节点">
+            <InteractiveRepoTree label="Compact changed files preview tree" />
+          </GalleryCell>
+        </ComponentGallery>
+      </ShowcaseStage>
+    </ShowcaseSection>
+  </>
+}
+
 /** The `<Gallery item="fe.<id>" />` contract: one component per catalog item id. */
 export const batchDGalleries: Record<string, ComponentType> = {
   'fe.filter-bar': FilterBarGallery,
   'fe.data-table': DataTableGallery,
   'fe.activity-rail': ActivityRailGallery,
+  'fe.nav-tree': NavTreeGallery,
   'fe.resizable-split': ResizableSplitGallery,
   'fe.workspace-shell': WorkspaceShellGallery,
   'fe.chat-composer': ChatComposerGallery,

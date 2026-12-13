@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--ac-sys-space-inset);
+  min-inline-size: 0;
+  max-inline-size: 100%;
   color: var(--ac-sys-ink-primary);
   font-family: var(--ac-sys-type-family-sans);
 }
@@ -9,6 +11,7 @@
 .ac-Tabs[data-orientation="vertical"] { flex-direction: row; }
 
 .ac-TabList {
+  box-sizing: border-box;
   display: flex;
   align-self: flex-start;
   max-inline-size: 100%;
@@ -21,14 +24,17 @@
   border-radius: var(--ac-sys-radius-md);
 }
 
-.ac-TabList[aria-orientation="vertical"] { flex-direction: column; }
+.ac-TabList[aria-orientation="vertical"] {
+  flex-direction: column;
+  flex-shrink: 0;
+}
 
 .ac-Tab {
   box-sizing: border-box;
   appearance: none;
   margin: 0;
-  border: 0;
-  border-radius: calc(var(--ac-sys-radius-md) - var(--ac-sys-space-tight));
+  border: calc(var(--ac-sys-space-hair) / 2) solid transparent;
+  border-radius: calc(var(--ac-sys-radius-md) - var(--ac-sys-space-hair));
   padding: 0 var(--ac-sys-space-inset);
   block-size: var(--ac-sys-size-control);
   background: transparent;
@@ -39,17 +45,24 @@
   line-height: var(--ac-sys-type-ui-lineHeight);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--ac-sys-motion-fast);
+  transition-property: background-color, border-color, box-shadow;
+  transition-duration: var(--ac-sys-motion-fast);
+  transition-timing-function: var(--ac-sys-motion-easing);
 }
 
-.ac-Tab:enabled:is(:hover, [data-state="hover"]) { background: var(--ac-sys-action-hover); }
+.ac-Tab:enabled:not([aria-selected="true"]):is(:hover, [data-state="hover"]) {
+  background: color-mix(in srgb, var(--ac-sys-ink-primary) 5%, transparent);
+  color: var(--ac-sys-ink-primary);
+}
 
-/* The selection marker is an inset shadow rather than a border, so it is clipped by the
-   tab's own radius instead of poking out of it. */
+/* Clean elevated segmented card inside the sunken track: four-sided uniform 1px hairline
+   border + subtle card elevation, symmetric in both horizontal and vertical orientations. */
 .ac-Tab[aria-selected="true"] {
   color: var(--ac-sys-ink-primary);
-  background: var(--ac-sys-action-selected);
-  box-shadow: inset 0 calc(var(--ac-sys-space-hair) * -1) 0 var(--ac-sys-action-accent);
+  font-weight: var(--ac-sys-type-label-weight);
+  background: var(--ac-sys-surface-raised);
+  border-color: var(--ac-sys-border-default);
+  box-shadow: var(--ac-sys-elevation-card);
 }
 
 .ac-Tab:disabled { color: var(--ac-sys-ink-disabled); cursor: default; }
@@ -64,12 +77,20 @@
   outline: none;
 }
 
+.ac-Tab[aria-selected="true"]:is(:focus-visible, [data-state="focus"]) {
+  border-color: var(--ac-sys-action-focus);
+  box-shadow:
+    var(--ac-sys-elevation-card),
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ac-Tab { transition: none; }
 }
 
 @media (forced-colors: active) {
-  .ac-Tab[aria-selected="true"] { box-shadow: inset 0 calc(var(--ac-sys-space-hair) * -1) 0 Highlight; }
+  .ac-Tab[aria-selected="true"] { border-color: Highlight; }
   .ac-Tab:disabled { color: GrayText; }
   .ac-Tab:is(:focus-visible, [data-state="focus"]), .ac-TabPanel:is(:focus-visible, [data-state="focus"]) {
     outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;

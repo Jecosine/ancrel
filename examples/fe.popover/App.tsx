@@ -16,7 +16,7 @@ export default function App() {
       <Field label="Branch" description="Checks run on the selected branch.">
         <Select value={branch} onChange={event => setBranch(event.currentTarget.value)}>
           <option value="main">main</option>
-          <option value="release/0.4.2">release/0.4.2</option>
+          <option value="release/0.4.3">release/0.4.3</option>
           <option value="fix/gallery-overflow">fix/gallery-overflow</option>
         </Select>
       </Field>

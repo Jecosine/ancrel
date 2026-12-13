@@ -32,7 +32,7 @@
     "packages/frontend/tokens/{src/{index,types}.ts,scripts/build-assets.mjs,test/tokens.test.ts}",
     "packages/frontend/{ui,workspace}/src/{index.ts,styles.css}",
     "packages/frontend/ui/src/{button,icon-button,badge,status-badge,field,text-input,select,checkbox,table,state,safe-image}/{index.tsx,types.ts}",
-    "packages/frontend/workspace/src/{rail,shell,split}/{index.tsx,types.ts}",
+    "packages/frontend/workspace/src/{rail,shell,split,nav-tree}/{index.tsx,types.ts}",
     "packages/frontend/ui/src/button/button.css",
     "packages/frontend/ui/src/icon-button/icon-button.css",
     "packages/frontend/ui/src/badge/badge.css",
@@ -45,6 +45,7 @@
     "packages/frontend/ui/src/state/state.css",
     "packages/frontend/ui/src/safe-image/safe-image.css",
     "packages/frontend/workspace/src/rail/rail.css",
+    "packages/frontend/workspace/src/nav-tree/nav-tree.css",
     "packages/frontend/workspace/src/shell/shell.css",
     "packages/frontend/workspace/src/split/split.css",
     "packages/frontend/workspace/src/keyboard/{index,types}.ts",
@@ -99,11 +100,11 @@
     "examples/fe.{resizable-split,ime}/**"
   ],
   "W2d": [
-    "packages/frontend/workspace/src/{shell,rail}/**",
-    "!packages/frontend/workspace/src/{shell,rail}/types.ts",
-    "catalog/items/fe.{workspace-shell,activity-rail}.json",
-    "content/components/{workspace-shell,activity-rail}.mdx",
-    "examples/fe.{workspace-shell,activity-rail}/**"
+    "packages/frontend/workspace/src/{shell,rail,nav-tree}/**",
+    "!packages/frontend/workspace/src/{shell,rail,nav-tree}/types.ts",
+    "catalog/items/fe.{workspace-shell,activity-rail,nav-tree}.json",
+    "content/components/{workspace-shell,activity-rail,nav-tree}.mdx",
+    "examples/fe.{workspace-shell,activity-rail,nav-tree}/**"
   ],
   "W2e": [
     "examples/consumers/{vite-tw3-react18,next-tw4-react19}/**",

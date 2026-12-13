@@ -1,0 +1,50 @@
+{
+  "id": "fe.nav-tree",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Hierarchical sidebar disclosure tree with coaxial hairline guides, detached soft selection capsules, quiet collapsed counts and router links.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "NavTree"
+  },
+  "editableProps": [
+    "countVisibility",
+    "heading"
+  ],
+  "constraints": [
+    "Supply a unique aria-label when rendering a navigation landmark; omit aria-label when mounting secondary or repeated specimen trees so landmarks stay unique.",
+    "Forward every renderLink prop, including className, aria-current, onClick and children, to the focusable anchor."
+  ],
+  "antiPatterns": [
+    "Drawing single-side borders or inset left shadows inside rounded navigation pills.",
+    "Nesting interactive buttons or inputs inside group summary labels."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.nav-tree/App.tsx",
+      "fixture": "examples/fe.nav-tree/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/nav-tree.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel",
+    "references": [
+      {
+        "repo": "rule-studio",
+        "commit": "4cc384c3bdbd09a3a50268adf81ba23f53aac93e",
+        "path": "frontend/src/components/ExplorerSidebar.tsx",
+        "note": "Hierarchical sidebar stage and child navigation structure."
+      }
+    ]
+  }
+}

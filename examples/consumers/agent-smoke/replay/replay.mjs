@@ -84,7 +84,7 @@ async function run() {
       assert.equal(JSON.parse(alias).baseUrl, server.baseUrl + '/v/' + version + '/')
       const index = JSON.parse(alias)
       assert.equal(index.release, version)
-      assert.equal(index.items.filter(item => item.layer === 'frontend').length, 33)
+      assert.equal(index.items.filter(item => item.layer === 'frontend').length, 34)
       assert.equal(index.items.filter(item => item.layer === 'backend').length, 5)
       assert.deepEqual(new Set(index.items.map(item => item.package)), new Set([
         '@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace', '@ancrel/client-core', '@ancrel/math',

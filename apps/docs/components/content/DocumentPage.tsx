@@ -35,7 +35,18 @@ export function DocumentPage({ slug }: { slug: string }) {
       {item && <>{item.layer === 'frontend' && item.kind !== 'react-component' && <section><h2>Exports</h2><ul>{item.api.symbols.map(symbol => <li key={symbol}><code>{symbol}</code></li>)}</ul></section>}
         {Object.entries({ Constraints: item.constraints, 'Anti-patterns': item.antiPatterns }).map(([label, values]) =>
           values.length > 0 && <section key={label}><h2>{item.layer === 'backend' ? (label === 'Constraints' ? '使用条件' : '常见错误') : label}</h2><ul>{values.map(value => <li key={value}>{value}</li>)}</ul></section>)}</>}
-      {slug.startsWith('start/') && slug !== 'start/prompt-studio' && <details><summary>WorkspaceShell API reference</summary><Props item="fe.workspace-shell" /></details>}
+      {slug.startsWith('start/') && slug !== 'start/prompt-studio' && (
+        <details className="ac-docs-disclosure">
+          <summary className="ac-docs-disclosure-summary">
+            <svg className="ac-docs-disclosure-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+              <path d="M6.25 4.25L10 8L6.25 11.75" />
+            </svg>
+            <span>WorkspaceShell API reference</span>
+          </summary>
+          <div className="ac-docs-disclosure-body"><Props item="fe.workspace-shell" /></div>
+        </details>
+      )}
     </article>
   </DocsLayout>
 }

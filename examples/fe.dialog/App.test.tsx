@@ -12,7 +12,7 @@ it('keeps the confirmation disabled until the change list has been reviewed', ()
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Deploy to production' }))
   const panel = screen.getByRole('dialog', {
-    name: 'Deploy release 0.4.2',
+    name: 'Deploy release 0.4.3',
     description: 'Three component pages change in this release.',
   })
   expect(panel.getAttribute('aria-busy')).toBeNull()
@@ -27,7 +27,7 @@ it('blocks dismissal while the deploy request is in flight and closes when it se
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: 'Deploy to production' }))
   fireEvent.click(screen.getByRole('checkbox', { name: 'I have reviewed the three changed pages' }))
-  const panel = screen.getByRole('dialog', { name: 'Deploy release 0.4.2' })
+  const panel = screen.getByRole('dialog', { name: 'Deploy release 0.4.3' })
   fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
   expect(panel.getAttribute('aria-busy')).toBe('true')
   expect(screen.getByRole('button', { name: 'Deploying' })).toBeTruthy()
@@ -35,5 +35,5 @@ it('blocks dismissal while the deploy request is in flight and closes when it se
   expect(panel.isConnected).toBe(true)
   act(() => { vi.advanceTimersByTime(1200) })
   expect(screen.queryByRole('dialog')).toBeNull()
-  expect(screen.getByRole('status').textContent).toBe('Release 0.4.2 is live in production.')
+  expect(screen.getByRole('status').textContent).toBe('Release 0.4.3 is live in production.')
 })

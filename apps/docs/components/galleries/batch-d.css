@@ -170,6 +170,8 @@
   /* A container narrower than the shell's breakpoint, so it folds to one pane. */
   .ac-BatchD-narrow {
     inline-size: min(100%, calc(var(--ac-sys-size-row) * 10));
+    max-inline-size: 100%;
+    min-inline-size: 0;
     margin-inline: auto;
   }
 
@@ -178,7 +180,8 @@
   .ac-BatchD-split--short { block-size: calc(var(--ac-sys-size-row) * 5); }
 
   .ac-BatchD-handle {
-    display: grid;
+    display: flex;
+    justify-content: center;
     block-size: calc(var(--ac-sys-size-row) * 3);
   }
 
@@ -198,6 +201,11 @@
   }
 
   .ac-BatchD-table { min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 18)); }
+
+  .ac-BatchD-navTree {
+    block-size: 100%;
+    background: transparent;
+  }
 
   .ac-BatchD-scroll { overflow: auto; min-inline-size: 0; }
 

@@ -5,11 +5,11 @@ description: 按界面角色替换审计中测得的硬编码值，验证浅深�
 
 # 从 Tailwind v3 的 .dark 工作台迁移
 
-先选表头、侧栏、状态标签作样板。Rule Studio 前端审计 `3 在 TSX 中数到 55 处 `#0c0c0e`、24 处 `#111114`、16 处 `#141417`；`text-[11px]`、`text-[10px]`、`text-[9px]` 分别出现 466、290、5 次。同一暗色同时用于画布和内容面，按色值全局替换会丢失两者的层次。
+先选表头、侧栏、状态标签作样板。Rule Studio 前端审计在 TSX 中数到 55 处 `#0c0c0e`、24 处 `#111114`、16 处 `#141417`；`text-[11px]`、`text-[10px]`、`text-[9px]` 分别出现 466、290、5 次。同一暗色同时用于画布和内容面，按色值全局替换会丢失两者的层次。
 
 ## 1. 固定迁移前后的版本
 
-记录消费应用最近一次通过验收且可重新部署的提交、部署版本与对应 `pnpm-lock.yaml`。该应用版本就是本次回退目标。迁移目标锁定 `@ancrel/tokens`、`@ancrel/ui`、`@ancrel/workspace` **0.2.0**，保留 Tailwind 3.4.19 与 React 18.3.1。按快速开始依次加载 token、兼容桥、两个未分层组件样式和应用 CSS，启用 v3 preset。[Vite 接入步骤](/v/0.2.0/docs/start/vite-tailwind-v3/)
+记录消费应用最近一次通过验收且可重新部署的提交、部署版本与对应 `pnpm-lock.yaml`。该应用版本就是本次回退目标。迁移目标锁定 `@ancrel/tokens`、`@ancrel/ui`、`@ancrel/workspace` **0.2.0**，保留 Tailwind 3.4.19 与 React 18.3.1。按快速开始依次加载 token、兼容桥、两个未分层组件样式和应用 CSS，启用 v3 preset。[Vite 接入步骤](/docs/start/vite-tailwind-v3/)
 
 ## 2. 按元素职责替换
 

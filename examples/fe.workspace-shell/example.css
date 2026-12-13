@@ -63,11 +63,9 @@
   color: var(--ac-sys-ink-secondary);
 }
 
-.ac-WorkspaceExample-files {
-  overflow-wrap: normal;
-  display: grid;
-  justify-items: start;
-  gap: var(--ac-sys-space-hair);
+.ac-WorkspaceExample-tree {
+  block-size: 100%;
+  background: transparent;
 }
 
 .ac-WorkspaceExample-facts {

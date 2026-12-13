@@ -1,0 +1,10 @@
+@layer ac.components {
+  .ac-TabsExample-list {
+    flex-wrap: wrap;
+  }
+
+  .ac-TabsExample-table,
+  .ac-TabsExample-table .ac-StatusBadge {
+    overflow-wrap: normal;
+  }
+}

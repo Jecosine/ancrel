@@ -2,7 +2,7 @@ name: CI
 on: [push, pull_request]
 
 env:
-  ANCREL_RELEASE: '0.4.2'
+  ANCREL_RELEASE: '0.4.3'
 
 permissions:
   contents: read

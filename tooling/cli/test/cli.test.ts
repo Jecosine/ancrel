@@ -11,7 +11,7 @@ import { hasRawColorOverride } from '../src/raw-color.js'
 import { checkVersions } from '../src/versions.js'
 
 const repo = resolve(import.meta.dirname, '../../..')
-const release = process.env.ANCREL_RELEASE ?? '0.4.2'
+const release = process.env.ANCREL_RELEASE ?? '0.4.3'
 const uiVersion = '0.2.0'
 const packageVersions = new Map([['@ancrel/ui', uiVersion]])
 const dir = join(repo, '.release', release)
@@ -68,8 +68,9 @@ it('lists the published IDs and applies all filters', async () => {
   const { data, source } = await run('list', ...dirArgs)
   const ids = data.items.map((i: { id: string }) => i.id)
   expect(ids).toContain('fe.math')
-  expect(ids).toHaveLength(38)
-  expect(ids.filter((id: string) => id.startsWith('fe.'))).toHaveLength(33)
+  expect(ids).toContain('fe.nav-tree')
+  expect(ids).toHaveLength(39)
+  expect(ids.filter((id: string) => id.startsWith('fe.'))).toHaveLength(34)
   expect(ids).toEqual([...ids].sort())
   expect(source.verifiedSha256).toBe(true)
   const filtered = await run('list', '--layer', 'frontend', '--kind', 'react-component', '--tag', 'typescript', '--query', 'fe.button', ...dirArgs)

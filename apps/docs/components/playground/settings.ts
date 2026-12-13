@@ -38,6 +38,7 @@ const controls: Record<string, Control[]> = {
   'fe.select': [size, toggle('invalid'), disabled],
   'fe.table': [toggle('stickyHeader')],
   'fe.safe-image': [{ name: 'alt', initial: 'Mountain silhouette' }, choice('loading', 'lazy', ['lazy', 'eager'])],
+  'fe.nav-tree': [choice('countVisibility', 'collapsed', ['collapsed', 'always', 'never']), text('heading', 'Documentation')],
 }
 
 // These fixtures exercise library calls and workspace slots whose descriptors have no editableProps.
