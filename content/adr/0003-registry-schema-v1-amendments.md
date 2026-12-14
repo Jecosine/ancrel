@@ -1,3 +1,7 @@
+---
+status: archived
+---
+
 # ADR 0003 · Registry v1 contracts
 
 **Accepted under D1 and D5.** The catalog uses Ancrel package names under `@ancrel/*` and the `ac` UI namespace. Agents select a release with `.ancrel.json` and start discovery at `skills/ancrel/SKILL.md`.

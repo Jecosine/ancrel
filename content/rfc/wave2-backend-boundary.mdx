@@ -1,12 +1,12 @@
 ---
-title: Wave 2 提案 · 后端包接入边界
+title: 后端包接入边界提案（v0.2）
 description: 由原生工具发布导出清单，将四种语言接入统一目录。
-status: proposed
+status: archived
 ---
 
-# Wave 2 提案 · 后端包接入边界
+# 后端包接入边界提案（v0.2）
 
-Wave 2 拟让 Go、Python、TypeScript 和 Rust 包共用前端已有的检索、版本选择与机器阅读协议。前后端源码、运行时依赖和测试工具各自独立。0.2.0 仅用 `unlisted: true` 的 `be.example-queue` 测试目录协议，公开索引中只有前端条目。
+这份提案设想让 Go、Python、TypeScript 和 Rust 包共用前端已有的检索、版本选择与机器阅读协议。前后端源码、运行时依赖和测试工具各自独立。0.2.0 仅用 `unlisted: true` 的 `be.example-queue` 测试目录协议，公开索引中只有前端条目。
 
 | 目录 | 原生构建边界 | 对应 CI 测试 |
 | --- | --- | --- |
@@ -35,4 +35,4 @@ Wave 2 拟让 Go、Python、TypeScript 和 Rust 包共用前端已有的检索�
 }
 ```
 
-首个正式包应先提交设计 RFC，落地后在 frontmatter 关联 `itemId` 与首次 release。性能声明需附 `benchmarks` 测量，写明 `commit`、`hardware`、`runtime`、`concurrency`、`warmup` 和 `rawResultsRef`，使另一位维护者能在相同条件下复核。
+提案建议通过设计 RFC 说明首个正式包的边界，并在发布后在 frontmatter 关联 `itemId` 与首次 release。性能声明需附 `benchmarks` 测量，写明 `commit`、`hardware`、`runtime`、`concurrency`、`warmup` 和 `rawResultsRef`，使另一位维护者能在相同条件下复核。

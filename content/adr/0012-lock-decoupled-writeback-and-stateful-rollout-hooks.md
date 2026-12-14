@@ -1,3 +1,7 @@
+---
+status: archived
+---
+
 # ADR 0012 · Lock-decoupled writeback and stateful rollout hooks
 
 **Accepted under RFC-0003 §2.5 and D6.** A remote target can take seconds to apply or verify a change. The journal's unique pending reservations already protect each scope and target. Holding a SQLite writer lock during an adapter call also stalls unrelated task heartbeats and draft writes.

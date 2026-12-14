@@ -1,12 +1,12 @@
 ---
 title: ADR 0004 · v0.1 前端发布范围
-description: 记录 Owner 对 14 个目录条目、Wave 1b 和 CLI 发版顺序的决定。
-status: accepted
+description: 记录首批 14 个目录条目的选择依据和后续版本计划。
+status: archived
 ---
 
 # ADR 0004 · v0.1 前端发布范围
 
-**状态**　Accepted。Owner 在 RFC-0001 第 8 节 批准 D3，CLI 的排期由同节 D4 确定。
+本文记录 RFC-0001 中针对 0.1.0 的发布范围。
 
 ## 背景
 
@@ -14,7 +14,7 @@ status: accepted
 
 ## 决定
 
-Wave 1a 发布以下 14 个 experimental 条目。一个条目可覆盖配套控件或子路径。
+0.1.0 发布以下 14 个 experimental 条目。一个条目可覆盖配套控件或子路径。
 
 | 发布包 | 目录条目 |
 | --- | --- |
@@ -26,4 +26,4 @@ SafeImage、ResizableSplit、ime 和 ActivityRail 为四个 `extracted` 条目�
 
 ## 后续安排
 
-ChatComposer、SimpleMarkdown、UnifiedDiffBlock、Overlay、FilterBar 和 `@ancrel/client-core` 进入 Wave 1b。`@ancrel/cli` 及 `ancrel` 命令排在 v0.1.1。0.1.0 的代理验收直接通过 HTTP GET 读取索引、详情、raw Markdown 与 skill，无需安装 CLI。
+ChatComposer、SimpleMarkdown、UnifiedDiffBlock、Overlay、FilterBar 和 `@ancrel/client-core` 列入后续组件计划。`@ancrel/cli` 及 `ancrel` 命令排在 v0.1.1。0.1.0 的代理验收直接通过 HTTP GET 读取索引、详情、raw Markdown 与 skill，无需安装 CLI。

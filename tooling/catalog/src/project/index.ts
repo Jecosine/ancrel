@@ -16,6 +16,8 @@ const mdx = markdown().use(remarkFrontmatter).use(remarkMdx)
 const attributes = { Demo: 'id', Props: 'item', StateMatrix: 'item', Gallery: 'item', TokenRef: 'path', Include: 'path' }
 const contexts = ['dark/compact', 'dark/comfortable', 'light/compact', 'light/comfortable']
 
+// Keep pipe characters literal in the AST. The GFM serializer escapes them
+// within table code spans. Pre-escaping here would change the displayed type.
 function table(rows: string[][]): Table {
   return { type: 'table', children: rows.map(row => ({ type: 'tableRow', children: row.map(value => ({
     type: 'tableCell', children: [{ type: 'inlineCode', value: value.replace(/\s*[\r\n]+\s*/g, ' ') }],

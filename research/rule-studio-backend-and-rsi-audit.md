@@ -8,11 +8,11 @@
 
 | 项目 | 核对结果 |
 |---|---|
-| 源 | `/Users/jecosine/Projects/jws/rule-studio`，HEAD `cf2c47642e0bffc8fc52cf955dc34150a9cfa69e`，committer 时间 **2026-12-02 18:22:58 +09:00**。SHA 来自 `rev-parse HEAD`，时间来自同一 SHA 的 Git commit 对象头（只读解压）。 |
+| 源 | `<workspace>/rule-studio`，HEAD `cf2c47642e0bffc8fc52cf955dc34150a9cfa69e`，committer 时间 **2026-12-02 18:22:58 +09:00**。SHA 来自 `rev-parse HEAD`，时间来自同一 SHA 的 Git commit 对象头（只读解压）。 |
 | 对照 | Ancrel 基线 `a7312ca`。任务中给出的 `0001-ancrel-architecture.md` 在此版本不存在。实际采用 `docs/rfcs/0001-ob-foundry-ecosystem.md:32–47,276–295,340–361`。前端审计 `research/rule-studio-frontend-audit.md:14,33–37` 基于更早的 `4cc384c`，本文重新核对协议。 |
 | 范围 | 全部 67 个 `backend/app/*.py`（39,011 LOC），测试及夹具 32 个 Python 文件（13,221 LOC）。逐文件计数见附表。`README.md:32`、`AGENTS.md:17`、`Makefile:3–33`、Phase 1 契约和七份提案说明设计意图。源码树无顶层 `CLAUDE.md` 或独立 `bin/`、`cli/` CLI 实现。只读取源码、文档及仓库元数据；没有打开运行库、真实样本、凭据或用户会话，没有启动服务或运行测试。 |
 
-**源工作树状态原始记录。** 两次运行 `git -C /Users/jecosine/Projects/jws/rule-studio status --short`，设置 `GIT_OPTIONAL_LOCKS=0` 避免可选索引刷新。以下两个空输出块分别是审计首尾的完整 stdout（退出码均为 0，均为 0 字节）。
+**源工作树状态原始记录。** 两次运行 `git -C "$SOURCE_REPO" status --short`，设置 `GIT_OPTIONAL_LOCKS=0` 避免可选索引刷新。以下两个空输出块分别是审计首尾的完整 stdout（退出码均为 0，均为 0 字节）。
 
 开始
 

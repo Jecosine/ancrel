@@ -4,10 +4,11 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { assemble } from '../src/assemble.js'
 import { extractTokenDependencies } from '../src/extract/tokens.js'
-import type { ReleaseModel } from '../src/model.js'
+import { documentMetadata, documentPages, type ReleaseModel } from '../src/model.js'
 import { projectMarkdown } from '../src/project/index.js'
 import { fileHashes, mime } from '../src/publish/files.js'
-import { checkRights } from '../src/publish/index.js'
+import { checkTables } from '../src/verify/markup.js'
+import { archiveNotice, publishDocs, checkRights } from '../src/publish/index.js'
 import { serve } from '../src/verify/serve.js'
 import { root, status } from './data.js'
 
@@ -140,8 +141,47 @@ it('keeps multiline public types in one GFM table cell', async () => {
     ...status, schemaVersion: 1, examples: [], tokenDependencies: [],
     package: { ...status.package, version: model.release },
     api: { ...status.api, typeRef: 'api/ui/status-badge/index.d.ts',
-      props: [{ name: 'labels', type: 'Partial<{\n  yes: string;\n}>', required: false }] },
+      props: [{ name: 'labels', type: 'Partial<{\n  yes: string | number;\n}>', required: false }] },
   }] }
   const { body } = await projectMarkdown(root, 'field.mdx', '<Props item="fe.status-badge" />', modelWithItem)
-  expect(body).toContain('| `labels` | `Partial<{ yes: string; }>` |')
+  expect(body).toContain('| `labels` | `Partial<{ yes: string \\| number; }>` |')
+})
+
+it('isolates the historical records while preserving their raw URLs and navigation metadata', async () => {
+  const nav = await documentPages(root, [])
+  const records = nav.filter(page => /^(adr|rfc)\//.test(page.slug))
+  expect(records).toHaveLength(15)
+  expect(records.every(page => page.status === 'archived')).toBe(true)
+  expect(nav.find(page => page.slug === 'index')?.status).toBe('active')
+  expect(documentMetadata('---\nstatus: archived\nsupersededBy: guides/install\n---\n', 'test'))
+    .toEqual({ status: 'archived', supersededBy: 'guides/install' })
+  expect(() => documentMetadata('---\nstatus: accepted\n---\n', 'test')).toThrow(/status/)
+  const dir = await mkdtemp(join(tmpdir(), 'ancrel-archive-'))
+  try {
+    await writeFile(join(dir, 'old.md'), '# Old design\n\nHistorical example')
+    await writeFile(join(dir, 'guide.md'), '# Active guide')
+    const docs = new Map<string, string>()
+    await publishDocs(dir, { ...model, nav: [
+      { source: 'old.md', slug: 'guides/old', raw: 'raw/guides/old.md', status: 'archived' },
+      { source: 'guide.md', slug: 'start/guide', raw: 'raw/start/guide.md' },
+    ] }, async (path, data) => { docs.set(path, data.toString()) })
+    expect(docs.get('raw/guides/old.md')).toBe(archiveNotice + '# Old design\n\nHistorical example\n')
+    expect(docs.get('raw/start/guide.md')).toBe('# Active guide\n')
+    expect(docs.get('llms.txt')).toContain('llms-archive.txt')
+    for (const path of ['llms.txt', 'llms-full.txt']) {
+      expect(docs.get(path)).toContain('raw/start/guide.md')
+      expect(docs.get(path)).not.toMatch(/old\.md|Historical example|Old design/)
+    }
+    expect(docs.get('llms-archive.txt')).toContain('raw/guides/old.md')
+    expect(docs.get('llms-archive.txt')).not.toContain('guide.md')
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})
+
+it('validates GFM header, delimiter and body widths without treating fenced samples as tables', () => {
+  const header = '| Name | Type |\n| --- | --- |\n'
+  checkTables(header + '| x | `A \\| B` |\n| y | a \\| b |\n\n~~~md\n' + header + '| z |\n~~~', 'raw.md')
+  for (const source of [header + '| x |', header + '| a | b | c |', header + '| a | `A | B` |',
+    '| a | b |\n| --- | --- | --- |\n| x | y |', 'a | b | c\n--- | ---\nx | y']) {
+    expect(() => checkTables(source, 'raw.md')).toThrow(/raw\.md:.*column count/)
+  }
 })

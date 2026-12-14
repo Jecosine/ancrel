@@ -78,7 +78,7 @@ flowchart LR
   7. **F7** `not_evaluated` / `untrusted` 门禁（缺失证据绝不等价于通过）
   8. **F8** 沙箱能力不足拒绝调度（`503`）+ 外部绕过修改草稿目录审计捕获 + 合成哨兵零泄漏
 - [ ] **v0.2.0 32 个 FE 条目零退化**：全套前端 lint / test / negative / api:check / verify:release / consumers / e2e / agent-replay 全绿，`be.example-queue` 仍严格 `404`，双构建字节完全一致。
-- [ ] **源仓只读与零领域泄漏**：`git -C /Users/jecosine/Projects/jws/rule-studio status --short` 零字节输出；`tooling/lint/leak/scan.mjs` 零发现。
+- [ ] **源仓只读与零领域泄漏**：`git -C "$SOURCE_REPO" status --short` 零字节输出；`tooling/lint/leak/scan.mjs` 零发现。
 
 ---
 
