@@ -2,9 +2,9 @@
 
 import json
 import os
+import signal
 import subprocess
 import sys
-import time
 from pathlib import Path
 from uuid import uuid4
 
@@ -37,7 +37,7 @@ def main() -> None:
         else:
             mode = (root / "mode").read_text()
             if mode == "timeout":
-                time.sleep(20)
+                signal.pause()
             elif mode == "overflow":
                 os.write(1, b"x" * 65537)
             elif args[2:6] == ["python", "-IB", "/workspace/runner_entry.py", "/cases/cases.jsonl"]:

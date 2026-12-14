@@ -49,7 +49,10 @@ async def test_delta_size_time_and_non_delta_barriers(
 
 @pytest.mark.asyncio
 async def test_runner_recovers_renews_and_bounds_concurrency(
-    store: SQLiteTaskStore, submission: CreateTaskRequest, clock: Clock
+    store: SQLiteTaskStore,
+    submission: CreateTaskRequest,
+    clock: Clock,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     tasks = [store.create_task(submission) for _ in range(3)]
     crashed = store.claim_next_run("crashed", 2)
@@ -79,6 +82,17 @@ async def test_runner_recovers_renews_and_bounds_concurrency(
                 finished.set()
             return RunOutcome(status="succeeded", payload={})
 
+    loop = asyncio.get_running_loop()
+    renewals: asyncio.Queue[str] = asyncio.Queue()
+    renew = store.renew_lease
+
+    def notify_renewal(run_id: str, owner_id: str, fence: int, lease_seconds: int) -> bool:
+        renewed = renew(run_id, owner_id, fence, lease_seconds)
+        if renewed:
+            loop.call_soon_threadsafe(renewals.put_nowait, run_id)
+        return renewed
+
+    monkeypatch.setattr(store, "renew_lease", notify_renewal)
     runner = TaskRunner(
         store,
         [Executor()],
@@ -89,24 +103,20 @@ async def test_runner_recovers_renews_and_bounds_concurrency(
         poll_seconds=0.01,
     )
     stop = asyncio.Event()
-    async with asyncio.timeout(2):
+    async with asyncio.timeout(15):
         serving = asyncio.create_task(runner.serve_forever(stop))
         try:
             await started.wait()
             clock.advance(2)
             # Wait for a renewal on both held leases before crossing their original deadline.
-            while True:
-                held = [store.get_task_head(t.task_id) for t in tasks]
-                expires = [
-                    store.get_run(h.active_run_id).lease_expires_at
-                    for h in held
-                    if h.status == "running" and h.active_run_id is not None
-                ]
-                if len(expires) == 2 and all(
-                    e and (e - clock()).total_seconds() == 3 for e in expires
-                ):
-                    break
-                await asyncio.sleep(0.005)
+            held = [store.get_task_head(t.task_id) for t in tasks]
+            pending = {h.active_run_id for h in held if h.status == "running"}
+            assert len(pending) == 2 and None not in pending
+            while pending:
+                run_id = await renewals.get()
+                expires = store.get_run(run_id).lease_expires_at
+                if expires and (expires - clock()).total_seconds() == 3:
+                    pending.discard(run_id)
             clock.advance(1)
             release.set()
             await finished.wait()

@@ -21,7 +21,7 @@ from ancrel_rsi_studio_template.preview_runtime import PreviewRuntime
 from ancrel_task_runtime.models import JsonObject
 from fastapi.testclient import TestClient
 
-from .conftest import ROOT
+from test_support import copy_example
 
 
 @pytest.mark.asyncio
@@ -74,7 +74,7 @@ def test_host_consumes_returned_bundle(tmp_path: Path, durable: bool) -> None:
 async def test_synthetic_split_and_exact_match(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    sealed = ROOT / "examples/be.rsi-studio-template/sealed_holdout"
+    sealed = copy_example("be.rsi-studio-template/sealed_holdout", tmp_path / "sealed")
     sentinel = json.loads((sealed / "manifest.json").read_bytes())["sentinel"]
     hidden = [
         SummaryCase.model_validate_json(line)

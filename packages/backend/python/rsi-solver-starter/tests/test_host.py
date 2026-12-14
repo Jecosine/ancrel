@@ -1,5 +1,4 @@
 import json
-import shutil
 from pathlib import Path
 
 import pytest
@@ -27,8 +26,9 @@ from ancrel_rsi_solver_starter.workspace import PresetOntology
 from ancrel_task_runtime.models import JsonObject
 from fastapi.testclient import TestClient
 
+from test_support import sealed_example
+
 API = "/api/v1/"
-EXAMPLE = Path(__file__).resolve().parents[5] / "examples/be.rsi-solver-starter"
 
 
 class Runner:
@@ -263,14 +263,9 @@ def test_injected_host_sealed_publish_revert_and_sse(tmp_path: Path) -> None:
 def test_real_sealed_quota_and_aggregate_only(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    sealed = tmp_path / "judge"
-    shutil.copytree(EXAMPLE / "sealed_benchmarks", sealed)
-    sentinel = json.loads((sealed / "cases.jsonl").read_text().splitlines()[0])["sentinel"]
-    for p in sealed.iterdir():
-        p.chmod(0o444)
-    sealed.chmod(0o555)
-    monkeypatch.setenv("SOLVER_SEALED_DIR", str(sealed))
-    try:
+    with sealed_example("be.rsi-solver-starter/sealed_benchmarks", tmp_path / "judge") as sealed:
+        sentinel = json.loads((sealed / "cases.jsonl").read_text().splitlines()[0])["sentinel"]
+        monkeypatch.setenv("SOLVER_SEALED_DIR", str(sealed))
         with TestClient(create_app(root=tmp_path / "search", mode="dev_trusted_local")) as c:
             r = c.post(API + "experiments", json={"max_generations": 0}).json()
             key = r["experiment_id"]
@@ -301,5 +296,3 @@ def test_real_sealed_quota_and_aggregate_only(
             ).json()
             assert len(arms["arms"]) == 4
             assert all(a["sealed_holdout"]["sample_count"] == 8 for a in arms["arms"])
-    finally:
-        sealed.chmod(0o700)

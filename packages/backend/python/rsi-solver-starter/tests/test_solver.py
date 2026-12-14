@@ -13,7 +13,8 @@ from ancrel_rsi_solver_starter.solver_workspace.solver.verifier.feasibility impo
 )
 from ancrel_rsi_solver_starter.tiers import DEV, WORKSPACE
 
-EXAMPLE = Path(__file__).resolve().parents[5] / "examples/be.rsi-solver-starter"
+from test_support import copy_example
+
 CASE = {"id": "tiny", "machines": [[2, 2]], "jobs": [[1, 1, 3, "a", 2], [1, 1, 2, "b", 1]]}
 GOOD = [[0, 0, 0], [1, 0, 0]]
 
@@ -56,9 +57,12 @@ def test_slot_conflict(second: list[object], name: str) -> None:
     assert trace.details["jobs"] == [0, 1]
 
 
-@pytest.mark.parametrize("folder", [DEV, EXAMPLE / "sealed_benchmarks"])
-def test_priority_search_beats_baseline_and_bound(folder: Path) -> None:
-    assert not (EXAMPLE / "sealed_benchmarks").is_relative_to(WORKSPACE)
+@pytest.mark.parametrize("sealed", [False, True], ids=["dev", "sealed"])
+def test_priority_search_beats_baseline_and_bound(tmp_path: Path, sealed: bool) -> None:
+    folder = DEV
+    if sealed:
+        folder = copy_example("be.rsi-solver-starter/sealed_benchmarks", tmp_path / "sealed")
+        assert not folder.is_relative_to(WORKSPACE)
     strict = 0
     for line in (folder / "cases.jsonl").read_text().splitlines():
         case = json.loads(line)

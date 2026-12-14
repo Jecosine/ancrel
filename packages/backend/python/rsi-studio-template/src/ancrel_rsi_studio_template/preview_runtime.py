@@ -2,9 +2,10 @@
 
 import asyncio
 from collections.abc import AsyncIterator, Sequence
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from uuid import uuid4
 
+from ancrel_rsi_kernel.storage import now as utcnow
 from ancrel_task_runtime.errors import (
     IdempotencyMismatchError,
     InterventionExpiredError,
@@ -29,6 +30,7 @@ from ancrel_task_runtime.models import (
 )
 
 from .adapters.ontology import canonical, digest
+from .clock import Clock, utc_clock
 
 
 def uid(prefix: str) -> str:
@@ -36,7 +38,8 @@ def uid(prefix: str) -> str:
 
 
 class PreviewRuntime:
-    def __init__(self) -> None:
+    def __init__(self, *, clock: Clock = utcnow) -> None:
+        self.clock = utc_clock(clock)
         self.heads: dict[str, TaskRecord] = {}
         self.inputs: dict[str, JsonObject] = {}
         self.events: dict[str, list[TaskEvent]] = {}
@@ -72,7 +75,7 @@ class PreviewRuntime:
             payload=payload,
             dedup_key=None,
             correlation_id=head.trace_id,
-            created_at=datetime.now(UTC),
+            created_at=self.clock(),
         )
         self.events[task_id].append(event)
         self.heads[task_id] = head.model_copy(
@@ -96,7 +99,7 @@ class PreviewRuntime:
                     raise IdempotencyMismatchError("Key binds another request")
                 return receipt
         task_id = uid("task")
-        now = datetime.now(UTC)
+        now = self.clock()
         self.heads[task_id] = TaskRecord(
             task_id=task_id,
             scope_id=req.scope_id,
@@ -139,7 +142,7 @@ class PreviewRuntime:
                 status="running",
                 lease_owner=owner_id,
                 fence=attempt,
-                lease_expires_at=datetime.now(UTC) + timedelta(seconds=lease_seconds),
+                lease_expires_at=self.clock() + timedelta(seconds=lease_seconds),
                 checkpoint_ref=None,
                 error=None,
             )
@@ -156,7 +159,7 @@ class PreviewRuntime:
             or run.lease_owner != owner
             or run.fence != fence
             or not run.lease_expires_at
-            or run.lease_expires_at <= datetime.now(UTC)
+            or run.lease_expires_at <= self.clock()
         ):
             raise StaleFenceError("Inactive run lease")
         return run
@@ -167,7 +170,7 @@ class PreviewRuntime:
         except (StaleFenceError, KeyError):
             return False
         self.runs[run_id] = run.model_copy(
-            update={"lease_expires_at": datetime.now(UTC) + timedelta(seconds=lease_seconds)}
+            update={"lease_expires_at": self.clock() + timedelta(seconds=lease_seconds)}
         )
         return True
 
@@ -206,7 +209,7 @@ class PreviewRuntime:
 
     def respond_intervention(self, req: RespondInterventionRequest) -> InterventionRecord:
         question = self.questions[req.intervention_id]
-        if question.deadline_at <= datetime.now(UTC):
+        if question.deadline_at <= self.clock():
             raise InterventionExpiredError("Question expired")
         if (
             question.status != "pending"

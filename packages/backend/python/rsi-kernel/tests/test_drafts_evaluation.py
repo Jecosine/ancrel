@@ -8,16 +8,17 @@ import pytest
 from ancrel_rsi_kernel.artifacts import assert_baseline_eligible
 from ancrel_rsi_kernel.errors import ExternalDraftModifiedError, RevisionConflictError
 from ancrel_rsi_kernel.evaluation import EvalGate, evaluation_digest
-from ancrel_rsi_kernel.models import EvaluationRun, EvaluationSuite, PerCaseOutcome
+from ancrel_rsi_kernel.models import PerCaseOutcome, Verdict
 from ancrel_rsi_kernel.storage import InvalidRequestError
-from conftest import BASE, CANDIDATE, Services, vector
+from kernel_fixtures import BASE, CANDIDATE, Services, golden_run, golden_suites
+
+from test_support.vectors import records
 
 
 @pytest.mark.asyncio
 async def test_evaluator_must_report_the_frozen_case_memberships() -> None:
-    records = vector(6)
-    suites = [EvaluationSuite.model_validate(r) for r in records[:3]]
-    run = EvaluationRun.model_validate(records[3])
+    suites = golden_suites()
+    run = golden_run("passed")
     evidence = Mock()
     evidence.select_suites.return_value = suites
     evidence.freeze_inputs.side_effect = EvalGate.freeze_inputs
@@ -68,7 +69,9 @@ def test_f3_concurrent_cas_and_vector03(host: Services, tmp_path: Path) -> None:
         except RevisionConflictError as exc:
             assert exc.http_status == 409
             return "conflict"
-        _, artifact, _, golden, diff, patch = vector(3)
+        data = records("03")
+        artifact, golden = data["ArtifactRef"], data["Draft"]
+        diff, patch = data["UnifiedDiffPayload"], data["DraftChange"]
         assert base.artifact.sha256 == artifact["sha256"]
         assert updated.draft_revision == golden["draft_revision"]
         assert updated.content_sha256 == golden["content_sha256"]
@@ -109,23 +112,22 @@ def test_f8_external_edit_persists_hold(host: Services, mutation: str, tmp_path:
         assert path.read_bytes() == b"external"
 
 
-@pytest.mark.parametrize("index", [3, 4, 5, 6])
-def test_vector06_reports_and_vector07_digest(index: int) -> None:
-    records = vector(6)
-    suites = [EvaluationSuite.model_validate(r) for r in records[:3]]
-    golden = EvaluationRun.model_validate(records[index])
+@pytest.mark.parametrize("verdict", ["passed", "failed", "not_evaluated", "untrusted"])
+def test_vector06_reports_and_vector07_digest(verdict: Verdict) -> None:
+    suites = golden_suites()
+    golden = golden_run(verdict)
     frozen = EvalGate.freeze_inputs(suites[::-1], sha256(CANDIDATE).hexdigest())
     report = EvalGate.summarize(frozen, golden.outcomes, eval_run_id=golden.eval_run_id)
     assert report == golden
-    if index == 6:
-        assert evaluation_digest(report) == vector(7)[0]["eval_verdict_digest"]
+    if verdict == "untrusted":
+        assert evaluation_digest(report) == records("07")["ReleasePreview"]["eval_verdict_digest"]
     frozen.suites[0].case_ids.append("mutation")
     with pytest.raises(InvalidRequestError):
         EvalGate.summarize(frozen, [])
 
 
 def test_missing_duplicate_and_partial_evidence() -> None:
-    suites = [EvaluationSuite.model_validate(r) for r in vector(6)[:3]]
+    suites = golden_suites()
     frozen = EvalGate.freeze_inputs(suites, "a" * 64)
     missing = EvalGate.summarize(frozen, [])
     assert missing.verdict == "not_evaluated" and missing.unique_case_count == 3
