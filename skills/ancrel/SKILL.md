@@ -3,9 +3,11 @@ name: ancrel
 description: 为应用选择与锁文件版本一致的 Ancrel 组件、设计令牌和后端接口，并验证接入结果。
 ---
 
+# Ancrel 接入指南
+
 ## 选择条目
 
-0.4.4 目录有 41 个公开条目，包括 36 项前端功能（`fe.*`）和 5 个 Python 后端包（`be.*`）。如果页面需要显示公式，可选用 `fe.math`。从 `@ancrel/math` 导入 `MathExpr` 和 `validateLatex`，并加载 `@ancrel/math/styles.css`。字体随包提供。
+v0.5.0 目录包含 43 项前端组件与原语（`fe.*`）和 5 项后端运行时与演化模块（`be.*`），共 48 项。`@ancrel/tokens`、`@ancrel/ui` 和 `@ancrel/workspace` 使用 `0.3.0`，`@ancrel/client-core` 和 `@ancrel/math` 使用 `0.2.1`。如果页面需要显示公式，可选用 `fe.math`。从 `@ancrel/math` 导入 `MathExpr` 和 `validateLatex`，并加载 `@ancrel/math/styles.css`。字体随包提供。
 
 1. 从应用的 `.ancrel.json` 读取 `origin`（或 `catalogBase`）和 `release`。从 `pnpm-lock.yaml` 读取当前项目实际使用的 npm 版本，或从 `uv.lock` 读取当前环境的 Python 包版本。核对配置指定的版本。同一目录可以收录不同版本的包，保留项目指定的版本。
 2. 获取 `<catalogBase>/v/<release>/registry.json`，核对索引中的 `release` 和 `baseUrl`。按功能、所在层、包名和稳定性选择条目。机器查询使用索引和条目接口，概览见同一版本的 `llms.txt`。
@@ -40,13 +42,21 @@ ancrel check --project . --json
 
 ## 维护前端界面时
 
-普通安装和离线查询无需访问 Mobbin。调整界面结构时，先写清用户的操作和中断位置，再按以下步骤核对。
+按完整任务选择 `WorkspaceShell` 的 `preset: 'workbench' | 'studio' | 'editorial'`。默认 `workbench` 用于筛选记录、对照差异，`studio` 用于编辑与审批，`editorial` 用于阅读和查阅目录。预设同时决定宽屏与窄屏的布局。打开侧层和跨越断点时主区保持挂载。只有切换文档等确需重置的操作才更改 React `key`。封装时直接使用 `WorkspaceShellProps` 或 `React.ComponentProps<typeof WorkspaceShell>`。
 
-1. 先查同版目录。筛选记录并对照差异用 `workbench`，边写草稿边审阅用 `studio`，阅读正文并查目录或资料用 `editorial`。已有应用省略 `narrowLayout` 时沿用 `legacy`。
-2. 按登记的名称和 ID 查 Mobbin 的壳层导航、数据与差异、对话与审批、文档与示例四组基准，分别查看 Web 和 iOS 原屏。缺少产品、平台或关键状态时分端补搜，记录查询和取舍。
-3. 逐项列出改动前后的入口（Anchor Roll Call）。每项在 Web 和 iOS 各引用至少两款不同产品的原屏，写明产品、界面、平台和原屏链接。同一产品多帧只计一次。证据不足时记录缺口，手势和状态保留另做交互测试。
-4. 列出保留清单（Preserve List）。保留任务、数据、文案、公开接口、焦点路径、双主题和两种密度。沿用 `--ac-*` 令牌，包括 `--ac-sys-action-focusRing` 和 `--ac-sys-size-hitTarget`。触控目标至少 44 × 44 CSS px，输入字号至少 16 CSS px。
-5. 固定数据、密度、滚动位置和操作步骤，在 1280×800 和 390×844、DPR 2 下实拍明暗两套默认与展开状态。随机排列匿名 A/B 图，请独立评审记录入口、选中项、上下文和遮挡。揭盲后附上前后对照图、结论与复测结果。
+| 任务 | 条目与公开入口 |
+| --- | --- |
+| 展示命令和复制原文 | `fe.code-block` 从 `@ancrel/ui` 导入 `CodeBlock`、`CopyButton` 或 `useClipboard`。 |
+| 提供默认动作和备选操作 | `fe.split-button` 从 `@ancrel/ui` 导入 `SplitButton`，请求期间设置 `busy`。 |
+| 对照说明与源码 | `fe.steps` 从 `@ancrel/ui` 导入 `Steps` 和 `Step`，用 `layout="split"` 配合 `aside`。 |
+| 在栏目之间导航 | `fe.domain-bar` 从 `@ancrel/workspace` 导入 `DomainBar`，放入 `domainBar`。分组目录用 `NavTree`。 |
+| 定位当前章节 | `fe.page-outline` 从 `@ancrel/workspace` 导入 `PageOutline` 或 `useScrollSpy`，让 `scrollRoot` 指向实际滚动的主区。 |
+| 展示版本、状态和导入语句 | `fe.metadata-strip` 从 `@ancrel/workspace` 导入 `MetadataStrip`，摘要放入 `inlineProperties`。 |
+| 切换预览和源码 | `fe.showcase-stage` 只从 `@ancrel/workspace/showcase` 导入 `ShowcaseStage`，分别传 `children` 和 `code`。 |
+
+1. 在入口依次加载令牌、UI 和工作台样式。用 `data-theme` 和 `data-density` 检查两种主题和两种密度。保留焦点环和命中区域令牌，触控目标至少 44 × 44 CSS px，触控输入字号至少 16 CSS px。
+2. 核对 `DrawerProps.side` 的左、右、底部三种取值，用 `closeLabel` 标明关闭动作。依次测试键盘打开、Escape 关闭和焦点返回。
+3. 在 1280×800 和 390×844 下用同一份数据复测。输入草稿、滚动正文、打开侧层、跨过断点，再核对草稿和阅读位置。记录仍被遮挡或无法触达的操作。
 
 ## 报告无法接入的原因
 

@@ -34,6 +34,8 @@ export function Preview() {
 
 组件槽 `comp.split.handle.size`、`comp.split.handle.hitArea` 和 `comp.rail.width` 可在目标组件上覆盖。活动栏默认宽度为 5.375rem。私有的 `sys.internal.railWidth` 为这一槽提供语义别名，公共类型和 CSS 只暴露组件槽。数字列使用 `font-variant-numeric: var(--ac-sys-type-numeric)`。DTCG 用数值 1 表示启用 OpenType 的 `tnum` 特性，CSS 投影为 `tabular-nums`。
 
+阅读布局用 `comp.editorial.navigationWidth`、`comp.editorial.readingWidth` 和 `comp.editorial.outlineWidth` 分别控制导航、正文和页内目录的宽度。`comp.showcase.mobileWidth` 控制 [ShowcaseStage](/docs/frontend/showcase-stage/) 的移动预览宽度。抽屉的最大宽度用 `comp.drawer.maxWidth`。
+
 ## 接入已有应用
 
 使用根元素 `.dark` 的应用，可在主样式之后引入 `@ancrel/tokens/css/compat-dark-class.css`。此时根元素默认亮色，添加 `.dark` 切换为暗色，显式 `data-theme` 优先。主题持久化由应用负责。

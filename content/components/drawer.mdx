@@ -7,7 +7,7 @@ description: 由屏幕边缘展开详情或表单，保留模态层的焦点、�
 
 默认从右侧打开，传入 `side="left"` 可改为左侧。两侧抽屉的最大宽度由 `comp.drawer.maxWidth` 控制。用 `side="bottom"` 从底边打开单档模态表单，宽度铺满可用空间，长内容在内部滚动。
 
-需要调节高度或边看正文边对照时用 [BottomSheet](/docs/frontend/bottom-sheet/)，简短的居中确认用 [Dialog](/docs/frontend/dialog/)。封装支持三条边的组件时请使用 `ResponsiveDrawerProps`，原有 `DrawerProps` 仍只接受左右两侧。
+需要调节高度或边看正文边对照时用 [BottomSheet](/docs/frontend/bottom-sheet/)，简短的居中确认用 [Dialog](/docs/frontend/dialog/)。从 `@ancrel/ui` 导入 `Drawer` 和 `DrawerProps`。同一份声明包含 `side?: 'left' | 'right' | 'bottom'` 和 `closeLabel?: string`。
 
 <Demo id="fe.drawer" />
 
@@ -15,7 +15,7 @@ description: 由屏幕边缘展开详情或表单，保留模态层的焦点、�
 
 ## 命名与关闭
 
-给 `title` 提供能识别当前任务的文字，`description` 可补充一句操作说明。应用通过 `open` 和 `onOpenChange` 管理可见性。完成编辑可由页脚按钮直接更新应用状态。请求进行中设置 `busy`，关闭按钮、Escape 与外部按下都将等待。
+给 `title` 提供能识别当前任务的文字，`description` 可补充一句操作说明。用 `closeLabel="关闭问答"` 给关闭按钮命名。应用通过 `open` 和 `onOpenChange` 管理可见性。完成编辑可由页脚按钮直接更新应用状态。请求进行中设置 `busy`，关闭按钮、Escape 与外部按下都将等待。
 
 在抽屉中打开下一层后，先关闭内层会回到抽屉内的触发按钮，再关闭抽屉会回到页面上的原始位置。
 

@@ -1,0 +1,34 @@
+---
+title: 顶部导航 · DomainBar
+description: 在不同栏目间跳转，为站点标识、版本、搜索和常用操作留出位置。
+---
+
+# 顶部导航 · DomainBar
+
+当“指南”和“组件”各有一套目录时，用 `@ancrel/workspace` 的 `DomainBar` 选择栏目，用 [NavTree](/docs/frontend/nav-tree/) 展开当前栏目的页面。把两者分别交给 [WorkspaceShell](/docs/frontend/workspace-shell/) 的 `domainBar` 和 `sidebar`。
+
+<Demo id="fe.domain-bar" />
+
+<Gallery item="fe.domain-bar" />
+
+## 让地址决定当前栏目
+
+```tsx
+import { DomainBar } from '@ancrel/workspace'
+
+export function SiteHeader({ section }: { section: 'guide' | 'components' }) {
+  return <DomainBar aria-label="站点栏目" brand="开发手册" meta="v0.5.0"
+    activeId={section} items={[
+      { id: 'guide', label: '指南', href: '/guide/' },
+      { id: 'components', label: '组件', href: '/components/' },
+    ]} />
+}
+```
+
+从路由读取 `section`，这样直接访问链接、后退或刷新后，`activeId` 都能命中同一项的 `id`。当前项带有 `aria-current="page"`。自定义路由链接时，用 `renderItemLink(props, item)` 把 `href`、`onClick`、`className`、`children` 和当前页标记转交给链接。
+
+不带 `href` 的项会显示为按钮。把 `onSelect(id, event)` 写在该项上，由应用更新选中状态。`search` 可放搜索入口，`actions` 可放主题切换等全站操作。若只切换同一页的几个面板，用 [Tabs](/docs/frontend/tabs/)。
+
+<Props item="fe.domain-bar" />
+
+<StateMatrix item="fe.domain-bar" />

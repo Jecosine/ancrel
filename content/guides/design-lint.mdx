@@ -5,13 +5,15 @@ description: 定位视觉值、公共接口、依赖方向和发布产物中的�
 
 # 运行 Design Lint
 
-`@ancrel/lint` 是仓库内的私有工具包。根配置将 Stylelint、ESLint、dependency-cruiser、产物扫描和例外报告串在一起。先生成当前版本的令牌白名单，再从仓库根目录运行检查。
+`@ancrel/lint` 是仓库内的私有工具包。`pnpm lint` 检查全仓跟踪的 CSS、脚本、依赖方向和本机路径。发布产物还要单独扫描。先生成当前版本的令牌白名单，再从仓库根目录运行检查。
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
 pnpm lint
 pnpm --filter @ancrel/lint test:negative
+node tooling/lint/leak/scan.mjs --tracked
+node tooling/lint/leak/scan.mjs
 ```
 
 失败输出中的文件、行号和规则 ID 指向需要修改的位置。负例测试会核对失败的原因；增加规则时，应让对应反例命中该 ID，并保留一个合法样本。
@@ -36,11 +38,11 @@ pnpm --filter @ancrel/lint test:negative
 
 ## 给临时例外设置到期版本
 
-把块注释放在需要豁免的声明前，指定单个规则、具体原因、负责清理的人和 SemVer 到期版本。例如，以下遗留皮肤须在 0.3.0 前迁移。
+把块注释放在需要豁免的声明前，指定单个规则、具体原因、负责清理的人和 SemVer 到期版本。例如，以下自定义皮肤须在 0.6.0 前迁移。
 
 ```css
-.ac-LegacyMark {
-  /* ac-lint-allow ac/no-raw-color -- reason: 旧皮肤等待替换 owner: ui expires: 0.3.0 */
+.ac-CustomMark {
+  /* ac-lint-allow ac/no-raw-color -- reason: 旧皮肤等待替换 owner: ui expires: 0.6.0 */
   color: red;
 }
 ```

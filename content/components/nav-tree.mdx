@@ -5,7 +5,7 @@ description: 用渐进增强的多级折叠列表与中轴导轨承载文档目�
 
 # 侧栏导航树 · NavTree
 
-`NavTree` 适合放在工作台侧栏或文档站目录区，承载具有分组层级、数量超过一屏的页面链接或文件条目。若只有少量顶层并列目的地，请使用 [ActivityRail](/docs/frontend/activity-rail/)；若只是在同一页面内切换局部内容面板，请使用 [Tabs](/docs/frontend/tabs/)；若只是在正文或日志内部折叠一段补充说明，请使用 [Disclosure](/docs/frontend/disclosure/)。
+从 `@ancrel/workspace` 导入 `NavTree`，放进 [WorkspaceShell](/docs/frontend/workspace-shell/) 的 `sidebar`。用 [DomainBar](/docs/frontend/domain-bar/) 切换顶层栏目，用导航树展开栏目下的页面或文件。要跳到当前文章中的一节，用 [PageOutline](/docs/frontend/page-outline/)。
 
 <Demo id="fe.nav-tree" />
 
@@ -13,13 +13,15 @@ description: 用渐进增强的多级折叠列表与中轴导轨承载文档目�
 
 ## 渐进增强与展开控制
 
-分组节点基于原生 `<details>` 与 `<summary>` 构建，隐藏浏览器默认的实心三角标记，改用单线圆头旋转箭头，并在子列表左侧绘制与父级箭头几何中轴严格对齐的 `1px` 笔直导轨线。即使页面尚未完成脚本水合或禁用了脚本，读者依然可以直接展开分组并点击链接跳转。
+分组节点用原生 `<details>` 与 `<summary>`。脚本加载前，读者也能展开分组并跟随链接。
 
 非受控模式下，可通过节点的 `defaultOpen` 或顶层 `defaultExpandedIds` 指定初始展开项；命中 `activeId`（匹配叶节点的 `id` 或 `href`）的祖先分组会自动展开。需要由应用完全接管展开集合时，传入 `expandedIds` 并在 `onExpandedChange(id, open)` 中更新状态。
 
+设置 `revealActive` 后，如果当前项在目录可视范围外，组件只滚动目录本身，正文位置不变。它不会强制打开已折叠的分组。受控模式下，切换页面时记得把当前项的祖先加入 `expandedIds`。
+
 ## 链接、路由适配与动作节点
 
-带有 `href` 的叶节点默认渲染为 `<a>`，激活项设置 `aria-current="page"`：在左侧笔直导轨上叠加一段笔直的 `1.5px` 强调色指示线，并在右侧间隔处渲染无边框柔和胶囊底色，避免圆角容器内嵌单侧边框带来的弯曲伪影。接入客户端路由组件时，传入 `renderLink(props, node)` 并将全部属性原样转发给可聚焦的链接元素。
+带有 `href` 的叶节点默认渲染为 `<a>`，激活项设置 `aria-current="page"`。接入客户端路由组件时，传入 `renderLink(props, node)` 并将全部属性原样转发给可聚焦的链接元素。
 
 未设置 `href` 的叶节点渲染为 `<button type="button">`，点击时触发 `onSelect(id, event)`，适合在工作台侧栏中切换当前审阅的文件或配置项。顶层或特殊叶节点可通过 `icon` 传入装饰性单线图标。
 
@@ -35,7 +37,7 @@ description: 用渐进增强的多级折叠列表与中轴导轨承载文档目�
 
 ## 样式
 
-在应用入口引入 `@ancrel/tokens/css` 和 `@ancrel/workspace/styles.css`。行高与导轨几何会自动跟随容器的 `comfortable` 与 `compact` 密度令牌缩放，并保持箭头中心轴与竖向导轨线对齐。
+在应用入口引入 `@ancrel/tokens/css` 和 `@ancrel/workspace/styles.css`。行高和间距随密度调整。
 
 <Props item="fe.nav-tree" />
 

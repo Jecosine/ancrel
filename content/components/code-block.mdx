@@ -1,0 +1,40 @@
+---
+title: 代码块 · CodeBlock
+description: 展示可复制的命令或源码，让高亮、行号与复制内容分开。
+---
+
+# 代码块 · CodeBlock
+
+安装命令旁常有提示符，读者粘贴到终端时却只需要命令本身。把可直接执行的文本传给 `@ancrel/ui` 的 `CodeBlock`，再用 `children` 补上提示符或高亮。复制按钮始终读取 `code`。
+
+<Demo id="fe.code-block" />
+
+<Gallery item="fe.code-block" />
+
+## 展示内容和复制内容
+
+```tsx
+import { CodeBlock } from '@ancrel/ui'
+
+export function Install() {
+  const command = 'pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0'
+  return <CodeBlock code={command} language="sh" tone="contrast"
+    copyLabel="复制命令" copiedLabel="已复制" errorLabel="复制失败，请手动选择命令">
+    <pre><code><span aria-hidden="true">$ </span>{command}</code></pre>
+  </CodeBlock>
+}
+```
+
+省略 `children` 时，组件用 `<pre><code>` 展示原文。`filename` 和 `language` 只提供标注，高亮由调用方渲染。`tone` 默认是 `surface`，`contrast` 让代码块局部使用暗色主题。额外操作放在 `actions` 中。
+
+## 只复制一段文字
+
+从同一入口导入 `CopyButton`，用 `text` 传入包名、路径等短文本。包名和版本需要并排展示时，也可以把导入语句交给 [MetadataStrip](/docs/frontend/metadata-strip/) 的 `importSnippet`。`CodeBlock` 和 `CopyButton` 都可以用 `onCopyError` 处理剪贴板写入失败，保留可选中的原文，方便用户手动复制。
+
+要自己绘制反馈，可用 `useClipboard({ resetMs: 2000 })`。它返回 `copy` 和 `status`。调用 `await copy(text)` 得到成功与否，状态从 `idle` 变为 `copying`，再变为 `copied` 或 `error`，默认两秒后恢复。
+
+多步教程把代码放入 [Steps](/docs/frontend/steps/) 的每一步。需要让读者在可操作的预览与源码之间切换时，用 [ShowcaseStage](/docs/frontend/showcase-stage/)。
+
+<Props item="fe.code-block" />
+
+<StateMatrix item="fe.code-block" />
