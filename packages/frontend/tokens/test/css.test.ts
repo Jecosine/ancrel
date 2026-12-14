@@ -93,3 +93,12 @@ it('reapplies touch floors at same-node and nested density boundaries without ch
     expect(media.cssRules[0].cssText).toContain('--ac-sys-type-body-size: max(1rem, 16px)')
   }
 })
+
+it('provides a touch floor on the mobile preview without extending the density axis', () => {
+  sheet(main)
+  const preview = document.createElement('div')
+  preview.dataset.density = 'touch'
+  document.body.append(preview)
+  expect(value(preview, cssVarName('sys.size.hitTarget'))).toBe('max(2.75rem, 44px)')
+  expect(value(root, cssVarName('comp.showcase.mobileWidth'))).toBe('390px')
+})

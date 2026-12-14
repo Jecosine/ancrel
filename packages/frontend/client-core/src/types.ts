@@ -24,6 +24,12 @@ export interface SubscribeOptions {
   client?: HttpClientOptions
   cursor?: string | null
   backoff?: { initialMs?: number; factor?: number; maxMs?: number; jitter?: number }
+  /** Consecutive retries before surfacing the error. Defaults to unlimited. */
+  maxRetries?: number
+  onError?(error: unknown, retrying: boolean): void
+  /** Injectable, abort-aware backoff sleep. */
+  clock?(milliseconds: number, signal?: AbortSignal): Promise<void>
+  random?(): number
   isTerminal?(frame: SseFrame): boolean
   commitCursor?: 'on-id' | 'on-dispatch'
   onUnexpectedEof?: 'reconnect' | 'close' | 'error'

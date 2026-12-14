@@ -1,0 +1,127 @@
+import * as React from 'react'
+import type { Theme, Density } from '@ancrel/tokens'
+import { Button, CodeBlock } from '@ancrel/ui'
+import { useControllableState } from '@ancrel/ui/internal'
+
+export type ShowcaseView = 'preview' | 'code'
+export type ShowcaseViewport = 'desktop' | 'mobile'
+
+export interface ShowcaseStageProps {
+  children: React.ReactNode
+  code: string
+  filename?: string
+  language?: string
+  view?: ShowcaseView
+  defaultView?: ShowcaseView
+  onViewChange?(view: ShowcaseView): void
+  viewport?: ShowcaseViewport
+  defaultViewport?: ShowcaseViewport
+  onViewportChange?(viewport: ShowcaseViewport): void
+  theme?: Theme
+  density?: Density
+  showThemeControl?: boolean
+  showDensityControl?: boolean
+  playgroundLink?: React.ReactNode
+  toolbarActions?: React.ReactNode
+  storageKey?: string
+  storage?: Pick<Storage, 'getItem' | 'setItem'> | null
+}
+
+interface Preferences {
+  viewport?: ShowcaseViewport
+  theme?: Theme
+  density?: Density
+}
+
+function usePreferences(key: string | undefined, storage: ShowcaseStageProps['storage']) {
+  const [settings, setSettings] = React.useState<Preferences>({})
+  React.useEffect(() => {
+    const saved: Preferences = {}
+    if (key && storage !== null) {
+      try {
+        const raw = (storage ?? window.localStorage).getItem(key)
+        const value = raw && JSON.parse(raw)
+        if (value?.theme === 'light' || value?.theme === 'dark') saved.theme = value.theme
+        if (value?.density === 'comfortable' || value?.density === 'compact') saved.density = value.density
+        if (value?.viewport === 'mobile' || value?.viewport === 'desktop') saved.viewport = value.viewport
+      } catch { /* Missing or invalid storage leaves the stage usable. */ }
+    }
+    setSettings(saved)
+  }, [key, storage])
+  function change(patch: Preferences) {
+    const next = { ...settings, ...patch }
+    setSettings(next)
+    if (key && storage !== null) {
+      try { (storage ?? window.localStorage).setItem(key, JSON.stringify(next)) }
+      catch { /* Retain the in-memory selection. */ }
+    }
+  }
+  return [settings, change] as const
+}
+
+function Switch<T extends string>({ label, options, value, onChange }: {
+  label: string
+  options: readonly T[]
+  value: T
+  onChange(next: T): void
+}) {
+  const name = React.useId()
+  return <div className="ac-ShowcaseSwitch" role="radiogroup" aria-label={label}>
+    {options.map(option => <label key={option} className="ac-ShowcaseSwitch-option">
+      <input className="ac-ShowcaseSwitch-input" name={name} type="radio" value={option}
+        checked={value === option} onChange={() => onChange(option)} />
+      {option[0].toUpperCase() + option.slice(1)}
+    </label>)}
+  </div>
+}
+
+export function ShowcaseStage({
+  children, code, filename, language, view, defaultView = 'preview', onViewChange,
+  viewport, defaultViewport = 'desktop', onViewportChange, theme, density,
+  showThemeControl, showDensityControl, playgroundLink, toolbarActions, storageKey, storage,
+}: ShowcaseStageProps) {
+  const [current, change] = useControllableState('ShowcaseStage', view, defaultView, onViewChange)
+  const [settings, save] = usePreferences(storageKey, storage)
+  const [initialViewport] = React.useState(defaultViewport)
+  const device = viewport ?? settings.viewport ?? initialViewport
+  const localTheme = settings.theme ?? theme
+  const localDensity = settings.density ?? density
+  const frame = React.useRef<HTMLDivElement>(null)
+  return <div className="ac-ShowcaseStage" data-ac="ShowcaseStage">
+    <div className="ac-ShowcaseStage-toolbar">
+      <Switch label="View" options={['preview', 'code']} value={current} onChange={change} />
+      <Switch label="Viewport" options={['desktop', 'mobile']} value={device} onChange={next => {
+        if (viewport === undefined) save({ viewport: next })
+        onViewportChange?.(next)
+      }} />
+      {showThemeControl && <Button size="sm" variant="ghost" onClick={() => {
+        const inherited = frame.current?.closest('[data-theme]')?.getAttribute('data-theme')
+        save({ theme: inherited === 'light' ? 'dark' : 'light' })
+      }}>Theme</Button>}
+      {showDensityControl && <Button size="sm" variant="ghost" onClick={() => {
+        const inherited = frame.current?.closest('[data-density]')?.getAttribute('data-density')
+        save({ density: inherited === 'compact' ? 'comfortable' : 'compact' })
+      }}>Density</Button>}
+      {toolbarActions}
+      {playgroundLink}
+    </div>
+    <div className="ac-ShowcaseStage-canvas" ref={frame} data-theme={localTheme} data-density={localDensity}>
+      <div className="ac-ShowcaseStage-frame" data-viewport={device}
+        data-ac-touch={device === 'mobile' ? 'auto' : undefined}
+        data-density={device === 'mobile' ? 'touch' : undefined}>
+        {children}
+      </div>
+    </div>
+    <div className="ac-ShowcaseStage-code">
+      <CodeBlock code={code} filename={filename} language={language} />
+    </div>
+  </div>
+}
+
+export function ShowcaseGallery({ children }: { children: React.ReactNode }) {
+  return <div className="ac-ShowcaseGallery" data-ac="ShowcaseGallery">{children}</div>
+}
+
+export function ShowcaseMatrix({ children }: { children: React.ReactNode }) {
+  return <div className="ac-ShowcaseMatrix" data-ac="ShowcaseMatrix">{children}</div>
+}

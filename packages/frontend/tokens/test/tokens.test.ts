@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { cssVar, cssVarName, DEFAULT_CONTEXT, DENSITIES, THEMES, tokenIndex } from '@ancrel/tokens'
 import preset from '@ancrel/tokens/tailwind-v3'
+import { publicPaths } from '../src/manifest.ts'
 import { cssValue } from '../scripts/values.ts'
 import { contrastReport } from '../scripts/contrast.ts'
 import type { Contexts } from '../scripts/resolve.ts'
@@ -15,9 +16,7 @@ describe('published tokens', () => {
     expect(DEFAULT_CONTEXT).toEqual({ theme: 'dark', density: 'comfortable' })
     expect(cssVar('sys.surface.panel')).toBe('var(--ac-sys-surface-panel)')
     expect(cssVarName('comp.rail.width')).toBe('--ac-comp-rail-width')
-    const types = readFileSync(new URL('../src/types.ts', import.meta.url), 'utf8')
-    const expected = [...types.matchAll(/'((?:sys|comp)\.[^']+)'/g)].map(m => m[1]).sort()
-    expect(tokenIndex.map(e => e.path)).toEqual(expected)
+    expect(tokenIndex.map(e => e.path)).toEqual([...publicPaths].sort())
     expect(DENSITIES).toHaveLength(2)
     const contexts = THEMES.flatMap(t => DENSITIES.map(d => `${t}/${d}`)).sort()
     for (const entry of tokenIndex) expect(Object.keys(entry.values).sort()).toEqual(contexts)

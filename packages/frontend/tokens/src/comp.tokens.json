@@ -23,6 +23,26 @@
         "$type": "dimension",
         "$value": "{sys.internal.drawerMaxWidth}"
       }
+    },
+    "showcase": {
+      "mobileWidth": {
+        "$type": "dimension",
+        "$value": "{sys.internal.mobileWidth}"
+      }
+    },
+    "editorial": {
+      "readingWidth": {
+        "$type": "dimension",
+        "$value": "{sys.internal.readingWidth}"
+      },
+      "navigationWidth": {
+        "$type": "dimension",
+        "$value": "{sys.internal.navigationWidth}"
+      },
+      "outlineWidth": {
+        "$type": "dimension",
+        "$value": "{sys.internal.outlineWidth}"
+      }
     }
   }
 }

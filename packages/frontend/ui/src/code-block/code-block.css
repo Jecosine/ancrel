@@ -1,0 +1,42 @@
+.ac-CodeBlock {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-surface-sunken);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-subtle);
+  border-radius: var(--ac-sys-radius-xl);
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-code-size);
+  line-height: var(--ac-sys-type-code-lineHeight);
+}
+
+.ac-CodeBlock-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ac-sys-space-snug);
+  padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug) var(--ac-sys-space-tight) var(--ac-sys-space-inset);
+  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  color: var(--ac-sys-ink-secondary);
+  font-size: var(--ac-sys-type-meta-size);
+}
+
+.ac-CodeBlock-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-CodeBlock-source {
+  overflow: auto;
+  padding: var(--ac-sys-space-inset);
+  border-end-start-radius: var(--ac-sys-radius-xl);
+  border-end-end-radius: var(--ac-sys-radius-xl);
+}
+
+.ac-CodeBlock-source:focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: calc(var(--ac-sys-space-hair) * -1);
+}
+
+.ac-CodeBlock-pre { margin: 0; font: inherit; }

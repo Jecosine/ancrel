@@ -1,0 +1,110 @@
+.ac-ShowcaseStage {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-xl);
+  background: var(--ac-sys-surface-panel);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-ShowcaseStage-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+  padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+}
+
+.ac-ShowcaseSwitch {
+  display: inline-flex;
+  flex: none;
+  padding: var(--ac-sys-space-hair);
+  border-radius: var(--ac-sys-radius-md);
+  background: var(--ac-sys-surface-sunken);
+}
+
+.ac-ShowcaseSwitch:first-child { margin-inline-end: auto; }
+
+.ac-ShowcaseSwitch-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-inline: var(--ac-sys-space-snug);
+  min-inline-size: var(--ac-sys-size-hitTarget);
+  min-block-size: var(--ac-sys-size-hitTarget);
+  font-size: var(--ac-sys-type-label-size);
+  font-family: var(--ac-sys-type-family-sans);
+  color: var(--ac-sys-ink-secondary);
+  border-radius: var(--ac-sys-radius-sm);
+  cursor: pointer;
+}
+
+.ac-ShowcaseSwitch-input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.ac-ShowcaseSwitch-option:has(> :checked) {
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-surface-raised);
+  box-shadow: var(--ac-sys-elevation-raised);
+}
+
+.ac-ShowcaseSwitch-option:has(> :focus-visible) {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: calc(var(--ac-sys-space-hair) * -1);
+}
+
+.ac-ShowcaseStage-canvas, .ac-ShowcaseStage-code {
+  overflow: auto;
+  padding: var(--ac-sys-space-inset);
+  background: var(--ac-sys-surface-canvas);
+  color: var(--ac-sys-ink-primary);
+  border-end-start-radius: calc(var(--ac-sys-radius-xl) - var(--ac-sys-space-hair) / 2);
+  border-end-end-radius: calc(var(--ac-sys-radius-xl) - var(--ac-sys-space-hair) / 2);
+}
+
+.ac-ShowcaseStage-frame {
+  container: ac-preview / inline-size;
+  box-sizing: border-box;
+  margin-inline: auto;
+}
+
+.ac-ShowcaseStage-frame[data-viewport="mobile"] {
+  inline-size: var(--ac-comp-showcase-mobileWidth);
+  outline: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  background: var(--ac-sys-surface-panel);
+}
+
+.ac-ShowcaseStage-code { display: none; }
+
+.ac-ShowcaseStage:has(> .ac-ShowcaseStage-toolbar > .ac-ShowcaseSwitch > .ac-ShowcaseSwitch-option > [value="code"]:checked) > .ac-ShowcaseStage-canvas {
+  display: none;
+}
+
+.ac-ShowcaseStage:has(> .ac-ShowcaseStage-toolbar > .ac-ShowcaseSwitch > .ac-ShowcaseSwitch-option > [value="code"]:checked) > .ac-ShowcaseStage-code {
+  display: block;
+}
+
+.ac-ShowcaseGallery, .ac-ShowcaseMatrix {
+  display: grid;
+  gap: var(--ac-sys-space-inset);
+  min-inline-size: 0;
+}
+
+.ac-ShowcaseGallery {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ac-comp-showcase-mobileWidth)), 1fr));
+}
+
+.ac-ShowcaseMatrix {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-space-section) * 8)), 1fr));
+  align-items: center;
+}

@@ -13,10 +13,13 @@
 
 ```ts
 import type { Density } from '@ancrel/tokens';
+import { JSX } from 'react/jsx-runtime';
 import * as React_2 from 'react';
 import type { ReactElement } from 'react';
 import type { ReactNode } from 'react';
+import type { Ref } from 'react';
 import type { Theme } from '@ancrel/tokens';
+import { Tone } from '@ancrel/ui';
 export declare const ActivityRail: React_2.ForwardRefExoticComponent<ActivityRailProps & React_2.RefAttributes<HTMLElement>>;
 export declare interface ActivityRailItem {
     id: string;
@@ -43,7 +46,7 @@ export declare interface ActivityRailProps {
     }): ReactElement;
     formatBadgeLabel?(item: ActivityRailItem): string;
 }
-export declare const ChatComposer: React_2.ForwardRefExoticComponent<ResponsiveChatComposerProps & React_2.RefAttributes<HTMLTextAreaElement>> & React_2.ForwardRefExoticComponent<ChatComposerProps & React_2.RefAttributes<HTMLTextAreaElement>>;
+export declare const ChatComposer: React_2.ForwardRefExoticComponent<ChatComposerProps & React_2.RefAttributes<HTMLTextAreaElement>>;
 export declare interface ChatComposerProps {
     value: string;
     onValueChange(value: string): void;
@@ -60,6 +63,13 @@ export declare interface ChatComposerProps {
     leading?: ReactNode;
     trailing?: ReactNode;
     className?: string;
+    modelSelector?: ReactNode;
+    aboveComposer?: ReactNode;
+}
+export declare interface ClientFileDiff {
+    path: string;
+    kind: 'added' | 'modified' | 'deleted';
+    diff: string;
 }
 export declare function computeEffectiveWidths(input: {
     container: number;
@@ -110,7 +120,32 @@ export declare interface DataTableProps<Row> {
     emptyState?: ReactNode;
     className?: string;
 }
-export declare const FilterBar: React_2.ForwardRefExoticComponent<ResponsiveFilterBarProps & React_2.RefAttributes<HTMLDivElement>> & React_2.ForwardRefExoticComponent<FilterBarProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare const DomainBar: React_2.ForwardRefExoticComponent<DomainBarProps & React_2.RefAttributes<HTMLElement>>;
+export declare interface DomainBarItem {
+    id: string;
+    label: React_2.ReactNode;
+    href?: string;
+    icon?: React_2.ReactNode;
+    onSelect?(id: string, event: React_2.MouseEvent<HTMLElement>): void;
+}
+export declare interface DomainBarLinkProps {
+    href: string;
+    children: React_2.ReactNode;
+    className: string;
+    'aria-current'?: 'page';
+    onClick: React_2.MouseEventHandler<HTMLAnchorElement>;
+}
+export declare interface DomainBarProps {
+    brand?: React_2.ReactNode;
+    meta?: React_2.ReactNode;
+    items: readonly DomainBarItem[];
+    activeId?: string;
+    renderItemLink?(props: DomainBarLinkProps, item: DomainBarItem): React_2.ReactNode;
+    search?: React_2.ReactNode;
+    actions?: React_2.ReactNode;
+    'aria-label'?: string;
+}
+export declare const FilterBar: React_2.ForwardRefExoticComponent<FilterBarProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface FilterBarProps {
     value: string;
     onValueChange(value: string): void;
@@ -119,8 +154,30 @@ export declare interface FilterBarProps {
     filters?: ReactNode;
     actions?: ReactNode;
     className?: string;
+    narrowBreakpoint?: number;
+    narrowMode?: 'wrap' | 'sheet';
+    activeChips?: ReactNode;
+    filterButtonLabel?: string;
 }
-export declare type NarrowLayout = 'legacy' | 'workbench' | 'studio' | 'editorial';
+export declare interface MetadataItem {
+    id: string;
+    label: ReactNode;
+    value: ReactNode;
+    href?: string;
+    tone?: Tone;
+}
+export declare interface MetadataLink {
+    id: string;
+    label: ReactNode;
+    href: string;
+}
+export declare function MetadataStrip({ items, variant, importSnippet, links }: MetadataStripProps): JSX.Element;
+export declare interface MetadataStripProps {
+    items: readonly MetadataItem[];
+    variant?: 'inline' | 'inspector';
+    importSnippet?: string;
+    links?: readonly MetadataLink[];
+}
 export declare const NavTree: React_2.ForwardRefExoticComponent<NavTreeProps & React_2.RefAttributes<HTMLElement>>;
 export declare type NavTreeCountVisibility = 'collapsed' | 'always' | 'never';
 export declare interface NavTreeGroupNode {
@@ -154,6 +211,7 @@ export declare interface NavTreeProps {
     heading?: ReactNode;
     nodes: readonly NavTreeNode[];
     activeId?: string | null;
+    revealActive?: boolean;
     expandedIds?: readonly string[];
     defaultExpandedIds?: readonly string[];
     onExpandedChange?(id: string, open: boolean): void;
@@ -161,6 +219,18 @@ export declare interface NavTreeProps {
     countVisibility?: NavTreeCountVisibility;
     renderLink?(props: NavTreeLinkProps, node: NavTreeLeafNode): ReactElement;
     className?: string;
+}
+export declare function PageOutline(props: PageOutlineProps): JSX.Element | null;
+export declare interface PageOutlineItem {
+    id: string;
+    title: React_2.ReactNode;
+    level?: 2 | 3;
+}
+export declare interface PageOutlineProps extends ScrollSpyOptions {
+    title?: React_2.ReactNode;
+    activeId?: string;
+    onSelectItem?(item: PageOutlineItem, event: React_2.MouseEvent<HTMLAnchorElement>): void;
+    minItems?: number;
 }
 export declare interface PaginationState {
     pageIndex: number;
@@ -196,21 +266,13 @@ export declare interface ResizeHandleProps {
     onCommit(next: number): void;
     onReset(): void;
 }
-export declare interface ResponsiveChatComposerProps extends ChatComposerProps {
-    modelSelector?: ReactNode;
-    aboveComposer?: ReactNode;
-}
-export declare interface ResponsiveFilterBarProps extends FilterBarProps {
-    narrowMode?: 'wrap' | 'sheet';
-    activeChips?: ReactNode;
-    filterButtonLabel?: string;
-}
-export declare interface ResponsiveWorkspaceShellProps extends WorkspaceShellProps {
-    narrowLayout?: NarrowLayout;
-    inlineProperties?: ReactNode;
-    companionBar?: ReactNode;
+export declare interface ScrollSpyOptions {
+    items: readonly PageOutlineItem[];
+    scrollRoot?: React_2.RefObject<HTMLElement | null>;
+    offset?: number;
 }
 declare type SendShortcut = 'enter' | 'mod-enter';
+export declare type ShellLayout = 'workbench' | 'studio' | 'editorial';
 export declare type ShellPane = 'main' | 'sidebar' | 'inspector';
 export declare interface SideConfig {
     defaultWidth: number;
@@ -229,8 +291,33 @@ export declare interface StaleSafeLoader<Query, Result> {
     load(query: Query): Promise<Result | undefined>;
     cancel(): void;
 }
-export declare const WorkspaceShell: React_2.ForwardRefExoticComponent<ResponsiveWorkspaceShellProps & React_2.RefAttributes<HTMLDivElement>> & React_2.ForwardRefExoticComponent<WorkspaceShellProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare const UnifiedDiffBlock: React_2.ForwardRefExoticComponent<UnifiedDiffBlockProps & React_2.RefAttributes<HTMLPreElement>>;
+export declare interface UnifiedDiffBlockProps {
+    diff: string;
+    label?: string;
+    className?: string;
+    plain?: boolean;
+    files?: readonly ClientFileDiff[];
+    narrowBreakpoint?: number;
+    narrowMode?: 'plain' | 'files';
+}
+export declare interface UnifiedDiffLine {
+    kind: 'file' | 'hunk' | 'add' | 'remove' | 'context' | 'meta';
+    text: string;
+}
+export declare function useScrollSpy({ items, scrollRoot, offset }: ScrollSpyOptions): string | undefined;
+export declare const WorkspaceShell: React_2.ForwardRefExoticComponent<WorkspaceShellProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface WorkspaceShellProps {
+    preset?: ShellLayout;
+    domainBar?: ReactNode;
+    outline?: ReactNode;
+    outlineBreakpoint?: number;
+    inlineProperties?: ReactNode;
+    companionBar?: ReactNode;
+    mainRef?: Ref<HTMLElement>;
+    inspectorCollapsed?: boolean;
+    defaultInspectorCollapsed?: boolean;
+    onInspectorCollapsedChange?(collapsed: boolean): void;
     titleBar?: ReactNode;
     rail?: ReactNode;
     sidebar?: ReactNode;
@@ -249,6 +336,7 @@ export declare interface WorkspaceShellProps {
         showSidebar: string;
         showInspector: string;
         backToMain: string;
+        hideInspector: string;
     }>;
     className?: string;
 }
@@ -275,14 +363,15 @@ export declare interface ClientFileDiff {
 }
 export declare function computeClientFileDiffs(before: Readonly<Record<string, string>>, after: Readonly<Record<string, string>>): ClientFileDiff[];
 export declare function computeUnifiedDiffText(before: string, after: string, path?: string): string;
-export declare interface ResponsiveUnifiedDiffBlockProps extends UnifiedDiffBlockProps {
-    narrowMode?: 'plain' | 'files';
-}
-export declare const UnifiedDiffBlock: React_2.ForwardRefExoticComponent<ResponsiveUnifiedDiffBlockProps & React_2.RefAttributes<HTMLPreElement>> & React_2.ForwardRefExoticComponent<UnifiedDiffBlockProps & React_2.RefAttributes<HTMLPreElement>>;
+export declare const UnifiedDiffBlock: React_2.ForwardRefExoticComponent<UnifiedDiffBlockProps & React_2.RefAttributes<HTMLPreElement>>;
 export declare interface UnifiedDiffBlockProps {
     diff: string;
     label?: string;
     className?: string;
+    plain?: boolean;
+    files?: readonly ClientFileDiff[];
+    narrowBreakpoint?: number;
+    narrowMode?: 'plain' | 'files';
 }
 export declare interface UnifiedDiffLine {
     kind: 'file' | 'hunk' | 'add' | 'remove' | 'context' | 'meta';
@@ -392,6 +481,54 @@ export declare interface SimpleMarkdownWithMathProps extends SimpleMarkdownProps
         streaming: boolean;
     }) => React_2.ReactNode;
 }
+export {};
+```
+
+## `./showcase`
+
+```json
+{
+  "types": "./dist/showcase/index.d.ts",
+  "import": "./dist/showcase/index.js"
+}
+```
+
+`types`
+
+```ts
+import type { Density } from '@ancrel/tokens';
+import { JSX } from 'react/jsx-runtime';
+import * as React_2 from 'react';
+import type { Theme } from '@ancrel/tokens';
+export declare function ShowcaseGallery({ children }: {
+    children: React_2.ReactNode;
+}): JSX.Element;
+export declare function ShowcaseMatrix({ children }: {
+    children: React_2.ReactNode;
+}): JSX.Element;
+export declare function ShowcaseStage({ children, code, filename, language, view, defaultView, onViewChange, viewport, defaultViewport, onViewportChange, theme, density, showThemeControl, showDensityControl, playgroundLink, toolbarActions, storageKey, storage, }: ShowcaseStageProps): JSX.Element;
+export declare interface ShowcaseStageProps {
+    children: React_2.ReactNode;
+    code: string;
+    filename?: string;
+    language?: string;
+    view?: ShowcaseView;
+    defaultView?: ShowcaseView;
+    onViewChange?(view: ShowcaseView): void;
+    viewport?: ShowcaseViewport;
+    defaultViewport?: ShowcaseViewport;
+    onViewportChange?(viewport: ShowcaseViewport): void;
+    theme?: Theme;
+    density?: Density;
+    showThemeControl?: boolean;
+    showDensityControl?: boolean;
+    playgroundLink?: React_2.ReactNode;
+    toolbarActions?: React_2.ReactNode;
+    storageKey?: string;
+    storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
+}
+export declare type ShowcaseView = 'preview' | 'code';
+export declare type ShowcaseViewport = 'desktop' | 'mobile';
 export {};
 ```
 

@@ -1,20 +1,20 @@
-[data-ac-touch="auto"] :is(.ac-Button[data-size], .ac-IconButton[data-size], .ac-TextInputFrame[data-size],
+:is([data-ac-touch="auto"], [data-density="touch"]) :is(.ac-Button[data-size], .ac-IconButton[data-size], .ac-TextInputFrame[data-size],
     .ac-TextInput, .ac-Select[data-size], .ac-Tab, .ac-DisclosureTrigger, .ac-CheckboxLabel,
     .ac-Checkbox:not(.ac-CheckboxLabel > .ac-Checkbox)) {
   min-inline-size: var(--ac-sys-size-hitTarget);
   min-block-size: var(--ac-sys-size-hitTarget);
 }
 
-[data-ac-touch="auto"] :is(.ac-TextInputFrame, .ac-TextInput, .ac-Select) {
+:is([data-ac-touch="auto"], [data-density="touch"]) :is(.ac-TextInputFrame, .ac-TextInput, .ac-Select) {
   font-size: var(--ac-sys-type-body-size);
 }
 
-[data-ac-touch="auto"] .ac-ButtonGroup > .ac-Button + .ac-Button {
+:is([data-ac-touch="auto"], [data-density="touch"]) .ac-ButtonGroup > .ac-Button + .ac-Button {
   margin-inline-start: 0;
   border-inline-start-width: 0;
 }
 
-[data-ac-touch="auto"] .ac-Tab { flex: none; }
+:is([data-ac-touch="auto"], [data-density="touch"]) .ac-Tab { flex: none; }
 
 @media (pointer: coarse), (width < 768px) {
   :is(.ac-Button[data-size], .ac-IconButton[data-size], .ac-TextInputFrame[data-size],

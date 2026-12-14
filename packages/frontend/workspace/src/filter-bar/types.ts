@@ -8,9 +8,8 @@ export interface FilterBarProps {
   filters?: ReactNode
   actions?: ReactNode
   className?: string
-}
-
-export interface ResponsiveFilterBarProps extends FilterBarProps {
+  /** @default 768 */
+  narrowBreakpoint?: number
   /** @default wrap */
   narrowMode?: 'wrap' | 'sheet'
   activeChips?: ReactNode

@@ -1,3 +1,4 @@
+import { observeViewport, useControllableState } from '../internal/index.js'
 import * as React from 'react'
 import { Modal } from '../overlay/modal.js'
 import type { BottomSheetProps, SheetDetent } from './types.js'
@@ -16,8 +17,9 @@ export const BottomSheet = React.forwardRef<HTMLDivElement, BottomSheetProps>(fu
   { detents, detent, defaultDetent = 'half', onDetentChange, resizeLabel = 'Resize sheet', ...props }, ref,
 ) {
   const stops = detents?.length ? order.filter(stop => detents.includes(stop)) : order
-  const [local, setLocal] = React.useState(defaultDetent)
-  const requested = detent ?? local
+  const [requested, request] = useControllableState('BottomSheet', detent, defaultDetent, onDetentChange)
+  const header = React.useRef<HTMLDivElement>(null)
+  const safeArea = React.useRef<HTMLDivElement>(null)
   const current = stops.includes(requested) ? requested : stops[0]
   const index = stops.indexOf(current)
   const status = React.useId()
@@ -27,23 +29,13 @@ export const BottomSheet = React.forwardRef<HTMLDivElement, BottomSheetProps>(fu
   React.useImperativeHandle(ref, () => panel!, [panel])
   React.useEffect(() => {
     if (!panel) return
-    const view = panel.ownerDocument.defaultView!
-    const viewport = view.visualViewport
-    const update = () => {
-      const height = viewport?.height ?? view.innerHeight
-      const offset = Math.max(0, view.innerHeight - height - (viewport?.offsetTop ?? 0))
+    const observer = observeViewport(panel, ({ height, keyboard }) => () => {
       panel.style.setProperty('--ac-private-sheet-height', height + 'px')
-      panel.style.setProperty('--ac-private-sheet-keyboard', offset + 'px')
-      panel.toggleAttribute('data-occluded', offset > 0)
-    }
-    update()
-    viewport?.addEventListener('resize', update)
-    viewport?.addEventListener('scroll', update)
-    view.addEventListener('resize', update)
+      panel.style.setProperty('--ac-private-sheet-keyboard', keyboard + 'px')
+      panel.toggleAttribute('data-occluded', keyboard > 0)
+    })
     return () => {
-      viewport?.removeEventListener('resize', update)
-      viewport?.removeEventListener('scroll', update)
-      view.removeEventListener('resize', update)
+      observer.disconnect()
       drag.current = null
       suppressClick.current = false
     }
@@ -51,17 +43,16 @@ export const BottomSheet = React.forwardRef<HTMLDivElement, BottomSheetProps>(fu
 
   function change(next: SheetDetent) {
     if (next === current) return
-    if (detent === undefined) setLocal(next)
-    onDetentChange?.(next)
+    request(next)
   }
   function start(event: React.PointerEvent<HTMLButtonElement>) {
     if (!panel || drag.current || event.button > 0 || event.isPrimary === false) return
     const handle = event.currentTarget
     const style = getComputedStyle(panel)
-    const available = parseFloat(style.getPropertyValue('--ac-private-sheet-height')) || window.innerHeight
+    const available = parseFloat(style.getPropertyValue('--ac-private-sheet-height')) || panel.ownerDocument.defaultView!.innerHeight
     const dock = parseFloat(style.getPropertyValue('--ac-private-sheet-dock')) || 0
-    const peek = handle.offsetHeight + (panel.querySelector('.ac-ModalHeader')?.getBoundingClientRect().height ?? 0)
-      + (panel.querySelector('.ac-ModalSafeArea')?.getBoundingClientRect().height ?? 0) || 88
+    const peek = handle.offsetHeight + (header.current?.getBoundingClientRect().height ?? 0)
+      + (safeArea.current?.getBoundingClientRect().height ?? 0) || 88
     const keyboard = parseFloat(style.getPropertyValue('--ac-private-sheet-keyboard')) || 0
     const top = parseFloat(style.getPropertyValue('--ac-private-sheet-top')) || 0
     const full = available - Math.max(0, dock - keyboard) - top
@@ -119,5 +110,6 @@ export const BottomSheet = React.forwardRef<HTMLDivElement, BottomSheetProps>(fu
       }} />
     <span className="ac-BottomSheet-status" id={status} role="status">{current}</span>
   </>
-  return <Modal {...props} ref={setPanel} component="BottomSheet" side="bottom" detent={current} handle={handle} />
+  return <Modal {...props} ref={setPanel} component="BottomSheet" side="bottom" detent={current} handle={handle}
+    headerRef={header} safeAreaRef={safeArea} />
 })

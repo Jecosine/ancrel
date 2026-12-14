@@ -20,9 +20,6 @@ export interface ChatComposerProps {
   leading?: ReactNode
   trailing?: ReactNode
   className?: string
-}
-
-export interface ResponsiveChatComposerProps extends ChatComposerProps {
   modelSelector?: ReactNode
   aboveComposer?: ReactNode
 }

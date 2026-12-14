@@ -105,17 +105,17 @@
   }
 }
 
-.ac-WorkspaceShell-content[data-continuous] > .ac-ResizableSplit { block-size: 100%; }
+.ac-WorkspaceShell-content > .ac-ResizableSplit { block-size: 100%; }
 
 /* A filter row or inline summary may change height above the reading position.
    Preserve the pane's scrollTop across that relayout. */
-.ac-WorkspaceShell-pane[data-continuous] {
+.ac-WorkspaceShell-pane[data-pane="main"] {
   flex: 1;
   overflow-anchor: none;
 }
 
 .ac-WorkspaceShell[data-layout] {
-  --ac-private-shell-cover: 0px;
+  --ac-private-shell-cover: 0;
 }
 
 .ac-WorkspaceShell[data-layout] > .ac-WorkspaceShell-title {
@@ -140,11 +140,11 @@
   gap: var(--ac-sys-space-snug);
   overflow-x: auto;
   padding-inline: var(--ac-sys-space-snug);
-  border-block-start: 1px solid var(--ac-sys-border-hairline);
+  border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
 }
 
 .ac-WorkspaceShell-safe {
-  block-size: env(safe-area-inset-bottom, 0px);
+  block-size: env(safe-area-inset-bottom, 0);
   pointer-events: none;
 }
 
@@ -167,14 +167,34 @@
   max-inline-size: min(var(--ac-comp-drawer-maxWidth), 84%);
 }
 
-.ac-WorkspaceShell-menu {
-  display: flex;
-  flex-direction: column;
-  min-inline-size: 0;
+/* Editorial panes never participate in the drag or preference model. */
+.ac-WorkspaceShell[data-layout="editorial"] > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit {
+  justify-content: center;
 }
 
-.ac-WorkspaceShell-menu > :not(.ac-ActivityRail) {
-  min-inline-size: 0;
+.ac-ResizableSplit[data-fixed] > .ac-WorkspaceShell-side[data-pane="left"] {
+  flex-basis: var(--ac-comp-editorial-navigationWidth);
+}
+
+.ac-ResizableSplit[data-fixed] > .ac-WorkspaceShell-side[data-pane="right"] {
+  flex-basis: var(--ac-comp-editorial-outlineWidth);
+}
+
+.ac-ResizableSplit[data-fixed] > .ac-WorkspaceShell-side:has(> [data-pane] > .ac-WorkspaceShell-pane:empty) {
+  display: none;
+}
+
+.ac-ResizableSplit[data-fixed] > [data-pane="center"] {
+  max-inline-size: var(--ac-comp-editorial-readingWidth);
+}
+
+.ac-ResizableSplit[data-fixed] > .ac-WorkspaceShell-side > [data-pane] > .ac-WorkspaceShell-pane,
+.ac-ResizableSplit[data-fixed] > [data-pane="center"] > .ac-WorkspaceShell-pane {
+  background: var(--ac-sys-surface-canvas);
+}
+
+.ac-WorkspaceShell-side .ac-WorkspaceShell-pane {
+  flex: 1;
 }
 
 /* Leave room inside both scroll clips for the composer halo and the
@@ -194,7 +214,7 @@
   min-inline-size: 0;
 }
 
-[data-ac-touch="auto"] .ac-WorkspaceShell-trigger {
+:is([data-ac-touch="auto"], [data-density="touch"]) .ac-WorkspaceShell-trigger {
   min-block-size: var(--ac-sys-size-hitTarget);
   min-inline-size: var(--ac-sys-size-hitTarget);
 }

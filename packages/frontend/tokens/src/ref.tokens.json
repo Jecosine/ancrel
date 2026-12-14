@@ -1030,6 +1030,34 @@
           "value": 1.25,
           "unit": "rem"
         }
+      },
+      "px390": {
+        "$type": "dimension",
+        "$value": {
+          "value": 390,
+          "unit": "px"
+        }
+      },
+      "px960": {
+        "$type": "dimension",
+        "$value": {
+          "value": 960,
+          "unit": "px"
+        }
+      },
+      "px252": {
+        "$type": "dimension",
+        "$value": {
+          "value": 252,
+          "unit": "px"
+        }
+      },
+      "px208": {
+        "$type": "dimension",
+        "$value": {
+          "value": 208,
+          "unit": "px"
+        }
       }
     },
     "level": {

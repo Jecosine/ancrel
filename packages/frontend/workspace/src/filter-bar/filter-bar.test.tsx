@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createRef } from 'react'
+import { createRef, useState } from 'react'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { observeSize } from '../../test/observe-size.js'
@@ -70,4 +70,29 @@ it('moves filters into one sheet, preserving its controls and inline search on r
   view.rerender(<FilterBar {...props} filters={null} />)
   expect(view.queryByText('Options')).toBeNull()
   expect(view.queryByRole('dialog')).toBeNull()
+})
+
+it('keeps both filter component state and DOM identity on wrap and sheet round trips', () => {
+  const resize = observeSize()
+  function Filter() {
+    const [count, setCount] = useState(0)
+    return <><button onClick={() => setCount(count + 1)}>Count {count}</button><input aria-label="Draft" /></>
+  }
+  const view = render(<FilterBar label="Filter" value="" onValueChange={vi.fn()} narrowMode="sheet"
+    narrowBreakpoint={920} filters={<Filter />} />)
+  const root = view.getByRole('search')
+  resize(root, 920)
+  const original = view.getByRole('textbox') as HTMLInputElement
+  fireEvent.change(original, { target: { value: 'pending' } })
+  fireEvent.click(view.getByText('Count 0'))
+  for (const width of [919, 390]) {
+    resize(root, width)
+    fireEvent.click(view.getByText('Filters'))
+    expect(view.getByRole('textbox')).toBe(original)
+    expect(view.getByText('Count 1')).toBeTruthy()
+    resize(root, 920)
+    expect(view.queryByRole('dialog')).toBeNull()
+    expect(view.getByRole('textbox')).toBe(original)
+    expect(original.value).toBe('pending')
+  }
 })

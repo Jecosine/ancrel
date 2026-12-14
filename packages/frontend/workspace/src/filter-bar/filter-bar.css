@@ -36,3 +36,5 @@
 }
 
 .ac-FilterBar[data-ac-touch] > :not(.ac-TextInputFrame, .ac-ChipBar) { flex: none; }
+
+.ac-FilterBar-host { display: contents; }

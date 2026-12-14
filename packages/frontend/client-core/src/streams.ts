@@ -1,4 +1,4 @@
-import { httpError, request } from './http.js'
+import { httpError, isCancellation, isPermanent, request } from './http.js'
 import { readFrames } from './sse.js'
 import type { PostStreamOptions, SseFrame, SubscribeOptions } from './types.js'
 
@@ -35,9 +35,16 @@ function earlyEnd(status: number) {
 async function* subscriptionFrames(options: SubscribeOptions): AsyncGenerator<SseFrame> {
   const { client, signal, commitCursor = 'on-id', onUnexpectedEof = 'close' } = options
   const { initialMs = 1200, factor = 1.8, maxMs = 10000, jitter = 0 } = options.backoff ?? {}
+  const { maxRetries = Infinity, random = Math.random, clock = wait } = options
+  let retries = 0
   let delay = initialMs
   let cursor = options.cursor
-  function commit(id: string) { cursor = id }
+  function commit(id: string) {
+    // Decimal sequence IDs have an order. Opaque IDs follow wire order and
+    // an explicitly empty SSE ID still clears the resume header.
+    if (cursor && /^\d+$/.test(cursor) && /^\d+$/.test(id) && BigInt(id) < BigInt(cursor)) return
+    cursor = id
+  }
   while (!signal?.aborted) {
     const url = cursor == null ? options.url : withCursor(options.url, cursor)
     const headers = new Headers({ Accept: 'text/event-stream' })
@@ -48,29 +55,44 @@ async function* subscriptionFrames(options: SubscribeOptions): AsyncGenerator<Ss
       headers.set('Last-Event-ID', byteString)
     }
 
-    let eofStatus: number | undefined
+    let failure: unknown
+    let cleanEnd = false
     try {
       const response = await request(client, url, { method: 'GET', signal, headers })
       if (response.body) {
-        delay = initialMs
+        let first = true
         const frames = readFrames(response.body, signal, commitCursor === 'on-id' ? commit : undefined)
         for await (const frame of frames) {
           if (signal?.aborted) return
+          if (first) {
+            first = false
+            retries = 0
+            delay = initialMs
+          }
           if (commitCursor === 'on-dispatch' && frame.id !== undefined) commit(frame.id)
           yield frame
         }
       }
-      eofStatus = response.status
-    } catch {
-      // A failed connection or interrupted read resumes from the last committed cursor.
+      if (onUnexpectedEof === 'close') return
+      cleanEnd = true
+      failure = earlyEnd(response.status)
+    } catch (error) {
+      if (isCancellation(error, signal)) return
+      failure = error
     }
     if (signal?.aborted) return
-    if (eofStatus !== undefined) {
-      if (onUnexpectedEof === 'close') return
-      if (onUnexpectedEof === 'error') throw earlyEnd(eofStatus)
+    const retrying = !(cleanEnd && onUnexpectedEof === 'error') && !isPermanent(failure) && retries < maxRetries
+    options.onError?.(failure, retrying)
+    if (!retrying) throw failure
+    if (signal?.aborted) return
+    const spread = jitter ? 1 + (random() * 2 - 1) * jitter : 1
+    retries++
+    try {
+      await clock(Math.min(maxMs, Math.max(0, delay * spread)), signal)
+    } catch (error) {
+      if (isCancellation(error, signal)) return
+      throw error
     }
-    const spread = jitter ? 1 + (Math.random() * 2 - 1) * jitter : 1
-    await wait(Math.min(maxMs, Math.max(0, delay * spread)), signal)
     delay = Math.min(maxMs, delay * factor)
   }
 }
@@ -114,12 +136,16 @@ export async function* postStream(
       signal,
     })
   } catch (error) {
-    if (signal?.aborted) return
+    if (isCancellation(error, signal)) return
     throw error
   }
   if (!response.body) {
     if (signal?.aborted) return
     throw earlyEnd(response.status)
   }
-  yield* untilTerminal(readFrames(response.body, signal), signal, isDone, response.status)
+  try {
+    yield* untilTerminal(readFrames(response.body, signal), signal, isDone, response.status)
+  } catch (error) {
+    if (!isCancellation(error, signal)) throw error
+  }
 }

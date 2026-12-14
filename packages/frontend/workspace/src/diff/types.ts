@@ -7,15 +7,16 @@ export interface UnifiedDiffBlockProps {
   diff: string
   label?: string
   className?: string
+  plain?: boolean
+  files?: readonly ClientFileDiff[]
+  /** @default 768 */
+  narrowBreakpoint?: number
+  /** @default plain */
+  narrowMode?: 'plain' | 'files'
 }
 
 export interface ClientFileDiff {
   path: string
   kind: 'added' | 'modified' | 'deleted'
   diff: string
-}
-
-export interface ResponsiveUnifiedDiffBlockProps extends UnifiedDiffBlockProps {
-  /** @default plain */
-  narrowMode?: 'plain' | 'files'
 }

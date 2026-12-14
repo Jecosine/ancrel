@@ -139,3 +139,30 @@ it('supports controlled expandedIds, countVisibility modes, custom renderLink, a
   )
   expect(screen.getByText('Frontend').closest('summary')?.getAttribute('data-count-visibility')).toBe('always')
 })
+
+it('gives the controlled collection sole ownership over node-level expansion', () => {
+  const nodes = [{ id: 'group', open: true, label: 'Group', children: [{ id: 'a', label: 'Leaf' }] }]
+  const change = vi.fn()
+  const view = render(<NavTree nodes={nodes} expandedIds={[]} activeId="a" onExpandedChange={change} />)
+  const group = screen.getByText('Group').closest('details')!
+  expect(group.open).toBe(false)
+  fireEvent.click(screen.getByText('Group'))
+  expect(change).toHaveBeenCalledWith('group', true)
+  expect(group.open).toBe(false)
+  view.rerender(<NavTree nodes={nodes} />)
+  expect(group.open).toBe(true)
+})
+
+it('reopens active ancestors on navigation and reveals only in the local scrollport', () => {
+  const ref = createRef<HTMLElement>()
+  const view = render(<NavTree ref={ref} nodes={sampleNodes} activeId="button" revealActive />)
+  const group = screen.getByText('UI').closest('details')!
+  fireEvent.click(screen.getByText('UI'))
+  expect(group.open).toBe(false)
+  vi.spyOn(ref.current!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 100))
+  vi.spyOn(screen.getByText('Field').closest('a')!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 140, 100, 30))
+  view.rerender(<NavTree ref={ref} nodes={sampleNodes} activeId="field" revealActive />)
+  expect(group.open).toBe(true)
+  expect(ref.current!.scrollTop).toBe(70)
+  expect(view.container.scrollTop).toBe(0)
+})

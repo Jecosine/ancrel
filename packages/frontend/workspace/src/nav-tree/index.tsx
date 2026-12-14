@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { revealCurrent } from '../reveal.js'
 import type {
   NavTreeCountVisibility,
   NavTreeGroupNode,
@@ -152,6 +153,7 @@ export const NavTree = React.forwardRef<HTMLElement, NavTreeProps>(function NavT
     heading,
     nodes,
     activeId,
+    revealActive,
     expandedIds,
     defaultExpandedIds,
     onExpandedChange,
@@ -162,15 +164,14 @@ export const NavTree = React.forwardRef<HTMLElement, NavTreeProps>(function NavT
   },
   ref,
 ) {
+  const container = React.useRef<HTMLElement>(null)
+  React.useImperativeHandle(ref, () => container.current!, [ariaLabel])
   const [overrides, setOverrides] = React.useState<Record<string, boolean>>({})
   const expandedSet = React.useMemo(
     () => (expandedIds ? new Set(expandedIds) : undefined),
     [expandedIds],
   )
-  const defaultSet = React.useMemo(
-    () => new Set(defaultExpandedIds ?? []),
-    [defaultExpandedIds],
-  )
+  const [defaultSet] = React.useState(() => new Set(defaultExpandedIds))
 
   const prevActiveRef = React.useRef(activeId)
   React.useEffect(() => {
@@ -197,8 +198,8 @@ export const NavTree = React.forwardRef<HTMLElement, NavTreeProps>(function NavT
   }, [activeId, nodes])
 
   function isGroupOpen(node: NavTreeGroupNode): boolean {
-    if (node.open !== undefined) return node.open
     if (expandedSet !== undefined) return expandedSet.has(node.id)
+    if (node.open !== undefined) return node.open
     if (Object.prototype.hasOwnProperty.call(overrides, node.id)) return overrides[node.id]!
     return Boolean(defaultSet.has(node.id) || node.defaultOpen || containsActive(node.children, activeId))
   }
@@ -209,6 +210,10 @@ export const NavTree = React.forwardRef<HTMLElement, NavTreeProps>(function NavT
     }
     onExpandedChange?.(node.id, nextOpen)
   }
+
+  React.useEffect(() => {
+    if (revealActive && container.current) revealCurrent(container.current)
+  }, [revealActive, activeId, nodes, expandedIds, overrides])
 
   const classes = ['ac-NavTree', className].filter(Boolean).join(' ')
   const body = (
@@ -230,14 +235,14 @@ export const NavTree = React.forwardRef<HTMLElement, NavTreeProps>(function NavT
 
   if (ariaLabel && ariaLabel.trim().length > 0) {
     return (
-      <nav ref={ref} data-ac="NavTree" className={classes} aria-label={ariaLabel}>
+      <nav ref={container} data-ac="NavTree" className={classes} aria-label={ariaLabel}>
         {body}
       </nav>
     )
   }
 
   return (
-    <div ref={ref as React.Ref<HTMLDivElement>} data-ac="NavTree" className={classes}>
+    <div ref={container as React.Ref<HTMLDivElement>} data-ac="NavTree" className={classes}>
       {body}
     </div>
   )

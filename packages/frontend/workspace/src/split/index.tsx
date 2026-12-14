@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useContainerSize } from '../narrow.js'
 import { ResizeHandle } from './handle.js'
 import type { ResizableSplitProps, SideConfig, SplitStorage } from './types.js'
 import { computeEffectiveWidths } from './widths.js'
@@ -60,55 +61,37 @@ function usePreference(side: Side, enabled: boolean, persistKey: string | undefi
   return { preferred, save }
 }
 
-function useContainerWidth(root: React.RefObject<HTMLDivElement | null>) {
-  const [width, setWidth] = React.useState(0)
-  useClientLayoutEffect(() => {
-    const el = root.current!
-    function measure() {
-      const next = Math.floor(el.getBoundingClientRect().width)
-      if (next > 0) setWidth(next)
-    }
-    measure()
-    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
-    observer?.observe(el)
-    window.addEventListener('resize', measure)
-    return () => {
-      observer?.disconnect()
-      window.removeEventListener('resize', measure)
-    }
-  }, [root])
-  return width
-}
-
 function configured(config: SideConfig | undefined, preferred?: number) {
   return config && { requested: preferred ?? config.defaultWidth, min: config.minWidth, max: config.maxWidth }
 }
 
 interface SplitLayoutProps extends ResizableSplitProps {
   collapsed?: boolean
+  fixed?: boolean
+  hideRight?: boolean
   wrapSide?: (side: Side, children: React.ReactNode) => React.ReactNode
 }
 
 export const SplitLayout = React.forwardRef<HTMLDivElement, SplitLayoutProps>(function ResizableSplit(
   { left, children, right, leftConfig, rightConfig, minCenterWidth = 360, persistKey,
-    storage = localStorageAdapter, onWidthsChange, labels, className, wrapSide, collapsed }, ref,
+    storage = localStorageAdapter, onWidthsChange, labels, className, wrapSide, collapsed, fixed, hideRight }, ref,
 ) {
   const root = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => root.current!, [])
   const id = React.useId()
-  const container = useContainerWidth(root)
+  const container = Math.floor(useContainerSize(root, !fixed) ?? 0)
   const hasLeft = left != null && typeof left !== 'boolean'
   const hasRight = right != null && typeof right !== 'boolean'
-  const leftPane = hasLeft && !collapsed ? leftConfig ?? fallbackLeft : undefined
-  const rightPane = hasRight && !collapsed ? rightConfig ?? fallbackRight : undefined
+  const leftPane = hasLeft && !collapsed && !fixed ? leftConfig ?? fallbackLeft : undefined
+  const rightPane = hasRight && !collapsed && !fixed && !hideRight ? rightConfig ?? fallbackRight : undefined
   const leftPref = usePreference('left', hasLeft, persistKey, storage)
   const rightPref = usePreference('right', hasRight, persistKey, storage)
   React.useEffect(() => {
-    if (process.env.NODE_ENV !== 'production') {
+    if (!wrapSide && process.env.NODE_ENV !== 'production') {
       if (hasLeft && !leftConfig) console.warn('ResizableSplit expects leftConfig when rendering a left panel.')
       if (hasRight && !rightConfig) console.warn('ResizableSplit expects rightConfig when rendering a right panel.')
     }
-  }, [hasLeft, hasRight, leftConfig, rightConfig])
+  }, [hasLeft, hasRight, leftConfig, rightConfig, wrapSide])
 
   function layout(side?: Side, next?: number) {
     return computeEffectiveWidths({
@@ -152,18 +135,18 @@ export const SplitLayout = React.forwardRef<HTMLDivElement, SplitLayoutProps>(fu
   }
   function sidePanel(side: Side, content: React.ReactNode) {
     const pair = <>
-      {side === 'right' && handle(side)}
+      {!fixed && side === 'right' && handle(side)}
       <div data-pane={side} id={`${id}-${side}`}>{content}</div>
-      {side === 'left' && handle(side)}
+      {!fixed && side === 'left' && handle(side)}
     </>
     return wrapSide ? wrapSide(side, pair) : pair
   }
   return (
-    <div ref={root} data-ac="ResizableSplit" className={['ac-ResizableSplit', className].filter(Boolean).join(' ')}
+    <div ref={root} data-ac="ResizableSplit" data-fixed={fixed || undefined} className={['ac-ResizableSplit', className].filter(Boolean).join(' ')}
       style={{ '--ac-private-split-left': leftPx, '--ac-private-split-right': rightPx } as React.CSSProperties}>
       {!collapsed && hasLeft && sidePanel('left', left)}
-      <div data-pane="center">{children}</div>
-      {!collapsed && hasRight && sidePanel('right', right)}
+      <div key="center" data-pane="center">{children}</div>
+      {!collapsed && !hideRight && hasRight && sidePanel('right', right)}
     </div>
   )
 })

@@ -1376,7 +1376,7 @@ importers:
   packages/frontend/math:
     dependencies:
       katex:
-        specifier: ^0.16.22
+        specifier: 0.16.47
         version: 0.16.47
       parse5:
         specifier: ^7.3.0
