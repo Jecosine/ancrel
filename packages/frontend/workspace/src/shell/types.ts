@@ -20,6 +20,7 @@ export interface WorkspaceShellProps {
   /** @default 768 */
   narrowBreakpoint?: number
   narrowPane?: ShellPane
+  /** @default 'main' */
   defaultNarrowPane?: ShellPane
   onNarrowPaneChange?(pane: ShellPane): void
   mainAs?: 'main' | 'div'

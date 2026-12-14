@@ -468,6 +468,7 @@ test('copies release text and item metadata, with selectable and linked recovery
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect.poll(read).toContain('Registry: ' + baseURL + 'registry.json\n\n')
+  await expect.poll(read).toMatch(/41 个公开条目，其中 36 项.*5 项是 Python 后端包/)
 })
 
 test('persists the 390px viewport per stage while preserving page preferences', async ({ page }) => {
@@ -519,4 +520,18 @@ test.describe('static stage navigation', () => {
     await expect(page.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Raw Markdown' })).toBeVisible()
   })
+})
+
+test('gallery links select a local destination without changing the article hash', async ({ page }) => {
+  for (const [slug, stage, label] of [
+    ['nav-tree', 'states', 'Overview'],
+    ['activity-rail', 'variants', 'Logs'],
+  ]) {
+    await page.goto('docs/frontend/' + slug + '/')
+    await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+    const link = page.locator('[data-stage="fe.' + slug + '.' + stage + '"]').getByRole('link', { name: label }).first()
+    await link.click()
+    await expect(link).toHaveAttribute('aria-current', 'page')
+    expect(new URL(page.url()).hash).toBe('')
+  }
 })

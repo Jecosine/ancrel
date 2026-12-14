@@ -260,6 +260,9 @@ async function checkSite(site: string, root: string, local: string, allowMachine
     for (const element of document.querySelectorAll('[href], [src]')) {
       for (const attr of ['href', 'src']) {
         const href = element.getAttribute(attr)
+        if (href?.startsWith('#') && href.length > 1) {
+          assert(document.getElementById(decodeURIComponent(href.slice(1))), page + ' missing fragment ' + href)
+        }
         if (href !== null) await link(new URL(href, pageUrl).href, page)
       }
     }

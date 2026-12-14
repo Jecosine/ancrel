@@ -19,10 +19,12 @@ Worker 在公开的 `ancrel-docs.<账户子域>.workers.dev` 提供同一份静�
 从仓库根目录运行，使用 Node 22.22.0 和 pnpm 9.15.0。预览链接以本地 Worker 为源，构建目录应使用本次发布的全新快照。
 
 ```sh
-export ANCREL_RELEASE=0.3.0 ANCREL_ORIGIN=http://localhost:8787
+export ANCREL_RELEASE=0.4.4 ANCREL_ORIGIN=http://localhost:8787
 pnpm install --frozen-lockfile
-pnpm registry:build
+pnpm build
+pnpm registry:build --force
 pnpm docs:build
+pnpm docs:hydrate
 pnpm verify:release
 cd deploy/cloudflare-docs
 npx --yes wrangler@4 dev
@@ -34,3 +36,13 @@ npx --yes wrangler@4 dev
 curl -I http://localhost:8787/docs/guides/rsi-architecture/
 curl -i -H 'Accept: text/markdown' http://localhost:8787/docs/guides/rsi-architecture/
 ```
+
+## 历史快照与缓存
+
+日常运行 `pnpm docs:build` 只构建当前版本。组装时会保留已有的 `.release/site/v/` 目录，并按 SHA-256 逐文件检查同版重试，拒绝覆盖不同内容。切换当前快照的来源或提交时请使用全新的构建目录。
+
+部署和完整本地预览在构建后运行 `pnpm docs:hydrate`。脚本按 `scripts/hydrate-prior-releases.mjs` 的清单依次检查已组装的版本和 `.release/archive/<版本>/`。缓存命中可离线复用。首次恢复需要完整 Git 标签和可安装的锁定依赖。脚本验证标签对应的提交，在临时克隆中以原始站点地址构建该提交，并核对已发布的 `release.json` 摘要、清单内每个文件和包含 HTML 及脚本的整棵静态树。任一校验失败都会中止部署。
+
+组装器以一次目录切换发布 `/v/<版本>/`、`/api/v1/catalog/r/<版本>/` 和合并的 `/api/v1/catalog/releases.json`。脚本通过本地 Worker 逐版检查首页、Button 页的 HTML 和 Markdown、注册表、发布清单及 CLI 文件，校验 HTTP 状态、摘要和最新版本。下次发布前，将上个线上版本的标签提交、原始站点地址、发布清单摘要和静态树摘要追加到清单。静态树摘要是 `digest(JSON.stringify([...await fileHashes(directory)]))`，工具函数来自 `tooling/catalog/dist/publish/files.js`。
+
+快照的内容保护独立于浏览器缓存期限。为避免旧页面被浏览器锁定一年，根别名及所有 HTML、Markdown、JSON（含 `+json`）响应使用 `public, max-age=300`。仅 `/v/<版本>/` 下的其他静态资源（包括带哈希的 JS、CSS、字体和图片）使用 `public, max-age=31536000, immutable`。

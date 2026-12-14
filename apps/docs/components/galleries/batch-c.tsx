@@ -780,7 +780,7 @@ function MarkdownBlocks() {
     description="Headings, quotes, nested lists, task labels, fenced code and tables render as React elements. A backslash escapes a literal pipe in a cell, and pipes inside a code span stay together.">
     <ShowcaseStage id="fe.simple-markdown-blocks" title="Rendered source" titleLevel={3} playground={false}
       layout="wide" align="start" canvas="plain" minHeight="md">
-      <div className="ac-BatchC-pair">
+      <div id="overview" className="ac-BatchC-pair">
         <pre className="ac-BatchC-source">{MARKDOWN_SOURCE}</pre>
         <SimpleMarkdown source={MARKDOWN_SOURCE} />
       </div>

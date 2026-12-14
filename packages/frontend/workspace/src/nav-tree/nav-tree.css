@@ -279,6 +279,10 @@
   min-inline-size: var(--ac-sys-size-hitTarget);
 }
 
+[data-ac-touch="auto"] .ac-NavTree-link {
+  padding-inline-end: var(--ac-sys-space-hair);
+}
+
 [data-ac-touch="auto"] .ac-NavTree-trigger {
   padding-block: 0;
   padding-inline-start: 0;

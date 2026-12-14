@@ -354,7 +354,7 @@ v0.1 只落地"如何加入"，不落地任何后端代码：
 | `examples/<id>/**` | 原样 | fixture 源文件，与文档代码块逐字节一致 |
 | `release.json` | `application/json` | `{ release, sourceSha, builtAt: null, files: [{ path, sha256, bytes }] }`（`builtAt` 刻意置空以保证可复现） |
 
-**根别名**：根路径下的机器文件（`/llms.txt`、`/llms-full.txt`、`/registry.json`、`/tokens.json`、`/raw/**`、`/schemas/**`、`/skills/**`）是当前 release 的**字节拷贝**，其内部 `baseUrl` 与链接仍指向 `/v/<release>/`，因此从根下载的索引不会混链两个版本。根 HTML（`/`、`/docs/*`）为生成的静态跳转页（`<meta http-equiv="refresh">` + `rel=canonical`）。缓存：`/v/**` `immutable, max-age=31536000`；根别名 `max-age=300`。
+**根别名**：根路径下的机器文件（`/llms.txt`、`/llms-full.txt`、`/registry.json`、`/tokens.json`、`/raw/**`、`/schemas/**`、`/skills/**`）是当前 release 的**字节拷贝**，其内部 `baseUrl` 与链接仍指向 `/v/<release>/`，因此从根下载的索引不会混链两个版本。根 HTML（`/`、`/docs/*`）为生成的静态跳转页（`<meta http-equiv="refresh">` + `rel=canonical`）。快照组装时按 SHA-256 拒绝同版本异内容覆盖。根别名和所有 HTML、Markdown、JSON（含 `+json`）响应使用 `public, max-age=300`。仅 `/v/**` 下的其他静态资源使用 `public, max-age=31536000, immutable`。
 
 **`@ancrel/cli`**：协议的薄客户端（`ancrel list|show|tokens|check`），**v0.1 不交付**（见 D4）；v0.1 的零安装基线是 HTTP GET + `SKILL.md`，任何代理工具都能用。
 

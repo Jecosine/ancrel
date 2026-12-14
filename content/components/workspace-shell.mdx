@@ -21,9 +21,9 @@ description: 把标题栏、导航栏、侧栏、主区、检查器和状态栏�
 
 ## 窄容器
 
-用 `narrowLayout` 指定容器宽度低于断点时的布局。示例沿用默认行为。要比较预设，在下方画廊切到 Mobile (390px)。
+用 `narrowLayout` 指定容器宽度低于断点时的布局。示例沿用默认行为。要比较预设，在上方画廊切到 Mobile (390px)。阅读原始 Markdown 时，可打开[同版网页](/docs/frontend/workspace-shell/index.html)查看画廊。
 
-- `legacy` 是默认值。只挂载当前窗格，适合依赖切换时卸载的已有应用。本文档地址末尾加 `?narrowLayout=legacy` 可体验旧版导航。
+- `legacy` 是默认值。只挂载当前窗格，适合依赖切换时卸载的已有应用。顶层外壳切到侧栏或检查器时保留补充地标（`complementary`），正文的 `main` 和一级标题随主区一起卸载，返回后重新挂载。需要持续保留主地标和页面标题时，选择下列三种布局之一。本文档地址末尾加 `?narrowLayout=legacy` 可体验旧版导航。
 - `workbench` 适合边查日志边看差异。导航移到底部，`inlineProperties` 放摘要，详情以非模态半屏面板展开。
 - `studio` 适合编写和审批。会话列表收进左侧抽屉，把 [ChatComposer](/docs/frontend/chat-composer/) 放入 `statusBar`，审阅时打开模态检查器。
 - `editorial` 适合阅读。目录收进左侧抽屉，底栏保留详情入口和可选的 `companionBar`，可同时滚动正文和资料。

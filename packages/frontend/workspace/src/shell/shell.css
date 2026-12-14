@@ -177,6 +177,13 @@
   min-inline-size: 0;
 }
 
+/* Leave room inside both scroll clips for the composer halo and the
+   high-contrast outline, even when the status bar spans the whole shell. */
+.ac-WorkspaceShell-status:has(> .ac-ChatComposer) {
+  box-sizing: border-box;
+  padding: var(--ac-sys-space-tight);
+}
+
 .ac-WorkspaceShell[data-layout="studio"] > .ac-WorkspaceShell-status {
   max-block-size: 100%;
   overflow: auto;

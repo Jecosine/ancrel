@@ -32,32 +32,55 @@ export const WorkspaceShell:
   React.useImperativeHandle(ref, () => root.current!, [])
   const responsive = narrowLayout !== 'legacy'
   const active = React.useRef<HTMLElement>(null)
-  const [narrow, setNarrow] = React.useState(false)
-  const observed = React.useRef(false)
+  // Keep fallback CSS until the first measured layout commits. Removing it
+  // earlier gives a narrow WebKit viewport a transient three-column layout.
+  const [measuredNarrow, setNarrow] = React.useState<boolean>()
+  const narrow = measuredNarrow ?? false
+  const observed = React.useRef<boolean | undefined>(undefined)
   React.useEffect(() => {
     if (typeof ResizeObserver === 'undefined') return
+    const shell = root.current!
+    // A nested editor or transcript may own the scrollport. Track it without
+    // forcing layout on every descendant of a long document.
+    let scroller: Element | null = null
+    function remember(event: Event) {
+      if (event.target instanceof Element && active.current?.contains(event.target)) scroller = event.target
+    }
+    if (responsive) shell.addEventListener('scroll', remember, true)
     let frame: number | undefined
     const observer = new ResizeObserver(([entry]) => {
       const next = entry.contentRect.width < narrowBreakpoint
       if (observed.current === next) return
+      const initialWide = observed.current === undefined && !next
       observed.current = next
-      setNarrow(next)
       if (frame !== undefined) cancelAnimationFrame(frame)
-      // WebKit can reveal an offscreen editor *after* the new split has
-      // laid out. Preserve the reading position only while focus is unchanged.
       const main = active.current
-      const focus = main?.ownerDocument.activeElement
-      if (!responsive || !main || !focus || !main.contains(focus) || !focus.matches('input,textarea,[contenteditable]')) return
-      const top = main.scrollTop
+      if (!responsive || !main || initialWide) {
+        setNarrow(next)
+        return
+      }
+      const focus = main.ownerDocument.activeElement
+      const offsets = new Map<Element, number>([[main, main.scrollTop]])
+      if (scroller && main.contains(scroller)) offsets.set(scroller, scroller.scrollTop)
+      for (let parent = main.parentElement; parent; parent = parent.parentElement) {
+        if (parent.scrollTop) offsets.set(parent, parent.scrollTop)
+      }
+      setNarrow(next)
+      // WebKit may reveal an offscreen editor after layout. Restore prose
+      // too, but respect a deliberate focus change during those two frames.
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
-          if (main.ownerDocument.activeElement === focus && main.isConnected) main.scrollTop = top
+          if (main.ownerDocument.activeElement !== focus || !main.isConnected) return
+          for (const [node, top] of offsets) {
+            if (node.isConnected && node.scrollTop !== top) node.scrollTop = top
+          }
         })
       })
     })
-    observer.observe(root.current!)
+    observer.observe(shell)
     return () => {
       observer.disconnect()
+      shell.removeEventListener('scroll', remember, true)
       if (frame !== undefined) cancelAnimationFrame(frame)
     }
   }, [narrowBreakpoint, responsive])
@@ -132,6 +155,7 @@ export const WorkspaceShell:
   const status = statusBar != null && <div className="ac-WorkspaceShell-status">{statusBar}</div>
   return <NarrowShell.Provider value={narrow}><div ref={root} className={['ac-WorkspaceShell', className].filter(Boolean).join(' ')}
     data-ac="WorkspaceShell" data-theme={theme} data-density={density}
+    data-measured={measuredNarrow === undefined ? undefined : ''}
     data-ac-touch={narrow ? 'auto' : undefined} data-layout={folded ? narrowLayout : undefined} {...swipe}>
     {(titleBar != null || controls || navigation || (!editorial && details)) && <div className="ac-WorkspaceShell-title">
       {navigation}

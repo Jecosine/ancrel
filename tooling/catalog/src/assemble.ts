@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { fileHashes, files, isMain, releaseVersion } from './publish/files.js'
 import type { ReleaseModel } from './model.js'
 
-export async function assemble(root: string, output = join(root, '.release')) {
+export async function assemble(root: string, output = join(root, '.release'), archives: readonly string[] = []) {
   const release = releaseVersion()
   const source = join(output, release)
   const site = join(output, 'site')
@@ -31,6 +31,12 @@ export async function assemble(root: string, output = join(root, '.release')) {
 
     const stage = join(temp, 'site')
     await mkdir(join(stage, 'v'), { recursive: true })
+    // Hydrated releases join the same atomic promotion as the current build.
+    // commit-site.py carries existing snapshots forward and indexes both sets.
+    for (const version of archives) {
+      if (!/^\d+\.\d+\.\d+$/.test(version) || version === release) throw new Error('Invalid archive: ' + version)
+      await cp(join(output, 'archive', version), join(stage, 'v', version), { recursive: true })
+    }
     for (const file of await files(source)) {
       if (!/^(?:llms(?:-full(?:\.[a-z]+)?)?\.txt|registry(?:\.json)?|tokens(?:\.json)?|raw|diagrams|schemas|skills|mime\.json|model\.json)$/.test(file.split('/')[0])) continue
       await mkdir(dirname(join(stage, file)), { recursive: true })

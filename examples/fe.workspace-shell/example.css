@@ -97,5 +97,6 @@
   font-family: var(--ac-sys-type-family-mono);
   font-size: var(--ac-sys-type-code-size);
   line-height: var(--ac-sys-type-code-lineHeight);
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

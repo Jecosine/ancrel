@@ -182,3 +182,28 @@ it('restores delayed editor scroll after folding only while the original field k
   frames.shift()!(48)
   expect(main.scrollTop).toBe(200)
 })
+
+it.each(presets)('restores unfocused reading offsets in both directions in %s', narrowLayout => {
+  const resize = observeSize()
+  const frames: FrameRequestCallback[] = []
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+  vi.stubGlobal('cancelAnimationFrame', vi.fn())
+  const ref = createRef<HTMLDivElement>()
+  render(<div data-testid="host"><WorkspaceShell ref={ref} narrowLayout={narrowLayout}>
+    <section><div>Article</div></section>
+  </WorkspaceShell></div>)
+  const main = screen.getByRole('main')
+  const article = screen.getByText('Article')
+  const host = screen.getByTestId('host')
+  for (const width of [390, 1280, 390]) {
+    main.scrollTop = 300
+    article.scrollTop = 90
+    fireEvent.scroll(article)
+    host.scrollTop = 45
+    resize(ref.current!, width)
+    frames.shift()!(0)
+    main.scrollTop = article.scrollTop = host.scrollTop = 0
+    frames.shift()!(16)
+    expect([main.scrollTop, article.scrollTop, host.scrollTop]).toEqual([300, 90, 45])
+  }
+})

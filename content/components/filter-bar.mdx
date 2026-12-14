@@ -13,11 +13,13 @@ description: 受控搜索、组合筛选条件与本地化的重置操作。
 
 ## 在手机上筛选
 
-默认的 `wrap` 让条件换行。启用 `narrowMode="sheet"` 后，容器窄于 768px 时搜索框留在原位，`filters` 放入底部面板。用 `filterButtonLabel` 标明条件数，将可移除的条件按钮传给 `activeChips`。应用保存选择，关闭面板后仍可清除条件。封装时使用 `ResponsiveFilterBarProps`。
+默认的 `narrowMode="wrap"` 让条件换行。启用 `narrowMode="sheet"` 后，只要筛选栏容器窄于 768px，或所在的 `WorkspaceShell` 已进入窄布局，筛选栏就会折合。搜索框留在原位，有 `filters` 时显示打开底部面板的 Filters 按钮。按钮不会自动计数。需要显示条件数时，由应用计算并传入 `filterButtonLabel`，例如 `Filters (2)`。
+
+折合时，搜索文字非空就会在搜索框旁显示内建的 Clear 按钮。它调用 `onValueChange('')`，只清空搜索文字。`actions` 仍显示在面板入口旁，无法替换这个 Clear 按钮。可用 `activeChips` 展示可移除的条件，方便在面板关闭后逐项清除。封装时使用 `ResponsiveFilterBarProps`。
 
 ## 组合筛选条件
 
-用 `filters` 放置分段按钮、下拉框等控件，为每个控件提供名称。只有搜索条件时，非空查询会显示默认的英文计数和 Clear 按钮；要显示本地化文字，请通过下文的 `actions` 自己渲染计数和重置按钮。清除操作调用 `onValueChange('')`。
+用 `filters` 放置分段按钮、下拉框等控件，为每个控件提供名称。在 `wrap` 模式和未折合的 `sheet` 模式下，非空查询默认显示 `1 active filter` 和 Clear 按钮。传入 `actions` 会替换这两项。
 
 有其他筛选条件时，父组件知道哪些值代表“全部”。示例由父组件计算启用数，通过 `actions` 显示计数和本地化按钮，并在一次操作中重置全部条件。Tab 按页面中的控件顺序移动焦点。
 

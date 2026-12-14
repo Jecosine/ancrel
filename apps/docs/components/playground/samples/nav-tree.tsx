@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { NavTree, type NavTreeCountVisibility, type NavTreeNode } from '@ancrel/workspace'
 
 const nodes: NavTreeNode[] = [
@@ -29,12 +29,14 @@ export function Sample({ countVisibility, heading }: {
   countVisibility: NavTreeCountVisibility
   heading: string
 }) {
+  const scope = useId()
   const [active, setActive] = useState('field')
   return (
     <NavTree
       heading={heading}
       countVisibility={countVisibility}
       nodes={nodes}
+      renderLink={(props, node) => <a {...props} id={scope + node.id} href={'#' + scope + node.id} />}
       activeId={active}
       onSelect={(id, event) => {
         event.preventDefault()

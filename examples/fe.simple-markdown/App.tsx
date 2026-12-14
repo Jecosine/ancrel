@@ -10,7 +10,7 @@ import '@ancrel/ui/styles.css'
 const source = [
   '## Reading list',
   '',
-  '- [x] Read the [overview](#overview)',
+  '- [x] Read the [overview](#reading-list)',
   '- [ ] Skim the [changelog](https://example.com/changelog)',
   '- [ ] Ignore the [tracking pixel](javascript:alert(1))',
   '',
@@ -25,10 +25,10 @@ const source = [
 
 export default function App() {
   const [streaming, setStreaming] = useState(true)
-  return <>
+  return <div id="reading-list">
     <Button size="sm" onClick={() => setStreaming(!streaming)}>
       {streaming ? 'Finish stream' : 'Replay stream'}
     </Button>
     <SimpleMarkdown source={source} streaming={streaming} className="ac-Markdown-sm" />
-  </>
+  </div>
 }

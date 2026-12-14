@@ -241,3 +241,84 @@ for (const density of ['compact', 'comfortable']) for (const theme of ['light', 
     }
   })
 }
+
+for (const [layout, path] of [
+  ['editorial', 'docs/frontend/workspace-shell/'],
+  ['studio', 'playground/fe.chat-composer/?narrowLayout=studio'],
+  ['workbench', 'showcase/build-log/'],
+]) {
+  test('retains reading position across both breakpoint round trips in ' + layout, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(path)
+    const shell = page.locator(layout === 'workbench' ? '.ac-build-shell' : '.ac-docs-shell')
+    await expect(shell).toHaveAttribute('data-layout', layout)
+    if (layout === 'workbench') {
+      // At normal type sizes the whole log fits on desktop.
+      await page.addStyleTag({ content: 'html { font-size: 32px !important }' })
+      await page.getByRole('searchbox', { name: 'Filter log' }).fill('e')
+    }
+    const offset = layout === 'workbench' ? 60 : 160
+    const main = await page.locator('main').elementHandle()
+    await settle(page)
+    await main!.evaluate((node, top) => { node.scrollTop = top }, offset)
+    for (const width of [1280, 390, 1280]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 800 })
+      if (width === 390) await expect(shell).toHaveAttribute('data-layout', layout)
+      else await expect(shell).not.toHaveAttribute('data-layout')
+      await settle(page)
+      expect(await main!.evaluate(node => [node === document.querySelector('main'), node.scrollTop])).toEqual([true, offset])
+    }
+  })
+}
+
+test('paints every edge of the docked composer and adjacent toolbar focus rings', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [slug, selector, control] of [
+    ['workspace-shell', '[data-stage="fe.workspace-shell.studio"] .ac-ChatComposer', 'textarea'],
+    ['icon-button', '[data-stage="fe.icon-button"] [aria-label="Pin note"]', ''],
+    ['button', '[data-stage="fe.button"] .ac-ButtonGroup > button:first-child', ''],
+  ]) {
+    await page.goto('docs/frontend/' + slug + '/')
+    const ring = page.locator(selector)
+    const target = control ? ring.locator(control) : ring
+    await page.keyboard.press('Tab')
+    await target.focus()
+    await ring.evaluate(node => node.scrollIntoView({ block: 'center' }))
+    await expect(target).toBeFocused()
+    expect(await target.evaluate(node => node.matches(':focus-visible'))).toBe(true)
+    for (const forcedColors of ['none', 'active'] as const) {
+      if (forcedColors === 'active' && browserName !== 'chromium') continue
+      await page.emulateMedia({ forcedColors, reducedMotion: 'reduce' })
+      await settle(page)
+      await expect(ring).toBeInViewport({ ratio: 0.99 })
+      const withRing = await page.screenshot()
+      // Keep focus and the control border unchanged. Compare only the three
+      // pixels outside each edge, where a sibling or scroll clip can hide it.
+      const without = await page.screenshot({ style: selector + ' { box-shadow: none !important; outline: none !important }' })
+      const edges = await ring.evaluate(async (node, shots) => {
+        const rect = node.getBoundingClientRect()
+        const pixels = await Promise.all(shots.map(async shot => {
+          const image = new Image()
+          image.src = 'data:image/png;base64,' + shot
+          await image.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = image.width
+          canvas.height = image.height
+          const context = canvas.getContext('2d')!
+          context.drawImage(image, 0, 0)
+          const x = Math.round(rect.left + rect.width / 2)
+          const y = Math.round(rect.top + rect.height / 2)
+          return [
+            context.getImageData(Math.round(rect.left) - 3, y - 4, 3, 8).data,
+            context.getImageData(Math.round(rect.right), y - 4, 3, 8).data,
+            context.getImageData(x - 4, Math.round(rect.top) - 3, 8, 3).data,
+            context.getImageData(x - 4, Math.round(rect.bottom), 8, 3).data,
+          ]
+        }))
+        return pixels[0].map((edge, i) => edge.some((v, j) => Math.abs(v - pixels[1][i][j]) >= 3))
+      }, [withRing, without].map(shot => shot.toString('base64')))
+      expect(edges, slug + ' forced colors ' + forcedColors).toEqual([true, true, true, true])
+    }
+  }
+})

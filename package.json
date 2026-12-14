@@ -17,6 +17,7 @@
     "pack:all": "turbo run pack:all",
     "registry:build": "turbo run registry:build",
     "docs:build": "turbo run docs:build",
+    "docs:hydrate": "node --experimental-strip-types scripts/hydrate-prior-releases.mjs",
     "dev:docs": "turbo run dev:docs",
     "verify:release": "turbo run verify:release",
     "test:agent-replay": "node examples/consumers/agent-smoke/replay/replay.mjs",

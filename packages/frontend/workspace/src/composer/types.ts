@@ -6,9 +6,12 @@ export interface ChatComposerProps {
   onValueChange(value: string): void
   onSend(value: string): void
   onInterrupt?(): void
+  /** @default false */
   busy?: boolean
   disabled?: boolean
+  /** @default false */
   compact?: boolean
+  /** @default 'enter' */
   shortcut?: SendShortcut
   placeholder?: string
   label: string
