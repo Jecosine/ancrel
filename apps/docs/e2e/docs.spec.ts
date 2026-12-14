@@ -4,6 +4,7 @@ import { openSearchIndex } from '../lib/search.mjs'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { openPanel } from './panel'
 
 const reference = 'docs/frontend/resizable-split/'
 const release = process.env.ANCREL_RELEASE || '0.4.4'
@@ -140,11 +141,18 @@ for (const width of [375, 767]) test('switches between single panes at ' + width
 test('finds a component in either language, navigates by keyboard and restores focus', async ({ page }) => {
   await page.goto('./')
   const trigger = page.getByRole('button', { name: 'Search documentation' })
+  const dialog = page.getByRole('dialog', { name: 'Search documentation' })
+  const input = dialog.getByRole('combobox', { name: 'Search pages' })
+  async function dismissSearch() {
+    await expect(dialog).toBeVisible()
+    await expect(input).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+  }
   await trigger.click()
-  await page.keyboard.press('Escape')
-  await expect(trigger).toBeFocused()
+  await dismissSearch()
   await page.keyboard.press('Control+k')
-  const input = page.getByRole('combobox', { name: 'Search pages' })
   await expect(input).toBeFocused()
   await input.fill('分栏')
   const result = page.getByRole('option', { name: /ResizableSplit/ })
@@ -158,9 +166,7 @@ test('finds a component in either language, navigates by keyboard and restores f
   await expect(page).toHaveURL(new RegExp(reference + '$'))
   await expect(trigger).toBeEnabled()
   await page.keyboard.press('Meta+k')
-  await expect(input).toBeFocused()
-  await page.keyboard.press('Escape')
-  await expect(trigger).toBeFocused()
+  await dismissSearch()
 })
 
 test('indexes every published item and the bilingual release guides', async ({ baseURL }) => {
@@ -322,11 +328,11 @@ for (const theme of ['light', 'dark'] as const) for (const width of [320, 1440])
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
       await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
       if (path.startsWith('docs/recipes/')) {
-        if (width === 320) await page.getByRole('button', { name: 'Contents', exact: true }).click()
+        const contents = width === 320 ? await openPanel(page, 'Contents') : null
         const current = page.getByRole('navigation', { name: 'Page tree' }).locator('[aria-current="page"]')
         await expect(current).toBeVisible()
         await expect(current).toHaveText('边读边问，回到原文审核变更')
-        if (width === 320) await page.getByRole('button', { name: 'Back to page' }).click()
+        await contents?.close('Back to page')
         const raw = 'raw/recipes/anchored-side-chat.md'
         await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', '/v/' + release + '/' + raw)
         const response = await request.get(raw, { headers: { Accept: 'text/markdown' } })
@@ -399,7 +405,6 @@ test('exported assets contain only public package imports', () => {
 for (const width of [375, 390, 767]) test('editorial keeps the original article, draft and offset at ' + width, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 })
   await page.goto('docs/frontend/chat-composer/')
-  const button = (name: string) => page.getByRole('button', { name, exact: true })
   await expect(page.locator('.ac-docs-shell')).toHaveAttribute('data-layout', 'editorial')
   const input = page.locator('[data-stage="fe.chat-composer"] textarea')
   await input.fill('Keep this unsent')
@@ -416,25 +421,23 @@ for (const width of [375, 390, 767]) test('editorial keeps the original article,
       input.value, main.scrollTop, document.documentElement.scrollWidth - window.innerWidth,
     ])).toEqual([true, true, true, 'Keep this unsent', 160, 0])
   }
-  const back = button('Back to page')
-  await button('Contents').click()
+  const contents = await openPanel(page, 'Contents')
   await expect(page.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
-  await expect(page.getByRole('dialog')).toHaveAttribute('data-side', 'left')
+  await expect(contents.dialog).toHaveAttribute('data-side', 'left')
   await retained()
-  await back.click()
-  await expect(button('Contents')).toBeFocused()
+  await contents.close('Back to page')
   await retained()
-  await button('Details').click()
+  const details = await openPanel(page, 'Details')
   await expect(page.getByRole('link', { name: 'Registry JSON' })).toBeVisible()
-  await expect(page.getByRole('dialog')).toHaveAttribute('data-detent', 'half')
+  await expect(details.dialog).toHaveAttribute('data-detent', 'half')
   await retained()
-  await back.click()
-  await expect(button('Details')).toBeFocused()
+  await details.close('Back to page')
   await retained()
-  await button('Contents').click()
-  await page.keyboard.press('Escape')
-  await expect(button('Contents')).toBeFocused()
-  await retained()
+  for (const name of ['Contents', 'Details']) {
+    const panel = await openPanel(page, name)
+    await panel.close('Escape')
+    await retained()
+  }
   await page.keyboard.press('Control+k')
   await expect(page.getByRole('combobox', { name: 'Search pages' })).toBeFocused()
 })

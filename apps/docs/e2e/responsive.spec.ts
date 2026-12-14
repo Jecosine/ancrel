@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 import type { ReleaseModel } from '@ancrel/catalog'
+import { openPanel } from './panel'
 
 const release = process.env.ANCREL_RELEASE || '0.4.4'
 const { items }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
@@ -142,13 +143,12 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
           for (const layout of ['workbench', 'studio', 'editorial']) {
             const stage = page.locator('[data-stage="fe.workspace-shell.' + layout + '"]')
             await stage.getByRole('radio', { name: 'Mobile (390px)' }).check()
-            await stage.getByRole('button', { name: 'Review', exact: true }).click()
-            await expect(page.getByRole('dialog', { name: 'Review' })).toBeVisible()
+            const review = await openPanel(page, 'Review', stage)
             await audit(page, layout + ' review')
-            await page.keyboard.press('Escape')
+            await review.close('Escape')
           }
           if (width < 768) {
-            await page.getByRole('button', { name: 'Contents', exact: true }).click()
+            const contents = await openPanel(page, 'Contents')
             await audit(page, 'Contents')
             const rail = page.getByRole('navigation', { name: 'Workspace' })
             const docs = rail.getByRole('link', { name: 'Docs' })
@@ -160,10 +160,9 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
             await expect(rail.getByRole('link', { name: 'Catalog' })).toBeFocused()
             await page.keyboard.press('ArrowLeft')
             await expect(docs).toBeFocused()
-            await page.getByRole('button', { name: 'Back to page' }).click()
-            await page.getByRole('button', { name: 'Details', exact: true }).click()
+            await contents.close('Back to page')
+            const { dialog: sheet } = await openPanel(page, 'Details')
             await settle(page)
-            const sheet = page.getByRole('dialog', { name: 'Details' })
             const dock = page.locator('.ac-docs-shell > .ac-WorkspaceShell-dock')
             const bottom = await sheet.evaluate(node => node.getBoundingClientRect().bottom)
             expect(bottom).toBeLessThanOrEqual(await dock.evaluate(node => node.getBoundingClientRect().top))
@@ -272,25 +271,42 @@ for (const [layout, path] of [
 }
 
 test('paints every edge of the docked composer and adjacent toolbar focus rings', async ({ page, browserName }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+  test.setTimeout(180000)
+  for (const viewport of viewports) for (const theme of ['dark', 'light'] as const) {
+    await test.step(`${viewport.width}px ${theme}`, async () => {
+      await page.setViewportSize(viewport)
+      await checkFocusRings(page, browserName, theme)
+    })
+  }
+})
+
+async function checkFocusRings(page: Page, browserName: string, theme: 'dark' | 'light') {
   for (const [slug, selector, control] of [
     ['workspace-shell', '[data-stage="fe.workspace-shell.studio"] .ac-ChatComposer', 'textarea'],
     ['icon-button', '[data-stage="fe.icon-button"] [aria-label="Pin note"]', ''],
     ['button', '[data-stage="fe.button"] .ac-ButtonGroup > button:first-child', ''],
   ]) {
+    await page.emulateMedia({ colorScheme: theme, forcedColors: 'none', reducedMotion: 'reduce' })
     await page.goto('docs/frontend/' + slug + '/')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    await expect(page.locator('.ac-docs-shell')).toHaveAttribute('data-measured', '')
+    // Let the shell finish restoring scroll offsets after its first measurement.
+    await settle(page)
     const ring = page.locator(selector)
     const target = control ? ring.locator(control) : ring
-    await page.keyboard.press('Tab')
-    await target.focus()
-    await ring.evaluate(node => node.scrollIntoView({ block: 'center' }))
-    await expect(target).toBeFocused()
-    expect(await target.evaluate(node => node.matches(':focus-visible'))).toBe(true)
+    async function focusAndCenter() {
+      await page.keyboard.press('Tab')
+      await target.evaluate(node => (node as HTMLElement).focus({ preventScroll: true }))
+      await ring.evaluate(node => node.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }))
+      await settle(page)
+    }
     for (const forcedColors of ['none', 'active'] as const) {
       if (forcedColors === 'active' && browserName !== 'chromium') continue
-      await page.emulateMedia({ forcedColors, reducedMotion: 'reduce' })
-      await settle(page)
+      await page.emulateMedia({ colorScheme: theme, forcedColors, reducedMotion: 'reduce' })
+      await focusAndCenter()
+      if (!await target.evaluate(node => node.matches(':focus-visible'))) await focusAndCenter()
+      await expect(target).toBeFocused()
+      expect(await target.evaluate(node => node.matches(':focus-visible'))).toBe(true)
       await expect(ring).toBeInViewport({ ratio: 0.99 })
       const withRing = await page.screenshot()
       // Keep focus and the control border unchanged. Compare only the three
@@ -321,4 +337,4 @@ test('paints every edge of the docked composer and adjacent toolbar focus rings'
       expect(edges, slug + ' forced colors ' + forcedColors).toEqual([true, true, true, true])
     }
   }
-})
+}
