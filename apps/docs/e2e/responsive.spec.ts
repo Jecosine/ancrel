@@ -227,7 +227,11 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
         } else if (slug === 'chat-composer') {
           await page.locator('[data-stage="fe.chat-composer.review"]').getByRole('button', { name: 'Review #4821' }).click()
         } else if (slug === 'unified-diff-block') {
-          await page.locator('[data-stage="fe.unified-diff-block-hunks"] .ac-Diff-header').first().click()
+          const stage = page.locator('[data-stage="fe.unified-diff-block-hunks"]')
+          await stage.getByRole('radio', { name: 'Mobile' }).check()
+          const file = stage.getByRole('region', { name: 'Review by file' }).getByRole('button').first()
+          await file.click()
+          await expect(file).toHaveAttribute('aria-expanded', 'false')
         } else {
           await demo.getByRole('button').first().click()
         }

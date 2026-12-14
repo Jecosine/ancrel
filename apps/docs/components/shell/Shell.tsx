@@ -39,7 +39,11 @@ function Companion({ metadata }: { metadata?: ReactNode }) {
   const [open, setOpen] = useState(false)
   return <div className="ac-docs-companion">
     {metadata && <>
-      <Button size="sm" variant="ghost" aria-haspopup="dialog" onClick={() => setOpen(true)}>Package details</Button>
+      <Button size="sm" variant="ghost" aria-haspopup="dialog" aria-expanded={open} onClick={event => {
+        // WebKit leaves the previous control focused on pointer activation.
+        event.currentTarget.focus({ preventScroll: true })
+        setOpen(true)
+      }}>Package details</Button>
       <BottomSheet open={open} onOpenChange={setOpen} title="Package details">{metadata}</BottomSheet>
     </>}
     {!metadata && <span>v{release}</span>}
