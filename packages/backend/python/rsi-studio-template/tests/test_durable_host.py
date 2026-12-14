@@ -8,12 +8,14 @@ import sqlite3
 import subprocess
 import sys
 import threading
-import time
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime, timedelta
+from io import BytesIO
 from pathlib import Path
+from tempfile import TemporaryFile
 from typing import Any
+from unittest.mock import Mock
 
 import httpx
 import pytest
@@ -26,7 +28,7 @@ from ancrel_task_runtime.errors import StaleFenceError
 from ancrel_task_runtime.ports import RunContextProtocol
 from fastapi.testclient import TestClient
 
-from .conftest import ENVELOPE, SilentNotifier, installed_cli
+from .conftest import ENVELOPE, SilentNotifier, installed_cli, wait_for_health
 
 API = "/api/v1"
 
@@ -105,39 +107,57 @@ def network_host(
     mode: str = "normal",
     prefix: tuple[str, ...] = (),
 ) -> Iterator[tuple[httpx.Client, subprocess.Popen[bytes]]]:
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        listener.listen()
-        port = listener.getsockname()[1]
-        proc = subprocess.Popen(
-            [
-                *prefix,
-                sys.executable,
-                str(Path(__file__).with_name("crash_host.py")),
-                str(listener.fileno()),
-                str(root),
-                "crash" if crash else "drop" if drop_wakeups else mode,
-            ],
-            pass_fds=[listener.fileno()],
-        )
-    try:
-        with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=10) as client:
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
-                try:
-                    if client.get(API + "/health", timeout=0.25).status_code == 200:
-                        break
-                except httpx.TransportError:
-                    if proc.poll() is not None:
-                        pytest.fail(f"Host exited before startup: {proc.returncode}")
-                    time.sleep(0.02)
-            else:
-                pytest.fail("Host did not start")
-            yield client, proc
-    finally:
-        if proc.poll() is None:
-            proc.terminate()
-        proc.wait(timeout=10)
+    with TemporaryFile() as stdout, TemporaryFile() as stderr:
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            proc = subprocess.Popen(
+                [
+                    *prefix,
+                    sys.executable,
+                    "-u",
+                    str(Path(__file__).with_name("crash_host.py")),
+                    str(listener.fileno()),
+                    str(root),
+                    "crash" if crash else "drop" if drop_wakeups else mode,
+                ],
+                stdout=stdout,
+                stderr=stderr,
+                pass_fds=[listener.fileno()],
+            )
+        try:
+            with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=10) as client:
+                wait_for_health(client, proc, stdout, stderr)
+                yield client, proc
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=10)
+                raise
+            finally:
+                # Preserve capfd coverage of subprocess output in the redaction tests.
+                for stream, dest in ((stdout, sys.stdout), (stderr, sys.stderr)):
+                    stream.seek(0)
+                    dest.write(stream.read().decode(errors="replace"))
+
+
+def test_readiness_failure_reports_http_and_child_output() -> None:
+    proc = Mock(spec=subprocess.Popen)
+    proc.poll.side_effect = [None, 17, 17]
+    transport = httpx.MockTransport(lambda request: httpx.Response(503, text="migrating"))
+    with (
+        httpx.Client(transport=transport, base_url="http://test") as client,
+        pytest.raises(pytest.fail.Exception) as failure,
+    ):
+        wait_for_health(client, proc, BytesIO(b"starting"), BytesIO(b"bad config"))
+    message = str(failure.value)
+    for detail in ("exit=17", "503 migrating", "stdout: starting", "stderr: bad config"):
+        assert detail in message
 
 
 def test_installed_cli_sandbox_unavailable(tmp_path: Path) -> None:
@@ -360,8 +380,8 @@ def test_live_loop_restart_and_f4_cursor(tmp_path: Path) -> None:
 
 
 def test_f1_f2_f3_real_command_cas_and_expiry(tmp_path: Path) -> None:
-    now = datetime.now(UTC)
-    app = create_app(workspace=tmp_path, clock=lambda: now)
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    app = create_app(workspace=tmp_path, clock=lambda: now.timestamp())
     with TestClient(app) as client:
         opened = success(client, "draft", "open")
         key, draft = "patch-1", opened["draft_id"]
@@ -424,9 +444,11 @@ def test_f1_f2_f3_real_command_cas_and_expiry(tmp_path: Path) -> None:
             assert sorted(pool.map(concurrent_patch, ["HTTP", "MCP"])) == [200, 409]
         assert success(client, "draft", "show", draft)["draft_revision"] == 3
         p = preview(client, first["data"], ttl=1)
-        now += timedelta(seconds=2)
+        assert datetime.fromisoformat(p["expires_at"]) == now + timedelta(seconds=1)
+        now += timedelta(seconds=1)
         expired = invoke(client, *publish_args(p))
         assert expired["exitCode"] == 1 and expired["error"]["code"] == "PREVIEW_EXPIRED"
+        now += timedelta(microseconds=1)
         assert (
             client.post(
                 API + "/releases/publish",
@@ -436,6 +458,10 @@ def test_f1_f2_f3_real_command_cas_and_expiry(tmp_path: Path) -> None:
             == 409
         )
         assert not (tmp_path / TARGET).exists()
+        fresh = preview(client, first["data"], ttl=1)
+        now += timedelta(microseconds=999999)
+        receipt = success(client, *publish_args(fresh))
+        assert datetime.fromisoformat(receipt["approval"]["approved_at"]) == now
 
 
 @pytest.mark.parametrize("tamper", [False, True])
@@ -489,7 +515,7 @@ def test_f5_stalled_worker_fenced_after_reclaim(tmp_path: Path) -> None:
 
     async def stall(ctx: RunContextProtocol) -> None:
         started.set()
-        await asyncio.to_thread(unfreeze.wait, 10)
+        assert await asyncio.to_thread(unfreeze.wait, 45)
         try:
             ctx.emit("progress", {"stale": True})
         except StaleFenceError:
@@ -502,9 +528,9 @@ def test_f5_stalled_worker_fenced_after_reclaim(tmp_path: Path) -> None:
         draft = patched(a)
         queued = success(a, "eval", "run", "--draft-id", draft["draft_id"], "--no-wait")
         task_id = queued["receipt"]["task_id"]
-        assert started.wait(3)
-        now += timedelta(seconds=3)
         try:
+            assert started.wait(15)
+            now += timedelta(seconds=3)
             with TestClient(create_app(workspace=tmp_path, clock=lambda: now)) as b:
                 with b.stream(
                     "GET", f"{API}/tasks/{task_id}/events", headers={"Accept": "text/event-stream"}
@@ -524,7 +550,7 @@ def test_f5_stalled_worker_fenced_after_reclaim(tmp_path: Path) -> None:
                 )
         finally:
             unfreeze.set()
-        assert denied.wait(3)
+        assert denied.wait(15)
         assert all(
             "stale" not in e["payload"] for e in success(a, "task", "events", task_id)["events"]
         )

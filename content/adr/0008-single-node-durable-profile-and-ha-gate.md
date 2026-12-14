@@ -1,3 +1,7 @@
+---
+status: archived
+---
+
 # ADR 0008 · Single-Node Durable Profile and HA gate
 
 **Accepted under RFC-0002 D3.** The v0.3 deployment profile uses one host, SQLite WAL and a local artifact volume. Each claim advances a fence. A worker must present its current lease when committing state, events and a receipt in the same transaction. In-process notifications wake readers, which recover missed events from the persistent log.

@@ -2,7 +2,7 @@ import ast
 import asyncio
 import concurrent.futures
 import json
-import time
+from datetime import datetime, timedelta
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -20,9 +20,11 @@ from ancrel_rsi_studio_template.preview_kernel import SCOPE
 from ancrel_rsi_studio_template.preview_runtime import PreviewRuntime
 from ancrel_task_runtime.models import CreateTaskRequest, TransitionCommand
 from fastapi.testclient import TestClient
-from jsonschema import Draft202012Validator
 
-from .conftest import ENVELOPE, REGISTRY, ROOT, SCHEMAS, SilentNotifier, installed_cli
+from test_support import ROOT, schema_validator
+from test_support.vectors import records
+
+from .conftest import ENVELOPE, SilentNotifier, StudioClock, installed_cli
 
 API = "/api/v1"
 
@@ -33,18 +35,12 @@ def run(client: httpx.Client, *words: str) -> dict[str, Any]:
     return result
 
 
-def golden(prefix: str) -> list[dict[str, Any]]:
-    path = next((ROOT / "schemas/golden-vectors/rsi-v1").glob(prefix + "-*.json"))
-    records = json.loads(path.read_bytes())["records"]
-    for record in records:
-        ENVELOPE.validate(record)
-    return records
-
-
 def test_cli_success_and_waiting_then_resume(
     client: TestClient, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    success_vector, waiting_vector = golden("01")
+    fixtures = records("01")
+    success_vector = fixtures["Envelope.success"]
+    waiting_vector = fixtures["Envelope.WAITING_INPUT"]
     scopes = run(client, "scope", "--json")
     for key in ("schemaVersion", "exitCode", "ok", "diagnostics"):
         assert scopes[key] == success_vector[key]
@@ -116,7 +112,9 @@ def test_cli_success_and_waiting_then_resume(
 
 
 def test_idempotent_conflict_vectors(client: TestClient) -> None:
-    mismatch_vector, revision_vector = golden("02")
+    fixtures = records("02")
+    mismatch_vector = fixtures["Envelope.IDEMPOTENCY_MISMATCH"]
+    revision_vector = fixtures["Envelope.REVISION_CONFLICT"]
     opened = run(client, "draft", "open")["data"]
     base = opened["base_revision"]
     patch = [
@@ -257,7 +255,10 @@ def test_publish_ack_and_distinct_rollbacks(
     assert target.read_bytes() == b"previous"
 
 
-def test_preview_expiry_and_first_publication_revert(client: TestClient, tmp_path: Path) -> None:
+@pytest.mark.parametrize("offset_us", [-1, 0, 1], ids=["before", "boundary", "after"])
+def test_preview_expiry_and_first_publication_revert(
+    client: TestClient, tmp_path: Path, studio_clock: StudioClock, offset_us: int
+) -> None:
     opened = run(client, "draft", "open")["data"]
     patch = PromptOntologyAdapter().compute_diff(opened["bundle"], synthesize(opened["bundle"]))
     updated = run(
@@ -284,8 +285,9 @@ def test_preview_expiry_and_first_publication_revert(client: TestClient, tmp_pat
         "--eval-run-id",
         evaluation["eval_run_id"],
     ]
-    stale = run(client, *preview, "--ttl-seconds", "1")["data"]
-    time.sleep(1.05)
+    pinned = run(client, *preview, "--ttl-seconds", "1")["data"]
+    assert datetime.fromisoformat(pinned["expires_at"]) == studio_clock.now + timedelta(seconds=1)
+    studio_clock.now += timedelta(seconds=1, microseconds=offset_us)
     publish = [
         "release",
         "publish",
@@ -295,10 +297,13 @@ def test_preview_expiry_and_first_publication_revert(client: TestClient, tmp_pat
         "Verified cases",
         "--preview-id",
     ]
-    assert run(client, *publish, stale["preview_id"])["error"]["code"] == "PREVIEW_EXPIRED"
-    assert not (tmp_path / TARGET).exists()
-    fresh = run(client, *preview)["data"]
-    release = run(client, *publish, fresh["preview_id"])["data"]
+    result = run(client, *publish, pinned["preview_id"])
+    if offset_us >= 0:
+        assert result["error"]["code"] == "PREVIEW_EXPIRED"
+        assert not (tmp_path / TARGET).exists()
+        return
+    release = result["data"]
+    assert datetime.fromisoformat(release["approval"]["approved_at"]) == studio_clock.now
     assert (tmp_path / TARGET).exists()
     assert run(
         client,
@@ -404,6 +409,21 @@ def test_scoped_mcp_and_http_share_handler(client: TestClient) -> None:
         client.portal.call(mcp.call_tool, "release.publish", {}, None)
     with pytest.raises(CapabilityUnauthorizedError):
         client.portal.call(mcp.call_tool, "draft.patch", {**body, "draft_id": "other"}, None)
+
+
+@pytest.mark.parametrize("offset_us", [-1, 0, 1], ids=["before", "boundary", "after"])
+def test_preview_lease_expiry(studio_clock: StudioClock, offset_us: int) -> None:
+    runtime = PreviewRuntime(clock=studio_clock)
+    runtime.create_task(
+        CreateTaskRequest(
+            scope_id=SCOPE, task_type="demo", payload={}, created_by="actor", trace_id="trace"
+        )
+    )
+    run = runtime.claim_next_run("owner", 1)
+    assert run and run.lease_expires_at == studio_clock.now + timedelta(seconds=1)
+    studio_clock.now += timedelta(seconds=1, microseconds=offset_us)
+    assert runtime.renew_lease(run.run_id, "owner", run.fence, 1) == (offset_us < 0)
+    assert runtime.recover_expired_leases(studio_clock()) == ([] if offset_us < 0 else [run])
 
 
 @pytest.mark.asyncio
@@ -524,4 +544,4 @@ def test_catalog_and_export_schema() -> None:
     )
     assert artifact == manifest()
     for name, record in [("catalog-descriptor", descriptor), ("backend-export", artifact)]:
-        Draft202012Validator(SCHEMAS[name + ".v1.json"], registry=REGISTRY).validate(record)
+        schema_validator(name + ".v1.json").validate(record)

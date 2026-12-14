@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 import pytest
 from ancrel_rsi_evolution.map_elites import MapElitesArchive
@@ -10,7 +9,8 @@ from ancrel_rsi_evolution.models import (
     MapElitesConfig,
 )
 
-GOLDEN = Path(__file__).resolve().parents[5] / "schemas/golden-vectors/rsi-v1"
+from test_support.vectors import records
+
 CONFIG = MapElitesConfig(
     axes=(
         BehaviorAxisSpec(name="runtime_bucket", categories=("fast", "balanced", "slow")),
@@ -21,13 +21,18 @@ CONFIG = MapElitesConfig(
 
 
 def test_vector11_and_atomic_restore_of_unannotated_lineage() -> None:
-    records = json.loads(next(GOLDEN.glob("11-*.json")).read_bytes())["records"]
-    nodes = tuple(CandidateNode.model_validate_json(json.dumps(row)) for row in records[:4])
-    expected = ArchiveSnapshot.model_validate_json(json.dumps(records[-1]))
+    data = records("11")
+    nodes = tuple(
+        CandidateNode.model_validate_json(json.dumps(data["CandidateNode.candidate-" + name]))
+        for name in ("greedy", "deep", "balanced", "overloaded")
+    )
+    expected = ArchiveSnapshot.model_validate_json(json.dumps(data["ArchiveSnapshot.map_elites"]))
     archive = MapElitesArchive.from_config(expected.experiment_id, CONFIG)
     archive.restore(expected, nodes)
     assert archive.snapshot() == expected
-    assert [n.candidate_id for n in archive.frontier()] == records[-2]["frontier_ids"]
+    assert [n.candidate_id for n in archive.frontier()] == data["ArchiveSnapshot.pareto"][
+        "frontier_ids"
+    ]
     parents = archive.select_parents(5, rng_seed=123)
     assert {n.map_elites_cell for n in parents} == set(expected.cells)
     assert (
@@ -45,8 +50,9 @@ def test_vector11_and_atomic_restore_of_unannotated_lineage() -> None:
 
 
 def test_cut_points_lexicographic_cell_replacement_and_lineage() -> None:
-    records = json.loads(next(GOLDEN.glob("11-*.json")).read_bytes())["records"]
-    node = CandidateNode.model_validate_json(json.dumps(records[0]))
+    node = CandidateNode.model_validate_json(
+        json.dumps(records("11")["CandidateNode.candidate-greedy"])
+    )
     assert node.metrics
     metric = node.metrics
     archive = MapElitesArchive.from_config(

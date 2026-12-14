@@ -21,8 +21,9 @@ export function compileSchemas(directory = new URL('../../../schemas/', import.m
     if (!validate) throw new Error(`Missing schema for ${name}`)
     return [name, validate] as const
   }))
-  return (name: SchemaName, value: unknown, source: string = name): void => {
-    const validate = validators.get(name)!
+  return (name: SchemaName, value: unknown, source: string = name, recordKind?: string): void => {
+    const validate = recordKind ? ajv.getSchema(name + '.v1.json#/$defs/' + recordKind) : validators.get(name)
+    if (!validate) throw new Error(source + ': unknown record kind ' + recordKind)
     if (!validate(value)) {
       throw new Error(`${source} violates ${name}: ${ajv.errorsText(validate.errors, { separator: '\n' })}`)
     }

@@ -29,11 +29,7 @@ export async function fileHashes(directory: string) {
   return result
 }
 
-export const releaseVersion = () => {
-  const value = process.env.ANCREL_RELEASE ?? '0.4.4'
-  if (!/^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.+-]+)?$/.test(value)) throw new Error('Invalid ANCREL_RELEASE: ' + value)
-  return value
-}
+export { resolveReleaseVersion as releaseVersion } from '../../release.mjs'
 
 /** Prepare a complete tree beside the destination so projection failures preserve the last good output. */
 export async function replaceTree(destination: string, build: (stage: string) => Promise<void>) {

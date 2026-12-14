@@ -3,7 +3,6 @@ import os
 import sqlite3
 import subprocess
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
@@ -22,7 +21,8 @@ from ancrel_rsi_kernel.models import (
 from ancrel_rsi_kernel.preview import ReleasePreviewManager
 from ancrel_rsi_kernel.storage import canonical, digest
 from ancrel_rsi_kernel.writeback import WritebackJournal, WritebackReconciler
-from conftest import Services
+from kernel_fixtures import Services
+from process_gate import child_script, listener, wait_ready
 
 URI = "git://main/content"
 BASE = canonical({"content/a.md": "original\n", "content/old.md": "old\n"})
@@ -233,29 +233,21 @@ def test_hook_failure_discards_private_stage(host_git: GitHost) -> None:
     assert opted_in.apply_conditional(URI, digest(BASE), CANDIDATE).post_digest == digest(CANDIDATE)
 
 
-def test_git_hook_runs_outside_sqlite_write_lock(host_git: GitHost, tmp_path: Path) -> None:
+def test_git_hook_runs_outside_sqlite_write_lock(host_git: GitHost) -> None:
     h = host_git
-    started, resume = tmp_path / "started", tmp_path / "resume"
-    hook(
-        h,
-        f"from pathlib import Path\nimport time\nPath({str(started)!r}).touch()\n"
-        f"for _ in range(500):\n if Path({str(resume)!r}).exists(): break\n time.sleep(.02)\n"
-        "else: raise SystemExit(1)",
-    )
     pid = h.preview()
-    with ThreadPoolExecutor(1) as pool:
+    with listener() as server, ThreadPoolExecutor(1) as pool:
+        hook(h, child_script(server))
         publish = pool.submit(h.publish, pid)
-        try:
-            deadline = time.monotonic() + 6
-            while not started.exists() and time.monotonic() < deadline:
-                time.sleep(0.01)
-            assert started.exists()
-            with sqlite3.connect(h.services.db.path, timeout=0) as db:
-                db.execute("BEGIN IMMEDIATE")
-                assert h.journal.get(pid).state == "INTENT"
-        finally:
-            resume.touch()
-        assert h.publish(pid) == publish.result(timeout=8)
+        with wait_ready(server) as peer:
+            try:
+                with sqlite3.connect(h.services.db.path, timeout=0) as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    assert h.journal.get(pid).state == "INTENT"
+            finally:
+                peer.sendall(b"G")
+            assert peer.recv(1) == b"A"
+        assert h.publish(pid) == publish.result(timeout=15)
 
 
 @pytest.mark.parametrize(

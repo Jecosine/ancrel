@@ -2,7 +2,7 @@
 
 import asyncio
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from typing import Protocol
 
 from ancrel_rsi_kernel.errors import (
@@ -196,7 +196,7 @@ class PromptCommands:
                     target_revision=draft.content_sha256,
                     prompt="Evaluate this pinned support summary? Reply continue.",
                     response_schema={"enum": ["continue"]},
-                    deadline_at=datetime.now(UTC) + timedelta(minutes=10),
+                    deadline_at=self.kernel.clock() + timedelta(minutes=10),
                     correlation_id=ctx.trace_id,
                 )
             )

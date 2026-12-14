@@ -38,7 +38,7 @@
 
 ### 0.3 必须落地的六个工程表面
 
-1. Git 仓库目录：`/Users/jecosine/Projects/<name>`
+1. Git 仓库目录：`<workspace>/<name>`
 2. npm 作用域：`@<name>/tokens`、`@<name>/ui`、`@<name>/workspace`、`@<name>/client-core`
 3. 未来后端命名空间：Go module 路径前缀、Python dist/import、Rust crate 前缀
 4. CLI 可执行命令：短小顺手（`<name> list`、`<name> check`）
@@ -93,7 +93,7 @@ RFC-0001 已在多处契约中落盘了 `ob` 短前缀：CSS 变量 `--ob-sys-*`
 #### 3) 工程表面与使用手感
 | 表面 | 形态 |
 |---|---|
-| Git 仓库 | `/Users/jecosine/Projects/obel` |
+| Git 仓库 | `<workspace>/obel` |
 | npm Scope | `@obel/tokens` · `@obel/ui` · `@obel/workspace` · `@obel/client-core` |
 | CLI 命令 | `obel list` · `obel show fe.status-badge` · `obel check`（4 字母，左右手交替，五个候选里敲击最短最顺） |
 | Go Module | `<git-host>/<org>/obel/packages/backend/go/...`（或短路径 `<git-host>/<org>/obel/go/...`，主机待 D1 定） |
@@ -150,7 +150,7 @@ RFC-0001 已在多处契约中落盘了 `ob` 短前缀：CSS 变量 `--ob-sys-*`
 #### 3) 工程表面与使用手感
 | 表面 | 形态 |
 |---|---|
-| Git 仓库 | `/Users/jecosine/Projects/socle` |
+| Git 仓库 | `<workspace>/socle` |
 | npm Scope | `@socle/tokens` · `@socle/ui` · `@socle/workspace` · `@socle/client-core` |
 | CLI 命令 | `socle list` · `socle check`（5 字母，元辅音交替均衡，敲击舒适） |
 | Go Module | `<git-host>/<org>/socle/go/...` |
@@ -210,7 +210,7 @@ RFC-0001 已在多处契约中落盘了 `ob` 短前缀：CSS 变量 `--ob-sys-*`
 #### 3) 工程表面与使用手感
 | 表面 | 形态 |
 |---|---|
-| Git 仓库 | `/Users/jecosine/Projects/etalon` |
+| Git 仓库 | `<workspace>/etalon` |
 | npm Scope | `@etalon/tokens` · `@etalon/ui` · `@etalon/workspace` · `@etalon/client-core` |
 | CLI 命令 | `etalon list` · `etalon check`（6 字母，流畅但比 4 字母稍长） |
 | Go Module | `<git-host>/<org>/etalon/go/...` |
@@ -267,7 +267,7 @@ RFC-0001 已在多处契约中落盘了 `ob` 短前缀：CSS 变量 `--ob-sys-*`
 #### 3) 工程表面与使用手感
 | 表面 | 形态 |
 |---|---|
-| Git 仓库 | `/Users/jecosine/Projects/diplex` |
+| Git 仓库 | `<workspace>/diplex` |
 | npm Scope | `@diplex/tokens` · `@diplex/ui` · `@diplex/workspace` · `@diplex/client-core` |
 | CLI 命令 | `diplex list` · `diplex check`（6 字母，尾音 `-x` 硬朗利落） |
 | Go Module | `<git-host>/<org>/diplex/go/...` |
@@ -324,7 +324,7 @@ RFC-0001 已在多处契约中落盘了 `ob` 短前缀：CSS 变量 `--ob-sys-*`
 #### 3) 工程表面与使用手感
 | 表面 | 形态 |
 |---|---|
-| Git 仓库 | `/Users/jecosine/Projects/ordon` |
+| Git 仓库 | `<workspace>/ordon` |
 | npm Scope | `@ordon/tokens` · `@ordon/ui` · `@ordon/workspace` · `@ordon/client-core` |
 | CLI 命令 | `ordon list` · `ordon check`（5 字母，对称均衡，敲击与阅读皆顺畅） |
 | Go Module | `<git-host>/<org>/ordon/go/...` |
@@ -367,7 +367,7 @@ RFC-0001 已在多处契约中落盘了 `ob` 短前缀：CSS 变量 `--ob-sys-*`
 
 - **形态**：`ob`（当前 bot / 工作空间缩写）+ `foundry`（真实英文词“铸造厂”），读音 `/oʊ biː ˈfaʊndri/`。
 - **诚实评估**：
-  1. **作用域与生命周期错配（最大硬伤）**：`ob-` 实质指向当前协作 bot（`~/.orca/bots/ob`）。一个组织级全栈基础设施生态的生命周期应当远超单个 bot；当组织新增其他代理或跨团队推广时，`ob-` 会不断引发“这是不是某个 bot 的私产”的认知摩擦。
+  1. **作用域与生命周期错配（最大硬伤）**：`ob-` 实质指向当前协作 bot。一个组织级全栈基础设施生态的生命周期应当远超单个 bot；当组织新增其他代理或跨团队推广时，`ob-` 会不断引发“这是不是某个 bot 的私产”的认知摩擦。
   2. **`foundry` 生态极度拥挤（已实测确认）**：
      - Homebrew `foundry`（200）：**foundry-rs** 以太坊智能合约开发工具链（GitHub 10k+ 星），开发者本地 `brew install foundry` 或敲 `foundry` 命令已与其高度绑定。
      - npm / PyPI / crates.io / GitHub 裸名 `foundry` 全部占用。

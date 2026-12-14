@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -17,15 +16,16 @@ from ancrel_rsi_evolution.models import (
     TierSpec,
 )
 
+from test_support.vectors import records
+
 pytest_plugins = ("evolution_fixtures",)
-GOLDEN = Path(__file__).resolve().parents[5] / "schemas/golden-vectors/rsi-v1"
 CONFIG = CascadeConfig(
     tiers=tuple(TierSpec(tier=t, suite_id=f"suite-{i}") for i, t in enumerate(CASCADE_TIER_ORDER))
 )
 
 
 def golden_veto() -> CascadeEvaluationResult:
-    data = json.loads(next(GOLDEN.glob("10-*.json")).read_bytes())["records"][0]
+    data = records("10")["CascadeEvaluationReport"]
     return CascadeEvaluationResult.model_validate_json(json.dumps(data))
 
 

@@ -4,12 +4,13 @@ from pathlib import Path
 import pytest
 from ancrel_rsi_solver_starter.tiers import Execution
 
-WRAPPER = Path(__file__).resolve().parents[5] / "examples/be.rsi-solver-starter/native_cli_wrapper"
+from test_support import copy_example
 
 
 @pytest.mark.asyncio
 async def test_native_binary_protocol_and_veto(tmp_path: Path) -> None:
-    adapter = runpy.run_path(str(WRAPPER / "adapter.py"))
+    wrapper = copy_example("be.rsi-solver-starter/native_cli_wrapper", tmp_path / "native")
+    adapter = runpy.run_path(str(wrapper / "adapter.py"))
     mock = tmp_path / "mock-solver"
     mock.write_text("""#!/usr/bin/env python3
 import sys,json

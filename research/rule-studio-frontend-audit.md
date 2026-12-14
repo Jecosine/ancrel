@@ -11,7 +11,7 @@
 
 ## 1. 来源、覆盖范围与前后端边界
 
-审计日期为 **2026-12-01（Asia/Tokyo）**。源仓库 `/Users/jecosine/Projects/jws/rule-studio`，HEAD 为 **`4cc384c3bdbd09a3a50268adf81ba23f53aac93e`**。源工作树在核对时无已报告的跟踪或未跟踪变更。本文中带 `frontend/`、`backend/`、`docs/` 的路径均相对该源仓库。用 Git 文件清单核对覆盖，用物理换行数（同 `wc -l`，含注释、空行）核对体量。样式计数为源码字面量次数，不代表运行频率或 DOM 元素数。
+审计日期为 **2026-12-01（Asia/Tokyo）**。源仓库 `<workspace>/rule-studio`，HEAD 为 **`4cc384c3bdbd09a3a50268adf81ba23f53aac93e`**。源工作树在核对时无已报告的跟踪或未跟踪变更。本文中带 `frontend/`、`backend/`、`docs/` 的路径均相对该源仓库。用 Git 文件清单核对覆盖，用物理换行数（同 `wc -l`，含注释、空行）核对体量。样式计数为源码字面量次数，不代表运行频率或 DOM 元素数。
 
 ```text
 rule-studio/
@@ -224,7 +224,7 @@ P0/P1 针对可分离子件；右侧说明界定应留在应用的部分。
 在任意目录只读取源仓库即可复算，以下命令不会写入源目录。样式数字按字面匹配统计，源位置以本审计 SHA 为准。
 
 ```sh
-src=/Users/jecosine/Projects/jws/rule-studio
+src="$SOURCE_REPO"  # rule-studio
 git -C "$src" rev-parse HEAD
 git -C "$src" ls-files frontend | wc -l
 git -C "$src" ls-files frontend/src | wc -l

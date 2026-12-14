@@ -19,11 +19,14 @@ from ancrel_rsi_kernel.models import (
     CommandContext,
     ExternalRevert,
     InternalRollback,
+    Verdict,
 )
 from ancrel_rsi_kernel.preview import ReleasePreviewManager
 from ancrel_rsi_kernel.storage import digest
 from ancrel_rsi_kernel.writeback import WritebackReconciler
-from conftest import BASE, CANDIDATE, Services, vector
+from kernel_fixtures import BASE, CANDIDATE, Services
+
+from test_support.vectors import records
 
 
 def test_f2_expiry_and_successful_replay(host: Services) -> None:
@@ -62,13 +65,13 @@ def test_preview_preconditions(host: Services, drift: str) -> None:
     assert host.target.path.read_bytes() == (b"external" if drift == "target" else BASE)
 
 
-@pytest.mark.parametrize("index", [5, 6])
+@pytest.mark.parametrize("verdict", ["not_evaluated", "untrusted"])
 @pytest.mark.parametrize(
     ("allow", "ack", "success"),
     [(False, False, False), (False, True, False), (True, False, False), (True, True, True)],
 )
 def test_f7_versioned_policy(
-    host: Services, index: int, allow: bool, ack: bool, success: bool
+    host: Services, verdict: Verdict, allow: bool, ack: bool, success: bool
 ) -> None:
     config = ApprovalPolicyConfig(
         policy_version="review-1",
@@ -77,7 +80,7 @@ def test_f7_versioned_policy(
         max_failed_cases=0,
     )
     host.previews = ReleasePreviewManager(host.journal, VersionedApprovalPolicy(config))
-    pid, ctx = host.preview(index)
+    pid, ctx = host.preview(verdict)
     if success:
         host.previews.submit(
             pid, material=CANDIDATE, ctx=ctx, ack_unverified=ack, reason="reviewed"
@@ -93,9 +96,9 @@ def test_f7_versioned_policy(
         assert host.target.path.read_bytes() == BASE
 
 
-@pytest.mark.parametrize("index", [4, 5, 6])
-def test_default_policy(host: Services, index: int) -> None:
-    pid, ctx = host.preview(index)
+@pytest.mark.parametrize("verdict", ["failed", "not_evaluated", "untrusted"])
+def test_default_policy(host: Services, verdict: Verdict) -> None:
+    pid, ctx = host.preview(verdict)
     with pytest.raises(UnverifiedReleaseBlockedError):
         host.previews.submit(
             pid, material=CANDIDATE, ctx=ctx, reason="reviewed", ack_unverified=True
@@ -128,7 +131,11 @@ def test_f6_process_death_before_db_commit(
     assert host.target.path.read_bytes() == CANDIDATE
     reopened = Services(tmp_path)
     pending = reopened.journal.get(pid)
-    intent, applied, recovered, held, *_ = vector(8)
+    data = records("08")
+    intent = data["WritebackJournalEntry.INTENT"]
+    applied = data["WritebackJournalEntry.APPLIED"]
+    recovered = data["WritebackJournalEntry.RECONCILED"]
+    held = data["WritebackJournalEntry.CONFLICT_HELD"]
     assert pending.state == phase
     assert pending.observed_target_digest == (
         applied["observed_target_digest"] if phase == "APPLIED" else None
@@ -206,9 +213,9 @@ def test_unapplied_intent_closes_without_a_receipt(host: Services) -> None:
 
 
 def test_preview_pins_vector07_material_diff_evaluation_and_target(host: Services) -> None:
-    pid, _ = host.preview(6)
+    pid, _ = host.preview("untrusted")
     preview = host.previews.get(pid).model_dump(mode="json")
-    reference, _ = vector(7)
+    reference = records("07")["ReleasePreview"]
     for key in (
         "scope_id",
         "material_sha256",

@@ -1,3 +1,7 @@
+---
+status: archived
+---
+
 # ADR 0001 · Static documentation
 
 **Accepted under D2.** The Ancrel documentation app uses Fumadocs Core for headless navigation and content, fumadocs-mdx for authoring, and the Next.js App Router with `output: 'export'`. Pre-rendered pages and interactive examples share the released React packages. A versioned export serves readers and agents over ordinary HTTP on a local or internal host.

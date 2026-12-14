@@ -14,6 +14,8 @@ from ancrel_rsi_evolution.code_ontology import ScopedCodeOntologyAdapter
 from ancrel_rsi_evolution.ports import ScopedCodeOntologyAdapterPort
 from ancrel_task_runtime.models import JsonObject
 
+from test_support import copy_example
+
 DOCS = {"page.md": "# Start\n", "nav.yaml": "title: Start\n", "menu.json": '{"title":"Start"}'}
 
 
@@ -128,8 +130,8 @@ def test_language_specific_checks_are_opt_in(files: ScopedFileOntologyAdapter) -
     ]
 
 
-def test_content_recipe_sse_replay() -> None:
-    recipe = Path(__file__).resolve().parents[5] / "examples/be.rsi-content-recipe/recipe.py"
+def test_content_recipe_sse_replay(tmp_path: Path) -> None:
+    recipe = copy_example("be.rsi-content-recipe", tmp_path / "content") / "recipe.py"
     frames = subprocess.check_output([sys.executable, str(recipe)], text=True, timeout=40)
     published, reverted = [
         json.loads(line[6:]) for line in frames.splitlines() if line.startswith("data: ")

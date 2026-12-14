@@ -21,10 +21,9 @@ from ancrel_rsi_evolution.models import (
 from ancrel_rsi_evolution.mutators import ReflectiveDiffMutator
 from jsonschema import Draft202012Validator
 
+from test_support.vectors import records
+
 pytest_plugins = ("evolution_fixtures",)
-GOLDEN = next(
-    (Path(__file__).resolve().parents[5] / "schemas/golden-vectors/rsi-v1").glob("12*.json")
-)
 
 
 @pytest.mark.asyncio
@@ -86,7 +85,7 @@ async def test_directional_decision(
     tmp_path: Path, demo: ModuleType, lo: float, hi: float, expected: str
 ) -> None:
     comparison = BlindTestComparison.model_validate_json(
-        json.dumps(json.loads(GOLDEN.read_bytes())["records"][0])
+        json.dumps(records("12")["BlindTestComparison"])
     )
     loop = await demo.build_loop(tmp_path)
     service = SealedFileHoldoutEvaluator(

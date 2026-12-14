@@ -17,7 +17,7 @@
 唯一允许的读取方式——按固定 SHA 读对象，不依赖源仓当前 HEAD，不触碰其工作树：
 
 ```sh
-SRC=/Users/jecosine/Projects/jws/rule-studio
+SRC="$SOURCE_REPO"  # rule-studio
 SRC_SHA=4cc384c3bdbd09a3a50268adf81ba23f53aac93e
 git -C "$SRC" show "$SRC_SHA:frontend/src/components/common/ResizableSplit.tsx"   # 读文件
 git -C "$SRC" show "$SRC_SHA:frontend/src/utils/ime.ts" | sed -n '8,36p'           # 读行段
