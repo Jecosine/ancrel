@@ -30,6 +30,7 @@ it('uses zero-specificity root and attribute scopes and never publishes ref vari
     for (const rule of Array.from(rules)) {
       if ('cssRules' in rule) verify((rule as CSSMediaRule).cssRules)
       else for (const s of (rule as CSSStyleRule).selectorText.split(', ')) {
+        if (/^:where\(\[data-ac-touch="auto"\](?:\[data-density\]| \[data-density="(?:compact|comfortable)"\])?\)$/.test(s)) continue
         expect(s).toMatch(/^:where\((?::root|\[data-(?:theme|density)="[a-z]+"\])\)$/)
       }
     }
@@ -75,4 +76,20 @@ it('sets all three durations to zero when the reduced-motion media query matches
   // jsdom parses media rules but does not emulate preferences. Apply the parsed matching block.
   sheet(Array.from(rule.cssRules, r => r.cssText).join('\n'))
   expect(motion.map(p => value(root, cssVarName(p)))).toEqual(['0ms', '0ms', '0ms'])
+})
+
+it('reapplies touch floors at same-node and nested density boundaries without changing controls', () => {
+  const css = sheet(main)
+  document.body.innerHTML = '<div data-ac-touch="auto" data-density="compact"><div data-density="comfortable"><div data-density="compact"></div></div></div>'
+  for (const el of document.querySelectorAll('div')) {
+    expect(value(el, cssVarName('sys.size.hitTarget'))).toBe('max(2.75rem, 44px)')
+    expect(value(el, cssVarName('comp.split.handle.hitArea'))).toBe('max(2.75rem, 44px)')
+    expect(value(el, cssVarName('sys.type.body.size'))).toBe('max(1rem, 16px)')
+    expect(value(el, cssVarName('sys.size.control'))).toBe(el.dataset.density === 'compact' ? '1.75rem' : '2rem')
+  }
+  for (const condition of ['pointer: coarse', 'width < 768px']) {
+    const media = Array.from(css.cssRules).find(r => r.cssText.includes(condition)) as CSSMediaRule
+    expect(media.cssRules[0].cssText).toContain('--ac-sys-size-hitTarget: max(2.75rem, 44px)')
+    expect(media.cssRules[0].cssText).toContain('--ac-sys-type-body-size: max(1rem, 16px)')
+  }
 })

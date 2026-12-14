@@ -8,7 +8,8 @@ export function Portal(props: PortalProps): React.ReactElement | null {
   const marker = React.useRef<HTMLTemplateElement>(null)
   const [host, setHost] = React.useState<HTMLElement | null>(null)
   const modal = React.useContext(ModalPlane)
-  layoutEffect(() => {
+  // Remove the host after descendant layout cleanup can inspect activeElement.
+  React.useEffect(() => {
     const origin = marker.current!
     const container = props.container ?? origin.ownerDocument.body
     const wrapper = container.ownerDocument.createElement('div')
@@ -23,10 +24,10 @@ export function Portal(props: PortalProps): React.ReactElement | null {
     if (!host) return
     const source = props.scopeRef?.current ?? marker.current?.parentElement
     const sync = () => {
-      for (const attribute of ['data-theme', 'data-density']) {
+      for (const attribute of ['data-theme', 'data-density', 'data-ac-touch']) {
         const selector = '[' + attribute + ']'
         let value = source?.closest(selector)?.getAttribute(attribute) ?? null
-        if (value === null && host.parentElement?.closest(selector)) {
+        if (attribute !== 'data-ac-touch' && value === null && host.parentElement?.closest(selector)) {
           value = attribute === 'data-theme' ? 'dark' : 'comfortable'
         }
         if (value === host.getAttribute(attribute)) continue
@@ -38,7 +39,7 @@ export function Portal(props: PortalProps): React.ReactElement | null {
     const observer = new MutationObserver(sync)
     for (const origin of [source, host.parentElement]) {
       for (let node = origin; node; node = node.parentElement) {
-        observer.observe(node, { attributes: true, attributeFilter: ['data-theme', 'data-density'] })
+        observer.observe(node, { attributes: true, attributeFilter: ['data-theme', 'data-density', 'data-ac-touch'] })
       }
     }
     return () => observer.disconnect()

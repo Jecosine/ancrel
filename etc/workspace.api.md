@@ -43,7 +43,7 @@ export declare interface ActivityRailProps {
     }): ReactElement;
     formatBadgeLabel?(item: ActivityRailItem): string;
 }
-export declare const ChatComposer: React_2.ForwardRefExoticComponent<ChatComposerProps & React_2.RefAttributes<HTMLTextAreaElement>>;
+export declare const ChatComposer: React_2.ForwardRefExoticComponent<ResponsiveChatComposerProps & React_2.RefAttributes<HTMLTextAreaElement>> & React_2.ForwardRefExoticComponent<ChatComposerProps & React_2.RefAttributes<HTMLTextAreaElement>>;
 export declare interface ChatComposerProps {
     value: string;
     onValueChange(value: string): void;
@@ -110,7 +110,7 @@ export declare interface DataTableProps<Row> {
     emptyState?: ReactNode;
     className?: string;
 }
-export declare const FilterBar: React_2.ForwardRefExoticComponent<FilterBarProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare const FilterBar: React_2.ForwardRefExoticComponent<ResponsiveFilterBarProps & React_2.RefAttributes<HTMLDivElement>> & React_2.ForwardRefExoticComponent<FilterBarProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface FilterBarProps {
     value: string;
     onValueChange(value: string): void;
@@ -120,6 +120,7 @@ export declare interface FilterBarProps {
     actions?: ReactNode;
     className?: string;
 }
+export declare type NarrowLayout = 'legacy' | 'workbench' | 'studio' | 'editorial';
 export declare const NavTree: React_2.ForwardRefExoticComponent<NavTreeProps & React_2.RefAttributes<HTMLElement>>;
 export declare type NavTreeCountVisibility = 'collapsed' | 'always' | 'never';
 export declare interface NavTreeGroupNode {
@@ -195,6 +196,20 @@ export declare interface ResizeHandleProps {
     onCommit(next: number): void;
     onReset(): void;
 }
+export declare interface ResponsiveChatComposerProps extends ChatComposerProps {
+    modelSelector?: ReactNode;
+    aboveComposer?: ReactNode;
+}
+export declare interface ResponsiveFilterBarProps extends FilterBarProps {
+    narrowMode?: 'wrap' | 'sheet';
+    activeChips?: ReactNode;
+    filterButtonLabel?: string;
+}
+export declare interface ResponsiveWorkspaceShellProps extends WorkspaceShellProps {
+    narrowLayout?: NarrowLayout;
+    inlineProperties?: ReactNode;
+    companionBar?: ReactNode;
+}
 declare type SendShortcut = 'enter' | 'mod-enter';
 export declare type ShellPane = 'main' | 'sidebar' | 'inspector';
 export declare interface SideConfig {
@@ -214,7 +229,7 @@ export declare interface StaleSafeLoader<Query, Result> {
     load(query: Query): Promise<Result | undefined>;
     cancel(): void;
 }
-export declare const WorkspaceShell: React_2.ForwardRefExoticComponent<WorkspaceShellProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare const WorkspaceShell: React_2.ForwardRefExoticComponent<ResponsiveWorkspaceShellProps & React_2.RefAttributes<HTMLDivElement>> & React_2.ForwardRefExoticComponent<WorkspaceShellProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface WorkspaceShellProps {
     titleBar?: ReactNode;
     rail?: ReactNode;
@@ -260,7 +275,10 @@ export declare interface ClientFileDiff {
 }
 export declare function computeClientFileDiffs(before: Readonly<Record<string, string>>, after: Readonly<Record<string, string>>): ClientFileDiff[];
 export declare function computeUnifiedDiffText(before: string, after: string, path?: string): string;
-export declare const UnifiedDiffBlock: React_2.ForwardRefExoticComponent<UnifiedDiffBlockProps & React_2.RefAttributes<HTMLPreElement>>;
+export declare interface ResponsiveUnifiedDiffBlockProps extends UnifiedDiffBlockProps {
+    narrowMode?: 'plain' | 'files';
+}
+export declare const UnifiedDiffBlock: React_2.ForwardRefExoticComponent<ResponsiveUnifiedDiffBlockProps & React_2.RefAttributes<HTMLPreElement>> & React_2.ForwardRefExoticComponent<UnifiedDiffBlockProps & React_2.RefAttributes<HTMLPreElement>>;
 export declare interface UnifiedDiffBlockProps {
     diff: string;
     label?: string;

@@ -1,9 +1,11 @@
 import { createRef } from 'react'
-import { cleanup, render } from '@testing-library/react'
-import { afterEach, expect, it } from 'vitest'
+import { cleanup, fireEvent, render } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
 import { computeClientFileDiffs, computeUnifiedDiffText, UnifiedDiffBlock } from './index.js'
 
-afterEach(cleanup)
+import { observeSize } from '../../test/observe-size.js'
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const server = [
   'diff --git a/notes b/notes', '--- a/notes', '+++ b/notes', '@@ -10,2 +20,2 @@ section',
   ' same', '--- removed text', '+++ added text', '\\ No newline at end of file',
@@ -70,4 +72,47 @@ it('sorts changed own keys and distinguishes new or deleted empty files from unc
   expect(result[3].diff).toBe('--- a/gone\n+++ /dev/null')
   expect(result.at(-1)?.diff).toBe(computeUnifiedDiffText(before.z, after.z, 'z'))
   expect(computeClientFileDiffs(before, before)).toEqual([])
+})
+
+it('groups only paired file headers outside hunks, with local controls and a stable pre', () => {
+  const resize = observeSize()
+  const ref = createRef<HTMLPreElement>()
+  const view = render(<UnifiedDiffBlock ref={ref} narrowMode="files" diff={server.join('\n')} />)
+  const region = view.getByRole('region')
+  resize(region, 768)
+  expect(view.queryByRole('button')).toBeNull()
+  resize(region, 375)
+  expect(view.getByRole('region')).toBe(ref.current)
+  expect(region.tagName).toBe('PRE')
+  expect(region.querySelector('div,details')).toBeNull()
+  const [first, next] = view.getAllByRole('button')
+  expect(view.getAllByRole('button')).toHaveLength(2)
+  expect(first.textContent).toBe('notes+1 / -1')
+  expect(next.textContent).toBe('next+1 / -0')
+  const removed = region.querySelector('[data-kind="remove"]')!
+  expect(removed.textContent).toBe('--- removed text\n')
+  expect(removed.querySelectorAll('.ac-Diff-gutter')).toHaveLength(1)
+  expect(removed.querySelector('[data-line="11"]')).toBeTruthy()
+  expect(region.querySelector('[data-kind="add"]')?.textContent).toBe('+++ added text\n')
+  fireEvent.click(first)
+  expect(first.getAttribute('aria-expanded')).toBe('false')
+  expect(document.getElementById(first.getAttribute('aria-controls')!)?.hidden).toBe(true)
+  expect(next.getAttribute('aria-expanded')).toBe('true')
+  fireEvent.click(first)
+  expect(first.getAttribute('aria-expanded')).toBe('true')
+  view.rerender(<UnifiedDiffBlock ref={ref} narrowMode="files" diff={'+added\n-removed'} />)
+  expect(view.queryByRole('button')).toBeNull()
+  expect(region.textContent).toBe('+added\n-removed')
+})
+
+it('renders 1,200 changes across files and keeps the second file independent', () => {
+  const resize = observeSize()
+  const lines = Array.from({ length: 600 }, (_, i) => '+Item ' + i)
+  const diff = ['one', 'two'].flatMap(name => ['--- a/' + name, '+++ b/' + name, '@@ -0,0 +1,600 @@', ...lines])
+  const view = render(<UnifiedDiffBlock narrowMode="files" diff={diff.join('\n')} />)
+  const region = view.getByRole('region')
+  resize(region, 320)
+  expect(region.querySelectorAll('[data-kind="add"]')).toHaveLength(1200)
+  expect(region.querySelectorAll('[data-line="600"]')).toHaveLength(2)
+  expect(view.getAllByRole('button').map(b => b.textContent)).toEqual(['one+600 / -0', 'two+600 / -0'])
 })

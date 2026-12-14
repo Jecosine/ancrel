@@ -39,6 +39,7 @@
   "scripts": {
     "build": "tsup && tsc --emitDeclarationOnly && node ../../../scripts/build-styles.mjs",
     "typecheck": "tsc --noEmit",
+    "test:negative": "tsc --noEmit -p test/tsconfig.json",
     "test": "vitest run --passWithNoTests",
     "pack:all": "pnpm pack --pack-destination ../../../.release/tarballs"
   },

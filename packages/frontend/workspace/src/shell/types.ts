@@ -25,3 +25,11 @@ export interface WorkspaceShellProps {
   labels?: Partial<{ showSidebar: string; showInspector: string; backToMain: string }>
   className?: string
 }
+
+export type NarrowLayout = 'legacy' | 'workbench' | 'studio' | 'editorial'
+
+export interface ResponsiveWorkspaceShellProps extends WorkspaceShellProps {
+  narrowLayout?: NarrowLayout
+  inlineProperties?: ReactNode
+  companionBar?: ReactNode
+}

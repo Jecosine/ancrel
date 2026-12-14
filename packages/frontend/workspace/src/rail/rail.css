@@ -170,3 +170,38 @@
     border: calc(var(--ac-sys-space-hair) / 2) solid CanvasText;
   }
 }
+
+.ac-ActivityRail[data-horizontal] {
+  inline-size: 100%;
+  min-inline-size: 0;
+  flex-direction: row;
+  padding-block: var(--ac-sys-space-tight);
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+.ac-ActivityRail[data-horizontal] .ac-ActivityRail-list {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  flex: 1 0 auto;
+}
+
+.ac-ActivityRail[data-horizontal] .ac-ActivityRail-item {
+  min-inline-size: var(--ac-sys-size-hitTarget);
+  padding-inline: var(--ac-sys-space-snug);
+}
+
+.ac-ActivityRail[data-horizontal] .ac-ActivityRail-item[aria-current="page"]::before {
+  inset-inline-start: 50%;
+  inset-block-start: calc(var(--ac-sys-space-tight) * -1);
+  transform: translateX(-50%);
+  inline-size: var(--ac-sys-size-icon);
+  block-size: var(--ac-sys-space-hair);
+  border-radius: var(--ac-sys-radius-pill);
+}
+
+[data-ac-touch="auto"] .ac-ActivityRail-item { min-inline-size: var(--ac-sys-size-hitTarget); }
+
+@media (pointer: coarse), (width < 768px) {
+  .ac-ActivityRail-item { min-inline-size: var(--ac-sys-size-hitTarget); }
+}

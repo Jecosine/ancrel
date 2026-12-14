@@ -16,3 +16,23 @@
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
   border-radius: var(--ac-sys-radius-md);
 }
+
+.ac-FilterBar[data-ac-touch] {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: var(--ac-sys-space-tight);
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.ac-FilterBar[data-ac-touch] > .ac-TextInputFrame {
+  flex: 2 1 0;
+  min-inline-size: calc(var(--ac-sys-size-hitTarget) + var(--ac-sys-space-inset) * 2);
+}
+
+.ac-FilterBar[data-ac-touch] > .ac-ChipBar {
+  min-inline-size: calc(var(--ac-sys-size-hitTarget) + var(--ac-sys-space-tight) * 2);
+  flex: 1 1 0;
+}
+
+.ac-FilterBar[data-ac-touch] > :not(.ac-TextInputFrame, .ac-ChipBar) { flex: none; }

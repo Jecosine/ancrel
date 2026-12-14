@@ -2,9 +2,10 @@
 import { createRef } from 'react'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { observeSize } from '../../test/observe-size.js'
 import { FilterBar } from './index.js'
 
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 it('keeps search and clearing controlled and exposes the search landmark', () => {
   const onValueChange = vi.fn()
@@ -37,4 +38,36 @@ it('accepts independently interactive filters and a localized action area', () =
   expect(toggle).toHaveBeenCalledOnce()
   expect(clear).toHaveBeenCalledOnce()
   expect(view.queryByText('Clear')).toBeNull()
+})
+
+it('moves filters into one sheet, preserving its controls and inline search on reopen', () => {
+  const resize = observeSize()
+  const onValueChange = vi.fn()
+  const props = { onValueChange, label: 'Find', value: 'abc', narrowMode: 'sheet' as const,
+    activeChips: <button>Failed</button>, filterButtonLabel: 'Options', actions: <button>Export</button> }
+  const view = render(<FilterBar {...props} filters={<input aria-label="Type" />} />)
+  const search = view.getByRole('search', { name: 'Find' })
+  const input = view.getByRole('searchbox')
+  resize(search, 768)
+  expect(view.getByRole('textbox')).toBeTruthy()
+  resize(search, 390)
+  expect(view.getByRole('searchbox')).toBe(input)
+  expect(view.getByRole('group', { name: 'Active filters' })).toBeTruthy()
+  expect(view.getByRole('button', { name: 'Export' })).toBeTruthy()
+  fireEvent.click(view.getByText('Clear'))
+  expect(onValueChange).toHaveBeenCalledWith('')
+  const open = view.getByText('Options').closest('button')!
+  fireEvent.click(open)
+  expect(view.getByRole('dialog').dataset.detent).toBe('half')
+  const field = view.getByRole('textbox') as HTMLInputElement
+  fireEvent.change(field, { target: { value: 'Warnings' } })
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(view.queryByRole('textbox')).toBeNull()
+  expect(document.activeElement).toBe(open)
+  fireEvent.click(open)
+  expect(view.getByRole('textbox')).toBe(field)
+  expect(field.value).toBe('Warnings')
+  view.rerender(<FilterBar {...props} filters={null} />)
+  expect(view.queryByText('Options')).toBeNull()
+  expect(view.queryByRole('dialog')).toBeNull()
 })

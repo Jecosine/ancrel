@@ -85,12 +85,13 @@ function configured(config: SideConfig | undefined, preferred?: number) {
 }
 
 interface SplitLayoutProps extends ResizableSplitProps {
+  collapsed?: boolean
   wrapSide?: (side: Side, children: React.ReactNode) => React.ReactNode
 }
 
 export const SplitLayout = React.forwardRef<HTMLDivElement, SplitLayoutProps>(function ResizableSplit(
   { left, children, right, leftConfig, rightConfig, minCenterWidth = 360, persistKey,
-    storage = localStorageAdapter, onWidthsChange, labels, className, wrapSide }, ref,
+    storage = localStorageAdapter, onWidthsChange, labels, className, wrapSide, collapsed }, ref,
 ) {
   const root = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => root.current!, [])
@@ -98,8 +99,8 @@ export const SplitLayout = React.forwardRef<HTMLDivElement, SplitLayoutProps>(fu
   const container = useContainerWidth(root)
   const hasLeft = left != null && typeof left !== 'boolean'
   const hasRight = right != null && typeof right !== 'boolean'
-  const leftPane = hasLeft ? leftConfig ?? fallbackLeft : undefined
-  const rightPane = hasRight ? rightConfig ?? fallbackRight : undefined
+  const leftPane = hasLeft && !collapsed ? leftConfig ?? fallbackLeft : undefined
+  const rightPane = hasRight && !collapsed ? rightConfig ?? fallbackRight : undefined
   const leftPref = usePreference('left', hasLeft, persistKey, storage)
   const rightPref = usePreference('right', hasRight, persistKey, storage)
   React.useEffect(() => {
@@ -160,9 +161,9 @@ export const SplitLayout = React.forwardRef<HTMLDivElement, SplitLayoutProps>(fu
   return (
     <div ref={root} data-ac="ResizableSplit" className={['ac-ResizableSplit', className].filter(Boolean).join(' ')}
       style={{ '--ac-private-split-left': leftPx, '--ac-private-split-right': rightPx } as React.CSSProperties}>
-      {hasLeft && sidePanel('left', left)}
+      {!collapsed && hasLeft && sidePanel('left', left)}
       <div data-pane="center">{children}</div>
-      {hasRight && sidePanel('right', right)}
+      {!collapsed && hasRight && sidePanel('right', right)}
     </div>
   )
 })

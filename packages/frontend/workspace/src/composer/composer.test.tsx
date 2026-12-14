@@ -123,3 +123,50 @@ it('respects composition, DOM focus, portaled slots, and disabled state on Escap
   fireEvent.click(screen.getByText('Stop'))
   expect(p.onInterrupt).not.toHaveBeenCalled()
 })
+
+it('keeps the approval strip above the draft and the model in the toolbar with independent keys', () => {
+  const review = vi.fn()
+  const stop = vi.fn()
+  const p = props({ busy: true, onInterrupt: stop })
+  render(<ChatComposer {...p} aboveComposer={<button onClick={review}>Review</button>}
+    modelSelector={<select aria-label="Model" onKeyDown={e => e.preventDefault()}><option>Local</option></select>} />)
+  const input = screen.getByRole('textbox')
+  const button = screen.getByRole('button', { name: 'Review' })
+  expect(input.previousElementSibling?.contains(button)).toBe(true)
+  fireEvent.click(button)
+  expect(review).toHaveBeenCalledOnce()
+  const model = screen.getByRole('combobox')
+  expect(input.nextElementSibling?.contains(model)).toBe(true)
+  model.focus()
+  fireEvent.keyDown(model, { key: 'Escape' })
+  expect(stop).not.toHaveBeenCalled()
+  input.focus()
+  fireEvent.compositionStart(input)
+  fireEvent.keyDown(input, { key: 'Enter' })
+  fireEvent.keyDown(input, { key: 'Escape' })
+  expect(stop).not.toHaveBeenCalled()
+  expect(p.onSend).not.toHaveBeenCalled()
+  fireEvent.compositionEnd(input)
+  fireEvent.keyDown(input, { key: 'Escape' })
+  expect(stop).toHaveBeenCalledOnce()
+})
+
+it('subtracts only actual keyboard overlap and detaches visual viewport listeners', () => {
+  const viewport = Object.assign(new EventTarget(), { height: 500, offsetTop: 50 })
+  const remove = vi.spyOn(viewport, 'removeEventListener')
+  vi.stubGlobal('visualViewport', viewport)
+  try {
+    const view = render(<ChatComposer {...props()} />)
+    const root = view.getByRole('textbox').parentElement!
+    vi.spyOn(root, 'getBoundingClientRect').mockReturnValue({ bottom: 700 } as DOMRect)
+    viewport.dispatchEvent(new Event('resize'))
+    expect(root.style.getPropertyValue('--ac-private-composer-offset')).toBe('150px')
+    viewport.offsetTop = 200
+    viewport.dispatchEvent(new Event('scroll'))
+    expect(root.hasAttribute('data-occluded')).toBe(false)
+    view.unmount()
+    expect(remove).toHaveBeenCalledTimes(2)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

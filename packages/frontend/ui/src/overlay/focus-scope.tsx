@@ -86,7 +86,8 @@ export const FocusScope = React.forwardRef<HTMLDivElement, FocusScopeProps>(func
       }
       if (!stack.length) documents.delete(doc)
       const previous = scope.previous
-      if (wasTop && scope.restore && previous && 'focus' in previous && previous.isConnected) {
+      if (wasTop && scope.restore && (scope.trapped || node.contains(doc.activeElement)) &&
+          previous && 'focus' in previous && previous.isConnected) {
         (previous as HTMLElement).focus()
       }
     }

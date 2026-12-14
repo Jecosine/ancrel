@@ -1,6 +1,10 @@
 import * as React from 'react'
+import { BottomSheet, Drawer } from '@ancrel/ui'
+import { BottomRail, NarrowShell } from '../narrow.js'
+import { useSheetDock } from './dock.js'
+import { useNavigationSwipe } from './swipe.js'
 import { SplitLayout } from '../split/index.js'
-import type { WorkspaceShellProps, ShellPane } from './types.js'
+import type { ResponsiveWorkspaceShellProps, WorkspaceShellProps, ShellPane } from './types.js'
 
 function focusPane(pane: HTMLElement) {
   const candidates = pane.querySelectorAll<HTMLElement>(
@@ -15,51 +19,97 @@ function focusPane(pane: HTMLElement) {
   pane.focus()
 }
 
-export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellProps>(function WorkspaceShell(
+export const WorkspaceShell:
+  React.ForwardRefExoticComponent<ResponsiveWorkspaceShellProps & React.RefAttributes<HTMLDivElement>> &
+  React.ForwardRefExoticComponent<WorkspaceShellProps & React.RefAttributes<HTMLDivElement>> =
+  React.forwardRef<HTMLDivElement, ResponsiveWorkspaceShellProps>(function WorkspaceShell(
   { titleBar, rail, sidebar, children, inspector, statusBar, split, theme, density, className,
     mainAs: Main = 'main', narrowBreakpoint = 768, narrowPane, defaultNarrowPane = 'main',
-    onNarrowPaneChange, labels },
+    onNarrowPaneChange, labels, narrowLayout = 'legacy', inlineProperties, companionBar },
   ref,
 ) {
   const root = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => root.current!, [])
+  const responsive = narrowLayout !== 'legacy'
+  const active = React.useRef<HTMLElement>(null)
   const [narrow, setNarrow] = React.useState(false)
+  const observed = React.useRef(false)
   React.useEffect(() => {
     if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < narrowBreakpoint))
+    let frame: number | undefined
+    const observer = new ResizeObserver(([entry]) => {
+      const next = entry.contentRect.width < narrowBreakpoint
+      if (observed.current === next) return
+      observed.current = next
+      setNarrow(next)
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      // WebKit can reveal an offscreen editor *after* the new split has
+      // laid out. Preserve the reading position only while focus is unchanged.
+      const main = active.current
+      const focus = main?.ownerDocument.activeElement
+      if (!responsive || !main || !focus || !main.contains(focus) || !focus.matches('input,textarea,[contenteditable]')) return
+      const top = main.scrollTop
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (main.ownerDocument.activeElement === focus && main.isConnected) main.scrollTop = top
+        })
+      })
+    })
     observer.observe(root.current!)
-    return () => observer.disconnect()
-  }, [narrowBreakpoint])
+    return () => {
+      observer.disconnect()
+      if (frame !== undefined) cancelAnimationFrame(frame)
+    }
+  }, [narrowBreakpoint, responsive])
 
+  const folded = responsive && narrow
+  const studio = narrowLayout === 'studio'
+  const editorial = narrowLayout === 'editorial'
+  const workbench = narrowLayout === 'workbench'
+  const present = (slot: React.ReactNode) => slot != null && (!responsive || typeof slot !== 'boolean')
+  const hasNavigation = present(sidebar) || ((studio || editorial) && present(rail))
   const [localPane, setLocalPane] = React.useState(defaultNarrowPane)
   const requested = narrowPane ?? localPane
-  const pane = (requested === 'sidebar' && sidebar == null) || (requested === 'inspector' && inspector == null)
+  const pane = (requested === 'sidebar' && !hasNavigation) || (requested === 'inspector' && !present(inspector))
     ? 'main' : requested
-  const active = React.useRef<HTMLElement>(null)
   const sidebarTrigger = React.useRef<HTMLButtonElement>(null)
   const inspectorTrigger = React.useRef<HTMLButtonElement>(null)
   const previous = React.useRef<ShellPane | null>(null)
   React.useEffect(() => {
     const from = previous.current
     previous.current = narrow ? pane : null
+    if (responsive) {
+      // The overlay restores its opener, unless the opener went away.
+      const main = active.current
+      if (main && from && from !== 'main' && (!narrow || pane === 'main') &&
+          main.ownerDocument.activeElement === main.ownerDocument.body) main.focus({ preventScroll: true })
+      return
+    }
     if (!narrow || !from || from === pane || !active.current) return
     const trigger = from === 'sidebar' ? sidebarTrigger.current : inspectorTrigger.current
     if (pane === 'main' && trigger) trigger.focus()
     else focusPane(active.current)
-  }, [narrow, pane])
+  }, [narrow, pane, responsive])
 
   function show(next: ShellPane) {
     if (narrowPane === undefined) setLocalPane(next)
     onNarrowPaneChange?.(next)
   }
 
+  const { dock, setSheet } = useSheetDock(root, folded && !studio && pane === 'inspector')
+  const swipe = useNavigationSwipe(folded && (studio || editorial) && hasNavigation, pane, show)
   const top = Main === 'main'
-  // Only the visible pane mounts in narrow mode.
-  const trackPane = narrow ? (node: HTMLElement | null) => { active.current = node } : undefined
-  const main = <Main ref={trackPane}
-    className="ac-WorkspaceShell-pane" data-pane="main" tabIndex={0}>{children}</Main>
+  // Only legacy replaces the center pane when switching to a narrow layout.
+  const trackMain = React.useCallback((node: HTMLElement | null) => { active.current = node }, [])
+  const trackPane = narrow && !responsive ? trackMain : undefined
+  const main = <Main ref={responsive ? trackMain : trackPane}
+    className="ac-WorkspaceShell-pane" data-pane="main" data-continuous={responsive || undefined} tabIndex={0}>
+    {folded && workbench && inlineProperties}
+    {children}
+    {folded && !studio && pane === 'inspector' && <div className="ac-WorkspaceShell-clearance" aria-hidden="true" />}
+  </Main>
   function side(name: 'sidebar' | 'inspector', content: React.ReactNode) {
-    if (content == null) return undefined
+    if (!present(content)) return undefined
     // An embedded shell sits inside a host landmark, so its side panes stay plain containers.
     const Pane = narrow && top ? 'aside' : 'div'
     return <Pane ref={trackPane}
@@ -67,11 +117,26 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
   }
   const left = side('sidebar', sidebar)
   const right = side('inspector', inspector)
-  const controls = narrow && (left || right)
-  return <div ref={root} className={['ac-WorkspaceShell', className].filter(Boolean).join(' ')}
-    data-ac="WorkspaceShell" data-theme={theme} data-density={density}>
-    {(titleBar != null || controls) && <div className="ac-WorkspaceShell-title">
+  const controls = narrow && !responsive && (left || right)
+  const navigationLabel = labels?.showSidebar ?? (editorial ? 'Contents' : 'Show sidebar')
+  const detailsLabel = labels?.showInspector ?? (editorial ? 'Details' : 'Show inspector')
+  function trigger(name: 'sidebar' | 'inspector', label: string) {
+    return <button className="ac-WorkspaceShell-trigger" type="button" aria-haspopup="dialog"
+      aria-expanded={pane === name} onClick={event => {
+        event.currentTarget.focus()
+        show(pane === name ? 'main' : name)
+      }}>{label}</button>
+  }
+  const navigation = folded && hasNavigation && trigger('sidebar', navigationLabel)
+  const details = folded && right && trigger('inspector', detailsLabel)
+  const status = statusBar != null && <div className="ac-WorkspaceShell-status">{statusBar}</div>
+  return <NarrowShell.Provider value={narrow}><div ref={root} className={['ac-WorkspaceShell', className].filter(Boolean).join(' ')}
+    data-ac="WorkspaceShell" data-theme={theme} data-density={density}
+    data-ac-touch={narrow ? 'auto' : undefined} data-layout={folded ? narrowLayout : undefined} {...swipe}>
+    {(titleBar != null || controls || navigation || (!editorial && details)) && <div className="ac-WorkspaceShell-title">
+      {navigation}
       {titleBar}
+      {!editorial && details}
       {controls && (pane === 'main' ? <>
         {left && <button className="ac-WorkspaceShell-trigger" ref={sidebarTrigger} type="button"
           onClick={() => show('sidebar')}>{labels?.showSidebar ?? 'Show sidebar'}</button>}
@@ -81,16 +146,33 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
         onClick={() => show('main')}>{labels?.backToMain ?? 'Back to main'}</button>)}
     </div>}
     <div className="ac-WorkspaceShell-body">
-      {rail}
-      <div className="ac-WorkspaceShell-content">
-        {narrow ? { main, sidebar: left, inspector: right }[pane]
-          : <SplitLayout {...split} left={left} right={right} wrapSide={(side, parts) =>
+      {!folded && rail}
+      <div className="ac-WorkspaceShell-content" data-continuous={responsive || undefined}>
+        {narrow && !responsive ? { main, sidebar: left, inspector: right }[pane]
+          : <SplitLayout {...split} collapsed={folded} left={left} right={right} wrapSide={(side, parts) =>
             top
               ? <aside data-pane={side} className="ac-WorkspaceShell-side" aria-label={side === 'left' ? 'sidebar' : 'inspector'}>{parts}</aside>
               : <div data-pane={side} className="ac-WorkspaceShell-side">{parts}</div>}>{main}</SplitLayout>}
       </div>
     </div>
-    {statusBar != null && <div className="ac-WorkspaceShell-status">{statusBar}</div>}
-  </div>
+    {status}
+    {folded && <div className="ac-WorkspaceShell-dock" ref={dock}>
+      {workbench && <BottomRail.Provider value={true}>{rail}</BottomRail.Provider>}
+      {editorial && (details || companionBar != null) && <div className="ac-WorkspaceShell-companion">
+        {details}{companionBar}
+      </div>}
+      <div className="ac-WorkspaceShell-safe" aria-hidden="true" />
+    </div>}
+    {folded && pane === 'sidebar' && <Drawer open side="left" title={navigationLabel} data-ac-close-label={labels?.backToMain}
+      className={workbench ? undefined : 'ac-WorkspaceShell-navigation'} onOpenChange={() => show('main')}>
+      {workbench ? sidebar : <div className="ac-WorkspaceShell-menu">{rail}{sidebar}</div>}
+    </Drawer>}
+    {folded && pane === 'inspector' && <BottomSheet open ref={setSheet} modal={studio}
+      className={studio ? undefined : 'ac-WorkspaceShell-comparison'}
+      title={detailsLabel} closeLabel={labels?.backToMain} onOpenChange={() => show('main')}
+      defaultDetent={studio ? 'full' : 'half'} detents={studio ? ['half', 'full'] : ['peek', 'half', 'full']}>
+      {inspector}
+    </BottomSheet>}
+  </div></NarrowShell.Provider>
 })
 WorkspaceShell.displayName = 'WorkspaceShell'

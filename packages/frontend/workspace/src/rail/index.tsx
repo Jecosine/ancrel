@@ -1,10 +1,12 @@
 import * as React from 'react'
+import { BottomRail } from '../narrow.js'
 import type { ActivityRailProps } from './types.js'
 
 export const ActivityRail = React.forwardRef<HTMLElement, ActivityRailProps>(function ActivityRail(
   { 'aria-label': ariaLabel, items, selectedId, onSelect, footer, showLabels = true, renderLink, formatBadgeLabel },
   ref,
 ) {
+  const horizontal = React.useContext(BottomRail)
   const list = React.useRef<HTMLDivElement>(null)
   const [focusedId, setFocusedId] = React.useState<string>()
   const enabled = items.filter(item => !item.disabled)
@@ -13,7 +15,15 @@ export const ActivityRail = React.forwardRef<HTMLElement, ActivityRailProps>(fun
   function handleKey(event: React.KeyboardEvent<HTMLElement>, id: string) {
     const index = enabled.findIndex(item => item.id === id)
     let next: number
+    if (!horizontal && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return
     switch (event.key) {
+      case 'ArrowLeft':
+      case 'ArrowRight': {
+        const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+        const forward = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')
+        next = (index + (forward ? 1 : -1) + enabled.length) % enabled.length
+        break
+      }
       case 'ArrowUp': next = (index + enabled.length - 1) % enabled.length; break
       case 'ArrowDown': next = (index + 1) % enabled.length; break
       case 'Home': next = 0; break
@@ -30,7 +40,7 @@ export const ActivityRail = React.forwardRef<HTMLElement, ActivityRailProps>(fun
   }
 
   return (
-    <nav ref={ref} data-ac="ActivityRail" className="ac-ActivityRail" aria-label={ariaLabel}>
+    <nav ref={ref} data-ac="ActivityRail" data-horizontal={horizontal || undefined} className="ac-ActivityRail" aria-label={ariaLabel}>
       <div className="ac-ActivityRail-list" ref={list}>
         {items.map(item => {
           const { badge, label } = item
@@ -43,7 +53,7 @@ export const ActivityRail = React.forwardRef<HTMLElement, ActivityRailProps>(fun
                 {badge === 'dot' ? null : badge > 99 ? '99+' : badge}
               </span>}
             </span>
-            {showLabels && <span aria-hidden="true">{label}</span>}
+            {(horizontal || showLabels) && <span aria-hidden="true">{label}</span>}
             <span className="ac-ActivityRail-name">{accessibleName}</span>
           </>
           const props = {

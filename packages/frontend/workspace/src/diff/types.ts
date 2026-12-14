@@ -14,3 +14,7 @@ export interface ClientFileDiff {
   kind: 'added' | 'modified' | 'deleted'
   diff: string
 }
+
+export interface ResponsiveUnifiedDiffBlockProps extends UnifiedDiffBlockProps {
+  narrowMode?: 'plain' | 'files'
+}

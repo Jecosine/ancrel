@@ -1,0 +1,57 @@
+.ac-ChipBar {
+  position: relative;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.ac-ChipBar-track {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-inline: var(--ac-sys-space-inset);
+}
+
+.ac-ChipBar-track::-webkit-scrollbar { display: none; }
+
+.ac-ChipBar-items {
+  display: flex;
+  align-items: center;
+  inline-size: max-content;
+  gap: var(--ac-sys-space-tight);
+  padding: var(--ac-sys-space-tight);
+  white-space: nowrap;
+}
+
+.ac-ChipBar-items > :nth-child(n) { flex: none; }
+
+.ac-ChipBar[data-left]::before,
+.ac-ChipBar[data-right]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inline-size: var(--ac-sys-space-inset);
+  background: linear-gradient(to right, var(--ac-sys-surface-panel), transparent);
+  pointer-events: none;
+  z-index: var(--ac-sys-layer-base);
+}
+
+.ac-ChipBar[data-left]::before { left: 0; }
+.ac-ChipBar[data-right]::after { right: 0; transform: scaleX(-1); }
+
+@media (forced-colors: active) {
+  .ac-ChipBar[data-left]::before,
+  .ac-ChipBar[data-right]::after { display: none; }
+}
+
+[data-ac-touch="auto"] .ac-ChipBar-items > :nth-child(n) {
+  min-block-size: var(--ac-sys-size-hitTarget);
+  min-inline-size: var(--ac-sys-size-hitTarget);
+}
+
+@media (pointer: coarse), (width < 768px) {
+  .ac-ChipBar-items > :nth-child(n) {
+    min-block-size: var(--ac-sys-size-hitTarget);
+    min-inline-size: var(--ac-sys-size-hitTarget);
+  }
+}
