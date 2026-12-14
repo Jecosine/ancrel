@@ -13,7 +13,7 @@ import { checkVersions } from '../src/versions.js'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const release = resolveReleaseVersion()
-const uiVersion = '0.2.1'
+const uiVersion: string = JSON.parse(await readFile(join(repo, 'packages/frontend/ui/package.json'), 'utf8')).version
 const packageVersions = new Map([['@ancrel/ui', uiVersion]])
 const dir = join(repo, '.release', release)
 const cli = join(repo, 'tooling/cli/dist/bin.js')
@@ -140,7 +140,7 @@ it('checks the published UI version against a verified release online and offlin
   } finally { await http.close() }
   expect(await run('check', '--offline')).toMatchObject({ exitCode: 0, release, diagnostics: [], source: { mode: 'cache' } })
 })
-it.each(['0.1.0', '0.3.0'])('rejects UI %s for the mixed-version release', async version => {
+it.each(['0.2.1', '0.4.0'])('rejects UI %s for the mixed-version release', async version => {
   await setup()
   await writeJson('package.json', { dependencies: { '@ancrel/ui': version } })
   expect(binaryCheck()).toMatchObject({ exitCode: 2, release, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })
