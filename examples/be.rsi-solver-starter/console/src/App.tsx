@@ -105,9 +105,9 @@ export default function App() {
     setCandidateDiff(await api.json<Diff>('experiments/' + task + '/diff?candidate_id=' + encodeURIComponent(id)))
   }
   const running = experiment && ['queued', 'running'].includes(experiment.status)
-  return <WorkspaceShell preset="workbench" titleBar={<div className="identity">
+  return <WorkspaceShell preset="workbench" titleBar={<header className="identity">
     <strong>Solver Starter</strong><StatusBadge status={health === 'Host offline' ? 'danger' : 'info'} label={health} />
-  </div>}>
+  </header>}>
     <article><h1>Scheduling experiments</h1>
       <div className="actions"><Field label="Generation limit"><TextInput type="number" min="1" max="12"
         value={generations} onChange={e => setGenerations(Number(e.target.value))} /></Field>

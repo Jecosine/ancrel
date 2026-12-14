@@ -2,6 +2,7 @@
   display: inline-flex;
   align-items: stretch;
   vertical-align: middle;
+  isolation: isolate;
 }
 
 .ac-SplitButton > .ac-Button {
@@ -17,9 +18,9 @@
   padding-inline: var(--ac-sys-space-snug);
 }
 
-.ac-SplitButton > .ac-Button:focus-visible {
+.ac-SplitButton .ac-Button:is(:focus, :focus-visible) {
   position: relative;
-  z-index: var(--ac-sys-layer-base);
+  z-index: 1;
 }
 
 .ac-SplitButton-items {

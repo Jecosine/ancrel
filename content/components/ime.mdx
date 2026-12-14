@@ -19,6 +19,6 @@ description: 让文本输入在按 Enter 发送的同时，不打断输入法选
 
 ## 处理 DOM 事件
 
-从 `@ancrel/workspace/keyboard` 导入 `shouldSubmit`，传入 DOM 键盘事件或形状相同的对象。它会同时检查包装层和原生的组合标记、旧版的 229 键码以及 Process 键。只想对已有处理函数屏蔽组合中的 Enter 时，使用 `guardImeEnter(handler)`，其他按键原样通过。
+从 `@ancrel/workspace/keyboard` 导入 `shouldSubmit`，调用 `shouldSubmit(event, mode)`。`event` 是 DOM 键盘事件或形状相同的对象，`mode` 为 `enter` 或 `mod-enter`。它会同时检查包装层和原生的组合标记、旧版的 229 键码以及 Process 键。只想对已有处理函数屏蔽组合中的 Enter 时，使用 `guardImeEnter(handler)`，其他按键原样通过。
 
 在服务端渲染的内容里，要让快捷键文案保持确定，请在服务端和水合时传入相同的 `isMac` 选项。自动检测依次读取客户端提示、平台和 user agent；没有 navigator 的环境使用非 Mac 的快捷键。

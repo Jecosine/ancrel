@@ -54,7 +54,7 @@ export function Demo({ id }: { id: string }) {
         <LiveDemo id={id} />
       </ShowcaseStage>
     </section>
-    <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4', Fence }} />
+    <h3>预期行为</h3><Expected components={{ h1: 'h4', h2: 'h4', Fence }} />
   </>
 }
 

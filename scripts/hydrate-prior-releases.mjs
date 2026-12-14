@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { cp, lstat, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -60,13 +60,24 @@ async function rebuild(pin, archive) {
   const checkout = await mkdtemp(join(tmpdir(), 'ancrel-archive-'))
   try {
     // An isolated clone keeps the current index, dependencies and build caches untouched.
-    const run = (command, ...args) => execFileSync(command, args, {
-      cwd: checkout, stdio: 'inherit',
-      env: { ...process.env, ANCREL_RELEASE: pin.version, ANCREL_ORIGIN: pin.origin },
-    })
+    const env = { ...process.env, ANCREL_RELEASE: pin.version, ANCREL_ORIGIN: pin.origin }
+    const run = (command, ...args) => execFileSync(command, args, { cwd: checkout, stdio: 'inherit', env })
     run('git', 'clone', '--local', '--no-checkout', repoRoot, '.')
     run('git', 'checkout', '--detach', pin.commit)
-    run('pnpm', 'install', '--offline', '--frozen-lockfile')
+    const install = spawnSync('pnpm', ['install', '--offline', '--frozen-lockfile'], {
+      cwd: checkout, env, encoding: 'utf8',
+    })
+    if (install.error) throw install.error
+    process.stdout.write(install.stdout)
+    process.stderr.write(install.stderr)
+    if (install.status !== 0) {
+      const codes = (install.stdout + install.stderr).match(/\bERR_PNPM_[A-Z_]+\b/g)
+      if (install.status !== 1 || !codes?.every(code => code === 'ERR_PNPM_NO_OFFLINE_TARBALL')) {
+        throw new Error('Offline install failed for ' + pin.version + ' (' + (install.signal ?? install.status) + ')')
+      }
+      console.log('Missing local tarball for ' + pin.version + ', retrying frozen install')
+      run('pnpm', 'install', '--frozen-lockfile')
+    }
     run('pnpm', 'registry:build', '--force')
     run('pnpm', '--filter', '@ancrel/docs', 'docs:build')
     await replaceTree(archive, async stage => {

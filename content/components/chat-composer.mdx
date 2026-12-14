@@ -23,7 +23,7 @@ description: 发送受控草稿，并用键盘中断正在进行的回复。
 
 要让用户边写边审阅，可用 `ChatComposerProps` 的 `modelSelector` 放入模型选择器，用 `aboveComposer` 在输入框上方放待审变更。同一份属性也包含草稿、快捷键和忙碌状态。应用负责打开审阅面板、记录审批和调用模型。[边读边问的完整接法](/docs/recipes/anchored-side-chat/)
 
-在应用入口引入令牌、UI 和工作台样式表。
+要让输入框固定在工作区底部，可将它传给 [WorkspaceShell](/docs/frontend/workspace-shell/) 的 `statusBar`。在应用入口引入令牌、UI 和工作台样式表。
 
 <Props item="fe.chat-composer" />
 

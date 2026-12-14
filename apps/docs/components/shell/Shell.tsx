@@ -27,8 +27,9 @@ function Preferences() {
     if (key === 'theme') setLight(value === 'light')
     else setCompact(value === 'compact')
   }
+  const themeAction = light ? 'Switch to dark theme' : 'Switch to light theme'
   return <>
-    <IconButton icon={<Icon name="Theme" />} size="sm" aria-label="Light theme" title="Light theme" pressed={light}
+    <IconButton icon={<Icon name="Theme" />} size="sm" aria-label={themeAction} title={themeAction}
       onClick={() => change('theme', light ? 'dark' : 'light')} />
     <IconButton icon={<Icon name="Density" />} size="sm" aria-label="Compact density" title="Compact density" pressed={compact}
       onClick={() => change('density', compact ? 'comfortable' : 'compact')} />

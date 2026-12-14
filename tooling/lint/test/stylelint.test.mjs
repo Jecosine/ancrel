@@ -126,6 +126,20 @@ test('all component packages require named selectors, apps require every branch 
   }
 })
 
+test('app and example selectors cannot target component structure through attributes', async () => {
+  for (const file of ['apps/docs/app/styles.css', 'examples/demo/index.css']) {
+    for (const selector of ['.app [data-ac="WorkspaceShell"]', '[data-pane=left]', '.app:has([DATA-PANE])',
+      '.app [class*="ac-"]', '.app [class*="WorkspaceShell"]', '.app [class*="showcasestage" i]',
+      '.app [class^="ac-"]', '.app [class$="NavTree"]', '.app [class~="ac-Button"]']) {
+      assert.deepEqual(await rules(selector + ' { display: none }', file), ['ac/no-global-selectors'], selector)
+    }
+    for (const selector of ['.app textarea:not([class])', '.app [class*="ac-docs-"]', '.app [data-accent]', '.app [data-panel]']) {
+      assert.deepEqual(await rules(selector + ' { color: inherit }', file), [], selector)
+    }
+  }
+  assert.deepEqual(await rules('.ac-card [data-pane=left] { display: flex }'), [])
+})
+
 test('coverage rejects ignored, uncovered and disabled CSS including fixtures', () => {
   const source = 'apps/docs/x.css'
   for (const results of [[], [{ source, ignored: true }]]) assert.throws(() => checkCoverage([source], results, () => ''), /missing/)

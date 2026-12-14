@@ -107,7 +107,20 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
               const rect = control.getBoundingClientRect()
               return rect.y + rect.height / 2
             })
-            if (Math.max(...centers) - Math.min(...centers) > 1) problems.push('Wrapped toolbar')
+            if (Math.max(...centers) !== Math.min(...centers)) problems.push('Misaligned toolbar')
+            if (innerWidth < 768) {
+              for (const radio of toolbar.querySelectorAll('input[type="radio"]')) {
+                const { width, height } = radio.getBoundingClientRect()
+                if (width < 44 || height < 44) problems.push('Small target ' + radio.outerHTML)
+              }
+            }
+          }
+          for (const step of document.querySelectorAll('[data-stage="fe.steps"] .ac-Step')) {
+            const prose = step.querySelector('.ac-Step-prose')!.getBoundingClientRect()
+            const aside = step.querySelector('.ac-Step-aside')!.getBoundingClientRect()
+            if (innerWidth >= 1280 ? aside.x < prose.right || aside.y !== prose.y : aside.y < prose.bottom) {
+              problems.push('Unexpected Steps columns')
+            }
           }
           for (const gallery of document.querySelectorAll('.ac-Stage-gallery')) {
             const cells = Array.from(gallery.querySelectorAll<HTMLElement>(':scope > .ac-Stage-cell'))
@@ -326,7 +339,7 @@ for (const [layout, path] of [
   })
 }
 
-test('paints every edge of the docked composer and adjacent toolbar focus rings', async ({ page, browserName }) => {
+test('paints all four focus ring edges on both SplitButton triggers, the docked composer and toolbar buttons', async ({ page, browserName }) => {
   test.setTimeout(180000)
   for (const viewport of viewports) for (const theme of ['dark', 'light'] as const) {
     await test.step(`${viewport.width}px ${theme}`, async () => {
@@ -338,6 +351,8 @@ test('paints every edge of the docked composer and adjacent toolbar focus rings'
 
 async function checkFocusRings(page: Page, browserName: string, theme: 'dark' | 'light') {
   for (const [slug, selector, control] of [
+    ['split-button', '.ac-docs-copy .ac-SplitButton > button', ''],
+    ['split-button', '.ac-docs-copy .ac-SplitButton-trigger', ''],
     ['workspace-shell', '[data-stage="fe.workspace-shell.studio"] .ac-ChatComposer', 'textarea'],
     ['icon-button', '[data-stage="fe.icon-button"] [aria-label="Pin note"]', ''],
     ['button', '[data-stage="fe.button"] .ac-ButtonGroup > button:first-child', ''],
@@ -388,9 +403,9 @@ async function checkFocusRings(page: Page, browserName: string, theme: 'dark' | 
             context.getImageData(x - 4, Math.round(rect.bottom), 8, 3).data,
           ]
         }))
-        return pixels[0].map((edge, i) => edge.some((v, j) => Math.abs(v - pixels[1][i][j]) >= 3))
+        return pixels[0].map((edge, i) => edge.some((v, j) => j % 4 !== 3 && Math.abs(v - pixels[1][i][j]) >= 3))
       }, [withRing, without].map(shot => shot.toString('base64')))
-      expect(edges, slug + ' forced colors ' + forcedColors).toEqual([true, true, true, true])
+      expect(edges, selector + ' forced colors ' + forcedColors).toEqual([true, true, true, true])
     }
   }
 }

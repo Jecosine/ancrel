@@ -117,14 +117,12 @@
   }
   .ac-ShowcaseSwitch-option {
     box-sizing: border-box;
-    padding-inline: var(--ac-sys-space-hair);
-    min-inline-size: var(--ac-sys-size-control);
     font-size: var(--ac-sys-type-meta-size);
   }
   .ac-ShowcaseStage-toolbar .ac-ShowcaseStage-theme,
   .ac-ShowcaseStage-toolbar .ac-ShowcaseStage-density {
     padding-inline: 0;
-    min-inline-size: var(--ac-sys-size-control);
+    min-inline-size: var(--ac-sys-size-hitTarget);
     flex: none;
   }
   .ac-ShowcaseStage-text, .ac-ShowcaseSwitch[data-switch="Viewport"] .ac-ShowcaseSwitch-label { display: none; }
@@ -136,7 +134,22 @@
     border-radius: var(--ac-sys-radius-sm);
   }
   .ac-ShowcaseSwitch-option:has([value="mobile"])::before { transform: rotate(90deg); }
+  /* Share the button content cell so the empty text slot adds no grid row. */
+  .ac-ShowcaseStage-theme::before, .ac-ShowcaseStage-density::before {
+    grid-area: 1 / 1;
+    line-height: var(--ac-sys-type-ui-lineHeight);
+  }
   .ac-ShowcaseStage-theme::before { content: "◐"; }
   .ac-ShowcaseStage-density::before { content: "≡"; }
   .ac-ShowcaseStage-canvas, .ac-ShowcaseStage-code { padding: var(--ac-sys-space-snug); }
+}
+
+/* Keep the two radio groups at the touch floor even in a 320px page. */
+@container ac-stage (inline-size < 21.5rem) {
+  .ac-ShowcaseStage-toolbar { gap: 0; }
+  .ac-ShowcaseSwitch-option { padding-inline: var(--ac-sys-space-tight); }
+  .ac-ShowcaseStage-toolbar:has(> .ac-ShowcaseSwitch[data-switch="View"]) >
+    :is(.ac-ShowcaseStage-theme, .ac-ShowcaseStage-density) {
+    min-inline-size: var(--ac-sys-size-control);
+  }
 }

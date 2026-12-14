@@ -8,7 +8,7 @@ afterEach(cleanup)
 it('stacks commands without changing instruction order', () => {
   render(<App />)
   const list = screen.getByRole('list')
-  const toggle = screen.getByRole('button', { name: 'Side-by-side commands' })
+  const toggle = screen.getByRole('button', { name: 'Split when space allows' })
   expect(list.dataset.layout).toBe('split')
   fireEvent.click(toggle)
   expect(list.dataset.layout).toBe('stack')

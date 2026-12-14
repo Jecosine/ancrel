@@ -37,7 +37,10 @@ it.each(presets)('keeps the real center pane, its draft, scroll and saved widths
     expect(draft.value).toBe('Uncommitted')
     expect(main.scrollTop).toBe(215)
   }
+  expect(shell.hasAttribute('data-measured')).toBe(false)
+  expect(main.parentElement?.dataset.pane).toBe('center')
   resize(shell, 1440)
+  expect(shell.hasAttribute('data-measured')).toBe(true)
   const count = preset === 'workbench' ? 2 : preset === 'studio' ? 1 : 0
   expect(screen.queryAllByRole('separator')).toHaveLength(count)
   resize(shell, 390)
@@ -128,7 +131,9 @@ it.each(presets)('keeps SSR and the no-observer fallback readable in %s', preset
   vi.stubGlobal('ResizeObserver', undefined)
   const tree = <main><WorkspaceShell mainAs="div" preset={preset} split={split}
     sidebar="Index" inspector="Notes" defaultNarrowPane="sidebar">Body</WorkspaceShell></main>
-  expect(renderToString(tree)).toContain('Body')
+  const html = renderToString(tree)
+  expect(html).toContain('Body')
+  expect(html).not.toContain('data-measured')
   render(tree)
   expect(screen.getAllByRole('main')).toHaveLength(1)
   expect(screen.getByText('Body')).toBeTruthy()

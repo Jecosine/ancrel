@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { once } from 'node:events'
 import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
-import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { basename, extname, join, resolve, sep } from 'node:path'
+import { basename, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, expect } from '@playwright/test'
+import { serve } from './serve.mjs'
 import { smokeConsoles } from './consoles-smoke.mjs'
 
 const fixtures = import.meta.dirname
@@ -102,24 +101,6 @@ async function install(dir, name, tarballs, reactSource) {
   await cp(join(fixtures, 'responsive-api.tsx'), join(dir, name === next ? 'app' : 'src', 'responsive-api.tsx'))
   run(dir, 'run', 'typecheck')
   run(dir, 'run', 'build')
-}
-
-async function serve(directory) {
-  const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }
-  const server = createServer(async (req, res) => {
-    try {
-      const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
-      const file = resolve(directory, '.' + (path === '/' ? '/index.html' : path))
-      assert.ok(file.startsWith(directory + sep))
-      const data = await readFile(file)
-      res.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream' }).end(data)
-    } catch {
-      res.writeHead(404).end()
-    }
-  })
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  return server
 }
 
 async function checkScope(scope, theme) {
@@ -230,11 +211,11 @@ function checkMarkdownSize(directory) {
   const compressed = execFileSync('gzip', ['-9', '-nc'], { input: bundle })
   const sizes = `Plain SimpleMarkdown consumer: ${bundle.length} bytes raw, ${compressed.length} bytes gzip`
   console.log(sizes)
-  assert.ok(bundle.length <= 7679 && compressed.length <= 3299, sizes)
+  assert.ok(bundle.length <= 7548 && compressed.length <= 3284, sizes)
 }
 
 const tarballs = await pack()
-smokeConsoles(destination)
+await smokeConsoles(destination)
 const browser = await chromium.launch()
 try {
   for (const [name, source] of [[vite], [next], [editorial, vite], [editorial, next]]) {

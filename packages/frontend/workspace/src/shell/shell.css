@@ -168,6 +168,13 @@
   max-inline-size: min(var(--ac-comp-drawer-maxWidth), 84%);
 }
 
+/* Without a measurement the desktop rail would take space from the reading pane. */
+@media (width < 768px) {
+  .ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > :not(.ac-WorkspaceShell-content) {
+    display: none;
+  }
+}
+
 /* Editorial panes never participate in the drag or preference model. */
 .ac-WorkspaceShell[data-layout="editorial"] > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit {
   justify-content: center;

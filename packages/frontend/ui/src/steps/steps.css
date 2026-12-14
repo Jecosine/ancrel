@@ -46,7 +46,7 @@
   line-height: var(--ac-sys-type-heading-3-lineHeight);
 }
 
-@container ac-steps (inline-size >= 46em) {
+@container ac-steps (inline-size >= 38rem) {
   .ac-Steps[data-layout="split"] > .ac-Step:has(> .ac-Step-aside) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--ac-sys-space-section);

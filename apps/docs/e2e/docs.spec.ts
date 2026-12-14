@@ -50,7 +50,7 @@ test('all three RSI diagrams render and repaint when the reader switches theme',
   await page.goto('docs/guides/rsi-architecture/')
   const diagrams = page.locator('article').getByRole('img')
   await expect(diagrams).toHaveCount(3)
-  const toggle = page.getByRole('button', { name: 'Light theme' })
+  const toggle = page.getByRole('button', { name: 'Switch to light theme' })
   for (const theme of ['dark', 'light']) {
     if (theme === 'light') await toggle.click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
@@ -277,6 +277,28 @@ test('lists frontend playgrounds and backend contracts at the public playground 
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test('keeps main readable and stages switchable at ' + viewport.width, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      const main = page.locator('main')
+      for (const path of ['showcase/build-log/', 'docs/components/split-button/']) {
+        await page.goto(path)
+        await expect(main).toBeInViewport()
+        expect(await main.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThanOrEqual(320)
+        expect(await main.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0)
+        if (path.startsWith('showcase/')) {
+          await expect(main.getByRole('list', { name: 'Log records' }).locator('li').first()).toBeInViewport()
+        }
+      }
+      const stage = main.locator('[data-stage="fe.split-button"]')
+      await stage.getByRole('radio', { name: 'Code', exact: true }).check()
+      await expect(stage.locator('pre code')).toBeVisible()
+      await expect(stage.locator('.ac-ShowcaseStage-canvas')).toBeHidden()
+      await stage.getByRole('radio', { name: 'Preview', exact: true }).check()
+      await expect(stage.locator('.ac-ShowcaseStage-canvas')).toBeVisible()
+      await expect(page.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
+    })
+  }
   for (const item of items) {
     if (item.layer !== 'backend') continue
     test('reads ' + item.id + ' and its contracts', async ({ page, request }) => {
@@ -423,11 +445,12 @@ test('resumes the client-core example from a snapshot', async ({ page }) => {
 
 test('theme and density survive a reload', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('button', { name: 'Light theme' }).click()
+  await page.getByRole('button', { name: 'Switch to light theme' }).click()
   await page.getByRole('button', { name: 'Compact density' }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await expect(page.locator('html')).toHaveAttribute('data-density', 'compact')
+  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).not.toHaveAttribute('aria-pressed')
 })
 
 test('exported assets contain only public package imports', () => {
@@ -490,32 +513,64 @@ for (const width of [375, 390, 767]) test('editorial keeps the original article,
   await expect(page.getByRole('combobox', { name: 'Search pages' })).toBeFocused()
 })
 
-test('copies release text and item metadata, with selectable and linked recovery paths', async ({ page, request, baseURL }) => {
+test('pastes native page copies over a CodeBlock sentinel, during and after prefetch', async ({ page, request, baseURL, browserName }) => {
+  if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-write'])
+  const route = 'docs/frontend/code-block/'
+  const raw = await (await request.get('raw/frontend/code-block.md')).text()
+  const header = ['Ancrel release: ' + release, 'Page: ' + baseURL + route, 'Item: fe.code-block',
+    'Package: @ancrel/ui@0.3.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
+  let releaseRequest!: () => void
+  const pending = new Promise<void>(resolve => { releaseRequest = resolve })
+  let requests = 0
+  await page.route('**/raw/frontend/code-block.md', async route => {
+    requests++
+    await pending
+    await route.continue()
+  })
+  await page.goto(route)
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+  await expect.poll(() => requests).toBe(1)
+  const copy = (label: string) => page.getByRole('button', { name: label, exact: true }).click()
+  async function paste(expected: string) {
+    await page.evaluate(() => {
+      const input = document.createElement('textarea')
+      input.id = 'paste-target'
+      document.body.append(input)
+      input.focus({ preventScroll: true })
+    })
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+v' : 'Control+v')
+    const input = page.locator('#paste-target')
+    await expect(input).toHaveValue(expected)
+    await input.evaluate(node => node.remove())
+  }
+  for (const context of [true, false]) {
+    await copy('Copy command')
+    await expect(page.locator('[data-stage="fe.code-block"]')).toContainText('Copied')
+    await paste('pnpm test')
+    if (context) {
+      await copy('Copy for AI')
+      await expect(page.locator('.ac-docs-copy button:disabled')).toHaveCount(2)
+      releaseRequest()
+    } else {
+      await copy('Copy options')
+      await copy('Copy Markdown')
+    }
+    await expect(page.locator('.ac-docs-copy [aria-live]')).toHaveText('Copied')
+    await paste(context ? header + '\n\n' + raw : raw)
+  }
+  expect(requests).toBe(1)
+})
+
+test('offers selectable and linked recovery paths and copies non-item metadata', async ({ page, request, baseURL }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
     configurable: true, value: { writeText(text: string) { sessionStorage.setItem('copy', text) } },
   }))
   const route = 'docs/frontend/chip-bar/'
   await page.goto(route + '?narrowLayout=unknown')
   const raw = await (await request.get('raw/frontend/chip-bar.md')).text()
-  await expect(page.locator('h1')).toHaveCount(1)
   const copy = (label: string) => page.getByRole('button', { name: label, exact: true }).click()
   const read = () => page.evaluate(() => sessionStorage.getItem('copy'))
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
-  await copy('Copy options')
-  await copy('Copy Markdown')
-  await expect.poll(read).toBe(raw)
-  let releaseRequest!: () => void
-  const pending = new Promise<void>(resolve => { releaseRequest = resolve })
-  await page.route('**/raw/frontend/chip-bar.md', async route => {
-    await pending
-    await route.continue()
-  }, { times: 1 })
-  await copy('Copy for AI')
-  await expect(page.locator('.ac-docs-copy button:disabled')).toHaveCount(2)
-  releaseRequest()
-  const header = ['Ancrel release: ' + release, 'Page: ' + baseURL + route, 'Item: fe.chip-bar',
-    'Package: @ancrel/ui@0.3.0', 'Registry: ' + baseURL + 'registry/fe.chip-bar.json'].join('\n')
-  await expect.poll(read).toBe(header + '\n\n' + raw)
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
     value: { writeText() { return Promise.reject(new Error('Denied')) } },
   }))
@@ -523,6 +578,8 @@ test('copies release text and item metadata, with selectable and linked recovery
   await copy('Copy Markdown')
   await expect(page.getByLabel('Markdown to copy')).toHaveValue(raw)
   await page.route('**/raw/frontend/chip-bar.md', route => route.fulfill({ status: 503 }))
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect(page.getByRole('alert').getByRole('link')).toHaveAttribute('href', '/v/' + release + '/raw/frontend/chip-bar.md')
   await page.goto('docs/guides/architecture/')

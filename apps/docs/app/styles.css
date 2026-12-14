@@ -316,7 +316,10 @@
 
   @container ac-stage (inline-size < 62ch) {
     .ac-docs-play-link span { display: none; }
-    .ac-docs-play-link { min-inline-size: var(--ac-sys-size-controlSm); justify-content: center; }
+    .ac-docs-play-link { min-inline-size: var(--ac-sys-size-hitTarget); justify-content: center; }
+  }
+  @container ac-stage (inline-size < 22rem) {
+    .ac-docs-play-link { min-inline-size: var(--ac-sys-size-controlSm); }
   }
   @container article (inline-size < 55ch) {
     .ac-docs-heading h1 { font-size: var(--ac-sys-type-heading-2-size); text-wrap: pretty; }

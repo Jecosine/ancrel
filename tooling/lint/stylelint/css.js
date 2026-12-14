@@ -100,6 +100,23 @@ function internal(name) {
     /^ac-(?:WorkspaceShell|ActivityRail|ResizableSplit|Drawer|NavTree)(?:-|$)/.test(name) || internals.has(name)
 }
 
+function internalAttribute({ name, operation }) {
+  const attribute = name.toLowerCase()
+  if (attribute === 'data-ac' || attribute === 'data-pane') return true
+  if (attribute !== 'class' || !operation) return false
+  const { operator, value, caseSensitivity } = operation
+  if (value.split(/\s+/).some(internal)) return true
+  if (!value || !['prefix', 'suffix', 'substring'].includes(operator)) return false
+  const normalize = text => caseSensitivity === 'ascii-case-insensitive' ? text.toLowerCase() : text
+  const fragment = normalize(value)
+  for (const className of internals) {
+    const token = normalize(className)
+    if (operator === 'prefix' ? token.startsWith(fragment)
+      : operator === 'suffix' ? token.endsWith(fragment) : token.includes(fragment)) return true
+  }
+  return false
+}
+
 function anchored(selector, app) {
   const first = selector[0]
   return first?.type === 'class' ||
@@ -121,8 +138,7 @@ export function globalSelector(rule, app = false) {
         if (!app && (part.type === 'type' || part.type === 'universal')) global = true
         if (!app) continue
         if (part.type === 'class' && internal(part.name)) global = true
-        if (part.type === 'attribute' && part.name.toLowerCase() === 'class' &&
-            part.operation?.value.split(/\s+/).some(internal)) global = true
+        if (part.type === 'attribute' && internalAttribute(part)) global = true
         if (part.type === 'pseudo-class' && ['is', 'where'].includes(part.kind) &&
             !part.selectors.every(branch => anchored(branch, true))) global = true
       }

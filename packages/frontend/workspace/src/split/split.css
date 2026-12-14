@@ -46,6 +46,27 @@
   user-select: none;
 }
 
+/* Keep the page tree and other side panes reachable after the main pane
+   until the shell measures itself and chooses its interactive layout. */
+@media (width < 768px) {
+  .ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 100%;
+    overflow-y: auto;
+  }
+
+  .ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content >
+    .ac-ResizableSplit > [data-pane="center"] {
+    order: -1;
+  }
+
+  .ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content >
+    .ac-ResizableSplit > [data-pane] > .ac-ResizeHandle {
+    display: none;
+  }
+}
+
 /* At rest the separator is a hairline between two panes, not a control edge. It only
    becomes a line you can see when the pointer or the keyboard reaches it. */
 .ac-ResizeHandle::before {

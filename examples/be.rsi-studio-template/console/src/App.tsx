@@ -205,9 +205,9 @@ export default function App() {
     setRelease(r.release_id); setPreview(undefined)
   }
   const locked = busy || !!question || !!release
-  return <WorkspaceShell preset="studio" titleBar={<div className="identity">
+  return <WorkspaceShell preset="studio" titleBar={<header className="identity">
     <strong>Prompt Studio</strong><StatusBadge status={profile === 'Host offline' ? 'danger' : 'info'} label={profile} />
-  </div>}>
+  </header>}>
     <article><h1>Support summary</h1>
       <div className="actions">
         <Button disabled={busy || !!question} onClick={() => act(open)}>{draft ? 'Open new draft' : 'Open draft'}</Button>
