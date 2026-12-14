@@ -8,11 +8,17 @@ const layoutEffect = typeof window === 'undefined' ? React.useEffect : React.use
 // usable size while a parent is hidden and commit at most once per frame.
 export function useContainerSize(
   ref: React.RefObject<HTMLElement | null>, enabled = true,
-  resizeHooks?: { start(viewport: boolean): void; measure(width: number, previous?: number): void },
+  resizeHooks?: {
+    start(viewport: boolean): void
+    measure(width: number, previous?: number): void
+    commit(width: number): void
+  },
 ) {
-  const [size, setSize] = React.useState<number>()
+  const [size, setSize] = React.useState<{ width: number }>()
   const hooks = React.useRef(resizeHooks)
   layoutEffect(() => { hooks.current = resizeHooks })
+  // React may batch several measurements or defer the breakpoint commit.
+  layoutEffect(() => { if (size) hooks.current?.commit(size.width) }, [size])
   layoutEffect(() => {
     const node = ref.current
     if (!node || !enabled) return
@@ -26,15 +32,13 @@ export function useContainerSize(
       hooks.current?.measure(width, last)
       if (width <= 0 || width === last) return
       last = width
-      setSize(width)
+      setSize({ width })
     }
     function schedule(width?: number, viewport = false) {
       if (frame === undefined && width !== undefined && width === last) return
       pending = width
-      if (frame === undefined) {
-        hooks.current?.start(viewport)
-        frame = view.requestAnimationFrame(measure)
-      }
+      if (frame === undefined || viewport) hooks.current?.start(viewport)
+      if (frame === undefined) frame = view.requestAnimationFrame(measure)
     }
     const resize = () => schedule(undefined, true)
     measure()
@@ -50,7 +54,7 @@ export function useContainerSize(
       view.removeEventListener('resize', resize)
     }
   }, [ref, enabled])
-  return size
+  return size?.width
 }
 
 export function useNarrow<T extends HTMLElement>(ref: React.ForwardedRef<T>, enabled: boolean, breakpoint = 768) {

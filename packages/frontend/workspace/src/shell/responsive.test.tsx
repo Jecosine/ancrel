@@ -1,8 +1,9 @@
 import { createRef } from 'react'
 import { renderToString } from 'react-dom/server'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { WorkspaceShell } from './index.js'
+import { useReadingPosition } from './scroll.js'
 import { ActivityRail } from '../rail/index.js'
 import { animationFrames, observeSize } from '../../test/observe-size.js'
 
@@ -156,6 +157,106 @@ it('uses the same localized return action in the drawer and inspector', () => {
   }
 })
 
+it.each(presets)('accepts the first scroll during narrow hydration and overlapping resizes in %s', preset => {
+  const frame = animationFrames()
+  const resize = observeSize(frame)
+  const ref = createRef<HTMLDivElement>()
+  render(<WorkspaceShell ref={ref} preset={preset}>Article</WorkspaceShell>)
+  const main = screen.getByRole('main')
+  resize(ref.current!, 390)
+  main.scrollTop = 160
+  // The viewport changes before the first scroll event and the next paint.
+  for (const width of [1280, 390, 1280]) {
+    fireEvent(window, new Event('resize'))
+    main.scrollTop = 0
+    fireEvent.scroll(main)
+    resize(ref.current!, width)
+    expect(main.scrollTop).toBe(160)
+  }
+  fireEvent.wheel(main)
+  main.scrollTop = 0
+  fireEvent.scroll(main)
+  frame()
+  frame()
+  expect(main.scrollTop).toBe(0)
+})
+
+it('keeps a new reading position that leaves the focused field offscreen during studio resize', () => {
+  const frame = animationFrames()
+  const resize = observeSize(frame)
+  const ref = createRef<HTMLDivElement>()
+  render(<WorkspaceShell ref={ref} preset="studio"><input /></WorkspaceShell>)
+  const main = screen.getByRole('main')
+  const field = screen.getByRole('textbox')
+  main.getBoundingClientRect = () => new DOMRect(0, 0, 390, 180)
+  field.getBoundingClientRect = () => new DOMRect(0, 700, 100, 20)
+  resize(ref.current!, 348)
+  field.focus()
+  resize(ref.current!, 390)
+  main.scrollTop = 160
+  fireEvent(window, new Event('resize'))
+  resize(ref.current!, 1280)
+  frame()
+  frame()
+  expect(main.scrollTop).toBe(160)
+})
+
+it('retries an unreachable reading position when the pane regains its scroll range', () => {
+  const frame = animationFrames()
+  const resize = observeSize(frame)
+  const ref = createRef<HTMLDivElement>()
+  render(<WorkspaceShell ref={ref} preset="editorial">Article</WorkspaceShell>)
+  const main = screen.getByRole('main')
+  resize(ref.current!, 390)
+  let top = 160
+  let range = 500
+  Object.defineProperties(main, {
+    scrollTop: { get: () => top, set: (value: number) => { top = Math.min(value, range) } },
+    clientHeight: { value: 800 },
+    scrollHeight: { get: () => 800 + range },
+  })
+  fireEvent(window, new Event('resize'))
+  resize(ref.current!, 1280)
+  top = range = 0
+  frame()
+  frame()
+  fireEvent.scroll(main)
+  range = 40
+  resize(main, 760)
+  expect(top).toBe(40)
+  range = 500
+  resize(main, 800)
+  expect(top).toBe(160)
+})
+
+it('waits for the committed width before releasing a viewport snapshot', () => {
+  const frame = animationFrames()
+  const root = createRef<HTMLDivElement>()
+  const active = createRef<HTMLElement>()
+  render(<div ref={root}><main ref={active}><input /></main></div>)
+  const { result } = renderHook(() => useReadingPosition(root, active, 768))
+  const main = active.current!
+  screen.getByRole('textbox').focus()
+  fireEvent.scroll(main)
+  result.current.start(false)
+  main.scrollTop = 60
+  result.current.start(true)
+  main.scrollTop = 424
+  result.current.start(true)
+  result.current.measure(390, 1280)
+  frame()
+  frame()
+  frame()
+  main.scrollTop = 0
+  fireEvent.scroll(main)
+  result.current.commit(390)
+  expect(main.scrollTop).toBe(60)
+  frame()
+  main.scrollTop = 424
+  frame()
+  expect(main.scrollTop).toBe(60)
+})
+
 it('protects the last reading offset from focus reveal before and after measurement', () => {
   const frame = animationFrames()
   const resize = observeSize(frame)
@@ -165,6 +266,9 @@ it('protects the last reading offset from focus reveal before and after measurem
   const draft = screen.getByRole('textbox')
   resize(ref.current!, 1280)
   draft.focus()
+  // A reveal calculated for the old layout can overshoot after folding.
+  main.getBoundingClientRect = () => new DOMRect(0, 0, 390, 184)
+  draft.getBoundingClientRect = () => new DOMRect(0, -190, 100, 20)
   main.scrollTop = 186
   fireEvent.scroll(main)
   // The script's scroll event is still queued when the viewport changes.

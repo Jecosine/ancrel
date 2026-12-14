@@ -336,6 +336,25 @@ for (const [layout, path] of [
       await settle(page)
       expect(await main!.evaluate(node => [node === document.querySelector('main'), node.scrollTop])).toEqual([true, offset])
     }
+    if (path !== 'docs/frontend/workspace-shell/') return
+    // The embedded studio is normally capped by the article width and has
+    // only a one-line summary. Give it a real breakpoint and scroll range.
+    const studio = page.locator('[data-layout="studio"]')
+    await page.addStyleTag({ content: `
+      [data-layout="studio"] { inline-size: 100vw }
+      [data-layout="studio"] [data-pane="main"] p { min-block-size: 100vh }
+    ` })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(studio).toHaveAttribute('data-ac-touch', 'auto')
+    const summary = await studio.locator('[data-pane="main"]').elementHandle()
+    await summary!.evaluate((node, top) => { node.scrollTop = top }, offset)
+    for (const width of [1280, 390, 1280]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 800 })
+      if (width === 390) await expect(studio).toHaveAttribute('data-ac-touch', 'auto')
+      else await expect(studio).not.toHaveAttribute('data-ac-touch')
+      await settle(page)
+      expect(await summary!.evaluate(node => [node.isConnected, node.scrollTop])).toEqual([true, offset])
+    }
   })
 }
 
