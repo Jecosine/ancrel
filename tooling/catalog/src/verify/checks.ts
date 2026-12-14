@@ -5,10 +5,13 @@ import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { snapshotContractPath } from '../adapters/backend.js'
 import { loadDescriptors } from '../descriptor.js'
+import { documentPages, type ReleaseModel } from '../model.js'
+import { projectMarkdown } from '../project/index.js'
+import { archiveNotice } from '../publish/index.js'
 import { digest, files, isMain, mime, releaseVersion } from '../publish/files.js'
 import { schemaNames, validateSchema } from '../schemas.js'
 import type { Descriptor, RegistryItem } from '../types.js'
-import { markdownLinks, parseHtml } from './markup.js'
+import { checkTables, markdownLinks, parseHtml } from './markup.js'
 import { repoRoot, serve, siteRoot } from './serve.js'
 
 const jsonMime = 'application/json; charset=utf-8'
@@ -28,6 +31,7 @@ interface Context { theme: string; density: string; file: string }
 
 export function checkCatalogMinimums(version: string, descriptors: readonly Pick<Descriptor, 'id' | 'layer'>[]) {
   const ids = new Set(descriptors.map(d => d.id))
+  assert.equal(ids.size, descriptors.length, 'Duplicate catalog IDs')
   const frontend = descriptors.filter(d => d.layer === 'frontend').length
   const backend = descriptors.filter(d => d.layer === 'backend').length
   const [major, minor, patch] = version.split(/[-+]/, 1)[0].split('.').map(Number)
@@ -64,6 +68,14 @@ export function checkCatalogMinimums(version: string, descriptors: readonly Pick
     assert(ids.size >= 41, 'Expected at least 41 public items')
     for (const id of ['fe.bottom-sheet', 'fe.chip-bar']) {
       assert(ids.has(id), 'Missing published frontend descriptor: ' + id)
+    }
+  }
+  if (atLeast(0, 5, 0)) {
+    assert(frontend >= 43, 'Expected at least 43 public frontend items')
+    assert(ids.size >= 48, 'Expected at least 48 public items')
+    for (const id of ['fe.code-block', 'fe.split-button', 'fe.steps', 'fe.domain-bar', 'fe.page-outline',
+      'fe.metadata-strip', 'fe.showcase-stage']) {
+      assert(descriptors.some(d => d.layer === 'frontend' && d.id === id), 'Missing published frontend descriptor: ' + id)
     }
   }
 }
@@ -118,7 +130,8 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   assert.equal(index.baseUrl, base)
   assert.equal(index.release, version)
   const items: IndexEntry[] = index.items
-  const descriptors = (await loadDescriptors(root)).filter(d => !d.unlisted)
+  const allDescriptors = await loadDescriptors(root)
+  const descriptors = allDescriptors.filter(d => !d.unlisted)
   const ids = descriptors.map(d => d.id).sort()
   assert.deepEqual(items.map(i => i.id), ids, 'Registry IDs differ from the published catalog')
   checkCatalogMinimums(version, descriptors)
@@ -188,28 +201,61 @@ async function checkSite(site: string, root: string, local: string, allowMachine
     assert.equal(response.status, 200, source + ' links to ' + path + ' (HTTP ' + response.status + ')')
     checked.add(path)
   }
+  const model: ReleaseModel = JSON.parse((await machine('model.json', jsonMime)).text)
+  assert.equal(model.release, version)
+  assert.equal(model.baseUrl, base)
+  const nav = await documentPages(root, allDescriptors)
+  assert.deepEqual(model.nav, nav, 'Document metadata differs from source frontmatter')
+  assert.deepEqual(rawFiles, nav.map(page => page.raw).sort(), 'Raw document set differs from navigation')
   const listing = (await machine('llms.txt', txtMime)).text
+  const archive = (await machine('llms-archive.txt', txtMime)).text
   const urls = markdownLinks(listing, 'llms.txt')
+  const archivedUrls = markdownLinks(archive, 'llms-archive.txt')
   for (const href of urls) await link(href, prefix + 'llms.txt', true)
-  let full = (await machine('llms-full.txt', txtMime)).text
-  if (!full.includes('\nSource: ')) {
-    const volumes = markdownLinks(full, 'llms-full.txt')
-    full = ''
-    for (const href of volumes) {
-      await link(href, prefix + 'llms-full.txt', true)
-      const name = href.slice(base.length)
-      assert(/^llms-full\.[a-z]+\.txt$/.test(name), 'Unexpected llms-full volume: ' + href)
-      full += (await machine(name, txtMime)).text
-    }
-  }
-  for (const path of rawFiles) {
+  for (const href of archivedUrls) await link(href, prefix + 'llms-archive.txt', true)
+  const active = nav.filter(page => page.status !== 'archived')
+  const archived = nav.filter(page => page.status === 'archived')
+  assert.deepEqual(urls.filter(url => url.startsWith(base + 'raw/')).sort(), active.map(p => base + p.raw).sort(),
+    'llms.txt must list exactly the active documents')
+  assert.deepEqual(urls.filter(url => url === base + 'llms-archive.txt'), [base + 'llms-archive.txt'])
+  assert.deepEqual(archivedUrls.sort(), archived.map(p => base + p.raw).sort(), 'Incorrect archive index')
+
+  const chapters: string[] = []
+  const volumes = new Map<string, string[]>()
+  for (const page of nav) {
+    const path = page.raw
     const file = await get(prefix + path, mdMime)
     const raw = file.text
+    checkTables(raw, path)
     for (const href of markdownLinks(raw, path, true)) await link(href, prefix + path)
     assert((await get('/' + path, mdMime)).bytes.equals(file.bytes), 'Root raw alias mismatch: ' + path)
-    assert(urls.includes(base + path), 'Missing llms.txt entry: ' + path)
-    assert(full.includes('Source: ' + base + path + '\nRelease: ' + version + '\n\n' + raw),
-      'Incomplete llms-full chapter: ' + path)
+    const { title, body } = await projectMarkdown(root, page.source, await readFile(join(root, page.source), 'utf8'), model)
+    if (page.status === 'archived') {
+      assert(raw === archiveNotice + body, 'Incorrect archived projection: ' + path)
+      continue
+    }
+    assert(raw === body, 'Incorrect active projection: ' + path)
+    const chapter = '# ' + title + '\n\nSource: ' + base + path + '\nRelease: ' + version + '\n\n' + raw
+    chapters.push(chapter)
+    const layer = /^(frontend|backend)\//.exec(page.slug)?.[1] ?? 'start'
+    if (!volumes.has(layer)) volumes.set(layer, [])
+    volumes.get(layer)!.push(chapter)
+  }
+  const full = (await machine('llms-full.txt', txtMime)).text
+  checkTables(full, 'llms-full.txt')
+  const volumePaths = paths.filter(path => /^llms-full\..+\.txt$/.test(path))
+  if (volumePaths.length) {
+    assert.deepEqual(volumePaths, [...volumes.keys()].map(layer => 'llms-full.' + layer + '.txt').sort())
+    const index = [...volumes.keys()].map(layer => '- [' + layer + '](' + base + 'llms-full.' + layer + '.txt)')
+    assert.equal(full, '# Ancrel documentation · ' + version + '\n\n' + index.join('\n') + '\n', 'Unexpected llms-full index')
+    for (const [layer, content] of volumes) {
+      const path = 'llms-full.' + layer + '.txt'
+      const volume = (await machine(path, txtMime)).text
+      checkTables(volume, path)
+      assert(volume === content.join('\n'), 'Expected exactly the active chapters in ' + path)
+    }
+  } else {
+    assert(full === chapters.join('\n'), 'Expected exactly the active chapters in llms-full.txt')
   }
 
   const manifest = JSON.parse((await machine('tokens/index.json', jsonMime)).text)

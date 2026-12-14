@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from typing import Any
 
 import pytest
 from ancrel_rsi_evolution.errors import BudgetExhaustedError
@@ -19,22 +18,23 @@ from ancrel_rsi_studio_template.preview_kernel import SCOPE
 from ancrel_rsi_studio_template.preview_runtime import PreviewRuntime
 from fastapi.testclient import TestClient
 
-from .conftest import ROOT, installed_cli
+from test_support.vectors import records
+
+from .conftest import installed_cli
 from .test_durable_host import invoke, network_host
-
-
-def vectors(prefix: str) -> list[dict[str, Any]]:
-    path = next((ROOT / "schemas/golden-vectors/rsi-v1").glob(prefix + "-*.json"))
-    return json.loads(path.read_bytes())["records"]
 
 
 class FixtureService:
     """Only exercises the transport with previously frozen wire examples."""
 
     def __init__(self) -> None:
-        _, _, _, node, _, status = vectors("09")
+        fixture = records("09")
+        node = fixture["CandidateNode.candidate-revise"]
+        status = fixture["Experiment.budget_exhausted"]
         self.experiment = Experiment.model_validate_json(json.dumps({**status, "scope_id": SCOPE}))
-        self.comparison = BlindTestComparison.model_validate_json(json.dumps(vectors("12")[0]))
+        self.comparison = BlindTestComparison.model_validate_json(
+            json.dumps(records("12")["BlindTestComparison"])
+        )
         self.node = CandidateNode.model_validate_json(json.dumps(node))
         self.runs: list[RunOptions] = []
         self.compares: list[CompareOptions] = []

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_RELEASE, resolveReleaseVersion } from '../release.mjs'
 import { checkCatalogMinimums } from '../src/verify/checks.js'
 
 const frontend = (id: string) => ({ id, layer: 'frontend' as const })
@@ -17,7 +18,7 @@ describe('release catalog minimums', () => {
     expect(() => checkCatalogMinimums('0.4.3', legacy.map(d =>
       d.id === 'fe.nav-tree' ? frontend('fe.other') : d))).toThrow(/fe.nav-tree/)
   })
-  it.each(['0.4.4', '0.4.4+build.2', '0.4.10', '0.5.0', '1.0.0'])('requires the expanded catalog for %s', version => {
+  it.each(['0.4.4', '0.4.4+build.2', '0.4.10', '0.5.0-rc.1'])('requires the expanded catalog for %s', version => {
     expect(() => checkCatalogMinimums(version, current)).not.toThrow()
     expect(() => checkCatalogMinimums(version, legacy)).toThrow(/36 public frontend/)
     expect(() => checkCatalogMinimums(version, [...current.slice(0, -1), backend('be.extra')])).toThrow(/36 public frontend/)
@@ -33,4 +34,22 @@ describe('release catalog minimums', () => {
     expect(() => checkCatalogMinimums('0.4.3-rc.1', legacy.slice(0, -1))).toThrow(/34 public frontend/)
     expect(() => checkCatalogMinimums('0.4.5-rc.1', legacy)).toThrow(/36 public frontend/)
   })
+})
+
+it('uses the canonical default and honors explicit releases', () => {
+  expect(resolveReleaseVersion({})).toBe(DEFAULT_RELEASE)
+  for (const version of ['0.4.3', '0.4.4']) expect(resolveReleaseVersion({ ANCREL_RELEASE: version })).toBe(version)
+  expect(() => resolveReleaseVersion({ ANCREL_RELEASE: '../invalid' })).toThrow(/Invalid ANCREL_RELEASE/)
+})
+
+it.each(['0.5.0', '0.5.0+build.1', '1.0.0'])('requires all seven new components and 43 frontend entries for %s', version => {
+  const additions = ['code-block', 'split-button', 'steps', 'domain-bar', 'page-outline', 'metadata-strip', 'showcase-stage']
+  const expanded = [...current, ...additions.map(name => frontend('fe.' + name))]
+  expect(expanded).toHaveLength(48)
+  expect(() => checkCatalogMinimums(version, expanded)).not.toThrow()
+  expect(() => checkCatalogMinimums(version, current)).toThrow(/43 public frontend/)
+  expect(() => checkCatalogMinimums(version, [...expanded.slice(0, -1), backend('be.extra')])).toThrow(/43 public frontend/)
+  for (const name of additions) {
+    expect(() => checkCatalogMinimums(version, expanded.map(d => d.id === 'fe.' + name ? frontend('fe.other') : d))).toThrow(name)
+  }
 })

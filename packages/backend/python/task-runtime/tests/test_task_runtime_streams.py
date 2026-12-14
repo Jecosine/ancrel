@@ -1,5 +1,4 @@
 import asyncio
-import json
 import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import aclosing, closing
@@ -16,23 +15,25 @@ from ancrel_task_runtime.models import (
     RunLease,
     RunOutcome,
     TaskEvent,
+    TaskRecord,
     TransitionCommand,
 )
 from ancrel_task_runtime.sqlite_store import SQLiteTaskStore, digest
 from ancrel_task_runtime.sse import stream_task_events
-from jsonschema import Draft202012Validator, FormatChecker
 from task_runtime_clock import Clock
 
-SCHEMAS = Path(__file__).resolve().parents[5] / "schemas"
+from test_support import schema_validator
+from test_support.vectors import records, vector
 
 
 def test_golden_04_live_lifecycle(
     tmp_path: Path, submission: CreateTaskRequest, clock: Clock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    records = json.loads(next((SCHEMAS / "golden-vectors/rsi-v1").glob("04-*.json")).read_text())[
-        "records"
-    ]
-    task, run, queued, running, opened, question, receipt, idem, conflict = records
+    data = records("04")
+    task, run = data["Task"], data["Run"]
+    queued, running, opened = (data[f"TaskEvent.{seq}"] for seq in (1, 2, 3))
+    question, receipt = data["Intervention"], data["Receipt"]
+    idem, conflict = data["IdempotencyReceipt"], data["IdempotencyError"]
     ids = iter([task["task_id"], run["run_id"], question["intervention_id"]])
     monkeypatch.setattr("ancrel_task_runtime.sqlite_store.uuid4", lambda: next(ids))
     key = IdempotencyContext(
@@ -83,9 +84,7 @@ def test_golden_04_live_lifecycle(
                 submission, key.model_copy(update={"request_digest": conflict["request_digest"]})
             )
         assert exc.value.details == conflict
-        validator = Draft202012Validator(
-            json.loads((SCHEMAS / "rsi-task.v1.json").read_text()), format_checker=FormatChecker()
-        )
+        validator = schema_validator("rsi-task.v1.json")
         for data in [*events, head, value, original, persisted, exc.value.details]:
             validator.validate(data if isinstance(data, dict) else data.model_dump(mode="json"))
 
@@ -98,10 +97,10 @@ async def test_golden_05_literal_frames(
     submission: CreateTaskRequest,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    vector = json.loads(next((SCHEMAS / "golden-vectors/rsi-v1").glob("05-*.json")).read_text())
-    first, progress, terminal = [
-        TaskEvent.model_validate(r, strict=False) for r in vector["records"]
-    ]
+    data = records("05")
+    first, progress, terminal = (
+        TaskEvent.model_validate(data[f"TaskEvent.{seq}"], strict=False) for seq in (1, 2, 3)
+    )
     ids = iter([first.task_id, first.run_id])
     monkeypatch.setattr("ancrel_task_runtime.sqlite_store.uuid4", lambda: next(ids))
     store.create_task(submission)
@@ -117,7 +116,10 @@ async def test_golden_05_literal_frames(
         )
     clock.advance(1)
     lease = RunLease(task_id=run.task_id, run_id=run.run_id, lease_owner="worker", fence=run.fence)
-    initial, reconnect, late = vector["connections"]
+    connections = vector("05")["connections"]
+    (initial,) = [c for c in connections if c["close"] == "disconnect"]
+    resumes = [c for c in connections if c["close"] == "terminal"]
+    assert len(connections) == 3 and {c["after_seq"] for c in resumes} == {0, 2}
     async with aclosing(
         stream_task_events(
             store,
@@ -142,7 +144,7 @@ async def test_golden_05_literal_frames(
             )
         )
         assert actual == target
-    for connection in (reconnect, late):
+    for connection in resumes:
         frames = [
             s
             async for s in stream_task_events(
@@ -186,9 +188,19 @@ async def test_external_notifier_observes_only_committed_events(
 
 @pytest.mark.asyncio
 async def test_f4_commit_after_heartbeat_with_dropped_notifications(
-    store: SQLiteTaskStore, ctx: RunContext
+    store: SQLiteTaskStore, ctx: RunContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     task_id = ctx.lease.task_id
+    loop = asyncio.get_running_loop()
+    checked = asyncio.Event()
+    get_head = store.get_task_head
+
+    def observe_head(key: str) -> TaskRecord:
+        head = get_head(key)
+        loop.call_soon_threadsafe(checked.set)
+        return head
+
+    monkeypatch.setattr(store, "get_task_head", observe_head)
     async with aclosing(
         stream_task_events(
             store,
@@ -201,10 +213,19 @@ async def test_f4_commit_after_heartbeat_with_dropped_notifications(
     ) as stream:
         heartbeat = await anext(stream)
         assert heartbeat.startswith("event: heartbeat\n") and "\nid:" not in heartbeat
-        next_frame = asyncio.create_task(anext(stream))
-        await asyncio.sleep(0)
-        ctx.emit("progress", {"percent": 90})
-        assert (await asyncio.wait_for(next_frame, 1)).startswith("id: 3\nevent: progress")
+        checked.clear()
+
+        async def next_event() -> str:
+            async for frame in stream:
+                if not frame.startswith("event: heartbeat"):
+                    return frame
+            raise AssertionError("stream ended before progress")
+
+        async with asyncio.timeout(10), asyncio.TaskGroup() as group:
+            next_frame = group.create_task(next_event())
+            await checked.wait()
+            ctx.emit("progress", {"percent": 90})
+        assert next_frame.result().startswith("id: 3\nevent: progress")
     ctx.finalize(RunOutcome(status="succeeded", payload={}))
     assert [
         s.splitlines()[:2]
@@ -226,7 +247,7 @@ async def test_local_notifier_wakes_before_poll_deadline(
     ) as stream:
         assert (await anext(stream)).startswith("event: heartbeat")
     async with aclosing(store.notifier.subscribe(task_id)) as sub:
-        wake = asyncio.create_task(anext(sub))
-        await asyncio.sleep(0)
-        await asyncio.to_thread(ctx.emit, "progress", {"percent": 10})
-        assert await asyncio.wait_for(wake, 1) == 3
+        # Enter the subscription on this task before the producer can run.
+        async with asyncio.timeout(10), asyncio.TaskGroup() as group:
+            group.create_task(asyncio.to_thread(ctx.emit, "progress", {"percent": 10}))
+            assert await anext(sub) == 3

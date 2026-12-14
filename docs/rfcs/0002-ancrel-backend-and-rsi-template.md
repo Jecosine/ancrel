@@ -9,7 +9,7 @@
 | 执行计划 | [`docs/plans/wave2-backend-rsi-execution-plan.md`](../plans/wave2-backend-rsi-execution-plan.md) |
 | 决策简报 | [`research/rfc-0002-decision-brief.md`](../../research/rfc-0002-decision-brief.md) |
 | 输入证据 | [`research/rule-studio-backend-and-rsi-audit.md`](../../research/rule-studio-backend-and-rsi-audit.md)（Ancrel 提交 `977a758ea89a2d59597223b6d0c9053755589bd8`，下文简称 **[B]**） |
-| 源仓锚点 | `/Users/jecosine/Projects/jws/rule-studio` @ **`cf2c47642e0bffc8fc52cf955dc34150a9cfa69e`**（严格只读） |
+| 源仓锚点 | `<workspace>/rule-studio` @ **`cf2c47642e0bffc8fc52cf955dc34150a9cfa69e`**（严格只读） |
 | 基线版本 | Ancrel v0.2.0（`a7312ca`，32 个已发布 `fe.*` 条目，双读文档站与 4 个前端包全绿） |
 
 **一句话结论。** Ancrel Wave 2（v0.3.0）将 `rule-studio` 已验证的**“Agent 经 CLI/受限工具安全修改宿主本体”**工程闭环，抽象为领域无关的组织级 **RSI（Recursive Self-Improvement）系统架构模板**，同时打通 Ancrel 首个真实后端产品线与双读目录 `be.*` 发布链路：以 **线路契约优先（JSON Schema + OpenAPI + `ancrel.cli.v1` + SSE 游标协议）** 冻结跨语言边界，在 `packages/backend/python/`（Python 3.12 + `uv` workspace）交付 **`be.task-runtime`**（可恢复租约任务与持久事件流）、**`be.rsi-kernel`**（4 组领域适配器 SPI、草稿隔离、评估门禁、HITL 与崩溃可恢复写回日志）及 **`be.rsi-studio-template`**（100% 原创合成的 **Prompt Studio 参考宿主** + 配套 CLI/Skill + 位于 `examples/` 的 Ancrel 前端参考控制台）。默认交付 **Single-Node Durable Profile**，通过清晰存储/通知/密钥端口保留演进路径，多节点 HA 声明严格受 v0.4 故障切换与压测证据门禁约束。
@@ -121,7 +121,7 @@ flowchart TB
 | 升级成本 | 业务代码面向 `TaskStore` / `EventLog` / `ArtifactStore` / `EventNotifier` / `SecretProvider` 端口编程，升级 Profile **无需重写内核与领域适配器** | 通过 `schemas/backend-export.v1.json#properties/benchmarks` 附带原始测量数据后方可标称 HA |
 
 **v0.3.0 明确不做（Non-Goals）**：
-- 不修改、不迁移 `/Users/jecosine/Projects/jws/rule-studio` 源码或运行数据。
+- 不修改、不迁移 `<workspace>/rule-studio` 源码或运行数据。
 - 不在 v0.3.0 交付 Postgres / Redis / S3 HA 适配器、独立 KMS/Vault `be.secret-provider` 实现或 Go/TS/Rust 第二语言宿主（列入 Wave 2b / v0.4+）。
 - 不将 `rule-studio` 的侵权分类、回流拉取、商标词表、统计/清洗预设或真实业务样本引入任何 `be.*` 包或参考模板。
 - 不在 v0.3.0 交付独立 npm 包 `@ancrel/cli`（本次冻结 `ancrel.cli.v1` 契约并由 `be.rsi-studio-template` CLI 率先实现，独立目录 CLI 保持与该契约完全一致）。

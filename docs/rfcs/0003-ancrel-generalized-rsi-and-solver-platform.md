@@ -352,9 +352,9 @@ Wave 3 在 `be.rsi-kernel` 新增生产级 **`ContainerSandboxRunner`**（面向
 
 | 运行时工具 | 探测结果 | 工程含义 |
 |---|---|---|
-| `docker` (`/usr/local/bin/docker`) | **CLI 已安装，但 Daemon 未启动**（`docker.sock` 不存在） | 启动探测必须真实调用 `docker info` 握手，绝不能只查 `shutil.which("docker")` 就误判可用！ |
+| `docker`（通过 `PATH` 查找） | **CLI 已安装，但 Daemon 未启动**（`docker.sock` 不存在） | 启动探测必须真实调用 `docker info` 握手，绝不能只查 `shutil.which("docker")` 就误判可用！ |
 | `podman` / `colima` / `orb` / `lima` / `nerdctl` | **未安装** | 缺省容器运行时不可用时，必须严格触发 Fail-Closed 返回 `503`。 |
-| `/usr/bin/sandbox-exec` | **存在**（macOS 遗留工具，已由 Apple 标记弃用） | 无法提供可移植的 Linux cgroups 内存/CPU 硬配额与容器文件系统隔离，**不得**冒充 `os_isolation=True`！ |
+| `sandbox-exec`（macOS 平台示例） | **存在**（macOS 遗留工具，已由 Apple 标记弃用） | 无法提供可移植的 Linux cgroups 内存/CPU 硬配额与容器文件系统隔离，**不得**冒充 `os_isolation=True`！ |
 
 这一实测结果恰恰验证了 **启动期真探测 + 严格 Fail-Closed** 的必要性。
 
@@ -520,7 +520,7 @@ loop = EvolutionLoop(
     ontology=PromptOntologyAdapter(),
     evaluator=PromptCascadeEvaluator(dev_corpus_path=Path("data/dev_cases.jsonl")),
     holdout=SealedFileHoldoutEvaluator(
-        sealed_dir=Path("/var/lib/ancrel-sealed/prompt-holdout"),  # 独立权限目录，搜索器不可读
+        sealed_dir=Path(sealed_data_root) / "prompt-holdout",  # 部署时配置封存根目录，搜索器不可读
         max_queries=3,
     ),
     mutator=ReflectiveDiffMutator(provider=provider, model="gpt-4.1-mini"),
@@ -606,7 +606,7 @@ evaluator = CascadeEvaluator(
     tier0_verifier=verify_schedule_feasibility,     # 任意容量/排程违例立即短路并输出反例
     tier1_instances=load_dev_instances(),           # 输出 optimality_gap ↓, solve_time_ms ↓, peak_memory_mb ↓
     tier2_holdout=SealedProcessHoldoutEvaluator(
-        helper_cmd=["/usr/local/bin/ancrel-sealed-judge", "--suite", "solver-holdout-q4"],
+        helper_cmd=[judge_executable, "--suite", "solver-holdout-q4"],  # 部署时配置辅助程序路径
         max_queries=5,
     ),
     sandbox=sandbox,
@@ -816,4 +816,4 @@ ancrel-solver-starter release publish --preview-id <preview_id> --actor reviewer
   - `content/adr/0011-fail-closed-container-sandbox-and-scoped-code-ontology.md`（记录 D2、D3 与防作弊写域锁定规则）
   - `content/adr/0012-lock-decoupled-writeback-and-stateful-rollout-hooks.md`（记录无锁外部写回事务拆分与 D6 前瞻钩子）
 - **产品侧设计页**：在 Milestone 3B 发布 `content/rfc/0003-generalized-rsi-and-solver-platform.mdx`，关联 5 个 `be.*` 目录条目与 `0.4.0` 发布快照。
-- **只读与零泄漏红线**：全过程严禁触碰 `/Users/jecosine/Projects/jws/rule-studio`；`tooling/lint/leak/scan.mjs` 扩展扫描 `packages/backend/python/{rsi-evolution,rsi-solver-starter}/**` 与 `examples/be.rsi-solver-starter/**`，保持零泄漏。
+- **只读与零泄漏红线**：全过程严禁触碰 `<workspace>/rule-studio`；`tooling/lint/leak/scan.mjs` 扩展扫描 `packages/backend/python/{rsi-evolution,rsi-solver-starter}/**` 与 `examples/be.rsi-solver-starter/**`，保持零泄漏。

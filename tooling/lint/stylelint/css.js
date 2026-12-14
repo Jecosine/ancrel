@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import { transform, transformStyleAttribute } from 'lightningcss'
 import { colorKeyword, inForcedColors } from './color-context.js'
 
@@ -37,14 +38,14 @@ export function hasRawColor(decl) {
 }
 
 const cssWide = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer'])
-function approved(node, calc, prop) {
+function approved(node, calc, prop, local) {
   if (node.type === 'var') {
-    return /^--ac-(sys|comp)-/.test(node.value.name.ident) &&
-      (node.value.fallback ?? []).every(token => approved(token, calc, prop))
+    return (/^--ac-(sys|comp)-/.test(node.value.name.ident) || local.has(node.value.name.ident)) &&
+      (node.value.fallback ?? []).every(token => approved(token, calc, prop, local))
   }
   if (node.type === 'function' && node.value.name.toLowerCase() === 'calc') {
     const args = node.value.arguments
-    return (calc || [...nodes(args)].some(n => n.type === 'var')) && args.every(n => approved(n, true, prop))
+    return (calc || [...nodes(args)].some(n => n.type === 'var')) && args.every(n => approved(n, true, prop, local))
   }
   if (node.type !== 'token') return false
   const { type, value } = node.value
@@ -59,29 +60,71 @@ function approved(node, calc, prop) {
     (word === 'normal' && (prop.endsWith('gap') || prop === 'line-height'))
 }
 
-export function hasRawDimension(decl) {
+export function hasRawDimension(decl, local = new Set()) {
   const prop = decl.prop.toLowerCase()
+  if (prop.startsWith('--') || prop === 'font') {
+    // Font weight, unitless line height and grid ratios are not lengths.
+    for (const node of nodes(values(decl))) {
+      if (node.type !== 'length' || node.value.value === 0) continue
+      if (prop.startsWith('--') && node.value.value === 100 && /^(?:[dls]?v[hw])$/.test(node.value.unit)) continue
+      return true
+    }
+    return false
+  }
   if (prop.startsWith('border') && !prop.endsWith('radius')) {
     return values(decl).some(node => {
       if (node.type === 'length') return node.value.unit !== 'px' || node.value.value !== 1
       if (node.type === 'token' && ['thin', 'medium', 'thick'].includes(node.value.value)) return true
       // A border shorthand can also carry a style and a color.
       if (!prop.endsWith('-width') && !(node.type === 'function' && node.value.name.toLowerCase() === 'calc')) return false
-      return !approved(node, false, prop)
+      return !approved(node, false, prop, local)
     })
   }
-  return !values(decl).every(node => approved(node, false, prop))
+  return !values(decl).every(node => approved(node, false, prop, local))
 }
 
-export function globalSelector(rule) {
+// Include the actual public packages' class names (e.g. WorkspaceShell-body)
+// as well as the reserved kebab-case families, without rejecting host classes
+// such as ac-WorkspaceExample or ac-NavTreeExample.
+const internals = new Set()
+for (const pkg of ['ui', 'workspace']) {
+  const src = new URL('../../../packages/frontend/' + pkg + '/src/', import.meta.url)
+  for (const file of readdirSync(src, { recursive: true })) {
+    if (!file.endsWith('.css')) continue
+    for (const match of readFileSync(new URL(file, src), 'utf8').matchAll(/\.(ac-[\w-]+)/g)) internals.add(match[1])
+  }
+}
+
+function internal(name) {
+  return /^ac-(?:shell|rail|split|drawer|nav-tree)/.test(name) ||
+    /^ac-(?:WorkspaceShell|ActivityRail|ResizableSplit|Drawer|NavTree)(?:-|$)/.test(name) || internals.has(name)
+}
+
+function anchored(selector, app) {
+  const first = selector[0]
+  return first?.type === 'class' ||
+    (first?.type === 'attribute' && (!app || /^data-.+/i.test(first.name))) ||
+    (first?.type === 'pseudo-class' && ['is', 'where'].includes(first.kind) &&
+      first.selectors.length > 0 && first.selectors.every(branch => anchored(branch, app)))
+}
+
+export function globalSelector(rule, app = false) {
   if (rule.parent.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return false
   let global = false
   transform({
     filename: 'selector.css',
     code: Buffer.from(rule.selector + ' {}'),
     visitor: { Selector(selector) {
+      if (!anchored(selector, app)) global = true
       for (const part of nodes(selector)) {
-        if (part.type === 'type' || part.type === 'universal' || (part.type === 'pseudo-class' && part.kind === 'root')) global = true
+        if (part.type === 'pseudo-class' && part.kind === 'root') global = true
+        if (!app && (part.type === 'type' || part.type === 'universal')) global = true
+        if (!app) continue
+        if (part.type === 'class' && internal(part.name)) global = true
+        if (part.type === 'attribute' && part.name.toLowerCase() === 'class' &&
+            part.operation?.value.split(/\s+/).some(internal)) global = true
+        if (part.type === 'pseudo-class' && ['is', 'where'].includes(part.kind) &&
+            !part.selectors.every(branch => anchored(branch, true))) global = true
       }
     } },
   })

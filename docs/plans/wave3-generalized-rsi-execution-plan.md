@@ -13,7 +13,7 @@
 ## 0. 全局执行纪律（每个 Worker 必读）
 
 ### 0.1 源仓只读与零泄漏红线
-- **严禁触碰** `/Users/jecosine/Projects/jws/rule-studio`（只允许在验收末尾运行只读 `GIT_OPTIONAL_LOCKS=0 git -C /Users/jecosine/Projects/jws/rule-studio status --short` 确认零字节输出）。
+- **严禁触碰** `<workspace>/rule-studio`（只允许在验收末尾运行只读 `GIT_OPTIONAL_LOCKS=0 git -C "$SOURCE_REPO" status --short` 确认零字节输出）。
 - 所有 Wave 3 新增包（`be.rsi-evolution`、`be.rsi-solver-starter`）及示例均为 **100% Ancrel 原创合成（`provenance.mode = "original"`, `origin = "ancrel"`）**，严禁引入任何业务私有数据或历史业务词表。
 
 ### 0.2 分支策略、零冲突所有权与锁文件规则
@@ -257,4 +257,4 @@ Stage 4 由未参与编码的独立审查者执行。**全部条目逐项实测�
 - [ ] **无锁写回专项验证**：使用 500ms 延迟的模拟远程 `CommitAdapter` 执行发布期间，并发读写另一 Scope 草稿与任务心跳零 `SQLITE_BUSY`；随后完整复跑 **F1–F8** 全部通过（尤其是 F6 崩溃对账与 `CONFLICT_HELD`）。
 - [ ] **37 项目录与 32 项 FE 零退化**：`registry.json` 包含 32 `fe.*` + 5 `be.*`（共 37 项）；`be.example-queue` 仍严格返回 `404`；`pnpm test:consumers`、`pnpm api:check`、`pnpm test:e2e`、`pnpm test:agent-replay` 与双构建字节确定性全绿。
 - [ ] **12 组跨语言黄金向量双向全绿**：Python `pytest` 与 TS `Ajv2020` / `@ancrel/client-core` 消费 `schemas/golden-vectors/rsi-v1/01–12` 全部通过。
-- [ ] **只读源仓与零泄漏**：`GIT_OPTIONAL_LOCKS=0 git -C /Users/jecosine/Projects/jws/rule-studio status --short` 输出为空；`node tooling/lint/leak/scan.mjs` 0 发现。
+- [ ] **只读源仓与零泄漏**：`GIT_OPTIONAL_LOCKS=0 git -C "$SOURCE_REPO" status --short` 输出为空；`node tooling/lint/leak/scan.mjs` 0 发现。

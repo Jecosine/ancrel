@@ -1,3 +1,7 @@
+---
+status: archived
+---
+
 # ADR 0002 · Scoped tokens and Tailwind compatibility
 
 **Accepted under D1b.** Ancrel publishes ordinary CSS. Each theme or density scope redeclares all values on its axis with zero-specificity selectors such as `:where([data-theme="light"])`. The default context is dark and comfortable. Setting a nested scope only affects its descendants. The optional `.dark` bridge follows a class-based root theme when the root has no explicit `data-theme`.

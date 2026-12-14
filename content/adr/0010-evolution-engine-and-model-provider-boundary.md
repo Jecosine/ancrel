@@ -1,3 +1,7 @@
+---
+status: archived
+---
+
 # ADR 0010 · Evolution engine and model provider boundary
 
 **Accepted under RFC-0003 D1, D4 and D5.** The standalone `be.rsi-evolution` library depends directly on `be.rsi-kernel` and uses the fenced task runtime through that dependency. Prompt Studio consumes the evolution library. The engine can create drafts, evaluate candidates and checkpoint a budget ledger. The kernel retains authority over frozen previews, human approval and writeback.

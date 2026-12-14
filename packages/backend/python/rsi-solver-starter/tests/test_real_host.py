@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import logging
@@ -5,7 +6,6 @@ import runpy
 import shutil
 import subprocess
 import sys
-import time
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -27,13 +27,13 @@ from ancrel_rsi_solver_starter.cascade import DisabledJudge, SolverEvaluation
 from ancrel_rsi_solver_starter.cli import execute
 from ancrel_rsi_solver_starter.experiments import preset_judge
 from ancrel_rsi_solver_starter.tiers import DEV, SCHEDULER, WORKSPACE, Execution
+from ancrel_task_runtime.sse import stream_task_events
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from jsonschema import Draft202012Validator
-from referencing import Registry, Resource
+
+from test_support import copy_example, schema_validator, sealed_example
 
 API = "/api/v1/"
-EXAMPLE = Path(__file__).resolve().parents[5] / "examples/be.rsi-solver-starter"
 Body = dict[str, Any]
 HUMAN = {"X-Actor": "reviewer", "Authorization": "Bearer reviewer"}
 
@@ -58,15 +58,8 @@ def commands(runtime: Path) -> list[list[str]]:
 
 @pytest.fixture
 def sealed_dir(tmp_path: Path) -> Iterator[Path]:
-    directory = tmp_path / "sealed"
-    shutil.copytree(EXAMPLE / "sealed_benchmarks", directory)
-    for path in directory.iterdir():
-        path.chmod(0o444)
-    directory.chmod(0o555)
-    try:
-        yield directory
-    finally:
-        directory.chmod(0o700)
+    with sealed_example("be.rsi-solver-starter/sealed_benchmarks", tmp_path / "sealed") as folder:
+        yield folder
 
 
 def host(
@@ -272,7 +265,8 @@ def test_f12_oci_hardening_and_accounting(tmp_path: Path, runtime: Path) -> None
 
 @pytest.mark.asyncio
 async def test_native_cascade_scoped_binary(tmp_path: Path, runtime: Path) -> None:
-    adapter = runpy.run_path(str(EXAMPLE / "native_cli_wrapper/adapter.py"))
+    wrapper = copy_example("be.rsi-solver-starter/native_cli_wrapper", tmp_path / "native")
+    adapter = runpy.run_path(str(wrapper / "adapter.py"))
     binary = tmp_path / "invalid-scheduler"
     binary.write_text("#!/bin/sh\necho '[]'\n")
     folder = tmp_path / "artifact"
@@ -504,13 +498,16 @@ def test_f13_checkpoint_resume_after_process_exit(
     assert before.experiment.status == "running" and before.next_operation_id is None
     leases = service.tasks.recover_expired_leases(datetime.now(UTC) + timedelta(minutes=2))
     assert len(leases) == 1
+
+    async def wait_for_resume() -> None:
+        async with asyncio.timeout(35):
+            async for _ in stream_task_events(service.tasks, key, service.tasks.notifier):
+                pass
+
     with TestClient(app) as c:
-        deadline = time.monotonic() + 35
-        while time.monotonic() < deadline:
-            status = c.get(API + "experiments/" + key).json()
-            if status["status"] != "running":
-                break
-            time.sleep(0.05)
+        assert c.portal
+        c.portal.call(wait_for_resume)
+        status = c.get(API + "experiments/" + key).json()
         assert status["status"] == "budget_exhausted", status
         check = service.store.load(key)
         assert check.experiment.budget_usage.fits(check.experiment.budget_limits)
@@ -530,13 +527,7 @@ def test_f14_independent_four_arm_comparisons(
     tmp_path: Path, runtime: Path, sealed_dir: Path, monkeypatch: pytest.MonkeyPatch, recorded: bool
 ) -> None:
     prompts = trace_prompts(monkeypatch)
-    schema_dir = EXAMPLE.parents[1] / "schemas"
-    schemas = [json.loads(p.read_text()) for p in schema_dir.glob("*.json")]
-    registry = Registry().with_resources(
-        (s["$id"], Resource.from_contents(s)) for s in schemas if "$id" in s
-    )
-    schema = json.loads((schema_dir / "rsi-evolution.v1.json").read_text())
-    validator = Draft202012Validator(schema, registry=registry)
+    validator = schema_validator("rsi-evolution.v1.json")
     outputs = []
     launch_counts = []
     for label in ("cold-first", "cold-second"):

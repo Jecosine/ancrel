@@ -22,15 +22,23 @@ export function checkRights(model: Record<'items' | 'unlistedItems', Pick<Regist
   console.warn(message)
 }
 
-async function publishDocs(root: string, model: ReleaseModel, write: Write) {
+export const archiveNotice = '> Archived historical design record. See the current release guides for supported contracts.\n\n'
+
+export async function publishDocs(root: string, model: ReleaseModel, write: Write) {
   const sections = new Map<string, string[]>(['Start', 'Frontend', 'Backend', 'Registry', 'Tokens', 'Skill'].map(s => [s, []]))
   const link = (section: string, title: string, path: string) => sections.get(section)!.push('- [' + title + '](' + model.baseUrl + path + ')')
   const volumes = new Map<string, string[]>()
   const chapters: string[] = []
+  const archive: string[] = []
   for (const page of model.nav) {
     const { body, title } = await projectMarkdown(root, page.source, await readFile(await sourceFile(root, page.source), 'utf8'), model)
+    if (page.status === 'archived') {
+      await write(page.raw, archiveNotice + body)
+      archive.push('- [' + title + '](' + model.baseUrl + page.raw + ')')
+      continue
+    }
     await write(page.raw, body)
-    const layer = page.slug.startsWith('frontend/') ? 'frontend' : /^(backend|rfc)\//.test(page.slug) ? 'backend' : 'start'
+    const layer = page.slug.startsWith('frontend/') ? 'frontend' : page.slug.startsWith('backend/') ? 'backend' : 'start'
     link(layer[0].toUpperCase() + layer.slice(1), title, page.raw)
     const chapter = '# ' + title + '\n\nSource: ' + model.baseUrl + page.raw + '\nRelease: ' + model.release + '\n\n' + body
     const volume = volumes.get(layer) ?? []
@@ -42,6 +50,9 @@ async function publishDocs(root: string, model: ReleaseModel, write: Write) {
   link('Tokens', 'Design tokens', 'tokens.json')
   link('Skill', 'Ancrel agent skill', 'skills/ancrel/SKILL.md')
   if (!sections.get('Backend')!.length) link('Backend', 'Backend export contract', 'schemas/backend-export.v1.json')
+  sections.set('Optional', [])
+  link('Optional', 'Historical design records', 'llms-archive.txt')
+  await write('llms-archive.txt', '# Ancrel design archive · ' + model.release + '\n\n' + archive.join('\n') + '\n')
   const listing = Array.from(sections, ([section, links]) => '## ' + section + '\n\n' + links.join('\n')).join('\n\n')
   await write('llms.txt', '# Ancrel\n\nVersioned components, contracts and implementation guides for ' + model.release + '.\n\n' + listing + '\n')
   const full = chapters.join('\n')

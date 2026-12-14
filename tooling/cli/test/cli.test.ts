@@ -6,12 +6,13 @@ import { basename, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { resolveReleaseVersion } from '../../catalog/release.mjs'
 import { runCli } from '../src/index.js'
 import { hasRawColorOverride } from '../src/raw-color.js'
 import { checkVersions } from '../src/versions.js'
 
 const repo = resolve(import.meta.dirname, '../../..')
-const release = process.env.ANCREL_RELEASE ?? '0.4.4'
+const release = resolveReleaseVersion()
 const uiVersion = '0.2.1'
 const packageVersions = new Map([['@ancrel/ui', uiVersion]])
 const dir = join(repo, '.release', release)
@@ -69,9 +70,9 @@ it('lists the published IDs and applies all filters', async () => {
   const ids = data.items.map((i: { id: string }) => i.id)
   expect(ids).toContain('fe.math')
   expect(ids).toContain('fe.nav-tree')
-  expect(ids).toHaveLength(41)
-  expect(ids).toEqual(expect.arrayContaining(['fe.bottom-sheet', 'fe.chip-bar']))
-  expect(ids.filter((id: string) => id.startsWith('fe.'))).toHaveLength(36)
+  const registry = JSON.parse(await readFile(join(dir, 'registry.json'), 'utf8'))
+  expect(registry.release).toBe(release)
+  expect(ids).toEqual(registry.items.map((item: { id: string }) => item.id))
   expect(ids).toEqual([...ids].sort())
   expect(source.verifiedSha256).toBe(true)
   const filtered = await run('list', '--layer', 'frontend', '--kind', 'react-component', '--tag', 'typescript', '--query', 'fe.button', ...dirArgs)

@@ -8,7 +8,7 @@ from ancrel_rsi_kernel.ports import RolloutAdapter
 from ancrel_rsi_kernel.preview import ReleasePreviewManager
 from ancrel_rsi_kernel.rollout import InMemoryRolloutAdapter
 from ancrel_rsi_kernel.storage import InvalidRequestError, digest
-from conftest import BASE, CANDIDATE, Services
+from kernel_fixtures import BASE, CANDIDATE, Services
 
 SOLVER = ("tier0_invariants", "tier1_dev_benchmark", "tier2_sealed_holdout")
 
