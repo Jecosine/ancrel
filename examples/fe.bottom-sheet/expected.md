@@ -1,0 +1,1 @@
+Open **Review build #4821**. Use the handle or arrow keys to change height. Home and End select the lowest and highest stops. Escape or Close returns focus without approving. Reopen to see the last height, then choose **Approve build** to update the local result.

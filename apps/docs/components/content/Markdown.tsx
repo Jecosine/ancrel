@@ -78,7 +78,7 @@ function linkTo(href: string, source: string) {
   const destination = getReleaseModel().nav.find(page => page.source === path)
   return destination ? docHref(destination.slug) + suffix : releaseHref(path) + suffix
 }
-export function Markdown({ page, Content }: { page: NavPage; Content: DocData['body'] }) {
+export function Markdown({ page, Content, controls }: { page: NavPage; Content: DocData['body']; controls: ReactNode }) {
   return <Content components={{
     Demo, Props, StateMatrix, TokenRef, Gallery,
     ShowcaseStage, ComponentGallery, GalleryCell, ShowcaseSection, StateRow,
@@ -103,6 +103,7 @@ export function Markdown({ page, Content }: { page: NavPage; Content: DocData['b
       return target ? <a href={target}>{children}</a> : <code>{children}</code>
     },
     h1: ({ children }: { children?: ReactNode }) => page.slug === 'index' ? <header className="ac-docs-hero">
-      <div><div className="ac-docs-label">Documentation</div><h1>{children}</h1></div><div className="ac-docs-blueprint"><Mark /></div></header> : <h1>{children}</h1>,
+      <div><div className="ac-docs-label">Documentation</div><h1>{children}</h1>{controls}</div><div className="ac-docs-blueprint"><Mark /></div></header>
+      : <header><h1>{children}</h1>{controls}</header>,
   }} />
 }

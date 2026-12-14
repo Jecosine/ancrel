@@ -5,6 +5,7 @@ import { getDocument } from '@/lib/source'
 import { getBreadcrumb } from '@/lib/navigation'
 import { DocsLayout } from '../shell/DocsLayout'
 import { Demo, Markdown, Props } from './Markdown'
+import { ReferenceControls } from './ReferenceControls'
 import { Inspector } from './Inspector'
 
 export function documentMetadata(slug: string) {
@@ -28,7 +29,8 @@ export function DocumentPage({ slug }: { slug: string }) {
           {index < all.length - 1 && <span className="ac-docs-breadcrumb-sep" aria-hidden="true">/</span>}
         </li>)}
       </ol></nav>}
-      <Markdown page={page} Content={doc.body} />
+      <Markdown page={page} Content={doc.body} controls={<ReferenceControls slug={slug} raw={page.raw}
+        item={item && { id: item.id, package: item.package }} />} />
       {item?.layer === 'backend' && !doc.includes.includes(item.examples[0].entry) && <Demo id={item.id} />}
       {item?.layer === 'backend' && <section><h2>接口数据格式</h2>
         <p>发送请求或处理返回值时，可以按 <a href={releaseHref(item.api.contractRef)}>{item.api.contractRef}</a> 核对字段。</p></section>}

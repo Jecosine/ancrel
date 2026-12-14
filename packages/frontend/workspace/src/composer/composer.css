@@ -1,4 +1,6 @@
 .ac-ChatComposer {
+  --ac-private-composer-offset: 0px;
+  grid-template-columns: minmax(0, 1fr);
   box-sizing: border-box;
   display: grid;
   gap: var(--ac-sys-space-gap);
@@ -58,5 +60,35 @@
   .ac-ChatComposer:has(.ac-ChatComposer-input:is(:focus-visible, [data-state="focus"])) {
     outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
     outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
+}
+
+.ac-ChatComposer-above {
+  padding-block-end: var(--ac-sys-space-gap);
+  border-block-end: 1px solid var(--ac-sys-border-hairline);
+  overflow-x: auto;
+}
+
+[data-ac-touch="auto"] .ac-ChatComposer-shortcut { display: none; }
+[data-ac-touch="auto"] .ac-ChatComposer-input {
+  resize: none;
+  min-block-size: var(--ac-sys-size-hitTarget);
+  min-inline-size: var(--ac-sys-size-hitTarget);
+}
+[data-ac-touch="auto"] .ac-ChatComposer[data-occluded]::after {
+  content: "";
+  block-size: max(0px, var(--ac-private-composer-offset) - var(--ac-sys-space-gap));
+}
+
+@media (pointer: coarse), (width < 768px) {
+  .ac-ChatComposer-shortcut { display: none; }
+  .ac-ChatComposer-input {
+    resize: none;
+    min-block-size: var(--ac-sys-size-hitTarget);
+    min-inline-size: var(--ac-sys-size-hitTarget);
+  }
+  .ac-ChatComposer[data-occluded]::after {
+    content: "";
+    block-size: max(0px, var(--ac-private-composer-offset) - var(--ac-sys-space-gap));
   }
 }

@@ -88,6 +88,7 @@ async function install(dir, name, tarballs) {
     assert.doesNotMatch(css, /@(?:source|config)\b|node_modules/)
     assert.match(css, /@import\s+"tailwindcss";/)
   }
+  await cp(join(fixtures, 'responsive-api.tsx'), join(dir, name === vite ? 'src' : 'app', 'responsive-api.tsx'))
   run(dir, 'run', 'typecheck')
   run(dir, 'run', 'build')
 }

@@ -17,11 +17,22 @@ export interface WorkspaceShellProps {
     ResizableSplitProps,
     'leftConfig' | 'rightConfig' | 'minCenterWidth' | 'persistKey' | 'storage' | 'labels' | 'onWidthsChange'
   >
+  /** @default 768 */
   narrowBreakpoint?: number
   narrowPane?: ShellPane
+  /** @default 'main' */
   defaultNarrowPane?: ShellPane
   onNarrowPaneChange?(pane: ShellPane): void
   mainAs?: 'main' | 'div'
   labels?: Partial<{ showSidebar: string; showInspector: string; backToMain: string }>
   className?: string
+}
+
+export type NarrowLayout = 'legacy' | 'workbench' | 'studio' | 'editorial'
+
+export interface ResponsiveWorkspaceShellProps extends WorkspaceShellProps {
+  /** @default legacy */
+  narrowLayout?: NarrowLayout
+  inlineProperties?: ReactNode
+  companionBar?: ReactNode
 }

@@ -5,7 +5,9 @@ description: 由屏幕边缘展开详情或表单，保留模态层的焦点、�
 
 # Drawer · 模态抽屉
 
-将 `side` 设置为 `left` 或 `right` 选择边缘，默认从右侧显示。抽屉在窄屏适应可用宽度，在宽屏受 `comp.drawer.maxWidth` 限制，默认最大宽度为 580px。较长的内容可在抽屉内滚动。
+默认从右侧打开，传入 `side="left"` 可改为左侧。两侧抽屉的最大宽度由 `comp.drawer.maxWidth` 控制。用 `side="bottom"` 从底边打开单档模态表单，宽度铺满可用空间，长内容在内部滚动。
+
+需要调节高度或边看正文边对照时用 [BottomSheet](/docs/frontend/bottom-sheet/)，简短的居中确认用 [Dialog](/docs/frontend/dialog/)。封装支持三条边的组件时请使用 `ResponsiveDrawerProps`，原有 `DrawerProps` 仍只接受左右两侧。
 
 <Demo id="fe.drawer" />
 

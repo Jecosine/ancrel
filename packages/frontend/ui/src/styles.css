@@ -20,3 +20,6 @@
 @import './progress/progress.css';
 @import './error-card/error-card.css';
 @import './disclosure/disclosure.css';
+@import './bottom-sheet/bottom-sheet.css';
+@import './chip-bar/chip-bar.css';
+@import './touch.css';

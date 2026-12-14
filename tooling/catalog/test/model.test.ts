@@ -57,7 +57,7 @@ describe('source catalog to release model', () => {
       package: { ecosystem: 'go' }, api: { contractRef: 'raw/backend/example-queue.md' } })
     for (const item of [...model.items, ...model.unlistedItems]) validateSchema('registry-item', item)
     const badge = model.items[1]
-    expect(badge).toMatchObject({ tokenDependencies: ['ref.compact', 'ref.size', 'sys.space.inset'], package: { version: '0.2.0' } })
+    expect(badge).toMatchObject({ tokenDependencies: ['ref.compact', 'ref.size', 'sys.space.inset'], package: { version: '0.2.1' } })
     expect(badge.examples[0].code).toBe(code)
     expect(model.nav.map(page => page.slug)).toEqual(['frontend/ime', 'frontend/status-badge', 'frontend/tokens', 'start/install'])
     expect(model.nav.find(page => page.itemId === status.id)?.editableProps).toEqual(['status', 'label'])
@@ -72,6 +72,26 @@ describe('source catalog to release model', () => {
     await expect(loadDescriptors(repo, directory)).rejects.toThrow(/absent.mdx/)
     await put('duplicates/b.json', { ...ime, examples: [{ ...ime.examples[0], entry: 'absent.tsx' }] })
     await expect(loadDescriptors(repo, directory)).rejects.toThrow(/absent.tsx/)
+  })
+  it('discovers BottomSheet and ChipBar CSS beside the modules exported through the UI barrel', async () => {
+    const ui = 'packages/frontend/ui'
+    const barrel = ui + '/dist/index.d.ts'
+    const original = await readFile(join(repo, barrel), 'utf8')
+    const components = [['bottom-sheet', 'BottomSheet'], ['chip-bar', 'ChipBar']]
+    for (const [slug, symbol] of components) {
+      await put('components/' + slug + '.json', { ...status, id: 'fe.' + slug, api: { ...status.api, symbol } })
+      await put(`${ui}/dist/${slug}/index.d.ts`, `export declare function ${symbol}(props: { label: string }): unknown`)
+      await put(`${ui}/src/${slug}/${slug}.css`, '.x{padding:var(--ac-sys-space-inset)}')
+    }
+    try {
+      await put(barrel, components.map(([slug]) => `export * from './${slug}/index.js'`).join('\n'))
+      const model = await buildReleaseModel({ root: repo, origin: 'https://catalog.example', release: '0.4.4',
+        descriptorDirectory: join(repo, 'components') })
+      expect(model.items).toMatchObject(components.map(([slug, symbol]) => ({
+        id: 'fe.' + slug, api: { symbol, typeRef: `api/ui/${slug}/index.d.ts` },
+        tokenDependencies: ['ref.compact', 'ref.size', 'sys.space.inset'],
+      })))
+    } finally { await put(barrel, original) }
   })
   it('loads native artifacts for all four ecosystems and rejects mismatched adapters', async () => {
     const directory = join(repo, fixture)

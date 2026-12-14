@@ -78,3 +78,8 @@ test('exception scope, expiry, and required metadata', async () => {
     assert.deepEqual(await rules(block('/* ac-lint-allow ac/no-raw-color -- ' + meta + ' */ color: inherit')), ['ac/valid-exception'])
   }
 })
+
+test('bottom safe area belongs to a layout spacer, never raw padding', async () => {
+  assert.deepEqual(await rules(block('block-size: env(safe-area-inset-bottom, 0px)')), [])
+  assert.deepEqual(await rules(block('padding-bottom: env(safe-area-inset-bottom, 0px)')), ['ac/no-raw-dimension'])
+})

@@ -49,7 +49,7 @@ export function registerLayer(doc: Document, entry: Entry) {
 }
 
 function escape(this: Document, event: KeyboardEvent) {
-  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
   const layer = topLayer(this)
   if (!layer || layer.disabled) return
   event.preventDefault()

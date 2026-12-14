@@ -5,7 +5,7 @@ description: 空间有限的工具栏上的图标操作。
 
 # IconButton · 图标按钮
 
-空间有限的工具栏可以使用图标按钮。通过 `icon` 传入图形，通过 `aria-label` 提供朗读名称，例如“固定笔记”。`size="sm"` 缩小图形，点击区域仍至少为 <TokenRef path="sys.size.hitTarget" />。
+空间有限的工具栏可以使用图标按钮。通过 `icon` 传入图形，通过 `aria-label` 提供朗读名称，例如“固定笔记”。细指针桌面上，`size="sm"` 的最小边长在紧凑密度（`compact`）和舒适密度（`comfortable`）下分别为 `1.5rem` 和 `1.75rem`（按默认 `16px` 根字号换算为 `24px` 和 `28px`）。在触控作用域 `[data-ac-touch="auto"]` 内、主指针为粗指针 `(pointer: coarse)` 或视口窄于 768px 时，两种密度的点击区域都至少为 44×44px，最小边长由 <TokenRef path="sys.size.hitTarget" /> 控制，取值为 `max(2.75rem, 44px)`。
 
 <Demo id="fe.icon-button" />
 

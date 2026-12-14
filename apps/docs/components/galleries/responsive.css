@@ -1,0 +1,8 @@
+@layer ac.docs {
+  .ac-preset-example {
+    block-size: calc(var(--ac-sys-size-row) * 10);
+    max-inline-size: 100%;
+  }
+  .ac-preset-example .ac-WorkspaceShell-pane { padding: var(--ac-sys-space-snug); }
+  .ac-Stage-cellBody > .ac-ChipBar { inline-size: 100%; }
+}

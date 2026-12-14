@@ -95,3 +95,51 @@
     outline-offset: calc(var(--ac-sys-space-hair) * -1);
   }
 }
+
+:is(.ac-Drawer, .ac-BottomSheet)[data-side="bottom"] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: none;
+  max-block-size: calc(100% - max(env(safe-area-inset-top, 0px), var(--ac-sys-space-inset)));
+  border-inline: 0;
+  border-block-start: 1px solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-lg) var(--ac-sys-radius-lg) 0 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+:is(.ac-Drawer, .ac-BottomSheet)[data-side="bottom"] > .ac-FocusScope {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+[data-side="bottom"] > .ac-FocusScope > :is(.ac-ModalHeader, .ac-ModalFooter) {
+  flex: none;
+  padding-inline: var(--ac-sys-space-inset);
+  margin: 0;
+}
+
+[data-side="bottom"] > .ac-FocusScope > .ac-ModalHeader .ac-ModalTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-ModalBody {
+  padding: var(--ac-sys-space-inset);
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+}
+
+.ac-ModalSafeArea {
+  flex: none;
+  pointer-events: none;
+  block-size: env(safe-area-inset-bottom, 0px);
+}

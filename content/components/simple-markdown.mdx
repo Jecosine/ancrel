@@ -7,6 +7,8 @@ description: 在 React 视图里渲染链接、列表、表格和流式 Markdown
 
 `SimpleMarkdown` 适合渲染聊天回复、说明文字这类受信任程度不一的短文本。它不执行 HTML，也不含数学公式；需要公式时改用 `SimpleMarkdownWithMath`。从 `@ancrel/workspace/markdown` 导入 `SimpleMarkdown`，把 Markdown 字符串作为 `source` 传入。标题、引用、行内代码与代码围栏、嵌套列表、任务列表、表格和行内强调都会渲染成 React 元素；源文本中的 HTML 按文本原样显示。
 
+<Demo id="fe.simple-markdown" />
+
 <Gallery item="fe.simple-markdown" />
 
 ## 流式输出与 frontmatter
@@ -24,3 +26,5 @@ description: 在 React 视图里渲染链接、列表、表格和流式 Markdown
 代码块背景使用 <TokenRef path="sys.surface.sunken" />。
 
 <Props item="fe.simple-markdown" />
+
+<StateMatrix item="fe.simple-markdown" />

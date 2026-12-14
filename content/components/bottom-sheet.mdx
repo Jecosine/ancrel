@@ -1,0 +1,26 @@
+---
+title: 底部面板 · Bottom Sheet
+description: 从底部打开可调高度的面板，在核对资料时保留正文，或让用户先完成确认。
+---
+
+# 底部面板 · Bottom Sheet
+
+读构建日志时，想把变更清单放在下方对照，可以从 `@ancrel/ui` 导入 `BottomSheet` 并设置 `modal={false}`。需要先确认再继续时，保留默认的模态行为。试着打开下方示例，用把手把面板调到全屏，再按 Escape 返回。
+
+<Demo id="fe.bottom-sheet" />
+
+<Gallery item="fe.bottom-sheet" />
+
+## 怎么选浮层
+
+需要切换高度或同时操作原页面时用 BottomSheet。只想从底边打开固定布局的表单，用 [Drawer](/docs/frontend/drawer/) 的 `side="bottom"`。简短的居中确认用 [Dialog](/docs/frontend/dialog/)。
+
+## 控制高度与关闭
+
+用 `open` 和 `onOpenChange` 控制开关。默认从 `half`（半屏）打开，`peek` 只露出标题和把手，`full` 使用可见高度。用 `detents` 限制可选高度，只有一档时不显示把手。要记住高度，可把 `detent` 和 `onDetentChange` 绑定到同一份状态。
+
+拖动或点按把手即可调节高度。聚焦把手后，用上下方向键逐档调整，Home 和 End 直接到最低档和最高档。传入 `closeLabel` 和 `resizeLabel` 可以翻译控件名称。提交期间用 `busy` 防止误关，并为用户提供明确的处理结果。
+
+<Props item="fe.bottom-sheet" />
+
+<StateMatrix item="fe.bottom-sheet" />

@@ -15,6 +15,8 @@ import { Sample as ClientCoreSample } from './samples/client-core'
 import { Sample as DataTableSample } from './samples/data-table'
 import { Sample as DialogSample } from './samples/dialog'
 import { Sample as DisclosureSample } from './samples/disclosure'
+import { Sample as BottomSheetSample } from './samples/bottom-sheet'
+import { Sample as ChipBarSample } from './samples/chip-bar'
 import { Sample as DrawerSample } from './samples/drawer'
 import { Sample as ErrorCardSample } from './samples/error-card'
 import { Sample as EventListSample } from './samples/event-list'
@@ -50,6 +52,8 @@ const samples = {
   'fe.data-table': DataTableSample,
   'fe.dialog': DialogSample,
   'fe.disclosure': DisclosureSample,
+  'fe.bottom-sheet': BottomSheetSample,
+  'fe.chip-bar': ChipBarSample,
   'fe.drawer': DrawerSample,
   'fe.error-card': ErrorCardSample,
   'fe.event-list': EventListSample,
@@ -144,8 +148,10 @@ function StateMatrix() {
 }
 
 export function Preview({ hasEditable }: { hasEditable: boolean }) {
-  const { settings, fields } = useContext(Playground)!
-  return <><h2>Preview</h2><Editor fields={contexts} /><Specimen settings={settings} />
+  const { settings, fields, id } = useContext(Playground)!
+  const composer = id === 'fe.chat-composer'
+  return <><h2>Preview</h2>{!composer && <Editor fields={contexts} />}<Specimen settings={settings} />
+    {composer && <Editor fields={contexts} />}
     <h2>{hasEditable ? 'Props editor' : 'Example controls'}</h2><Editor fields={fields} /><StateMatrix /></>
 }
 

@@ -5,6 +5,7 @@ import type { StageSettings } from './useStageSettings'
 
 export interface StageContextValue extends StageSettings {
   id: string
+  mobile: boolean
 }
 
 const StageContext = createContext<StageContextValue | null>(null)
@@ -12,7 +13,7 @@ const StageContext = createContext<StageContextValue | null>(null)
 export function StageProvider({ id, settings, children }: {
   id: string; settings: StageSettings; children: ReactNode
 }) {
-  return <StageContext.Provider value={{ id, ...settings }}>{children}</StageContext.Provider>
+  return <StageContext.Provider value={{ id, ...settings, mobile: settings.viewport === 'mobile' }}>{children}</StageContext.Provider>
 }
 
 export function useStage(): StageContextValue {

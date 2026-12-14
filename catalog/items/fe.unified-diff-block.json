@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "Read a unified diff with line numbers, literal operation signs and theme-aware change colors.",
+  "summary": "Read numbered unified diffs with optional file folding in narrow containers.",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",

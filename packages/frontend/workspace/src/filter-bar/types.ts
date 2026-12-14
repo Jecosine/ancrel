@@ -9,3 +9,11 @@ export interface FilterBarProps {
   actions?: ReactNode
   className?: string
 }
+
+export interface ResponsiveFilterBarProps extends FilterBarProps {
+  /** @default wrap */
+  narrowMode?: 'wrap' | 'sheet'
+  activeChips?: ReactNode
+  /** @default Filters */
+  filterButtonLabel?: string
+}

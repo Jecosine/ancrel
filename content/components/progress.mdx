@@ -7,6 +7,8 @@ description: 用带名称的原生进度条显示完成量，在进度未知时�
 
 用 `label` 说明正在进行的工作，例如“已校对的页数”。已知总页数时，传入相同单位的 `value` 和 `max`。例如完成 3 页、共 8 页时，读屏软件可以获取范围 0 至 8 和当前值 3，旁边的文字显示 38%。
 
+<Demo id="fe.progress" />
+
 <Gallery item="fe.progress" />
 
 ## 范围与未知进度
@@ -16,5 +18,7 @@ description: 用带名称的原生进度条显示完成量，在进度未知时�
 省略 `value`、传入非有限值或设定 `indeterminate`，都会进入进度未知状态。此时保留标签，隐藏百分比，并移除 `aria-valuenow`。确定进度后更新数值即可。开启减少动态效果时，填充立即更新。
 
 <Props item="fe.progress" />
+
+<StateMatrix item="fe.progress" />
 
 <TokenRef path="sys.motion.slow" />

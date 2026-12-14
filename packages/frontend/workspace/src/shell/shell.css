@@ -104,3 +104,104 @@
     outline-offset: calc(var(--ac-sys-space-hair) * -1);
   }
 }
+
+.ac-WorkspaceShell-content[data-continuous] > .ac-ResizableSplit { block-size: 100%; }
+
+/* A filter row or inline summary may change height above the reading position.
+   Preserve the pane's scrollTop across that relayout. */
+.ac-WorkspaceShell-pane[data-continuous] {
+  flex: 1;
+  overflow-anchor: none;
+}
+
+.ac-WorkspaceShell[data-layout] {
+  --ac-private-shell-cover: 0px;
+}
+
+.ac-WorkspaceShell[data-layout] > .ac-WorkspaceShell-title {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.ac-WorkspaceShell[data-layout] .ac-WorkspaceShell-trigger {
+  flex: none;
+}
+
+.ac-WorkspaceShell-dock {
+  flex: none;
+  min-inline-size: 0;
+  background: var(--ac-sys-surface-chrome);
+}
+
+.ac-WorkspaceShell-companion {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+  overflow-x: auto;
+  padding-inline: var(--ac-sys-space-snug);
+  border-block-start: 1px solid var(--ac-sys-border-hairline);
+}
+
+.ac-WorkspaceShell-safe {
+  block-size: env(safe-area-inset-bottom, 0px);
+  pointer-events: none;
+}
+
+.ac-WorkspaceShell-comparison .ac-ModalSafeArea,
+.ac-WorkspaceShell-status:has(.ac-ChatComposer[data-occluded]) + .ac-WorkspaceShell-dock .ac-WorkspaceShell-safe {
+  display: none;
+}
+
+.ac-WorkspaceShell-clearance {
+  block-size: var(--ac-private-shell-cover);
+  pointer-events: none;
+}
+
+/* Keep a gutter outside the scrollport, even when more content follows. */
+.ac-WorkspaceShell-comparison:not([data-detent="peek"]) > .ac-FocusScope {
+  margin-block-end: var(--ac-sys-space-snug);
+}
+
+.ac-WorkspaceShell-navigation.ac-Drawer[data-side="left"] {
+  max-inline-size: min(var(--ac-comp-drawer-maxWidth), 84%);
+}
+
+.ac-WorkspaceShell-menu {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.ac-WorkspaceShell-menu > :not(.ac-ActivityRail) {
+  min-inline-size: 0;
+}
+
+/* Leave room inside both scroll clips for the composer halo and the
+   high-contrast outline, even when the status bar spans the whole shell. */
+.ac-WorkspaceShell-status:has(> .ac-ChatComposer) {
+  box-sizing: border-box;
+  padding: var(--ac-sys-space-tight);
+}
+
+.ac-WorkspaceShell[data-layout="studio"] > .ac-WorkspaceShell-status {
+  max-block-size: 100%;
+  overflow: auto;
+}
+
+.ac-WorkspaceShell[data-layout="studio"] > .ac-WorkspaceShell-status > .ac-ChatComposer {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+[data-ac-touch="auto"] .ac-WorkspaceShell-trigger {
+  min-block-size: var(--ac-sys-size-hitTarget);
+  min-inline-size: var(--ac-sys-size-hitTarget);
+}
+
+@media (pointer: coarse), (width < 768px) {
+  .ac-WorkspaceShell-trigger {
+    min-block-size: var(--ac-sys-size-hitTarget);
+    min-inline-size: var(--ac-sys-size-hitTarget);
+  }
+}

@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "A controlled modal drawer on the left or right edge with token-bounded width and guarded dismissal.",
+  "summary": "A controlled modal drawer on the left, right or bottom edge with guarded dismissal.",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",
@@ -22,7 +22,7 @@
   ],
   "constraints": [
     "Choose a physical edge with side and supply a descriptive title.",
-    "Use the comp.drawer.maxWidth token to customize the width ceiling."
+    "Use the comp.drawer.maxWidth token to customize the left and right width ceiling."
   ],
   "antiPatterns": [
     "Stacking drawers by increasing numeric z-index.",

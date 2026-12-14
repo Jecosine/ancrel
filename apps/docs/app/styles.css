@@ -351,6 +351,13 @@
 
   @media (max-width: 767px) {
     .ac-docs-toolbar { min-height: 36px; }
+    .ac-docs-prose h1:not(.ac-Stage *) {
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      font-size: var(--ac-sys-type-heading-2-size);
+      line-height: var(--ac-sys-type-heading-2-lineHeight);
+    }
+    .ac-docs-breadcrumb { margin-block-end: var(--ac-sys-space-inset); }
     .ac-docs-product, .ac-docs-search-trigger kbd { display: none; }
     .ac-docs-prose { padding: 24px 16px 48px; }
     .ac-docs-search-trigger { margin-left: 0; }
@@ -367,6 +374,9 @@
  * in this file may.
  */
 @layer ac.components {
+  /* The trigger already paints its pressed state. A fading browser tap flash can
+     otherwise remain over the drawer title after the drawer has opened. */
+  .ac-WorkspaceShell-trigger[aria-haspopup="dialog"] { -webkit-tap-highlight-color: transparent; }
   .ac-docs-shell { height: 100dvh; }
   .ac-docs-shell > .ac-WorkspaceShell-title {
     height: auto;
@@ -384,30 +394,55 @@
   /* The disabled search trigger stays readable; the page chrome decides, not the button. */
   .ac-docs-search-trigger:disabled { color: var(--ac-sys-ink-secondary); }
 
+  .ac-docs-shell[data-layout] > .ac-WorkspaceShell-title {
+    padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
+    gap: var(--ac-sys-space-snug);
+  }
+  .ac-docs-shell[data-layout] .ac-docs-version { display: none; }
+  @media (width < 520px) {
+    .ac-docs-shell:is([data-layout="studio"], [data-layout="workbench"]) .ac-docs-brand { display: none; }
+  }
+  .ac-docs-companion {
+    margin-inline-start: auto;
+    font: var(--ac-sys-type-meta-size)/1.5 var(--ac-sys-type-family-mono);
+    color: var(--ac-sys-ink-secondary);
+  }
+  .ac-docs-shell .ac-WorkspaceShell-companion { padding-block: var(--ac-sys-space-tight); }
+  .ac-docs-shell[data-layout] .ac-docs-brand { min-block-size: 44px; min-inline-size: 44px; justify-content: center; }
+  .ac-docs-copy { display: flex; gap: var(--ac-sys-space-snug); flex-wrap: wrap; align-items: center; }
+  .ac-docs-copy textarea { width: 100%; color: inherit; background: var(--ac-sys-surface-canvas); font: inherit; }
+  .ac-WorkspaceShell-navigation [aria-label="Page tree"] { width: 100%; }
+  @media (max-width: 480px) {
+    .ac-docs-shell .ac-docs-search-trigger [data-slot="content"] > span:not([data-slot]) { display: none; }
+    .ac-docs-shell[data-layout] .ac-docs-tools { gap: var(--ac-sys-space-tight); }
+  }
+  @media (max-width: 359px) {
+    .ac-docs-shell .ac-docs-brand strong { display: none; }
+  }
   @media (max-width: 767px) {
-    .ac-docs-shell > .ac-WorkspaceShell-title {
+    .ac-docs-shell:not([data-layout], [data-measured]) > .ac-WorkspaceShell-title {
       flex-wrap: wrap;
       gap: var(--ac-sys-space-tight);
       padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
     }
-    .ac-docs-shell > .ac-WorkspaceShell-body { flex-direction: column; }
-    .ac-docs-shell > .ac-WorkspaceShell-body > .ac-ActivityRail {
+    .ac-docs-shell:not([data-layout], [data-measured]) > .ac-WorkspaceShell-body { flex-direction: column; }
+    .ac-docs-shell:not([data-layout], [data-measured]) > .ac-WorkspaceShell-body > .ac-ActivityRail {
       inline-size: 100%;
       min-inline-size: 0;
       padding: var(--ac-sys-space-hair) 0;
       border: 0;
       border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
     }
-    .ac-docs-shell > .ac-WorkspaceShell-body > .ac-ActivityRail .ac-ActivityRail-list {
+    .ac-docs-shell:not([data-layout], [data-measured]) > .ac-WorkspaceShell-body > .ac-ActivityRail .ac-ActivityRail-list {
       display: flex;
       flex-direction: row;
       justify-content: space-around;
     }
-    .ac-docs-shell > .ac-WorkspaceShell-body > .ac-ActivityRail .ac-ActivityRail-item {
-      min-block-size: 42px;
+    .ac-docs-shell:not([data-layout], [data-measured]) > .ac-WorkspaceShell-body > .ac-ActivityRail .ac-ActivityRail-item {
+      min-block-size: 44px;
       padding-inline: var(--ac-sys-space-hair);
     }
-    .ac-docs-shell > .ac-WorkspaceShell-body > .ac-ActivityRail .ac-ActivityRail-item[aria-current="page"]::before {
+    .ac-docs-shell:not([data-layout], [data-measured]) > .ac-WorkspaceShell-body > .ac-ActivityRail .ac-ActivityRail-item[aria-current="page"]::before {
       inset-inline-start: 50%;
       inset-block: auto calc(var(--ac-sys-space-hair) * -1);
       transform: translateX(-50%);
@@ -415,17 +450,59 @@
       block-size: var(--ac-sys-space-hair);
       border-radius: var(--ac-sys-radius-pill) var(--ac-sys-radius-pill) 0 0;
     }
-    .ac-docs-shell > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit {
+    .ac-docs-shell:not([data-layout], [data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit {
       display: flex;
       flex-direction: column;
       overflow-y: auto;
     }
-    .ac-docs-shell > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit > [data-pane="center"] { order: -1; }
-    .ac-docs-shell > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit > [data-pane] {
+    .ac-docs-shell:not([data-layout], [data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit > [data-pane="center"] { order: -1; }
+    .ac-docs-shell:not([data-layout], [data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit > [data-pane] {
       display: block;
       flex: none;
       overflow: visible;
     }
-    .ac-docs-shell > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit > aside > .ac-ResizeHandle { display: none; }
+    .ac-docs-shell:not([data-layout], [data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit > aside > .ac-ResizeHandle { display: none; }
   }
+}
+
+@layer ac.components {
+  .ac-ChatComposer .ac-review-model { border-radius: var(--ac-sys-radius-pill); }
+}
+
+@layer ac.docs {
+  .ac-BottomSheet .ac-docs-inspector {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    gap: var(--ac-sys-space-inset);
+  }
+  .ac-BottomSheet .ac-docs-inspector > .ac-docs-label { display: none; }
+  .ac-BottomSheet .ac-docs-inspector > section { margin: 0; }
+  .ac-BottomSheet .ac-docs-inspector > .ac-docs-release-files {
+    order: -1;
+    border: 0;
+    padding: 0;
+  }
+  .ac-BottomSheet .ac-docs-inspector section h3 { margin: 0; }
+  .ac-BottomSheet .ac-docs-import { margin-block: var(--ac-sys-space-snug); }
+  .ac-BottomSheet .ac-docs-release-files ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ac-sys-space-snug) var(--ac-sys-space-inset);
+  }
+  .ac-BottomSheet .ac-docs-release-files li { margin: 0; }
+  .ac-BottomSheet .ac-docs-release-files a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--ac-sys-size-hitTarget);
+    color: var(--ac-sys-action-accent);
+  }
+  .ac-BottomSheet .ac-docs-inspector dl {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--ac-sys-space-snug) var(--ac-sys-space-inset);
+    margin: 0;
+  }
+  .ac-BottomSheet .ac-docs-inspector dd { margin: 0; }
+  .ac-BottomSheet .ac-docs-inspector > h3 { margin: 0; line-height: var(--ac-sys-type-meta-lineHeight); }
+  .ac-BottomSheet .ac-docs-inspector > pre { margin: 0; }
 }

@@ -171,3 +171,35 @@ it('wraps at the selected radio even when unchecked radios follow it', () => {
   fireEvent.keyDown(radio, { key: 'Tab' })
   expect(document.activeElement).toBe(first)
 })
+
+it('mirrors nearest touch scope introductions, mutations and removals', async () => {
+  const { container } = render(<section><div><Portal>Layer</Portal></div></section>)
+  const source = container.querySelector('div')!
+  const host = screen.getByText('Layer')
+  source.parentElement!.dataset.acTouch = 'auto'
+  await waitFor(() => expect(host.dataset.acTouch).toBe('auto'))
+  source.dataset.acTouch = 'local'
+  await waitFor(() => expect(host.dataset.acTouch).toBe('local'))
+  delete source.dataset.acTouch
+  await waitFor(() => expect(host.dataset.acTouch).toBe('auto'))
+  delete source.parentElement!.dataset.acTouch
+  await waitFor(() => expect(host.hasAttribute('data-ac-touch')).toBe(false))
+})
+
+it('enters an untrapped scope once and leaves outside focus alone on rerender and close', () => {
+  render(<><button>Launch</button><button>Compare</button></>)
+  const launch = screen.getByText('Launch')
+  const compare = screen.getByText('Compare')
+  launch.focus()
+  const tree = (name: string) => <FocusScope trapped={false}><button>{name}</button></FocusScope>
+  const view = render(tree('Resize'))
+  expect(document.activeElement).toBe(screen.getByText('Resize'))
+  compare.focus()
+  view.rerender(tree('Expand'))
+  expect(document.activeElement).toBe(compare)
+  view.unmount()
+  expect(document.activeElement).toBe(compare)
+  launch.focus()
+  render(tree('Resize')).unmount()
+  expect(document.activeElement).toBe(launch)
+})

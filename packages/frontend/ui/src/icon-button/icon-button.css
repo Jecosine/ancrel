@@ -97,6 +97,9 @@
 }
 
 .ac-IconButton:is(:focus-visible, [data-state="focus"]) {
+  /* Paint the halo above adjacent controls in the same toolbar. */
+  position: relative;
+  z-index: 1;
   border-color: var(--ac-sys-action-focus);
   box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
   outline: none;

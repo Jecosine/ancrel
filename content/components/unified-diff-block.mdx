@@ -7,7 +7,13 @@ description: 阅读服务端生成的 unified diff，并构建轻量的本地预
 
 `UnifiedDiffBlock` 用来展示一份已经生成好的 unified diff，不负责生成权威补丁。把 diff 文本直接传给 `@ancrel/workspace/diff` 里的 `UnifiedDiffBlock`，文件头和块头都保持可见。每个块独立计数新旧行号：左侧行号在删除行上递增，右侧行号在新增行上递增，上下文行同时递增。没有颜色时，字面的加号、减号和空格前缀仍能标明操作类型。
 
+<Demo id="fe.unified-diff-block" />
+
 <Gallery item="fe.unified-diff-block" />
+
+## 按文件阅读
+
+默认的 `plain` 连续展示原文。传入 `narrowMode="files"` 后，容器窄于 768px 时可以点按文件头折叠已读文件。长行在组件内横向滚动，未带文件头的片段仍然可读。组件和 `ResponsiveUnifiedDiffBlockProps` 都从 `@ancrel/workspace/diff` 导入。
 
 ## 本地预览
 
@@ -22,3 +28,5 @@ description: 阅读服务端生成的 unified diff，并构建轻量的本地预
 新增行背景使用 <TokenRef path="sys.diff.add.bg" />，删除行背景使用 <TokenRef path="sys.diff.remove.bg" />。
 
 <Props item="fe.unified-diff-block" />
+
+<StateMatrix item="fe.unified-diff-block" />

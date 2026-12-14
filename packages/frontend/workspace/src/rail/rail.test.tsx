@@ -1,6 +1,7 @@
 import { createRef } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { RailPlacement } from '../narrow.js'
 import { ActivityRail } from './index.js'
 import type { ActivityRailItem, ActivityRailProps } from './types.js'
 
@@ -65,4 +66,23 @@ it('preserves names without visible labels and recomputes the tab stop when item
   expect(screen.getByRole('button').tabIndex).toBe(0)
   view.rerender(<ActivityRail {...props} items={[items[1]]} />)
   expect(screen.getByRole('button').tabIndex).toBe(-1)
+})
+
+it('shows a single visible label at the bottom and roves horizontally across disabled links', () => {
+  const onSelect = vi.fn()
+  render(<RailPlacement.Provider value="bottom">
+    <ActivityRail items={items.map(item => ({ ...item, href: '#' + item.id }))} aria-label="Sections"
+      renderLink={props => <a {...props} data-route="" />} selectedId="home" showLabels={false} onSelect={onSelect} />
+  </RailPlacement.Provider>)
+  const first = screen.getByRole('link', { name: 'Home' })
+  const next = screen.getByRole('link', { name: 'Inbox (117)' })
+  expect(next.querySelectorAll('.ac-ActivityRail-name')).toHaveLength(1)
+  expect(screen.getByText('Inbox').getAttribute('aria-hidden')).toBe('true')
+  expect(first.getAttribute('aria-current')).toBe('page')
+  fireEvent.keyDown(first, { key: 'ArrowRight' })
+  expect(document.activeElement).toBe(next)
+  fireEvent.keyDown(next, { key: 'ArrowLeft' })
+  expect(document.activeElement).toBe(first)
+  fireEvent.keyDown(first, { key: 'Enter' })
+  expect(onSelect).toHaveBeenCalledOnce()
 })

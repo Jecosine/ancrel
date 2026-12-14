@@ -5,21 +5,21 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@ancrel/tokens@0.2.0': file:artifacts/ancrel-tokens-0.2.0.tgz
-  '@ancrel/ui@0.2.0': file:artifacts/ancrel-ui-0.2.0.tgz
+  '@ancrel/tokens@0.2.1': file:artifacts/ancrel-tokens-0.2.1.tgz
+  '@ancrel/ui@0.2.1': file:artifacts/ancrel-ui-0.2.1.tgz
   '@ancrel/eslint-plugin@0.2.0': file:artifacts/ancrel-eslint-plugin-0.2.0.tgz
-  '@ancrel/ui>@ancrel/tokens': ~0.2.0
+  '@ancrel/ui>@ancrel/tokens': ~0.2.1
 
 importers:
 
   .:
     dependencies:
       '@ancrel/tokens':
-        specifier: file:artifacts/ancrel-tokens-0.2.0.tgz
-        version: file:artifacts/ancrel-tokens-0.2.0.tgz
+        specifier: file:artifacts/ancrel-tokens-0.2.1.tgz
+        version: file:artifacts/ancrel-tokens-0.2.1.tgz
       '@ancrel/ui':
-        specifier: file:artifacts/ancrel-ui-0.2.0.tgz
-        version: file:artifacts/ancrel-ui-0.2.0.tgz(@ancrel/tokens@file:artifacts/ancrel-tokens-0.2.0.tgz)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: file:artifacts/ancrel-ui-0.2.1.tgz
+        version: file:artifacts/ancrel-ui-0.2.1.tgz(@ancrel/tokens@file:artifacts/ancrel-tokens-0.2.1.tgz)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react:
         specifier: 18.3.1
         version: 18.3.1
@@ -80,15 +80,15 @@ packages:
     resolution: {integrity: sha512-bj8CGoNU0kkW85EO2QFqVQq5goWzH3CHWebSvR6cJVS/7xdQGyLhr6nIXMAUpOkr0QneU8OmuAtbvcgJPas/Vw==, tarball: file:artifacts/ancrel-eslint-plugin-0.2.0.tgz}
     version: 0.2.0
 
-  '@ancrel/tokens@file:artifacts/ancrel-tokens-0.2.0.tgz':
-    resolution: {integrity: sha512-58Mv5XbfSr2pHst8dZ+cM1iihKFYBmAZgGeH8bIBGGijErvXOQ1Wqm2y8aZncUd1nuvOqP/srFZjcFCcFPUfog==, tarball: file:artifacts/ancrel-tokens-0.2.0.tgz}
-    version: 0.2.0
+  '@ancrel/tokens@file:artifacts/ancrel-tokens-0.2.1.tgz':
+    resolution: {integrity: sha512-As4pxcKHobO3W3A1H9ph36uiyjy4lmMyfg4rZ/ne1URho2KSEgqh7AT9hgZxJVwTDQ+e3o3gJ4HXVmS30tHDQQ==, tarball: file:artifacts/ancrel-tokens-0.2.1.tgz}
+    version: 0.2.1
 
-  '@ancrel/ui@file:artifacts/ancrel-ui-0.2.0.tgz':
-    resolution: {integrity: sha512-OWqZ0zKJxaR/pCExry3vSQxyzGLD/bjAIux0dBuhyHao4LyUyvnwTeZ3RHneu0ROGhbHpWWfBbiSINGR6wM/sg==, tarball: file:artifacts/ancrel-ui-0.2.0.tgz}
-    version: 0.2.0
+  '@ancrel/ui@file:artifacts/ancrel-ui-0.2.1.tgz':
+    resolution: {integrity: sha512-rdG++dSb3ANr1IUgyiivzhaWu4K52tslFQ/gVqc78NdPnlEI5iqr2iW7Ts0gxCWTekebdW7EHkANuajdkWsAag==, tarball: file:artifacts/ancrel-ui-0.2.1.tgz}
+    version: 0.2.1
     peerDependencies:
-      '@ancrel/tokens': ~0.2.0
+      '@ancrel/tokens': ~0.2.1
       react: ^18.3.0 || ^19.0.0
       react-dom: ^18.3.0 || ^19.0.0
 
@@ -1553,11 +1553,11 @@ snapshots:
 
   '@ancrel/eslint-plugin@file:artifacts/ancrel-eslint-plugin-0.2.0.tgz': {}
 
-  '@ancrel/tokens@file:artifacts/ancrel-tokens-0.2.0.tgz': {}
+  '@ancrel/tokens@file:artifacts/ancrel-tokens-0.2.1.tgz': {}
 
-  '@ancrel/ui@file:artifacts/ancrel-ui-0.2.0.tgz(@ancrel/tokens@file:artifacts/ancrel-tokens-0.2.0.tgz)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@ancrel/ui@file:artifacts/ancrel-ui-0.2.1.tgz(@ancrel/tokens@file:artifacts/ancrel-tokens-0.2.1.tgz)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@ancrel/tokens': file:artifacts/ancrel-tokens-0.2.0.tgz
+      '@ancrel/tokens': file:artifacts/ancrel-tokens-0.2.1.tgz
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 

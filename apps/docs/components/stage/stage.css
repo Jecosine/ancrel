@@ -2,13 +2,14 @@
  * Showcase stage.
  *
  * Everything here lives in `ac.docs`, the slot a host writes its base CSS into, so a
- * component rule in `ac.components` always wins over a stage rule. The one exception is
- * the segmented view control: it reuses `.ac-Button` / `.ac-ButtonGroup`, and its state
- * rules have to sit in the component layer to beat the button's own base rules.
+ * component rule in `ac.components` always wins over a stage rule. Exceptions for
+ * segmented controls and tight specimen boundaries are scoped to the stage in ac.components.
  */
 @layer ac.docs {
   .ac-Stage {
     display: grid;
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
     border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
     border-radius: var(--ac-sys-radius-lg);
     background: var(--ac-sys-surface-panel);
@@ -45,6 +46,7 @@
 
   .ac-Stage-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--ac-sys-space-tight);
     margin-inline-start: auto;
@@ -73,6 +75,28 @@
 
   /* The canvas. A hairline frame and a dotted ground give the specimen a size reference
      without competing with its own borders. */
+  .ac-Stage-viewport { min-inline-size: 0; }
+  .ac-Stage[data-viewport="mobile"] > .ac-Stage-viewport {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding: var(--ac-sys-space-tight);
+  }
+  .ac-Stage[data-viewport="mobile"] > .ac-Stage-viewport > .ac-Stage-canvas {
+    inline-size: 390px;
+    margin-inline: auto;
+    padding-inline: 0;
+    overflow: visible;
+    place-items: start stretch;
+    container-type: inline-size;
+  }
+  @container (width <= 390px) {
+    .ac-Stage-canvas .ac-Stage-gallery[data-columns] { grid-template-columns: minmax(0, 1fr); }
+    .ac-Stage-canvas .ac-Stage-stateRow { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (scripting: none) {
+    .ac-Stage-size, .ac-docs-copy { display: none; }
+  }
+
   .ac-Stage-canvas {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -100,7 +124,7 @@
     max-inline-size: 100%;
   }
 
-  .ac-Stage-canvas:first-child {
+  .ac-Stage-viewport:first-child > .ac-Stage-canvas {
     border-start-start-radius: var(--ac-private-stage-radius);
     border-start-end-radius: var(--ac-private-stage-radius);
   }
@@ -144,7 +168,7 @@
     display: none;
   }
 
-  .ac-Stage[data-view="toggle"]:has(.ac-Stage-view input[value="code"]:checked) .ac-Stage-canvas {
+  .ac-Stage[data-view="toggle"]:has(.ac-Stage-view input[value="code"]:checked) .ac-Stage-viewport {
     display: none;
   }
 
@@ -223,6 +247,7 @@
 
   .ac-Stage-cellBody {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     min-inline-size: 0;
     min-block-size: calc(var(--ac-sys-size-row) * 2);
@@ -315,7 +340,7 @@
   @media (max-width: 767px) {
     .ac-Stage-gallery[data-columns="3"],
     .ac-Stage-gallery[data-columns="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ac-Stage-stateRow { grid-template-columns: minmax(0, 1fr); }
+    .ac-Stage-canvas .ac-Stage-stateRow { grid-template-columns: minmax(0, 1fr); }
     .ac-Stage-canvas { padding: var(--ac-sys-space-inset); }
   }
 
@@ -335,7 +360,40 @@
  * because they have to beat `.ac-Button`'s own base rules at equal layer.
  */
 @layer ac.components {
+  /* The three-pane examples have fixed minimum sidebar widths. Keep the center
+     reachable when those widths alone exceed the available canvas. */
+  .ac-Stage-canvas :is(.ac-SplitExample, .ac-BatchD-split) {
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  .ac-Stage-canvas :is(.ac-SplitExample, .ac-BatchD-split) > [data-pane="center"] {
+    min-inline-size: calc(var(--ac-sys-size-row) * 6);
+    overflow: auto;
+  }
+
+  .ac-Stage-canvas .ac-BatchD-pane { grid-template-columns: minmax(0, 1fr); }
+  .ac-Stage-canvas .ac-BatchD-pane > .ac-NavTree { min-inline-size: 0; }
+
+  /* Edge-to-edge scroll regions and controls need a focus indicator inside
+     their bounds even when the enclosing pane is at its scroll limit. */
+  .ac-Stage .ac-Stage-canvas :is(.ac-DataTable-scroll, .ac-Math, .ac-Math[data-display="block"], .ac-BatchD-log,
+    .ac-DisclosureTrigger, .ac-ChatComposer-above .ac-Button, .ac-SplitExample-diff,
+    .ac-WorkspaceExample-diff):focus-visible {
+    box-shadow: none;
+    outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+    outline-offset: calc(-1 * var(--ac-sys-space-hair));
+  }
+
   .ac-Stage-view > .ac-Button { position: relative; }
+  @media (pointer: coarse), (width < 768px) {
+    .ac-Stage-view > .ac-Button, .ac-Stage-link {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--ac-sys-size-hitTarget);
+      min-inline-size: var(--ac-sys-size-hitTarget);
+    }
+  }
 
   .ac-Stage-view > .ac-Button > input {
     position: absolute;

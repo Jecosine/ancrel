@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { ActivityRail, NavTree, WorkspaceShell, type ActivityRailItem, type ShellPane } from '@ancrel/workspace'
+import { ActivityRail, FilterBar, NavTree, WorkspaceShell, type ActivityRailItem, type ShellPane } from '@ancrel/workspace'
 import { Badge, Button, EmptyState, LoadingState, Select, StatusBadge, Table, TableBody, TableCell,
-  TableHead, TableHeader, TableRow, TextInput, type Status } from '@ancrel/ui'
+  TableHead, TableHeader, TableRow, type Status } from '@ancrel/ui'
 import { DEFAULT_CONTEXT, DENSITIES, THEMES, type Theme, type Density } from '@ancrel/tokens'
 import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
 import { releaseHref } from '@/lib/paths'
@@ -42,6 +42,14 @@ export function Workbench({ projects }: { projects: Project[] }) {
   const [pane, setPane] = useState<ShellPane>('main')
   const [project, setProject] = useState(projects[0])
   const [fileIndex, setFileIndex] = useState(0)
+  const [folded, setFolded] = useState(false)
+  useEffect(() => {
+    const media = window.matchMedia('(width < 920px)')
+    const update = () => setFolded(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
   const [filter, setFilter] = useState('')
   const [level, setLevel] = useState('all')
   const [positions, setPositions] = useState<Record<string, number>>({})
@@ -81,7 +89,7 @@ export function Workbench({ projects }: { projects: Project[] }) {
   return <div className="ac-build-page">
     <header className="ac-build-header"><a href={releaseHref()}>Ancrel docs</a>
       <h1>Build Log &amp; Diff Workbench</h1><Badge variant="outline">Synthetic CI</Badge></header>
-    <WorkspaceShell className="ac-build-shell" theme={theme} density={density}
+    <WorkspaceShell narrowLayout="workbench" className="ac-build-shell" theme={theme} density={density}
       narrowBreakpoint={920} narrowPane={pane} onNarrowPaneChange={setPane}
       labels={{ showSidebar: 'Projects', showInspector: 'Changed files', backToMain: 'Back to log' }}
       split={{ leftConfig: { defaultWidth: 354, minWidth: 250, maxWidth: 500 },
@@ -102,18 +110,20 @@ export function Workbench({ projects }: { projects: Project[] }) {
           <TableCell><button type="button" className="ac-build-link" aria-pressed={row === project} onClick={() => selectProject(row)}>{row.id}</button></TableCell>
           <TableCell><StatusBadge status={statuses[status(row)]} label={status(row)} /></TableCell>
           <TableCell numeric>{elapsed(row)}s</TableCell></TableRow>)}</TableBody></Table></section>}
-      inspector={<section className="ac-build-pane"><h2>Changed files</h2>
+      inspector={<section className="ac-build-pane ac-build-changes"><h2>Changed files</h2>
         <NavTree aria-label="Changed files" className="ac-build-tree"
           nodes={project.files.map(entry => ({ id: entry.path, label: entry.path, icon: fileIcon }))}
           activeId={file.path}
           onSelect={path => setFileIndex(project.files.findIndex(entry => entry.path === path))} />
-        <h3>Unified diff</h3><UnifiedDiffBlock diff={file.diff} /></section>}
+        <h3>Unified diff</h3><UnifiedDiffBlock narrowMode="files" diff={file.diff} /></section>}
       statusBar={<footer className="ac-build-footer">{project.id} · {cursor} of {project.log.length} records</footer>}>
       <section className="ac-build-pane"><h2>Build log</h2>
         <p><strong>{project.id}</strong> <StatusBadge status={statuses[status(project)]} label={status(project)} /></p>
-        <div className="ac-build-filters"><label>Filter log<TextInput type="search" value={filter} onChange={e => setFilter(e.target.value)} /></label>
-          <label>Level<Select value={level} onChange={e => setLevel(e.target.value)}
-            options={['all', 'info', 'warn', 'error'].map(value => ({ value, label: value }))} /></label></div>
+        <FilterBar label="Filter log" placeholder="Filter log" value={filter} onValueChange={setFilter}
+          narrowMode={folded ? 'sheet' : 'wrap'} filterButtonLabel="Level"
+          activeChips={level === 'all' ? null : <Button onClick={() => setLevel('all')}>{level} ×</Button>}
+          filters={<label>Level <Select value={level} onChange={e => setLevel(e.target.value)}
+            options={['all', 'info', 'warn', 'error'].map(value => ({ value, label: value }))} /></label>} />
         <ol className="ac-build-log" aria-label="Log records">{lines.map(line => <li key={line.time}>
           <time>{line.time}</time> <span className="ac-build-level">{line.level}</span> {line.message}</li>)}</ol>
         {!lines.length && <EmptyState title="No matching records" />}

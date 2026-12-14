@@ -6,11 +6,11 @@
  * `ShowcaseStage` so it follows the stage's theme and density; none of them sets its
  * own. Each page renders one of these through `<Gallery item="fe.<id>" />`.
  */
-import { useCallback, useMemo, useState, type ComponentType, type KeyboardEvent, type MouseEvent } from 'react'
+import { useCallback, useId, useMemo, useState, type ComponentType } from 'react'
 import { Badge, Button, Disclosure, EmptyState, IconButton, LoadingState, Select, StatusBadge, type Status, type Tone } from '@ancrel/ui'
 import {
   ActivityRail, ChatComposer, DataTable, FilterBar, NavTree, ResizableSplit, ResizeHandle, WorkspaceShell,
-  type ActivityRailItem, type DataTableColumn, type NavTreeNode, type PaginationState, type ShellPane, type SplitWidths,
+  type ActivityRailItem, type DataTableColumn, type NavTreeNode, type NavTreeProps, type PaginationState, type ShellPane, type SplitWidths,
 } from '@ancrel/workspace'
 import { SimpleMarkdown } from '@ancrel/workspace/markdown'
 import {
@@ -18,6 +18,7 @@ import {
   type EventGroup, type EventRecord, type TranscriptMessage,
 } from '@ancrel/workspace/transcript'
 import { ComponentGallery, GalleryCell, ShowcaseSection, ShowcaseStage } from '../stage'
+import { Presets, ReviewComposer } from './responsive'
 import './batch-d.css'
 
 const svg = {
@@ -95,7 +96,12 @@ function DeploymentExplorer({ compact = false }: { compact?: boolean }) {
   const active = Number(query !== '') + Number(scope === 'pinned') + Number(environment !== '')
   const rows = deployments.filter(row => matchesDeployment(row, query, scope, environment))
   return <div className="ac-BatchD-stack">
-    <FilterBar label={compact ? 'Find a compact deployment' : 'Find a deployment'} placeholder="Project or commit" value={query} onValueChange={setQuery}
+    <FilterBar narrowMode="sheet" filterButtonLabel={'Filters (' + active + ')'}
+      activeChips={scope === 'pinned' || environment ? <>
+        {scope === 'pinned' && <Button onClick={() => setScope('all')}>Pinned ×</Button>}
+        {environment && <Button onClick={() => setEnvironment('')}>{environment} ×</Button>}
+      </> : null}
+      label={compact ? 'Find a compact deployment' : 'Find a deployment'} placeholder="Project or commit" value={query} onValueChange={setQuery}
       filters={<>
         <div className="ac-ButtonGroup" role="group" aria-label="Deployment scope">
           <Button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>All</Button>
@@ -301,7 +307,21 @@ function projectItems({ badges = false, disabled = false, href = false } = {}): 
   ]
 }
 
-const stayOnPage = (_id: string, event: MouseEvent | KeyboardEvent) => event.preventDefault()
+function ProjectLinks({ label, initial, badges, focus }: {
+  label: string; initial: string; badges?: boolean; focus?: boolean
+}) {
+  const scope = useId()
+  const [selected, setSelected] = useState(initial)
+  return <ActivityRail aria-label={label} items={projectItems({ href: true, badges })} selectedId={selected}
+    onSelect={(id, event) => {
+      event.preventDefault()
+      setSelected(id)
+    }}
+    renderLink={props => {
+      const id = scope + props.href.slice(1)
+      return <a {...props} id={id} href={'#' + id} data-state={focus && props.tabIndex === 0 ? 'focus' : undefined} />
+    }} />
+}
 
 export function ActivityRailGallery() {
   return <>
@@ -321,9 +341,7 @@ export function ActivityRailGallery() {
             <ActivityRail aria-label="Project sections (disabled item)" items={projectItems({ disabled: true })} selectedId="overview" />
           </GalleryCell>
           <GalleryCell label="键盘聚焦" hint="Tab 入口项：data-state=focus">
-            <ActivityRail aria-label="Project sections (keyboard focus)" items={projectItems({ href: true })} selectedId="overview"
-              onSelect={stayOnPage}
-              renderLink={props => <a {...props} data-state={props.tabIndex === 0 ? 'focus' : undefined} />} />
+            <ProjectLinks label="Project sections (keyboard focus)" initial="overview" focus />
           </GalleryCell>
         </ComponentGallery>
       </ShowcaseStage>
@@ -332,13 +350,10 @@ export function ActivityRailGallery() {
       <ShowcaseStage id="fe.activity-rail.variants" title="ActivityRail · links, icons and footer" layout="wide" playground={false}>
         <ComponentGallery className="ac-BatchD-gallery ac-BatchD-gallery--center ac-BatchD-gallery--rails">
           <GalleryCell label="链接" hint="href 渲染为 <a>">
-            <ActivityRail aria-label="Project sections (links)" items={projectItems({ href: true, badges: true })}
-              selectedId="deployments" onSelect={stayOnPage} />
+            <ProjectLinks label="Project sections (links)" initial="deployments" badges />
           </GalleryCell>
           <GalleryCell label="路由链接" hint="renderLink 转发 className、tabIndex 与 onKeyDown">
-            <ActivityRail aria-label="Project sections (router links)" items={projectItems({ href: true })}
-              selectedId="environments" onSelect={stayOnPage}
-              renderLink={props => <a {...props} onClick={event => event.preventDefault()} />} />
+            <ProjectLinks label="Project sections (router links)" initial="environments" />
           </GalleryCell>
           <GalleryCell label="图标模式" hint="showLabels={false}">
             <ActivityRail aria-label="Project sections (icons only)" items={projectItems({ badges: true })}
@@ -547,6 +562,7 @@ function ReviewWorkspace({ label, pane }: { label: string; pane?: ShellPane }) {
 
 export function WorkspaceShellGallery() {
   return <>
+    <Presets />
     <ShowcaseSection title="桌面三栏工作台" description="容器宽度达到断点时，侧栏、主栏与检查器交给 ResizableSplit，各自独立滚动；标题栏与状态栏固定在上下。">
       <ShowcaseStage id="fe.workspace-shell.desktop" title="atlas-api · review workspace" layout="flush" canvas="plain" playground={false}>
         <div className="ac-BatchD-shell"><ReviewWorkspace label="Desktop" /></div>
@@ -557,7 +573,7 @@ export function WorkspaceShellGallery() {
         <div className="ac-BatchD-shell"><ReviewWorkspace label="Compact" /></div>
       </ShowcaseStage>
     </ShowcaseSection>
-    <ShowcaseSection title="窄容器：折叠为单栏" description="容器宽度低于 narrowBreakpoint 时只挂载当前面板，标题栏提供切换按钮；返回主栏时焦点回到对应的标题栏按钮。">
+    <ShowcaseSection title="legacy：折叠为单栏" description="容器宽度低于 narrowBreakpoint 时只挂载当前面板，标题栏提供切换按钮；返回主栏时焦点回到对应的标题栏按钮。">
       <ShowcaseStage id="fe.workspace-shell.narrow" title="WorkspaceShell · narrow container" layout="wide" canvas="plain" playground={false}>
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="defaultNarrowPane=sidebar" hint="文件树占据整个内容区">
@@ -604,6 +620,7 @@ function ComposerSpecimen({ label, initial = '', busy = false, disabled = false,
 
 export function ChatComposerGallery() {
   return <>
+    <ReviewComposer />
     <ShowcaseSection title="空草稿、多行输入与附件" description="空白草稿不能发送。回调拿到的是原始空格与换行。leading 与 trailing 槽位放附件与快捷键提示；compact 从一行起步。">
       <ShowcaseStage id="fe.chat-composer.drafts" title="ChatComposer · draft states" layout="wide" playground={false}>
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
@@ -829,7 +846,7 @@ const docsTreeNodes: readonly NavTreeNode[] = [
   {
     id: 'frontend',
     label: 'Frontend',
-    count: 34,
+    count: 36,
     defaultOpen: true,
     children: [
       {
@@ -910,20 +927,23 @@ const stateMatrixNodes: readonly NavTreeNode[] = [
   },
 ]
 
+function PreviewTree({ activeId, state, ...props }: NavTreeProps & { state?: 'hover' | 'focus' }) {
+  const scope = useId()
+  const [selected, setSelected] = useState(activeId)
+  return <NavTree {...props} activeId={selected}
+    onSelect={(id, event) => {
+      event.preventDefault()
+      setSelected(id)
+    }}
+    renderLink={(link, node) => <a {...link} id={scope + node.id} href={'#' + scope + node.id}
+      data-state={node.id === (state === 'hover' ? 'item-error-card' : 'item-field') ? state : undefined} />} />
+}
+
 function InteractiveDocsTree({ label, compact = false }: { label: string; compact?: boolean }) {
-  const [active, setActive] = useState('field')
   return (
     <div className="ac-BatchD-pane" data-flush="">
-      <NavTree
-        aria-label={label}
-        heading={compact ? 'Compact Tree' : 'Documentation'}
-        nodes={docsTreeNodes}
-        activeId={active}
-        onSelect={(id, event) => {
-          event.preventDefault()
-          setActive(id)
-        }}
-      />
+      <PreviewTree aria-label={label} heading={compact ? 'Compact Tree' : 'Documentation'}
+        nodes={docsTreeNodes} activeId="field" />
     </div>
   )
 }
@@ -962,27 +982,22 @@ export function NavTreeGallery() {
         <ComponentGallery columns={4} className="ac-BatchD-gallery">
           <GalleryCell label="常态与禁用" hint="未选中 · 末项 disabled">
             <div className="ac-BatchD-pane" data-flush="">
-              <NavTree heading="Default" nodes={stateMatrixNodes} />
+              <PreviewTree heading="Default" nodes={stateMatrixNodes} />
             </div>
           </GalleryCell>
           <GalleryCell label="悬停态" hint="data-state=hover · 导轨中性直立细线">
             <div className="ac-BatchD-pane" data-flush="">
-              <NavTree heading="Hover" nodes={stateMatrixNodes}
-                renderLink={(props, node) => <a {...props} onClick={e => e.preventDefault()}
-                  data-state={node.id === 'item-error-card' ? 'hover' : undefined} />} />
+              <PreviewTree heading="Hover" nodes={stateMatrixNodes} state="hover" />
             </div>
           </GalleryCell>
           <GalleryCell label="激活态" hint='aria-current="page" · 1.5px 笔直强调线段'>
             <div className="ac-BatchD-pane" data-flush="">
-              <NavTree heading="Active" nodes={stateMatrixNodes} activeId="item-field"
-                renderLink={props => <a {...props} onClick={e => e.preventDefault()} />} />
+              <PreviewTree heading="Active" nodes={stateMatrixNodes} activeId="item-field" />
             </div>
           </GalleryCell>
           <GalleryCell label="键盘聚焦" hint="data-state=focus · 单层聚焦环不吞激活指示条">
             <div className="ac-BatchD-pane" data-flush="">
-              <NavTree heading="Focus" nodes={stateMatrixNodes} activeId="item-field"
-                renderLink={(props, node) => <a {...props} onClick={e => e.preventDefault()}
-                  data-state={node.id === 'item-field' ? 'focus' : undefined} />} />
+              <PreviewTree heading="Focus" nodes={stateMatrixNodes} activeId="item-field" state="focus" />
             </div>
           </GalleryCell>
         </ComponentGallery>
@@ -993,20 +1008,17 @@ export function NavTreeGallery() {
         <ComponentGallery columns={3} className="ac-BatchD-gallery">
           <GalleryCell label='countVisibility="collapsed"' hint="默认：仅未展开分组显示计数">
             <div className="ac-BatchD-pane" data-flush="">
-              <NavTree heading="Collapsed only" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="collapsed"
-                renderLink={props => <a {...props} onClick={e => e.preventDefault()} />} />
+              <PreviewTree heading="Collapsed only" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="collapsed" />
             </div>
           </GalleryCell>
           <GalleryCell label='countVisibility="always"' hint="展开与折叠分组均保留计数">
             <div className="ac-BatchD-pane" data-flush="">
-              <NavTree heading="Always visible" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="always"
-                renderLink={props => <a {...props} onClick={e => e.preventDefault()} />} />
+              <PreviewTree heading="Always visible" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="always" />
             </div>
           </GalleryCell>
           <GalleryCell label='countVisibility="never"' hint="隐藏全部计数角标">
             <div className="ac-BatchD-pane" data-flush="">
-              <NavTree heading="Hidden counts" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="never"
-                renderLink={props => <a {...props} onClick={e => e.preventDefault()} />} />
+              <PreviewTree heading="Hidden counts" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="never" />
             </div>
           </GalleryCell>
         </ComponentGallery>

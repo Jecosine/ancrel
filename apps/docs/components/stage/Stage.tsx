@@ -59,10 +59,12 @@ export function ShowcaseStage({
   return (
     <StageProvider id={id} settings={settings}>
       <section className={['ac-docs-example', 'ac-Stage', className].filter(Boolean).join(' ')}
-        role="region" aria-label={label} data-ac="Stage" data-stage={id}
+        role="region" aria-label={label} data-ac="Stage" data-stage={id} data-viewport={settings.viewport}
         data-view={toolbar && code !== undefined ? 'toggle' : 'both'}>
         {toolbar && <StageToolbar title={title} titleLevel={titleLevel} code={code} view={defaultView} playground={link} />}
-        <StageCanvas canvas={canvas} layout={layout} align={align} minHeight={minHeight}>{children}</StageCanvas>
+        <div className="ac-Stage-viewport" tabIndex={settings.viewport === 'mobile' ? 0 : undefined}>
+          <StageCanvas canvas={canvas} layout={layout} align={align} minHeight={minHeight}>{children}</StageCanvas>
+        </div>
         {code !== undefined && <StageCode code={code} language={codeLanguage} filename={codeFilename} />}
       </section>
     </StageProvider>

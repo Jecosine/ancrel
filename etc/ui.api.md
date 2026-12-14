@@ -30,6 +30,16 @@ export declare interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
     variant?: 'soft' | 'outline';
     children: ReactNode;
 }
+export declare const BottomSheet: React_2.ForwardRefExoticComponent<BottomSheetProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface BottomSheetProps extends DialogProps {
+    detents?: readonly SheetDetent[];
+    detent?: SheetDetent;
+    defaultDetent?: SheetDetent;
+    onDetentChange?(detent: SheetDetent): void;
+    modal?: boolean;
+    closeLabel?: string;
+    resizeLabel?: string;
+}
 export declare const Button: React_2.ForwardRefExoticComponent<ButtonProps & React_2.RefAttributes<HTMLButtonElement>>;
 export declare interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'style'> {
     variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -45,6 +55,12 @@ export declare interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInpu
     defaultChecked?: boolean;
     onCheckedChange?(next: boolean, event: ChangeEvent<HTMLInputElement>): void;
     label?: ReactNode;
+}
+export declare const ChipBar: React_2.ForwardRefExoticComponent<ChipBarProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface ChipBarProps {
+    'aria-label': string;
+    children: ReactNode;
+    className?: string;
 }
 export declare type ControlSize = 'sm' | 'md';
 export declare const Dialog: React_2.ForwardRefExoticComponent<DialogProps & React_2.RefAttributes<HTMLDivElement>>;
@@ -74,7 +90,7 @@ export declare interface DismissOptions {
     onDismiss(reason: 'escape' | 'outside'): void;
     disabled?: boolean;
 }
-export declare const Drawer: React_2.ForwardRefExoticComponent<DrawerProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare const Drawer: React_2.ForwardRefExoticComponent<ResponsiveDrawerProps & React_2.RefAttributes<HTMLDivElement>> & React_2.ForwardRefExoticComponent<DrawerProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface DrawerProps extends DialogProps {
     side?: 'right' | 'left';
 }
@@ -151,6 +167,9 @@ export declare interface ProgressProps {
     indeterminate?: boolean;
     className?: string;
 }
+export declare interface ResponsiveDrawerProps extends DialogProps {
+    side?: 'left' | 'right' | 'bottom';
+}
 export declare const SafeImage: React_2.ForwardRefExoticComponent<SafeImageProps & React_2.RefAttributes<HTMLImageElement>>;
 export declare interface SafeImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'onError' | 'style'> {
     alt: string;
@@ -168,6 +187,7 @@ export declare interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelec
     }>;
     placeholder?: string;
 }
+export declare type SheetDetent = 'peek' | 'half' | 'full';
 export declare type Status = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 export declare const StatusBadge: React_2.ForwardRefExoticComponent<StatusBadgeProps & React_2.RefAttributes<HTMLSpanElement>>;
 export declare interface StatusBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {

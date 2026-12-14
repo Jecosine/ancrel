@@ -271,3 +271,38 @@
     outline-offset: calc(var(--ac-sys-space-hair) / 2);
   }
 }
+
+/* Keep the glyph centered in the larger touch target. The guide starts
+   half a hairline before its center at either density. */
+[data-ac-touch="auto"] :is(.ac-NavTree-trigger, .ac-NavTree-link) {
+  min-block-size: var(--ac-sys-size-hitTarget);
+  min-inline-size: var(--ac-sys-size-hitTarget);
+}
+
+[data-ac-touch="auto"] .ac-NavTree-link {
+  padding-inline-end: var(--ac-sys-space-hair);
+}
+
+[data-ac-touch="auto"] .ac-NavTree-trigger {
+  padding-block: 0;
+  padding-inline-start: 0;
+  gap: 0;
+}
+
+[data-ac-touch="auto"] .ac-NavTree-chevron {
+  box-sizing: border-box;
+  inline-size: var(--ac-sys-size-hitTarget);
+  block-size: var(--ac-sys-size-hitTarget);
+  padding: calc((var(--ac-sys-size-hitTarget) - var(--ac-sys-size-icon) + var(--ac-sys-space-hair)) / 2);
+}
+
+[data-ac-touch="auto"] .ac-NavTree-sub {
+  margin-inline-start: calc(var(--ac-sys-size-hitTarget) / 2 - var(--ac-sys-space-hair) / 4);
+}
+
+@media (pointer: coarse), (width < 768px) {
+  .ac-NavTree-trigger, .ac-NavTree-link {
+    min-block-size: var(--ac-sys-size-hitTarget);
+    min-inline-size: var(--ac-sys-size-hitTarget);
+  }
+}

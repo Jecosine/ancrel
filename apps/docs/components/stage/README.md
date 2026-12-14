@@ -1,8 +1,14 @@
 # Showcase stage
 
-The shared surface every frontend component page renders its specimens on. Stage 1
-(Track 1) owns this directory; Stage 2 rewrites the 33 component pages on top of it and
-must not change the contracts below without a Track 1 review.
+Each frontend page uses this frame for live specimens. **Stage viewport** is independent
+of **Stage view**. Desktop follows the available column. Mobile (390px) lays out a real
+390 CSS px canvas with `data-ac-touch="auto"`. Its outer wrapper scrolls on smaller screens.
+This tests container breakpoints, not device emulation. Verify body portals on a real
+390px viewport too.
+
+The stage reads `ac-docs:stage:<id>:viewport` after mount. Blocked storage leaves the
+selection in memory for that visit. No other stage or page preference changes. Without
+JavaScript, Preview and Code still switch via CSS. With `toolbar={false}` both are visible.
 
 ## Imports
 
@@ -22,7 +28,7 @@ import '../stage/stage.css' // already imported once by apps/docs/app/layout.tsx
 | `StageCanvas`, `StageCode`, `StageToolbar` | The parts, for a page that needs its own frame. |
 | `StageProvider` / `useStage` | Read the stage's local theme and density from a specimen. |
 | `useStageSettings` | The hook behind the toolbar; do not call it in a page. |
-| Types | `ShowcaseStageProps`, `ComponentGalleryProps`, `GalleryCellProps`, `ShowcaseSectionProps`, `StateRowProps`, `StageCanvasKind`, `StageLayout`, `StageAlign`, `StageMinHeight`, `StageTheme`, `StageDensity`, `StagePlaygroundLink`. |
+| Types | `ShowcaseStageProps`, `ComponentGalleryProps`, `GalleryCellProps`, `ShowcaseSectionProps`, `StateRowProps`, `StageCanvasKind`, `StageLayout`, `StageAlign`, `StageMinHeight`, `StageTheme`, `StageDensity`, `StageViewport`, `StagePlaygroundLink`. |
 
 ### `ShowcaseStageProps`
 
@@ -83,7 +89,7 @@ import '../stage/stage.css' // already imported once by apps/docs/app/layout.tsx
 8. **No theme or density switch inside an example.** The toolbar already offers both.
 9. **Component CSS belongs to the component.** A page that needs a one-off arrangement
    adds a class in its own MDX/module CSS in `@layer ac.docs`; it never edits
-   `packages/frontend/*/src/**/*.css`, which four parallel workers share.
+   `packages/frontend/*/src/**/*.css`, which is shared across applications.
 
 ## What the stage already handles
 

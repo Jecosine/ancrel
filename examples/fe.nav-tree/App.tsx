@@ -26,7 +26,7 @@ const pages = {
 type PageId = keyof typeof pages
 
 const nodes: NavTreeNode[] = [
-  { id: 'overview', label: 'Overview', href: '#overview', icon: overviewIcon },
+  { id: 'overview', label: 'Overview', href: '#nav-tree-example-title', icon: overviewIcon },
   {
     id: 'frontend',
     label: 'Frontend',
@@ -38,8 +38,8 @@ const nodes: NavTreeNode[] = [
         label: 'UI',
         count: 2,
         children: [
-          { id: 'field', label: 'Field', href: '#field' },
-          { id: 'tabs', label: 'Tabs', href: '#tabs' },
+          { id: 'field', label: 'Field', href: '#nav-tree-example-title' },
+          { id: 'tabs', label: 'Tabs', href: '#nav-tree-example-title' },
         ],
       },
       {
@@ -47,8 +47,8 @@ const nodes: NavTreeNode[] = [
         label: 'Workspace',
         count: 2,
         children: [
-          { id: 'nav-tree', label: 'NavTree', href: '#nav-tree' },
-          { id: 'workspace-shell', label: 'WorkspaceShell', href: '#workspace-shell' },
+          { id: 'nav-tree', label: 'NavTree', href: '#nav-tree-example-title' },
+          { id: 'workspace-shell', label: 'WorkspaceShell', href: '#nav-tree-example-title' },
         ],
       },
     ],
@@ -58,7 +58,7 @@ const nodes: NavTreeNode[] = [
     label: 'Backend',
     count: 1,
     children: [
-      { id: 'task-runtime', label: 'Task Runtime', href: '#task-runtime' },
+      { id: 'task-runtime', label: 'Task Runtime', href: '#nav-tree-example-title' },
     ],
   },
 ]

@@ -1,5 +1,6 @@
 import * as React from 'react'
-import type { UnifiedDiffBlockProps, UnifiedDiffLine } from './types.js'
+import { useNarrow } from '../narrow.js'
+import type { ResponsiveUnifiedDiffBlockProps, UnifiedDiffBlockProps, UnifiedDiffLine } from './types.js'
 
 export type * from './types.js'
 export { computeClientFileDiffs, computeUnifiedDiffText } from './preview.js'
@@ -46,20 +47,70 @@ function readLines(diff: string): DisplayLine[] {
   })
 }
 
-export const UnifiedDiffBlock = React.forwardRef<HTMLPreElement, UnifiedDiffBlockProps>(function UnifiedDiffBlock(
-  { diff, label = 'Unified diff', className }, ref,
-) {
-  const lines = React.useMemo(() => readLines(diff), [diff])
-  return (
-    <pre ref={ref} role="region" aria-label={label} tabIndex={0} data-ac="UnifiedDiffBlock"
-      className={className ? `ac-UnifiedDiffBlock ${className}` : 'ac-UnifiedDiffBlock'}>
-      <code className="ac-Diff-lines">{lines.map(({ kind, text, oldLine, newLine }, index) => (
-        <span className="ac-Diff-row" data-kind={kind} key={index}>
+function Lines({ lines, single = false }: { lines: DisplayLine[]; single?: boolean }) {
+  return <code className="ac-Diff-lines">{lines.map(({ kind, text, oldLine, newLine }, index) => (
+    <span className="ac-Diff-row" data-kind={kind} key={index}>
+      {single
+        ? <span className="ac-Diff-gutter" aria-hidden="true" data-line={newLine ?? oldLine}
+            data-old-line={oldLine} data-new-line={newLine} />
+        : <>
           <span className="ac-Diff-gutter" aria-hidden="true" data-line={oldLine} />
           <span className="ac-Diff-gutter" aria-hidden="true" data-line={newLine} />
-          <span className="ac-Diff-text">{text}{index + 1 < lines.length ? '\n' : ''}</span>
-        </span>
-      ))}</code>
+        </>}
+      <span className="ac-Diff-text">{text}{index + 1 < lines.length ? '\n' : ''}</span>
+    </span>
+  ))}</code>
+}
+
+function files(lines: DisplayLine[]) {
+  const headers: { start: number; name: string }[] = []
+  let preamble = 0
+  for (const [index, line] of lines.entries()) {
+    if (line.kind === 'meta' && line.text.startsWith('diff --git ')) preamble = index
+    const next = lines[index + 1]
+    if (line.kind !== 'file' || !line.text.startsWith('---') ||
+        next?.kind !== 'file' || !next.text.startsWith('+++')) continue
+    const path = next.text.slice(4).split('\t')[0]
+    const name = path === '/dev/null' ? line.text.slice(4).split('\t')[0] : path
+    headers.push({ start: headers.length ? preamble || index : 0, name: name.replace(/^[ab]\//, '') })
+    preamble = 0
+  }
+  return headers.map(({ start, name }, index) => {
+    const content = lines.slice(start, headers[index + 1]?.start)
+    const added = content.filter(row => row.kind === 'add').length
+    const removed = content.filter(row => row.kind === 'remove').length
+    return { name, lines: content, added, removed }
+  })
+}
+
+function FileGroup({ file }: { file: ReturnType<typeof files>[number] }) {
+  const id = React.useId()
+  const [expanded, setExpanded] = React.useState(true)
+  return <span className="ac-Diff-file">
+    <button className="ac-Diff-header" type="button" aria-expanded={expanded} aria-controls={id}
+      onClick={() => setExpanded(!expanded)}>
+      <span className="ac-Diff-path">{file.name}</span>
+      <span>+{file.added} / -{file.removed}</span>
+    </button>
+    <span className="ac-Diff-source" id={id} hidden={!expanded}><Lines lines={file.lines} single /></span>
+  </span>
+}
+
+export const UnifiedDiffBlock:
+  React.ForwardRefExoticComponent<ResponsiveUnifiedDiffBlockProps & React.RefAttributes<HTMLPreElement>> &
+  React.ForwardRefExoticComponent<UnifiedDiffBlockProps & React.RefAttributes<HTMLPreElement>> =
+  React.forwardRef<HTMLPreElement, ResponsiveUnifiedDiffBlockProps>(function UnifiedDiffBlock(
+  { diff, label = 'Unified diff', className, narrowMode = 'plain' }, ref,
+) {
+  const lines = React.useMemo(() => readLines(diff), [diff])
+  const [root, narrow] = useNarrow(ref, narrowMode === 'files')
+  const groups = React.useMemo(() => narrow ? files(lines) : [], [lines, narrow])
+  return (
+    <pre ref={root} data-ac-touch={narrow ? 'auto' : undefined} role="region" aria-label={label} tabIndex={0} data-ac="UnifiedDiffBlock"
+      className={className ? `ac-UnifiedDiffBlock ${className}` : 'ac-UnifiedDiffBlock'}>
+      {groups.length
+        ? groups.map((file, index) => <FileGroup key={index + ':' + file.name} file={file} />)
+        : <Lines lines={lines} single={narrow} />}
     </pre>
   )
 })

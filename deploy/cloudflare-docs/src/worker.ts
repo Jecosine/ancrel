@@ -114,6 +114,8 @@ export default {
     const types = await mimeTypes(ASSETS, site, origin)
     if (types[key]) headers.set('Content-Type', types[key])
     const mediaType = headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+    // Snapshot digests prevent replacement at assembly. Keep navigable
+    // documents and discovery data refreshable even at versioned URLs.
     const document = mediaType === 'text/html' || mediaType === 'text/markdown' ||
       mediaType === 'application/json' || mediaType?.endsWith('+json')
     headers.set('Cache-Control', prefix && !document ? 'public, max-age=31536000, immutable' : 'public, max-age=300')

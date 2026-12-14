@@ -42,3 +42,50 @@ body:
       description: 说明新增依赖、包体积及现有调用方的影响，是否跨越前后端或引入新语言栈。涉及本地执行、写回冲突或界面交互时，说明隔离、冲突保护或无障碍验证方式；不涉及时请写明理由。
     validations:
       required: true
+  - type: textarea
+    id: mobbin_evidence
+    attributes:
+      label: Mobbin 双端证据与 Anchor Roll Call（前端结构变更必填；纯后端 / CLI / 非视觉变更填「不适用」并说明原因）
+      description: |
+        Collection → Search → Anchor Roll Call。按 ID 分别查看相关收藏夹的 Web 与 iOS 原屏，记录日期、可见结构、补检词与淘汰理由，已覆盖则注明无缺口。
+        - Ancrel-01-Shell-Navigation `3bb26db3-3a8a-493c-8c48-429db3bac5af`
+        - Ancrel-02-Workbench-Data-Diff `dc6db62a-86a6-4e6e-8ce3-1342d260555e`
+        - Ancrel-03-Studio-Agent-HITL `88aef810-db27-406a-9990-759f95ac1b5e`
+        - Ancrel-04-Editorial-Docs-Stage `a495d916-668f-4957-a7d7-77a30d907cf9`
+
+        每项结构改动一行，说明原动作移到哪里。每行 Web、iOS 各需至少 2 款不同产品，桌面不变也列基准。同产品多帧或多主题只计一次。逐屏保留完整 `mobbin_url`，勿用集合链接、图名或临时图片地址。单例或缺口先补检，否则移出本轮。手势、焦点和状态保持另附测试。
+      value: |
+        取证日期、路由与预设（workbench / studio / editorial）：
+
+        | 任务与现状 → 目标结构 | Web 产品、界面、链接 | iOS 产品、界面、链接 | 来源与搜索缺口 | TAKE / LEAVE / TOKENS | 证据级别与测试 |
+        | --- | --- | --- | --- | --- | --- |
+        | 原动作 → 新位置 | [产品 A — 界面 (Web)](mobbin_url)、[产品 B — 界面 (Web)](mobbin_url) | [产品 C — 界面 (iOS)](mobbin_url)、[产品 D — 界面 (iOS)](mobbin_url) | 集合编号、分端补检结果 | 采用 / 舍弃 / 复用令牌 | 先例或缺口、验证方法 |
+    validations:
+      required: true
+  - type: textarea
+    id: preserve_list
+    attributes:
+      label: Preserve List 设计与工程保留清单
+      description: 逐项说明如何验证，实测后勾选。非视觉变更可填「不适用」并说明原因。
+      value: |
+        - [ ] 保留任务、文案、数据含义、已有动作及范围外布局。
+        - [ ] 保留公开 TypeScript 符号、重载顺序、默认行为、受控回调与 ref 兼容性。
+        - [ ] 三预设共用 `@ancrel/tokens`、`@ancrel/ui`、`@ancrel/workspace`，覆盖 dark/light × compact/comfortable，保留根默认 dark/comfortable、局部覆盖与 Portal 继承。
+        - [ ] 触控热区 ≥44×44px，输入字号 ≥16px。最底层只加一次 `env(safe-area-inset-bottom, 0px)` 占位。
+        - [ ] 保留同轴 1px 发丝导轨、分离式直线指示器与细描边箭头。圆角选中面无单侧弯月边，无原生实心三角。
+        - [ ] 只显示一个清晰焦点环，保留强制颜色轮廓、减少动态效果、键盘与 IME 路径。
+        - [ ] 保留样式层顺序与无层等价。Stylelint 的 `ac/no-raw-color`、`ac/no-raw-dimension`、`ac/known-token`、`ac/no-global-selectors`、`ac/valid-exception` 零新增豁免。另审文档站样式与渲染。
+    validations:
+      required: true
+  - type: textarea
+    id: viewport_review
+    attributes:
+      label: 双视口基线与匿名 A/B 盲审计划（1280×800 & 390×844 · DPR 2 · 明暗双主题）
+      description: 提案时附基线、脚本与测试计划，合并前在关联 PR 补齐评审结论、看板和 CI 链接。非视觉变更可填「不适用」并说明原因。
+      value: |
+        - 基线与操作脚本链接、任务及展开步骤：
+        - [ ] 在 1280×800 和 390×844 CSS px、DPR 2、明暗双主题下实拍默认态及关键展开态。固定浏览器、缩放、数据、语言、密度与滚动位置，等字体和图片加载完成。新增组件以旧组合完成同一任务，禁止缩小桌面截图代替移动端。
+        - [ ] 独立评审先看随机匿名 A/B 图，隐藏作者、版本、推荐方向、参考品牌与标注。逐任务记录入口、当前选择、正文上下文、遮挡和可读性，选 A、B 或两者均不通过并标明位置。
+        - [ ] 揭盲后附映射、原始意见、修复复测与裁决。提交离线 Before/After 看板和 PNG，逐项关联 Roll Call 与测试，另验键盘、触控和无障碍。任一端任务中断、违反保留项或缺证据即退回。
+    validations:
+      required: true

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+export type StageViewport = 'desktop' | 'mobile'
 export type StageTheme = 'dark' | 'light'
 export type StageDensity = 'comfortable' | 'compact'
 
@@ -10,9 +11,9 @@ export type StageDensity = 'comfortable' | 'compact'
  * theme or density without ever overwriting the page preference the Shell owns
  * (`ac-docs:theme` / `ac-docs:density`).
  */
-const storageKey = (id: string, name: 'theme' | 'density') => `ac-docs:stage:${id}:${name}`
+const storageKey = (id: string, name: 'theme' | 'density' | 'viewport') => `ac-docs:stage:${id}:${name}`
 
-function read(id: string, name: 'theme' | 'density') {
+function read(id: string, name: 'theme' | 'density' | 'viewport') {
   try {
     return globalThis.localStorage?.getItem(storageKey(id, name)) ?? null
   } catch {
@@ -21,7 +22,7 @@ function read(id: string, name: 'theme' | 'density') {
   }
 }
 
-function write(id: string, name: 'theme' | 'density', value: string | null) {
+function write(id: string, name: 'theme' | 'density' | 'viewport', value: string | null) {
   try {
     if (value === null) globalThis.localStorage?.removeItem(storageKey(id, name))
     else globalThis.localStorage?.setItem(storageKey(id, name), value)
@@ -34,6 +35,8 @@ const isTheme = (value: string | null): value is StageTheme => value === 'dark' 
 const isDensity = (value: string | null): value is StageDensity => value === 'comfortable' || value === 'compact'
 
 export interface StageSettings {
+  viewport: StageViewport
+  setViewport(viewport: StageViewport): void
   /** The local override, or undefined while the stage follows the page. */
   theme?: StageTheme
   density?: StageDensity
@@ -47,6 +50,7 @@ export interface StageSettings {
 }
 
 export function useStageSettings(id: string, defaults: { theme?: StageTheme; density?: StageDensity } = {}): StageSettings {
+  const [viewport, setViewportState] = useState<StageViewport>('desktop')
   const [theme, setThemeState] = useState<StageTheme | undefined>(defaults.theme)
   const [density, setDensityState] = useState<StageDensity | undefined>(defaults.density)
   // The first client render has to match the server output, so the page preference is
@@ -61,6 +65,7 @@ export function useStageSettings(id: string, defaults: { theme?: StageTheme; den
       setPageDensity(root.dataset.density === 'compact' ? 'compact' : 'comfortable')
     }
     sync()
+    setViewportState(read(id, 'viewport') === 'mobile' ? 'mobile' : 'desktop')
     const storedTheme = read(id, 'theme')
     if (isTheme(storedTheme)) setThemeState(storedTheme)
     const storedDensity = read(id, 'density')
@@ -86,6 +91,11 @@ export function useStageSettings(id: string, defaults: { theme?: StageTheme; den
   const effectiveDensity = density ?? pageDensity
 
   return {
+    viewport,
+    setViewport(next) {
+      setViewportState(next)
+      write(id, 'viewport', next)
+    },
     theme, density, effectiveTheme, effectiveDensity, setTheme, setDensity,
     // Returning to the page's own value drops the override instead of pinning a
     // duplicate of it, so the stage keeps following the page from then on.

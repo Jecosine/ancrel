@@ -1,0 +1,6 @@
+.ac-ButtonExample-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+}

@@ -18,11 +18,13 @@ jobs:
       name: CF
       url: https://ancrel.prts.dev
     env:
-      ANCREL_RELEASE: '0.4.3'
+      ANCREL_RELEASE: '0.4.4'
       ANCREL_DOCS_CUSTOM_DOMAIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN }}
       ANCREL_ORIGIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN && format('https://{0}', vars.ANCREL_DOCS_CUSTOM_DOMAIN) || 'http://127.0.0.1:4173' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Include the pinned release tags for a cold archive.
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -64,8 +66,10 @@ jobs:
             echo "ANCREL_ORIGIN=https://ancrel-docs.$subdomain.workers.dev" >> "$GITHUB_ENV"
           fi
       - run: pnpm build
-      - run: pnpm registry:build
+      - run: pnpm registry:build --force
       - run: pnpm docs:build
+      - name: Restore pinned snapshots and probe both representations through the Worker
+        run: pnpm docs:hydrate
       - run: pnpm verify:release
       - run: pnpm --filter @ancrel/cloudflare-docs typecheck
       - run: pnpm --filter @ancrel/cloudflare-docs test

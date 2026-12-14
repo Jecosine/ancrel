@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "A container-responsive workspace with independently scrollable pane landmarks.",
+  "summary": "A responsive workspace with optional workbench, studio and editorial layouts that preserve the main pane.",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",
