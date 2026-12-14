@@ -11,7 +11,7 @@ export default function App() {
   const [approved, setApproved] = useState(false)
   return <>
     <Button onClick={() => setOpen(true)}>Review build #4821</Button>
-    <output>{approved ? 'Approved' : 'Awaiting review'}</output>
+    <p><output>{approved ? 'Approved' : 'Awaiting review'}</output></p>
     <BottomSheet open={open} onOpenChange={setOpen} title="Review build #4821"
       detent={detent} onDetentChange={setDetent}
       description="Check the deployment target and test results."

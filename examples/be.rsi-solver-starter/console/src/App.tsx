@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
-import { createHttpClient, subscribe } from '@ancrel/client-core'
-import { Button } from '@ancrel/ui'
+import { createHttpClient } from '@ancrel/client-core'
+import {
+  Button, ErrorCard, Field, Progress, StatusBadge, Table, TableBody, TableCell, TableHead,
+  TableHeader, TableRow, TextInput,
+} from '@ancrel/ui'
+import { useExperiment } from '../.packages/console-stream'
 import { DataTable, WorkspaceShell } from '@ancrel/workspace'
 import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
-import { EventList, type EventRecord } from '@ancrel/workspace/transcript'
+import { EventList } from '@ancrel/workspace/transcript'
 
 const api = createHttpClient({ baseUrl: location.origin + '/api/v1/' })
 const families = ['greedy', 'local_search', 'tabu_like']
@@ -30,7 +34,8 @@ function write<T>(path: string, body: object, method = 'POST', token?: string) {
 function Funnel({ tiers }: { tiers: Tier[] }) {
   return <ol className="funnel">{tiers.map(t => <li key={t.tier}>
     <strong>{t.tier.split('_').slice(1).join(' ')}</strong>
-    <span className={'verdict ' + t.verdict}>{t.verdict}</span>
+    <StatusBadge status={t.verdict === 'passed' ? 'success' : t.verdict === 'failed' ? 'danger' : 'neutral'}
+      label={t.verdict} />
     <small>{t.duration_ms} ms · {t.trust_level}</small>
     {t.reason_code && <small>{t.reason_code}</small>}
     {t.counterexamples.map(c => <p role="status" key={c.case_id} className="veto">
@@ -45,10 +50,6 @@ function metric(node: Node, name: string) {
 
 export default function App() {
   const [health, setHealth] = useState('Connecting…')
-  const [task, setTask] = useState('')
-  const [experiment, setExperiment] = useState<Experiment>()
-  const [archive, setArchive] = useState<Archive>()
-  const [events, setEvents] = useState<EventRecord[]>([])
   const [node, setNode] = useState<Node>()
   const [candidateDiff, setCandidateDiff] = useState<Diff>()
   const [draft, setDraft] = useState<Draft>()
@@ -67,24 +68,8 @@ export default function App() {
       .then(h => setHealth(h.mode + (h.ready ? '' : ' · runner unavailable')))
       .catch(() => setHealth('Host offline'))
   }, [])
-  useEffect(() => {
-    if (!task) return
-    const stop = new AbortController()
-    void (async () => {
-      for await (const frame of subscribe({ url: location.origin + '/api/v1/tasks/' + task + '/events',
-        signal: stop.signal, commitCursor: 'on-dispatch', isTerminal: f => f.event === 'terminal',
-        onUnexpectedEof: 'reconnect' })) {
-        if (frame.event === 'heartbeat') continue
-        const e = JSON.parse(frame.data)
-        setEvents(old => old.some(x => x.seq === e.seq) ? old : [...old, {
-          seq: e.seq, kind: e.type, runId: e.run_id, text: e.payload.next_operation_id || e.payload.status }])
-        const [run, contents] = await Promise.all([
-          api.json<Experiment>('experiments/' + task), api.json<Archive>('experiments/' + task + '/archive')])
-        if (!stop.signal.aborted) { setExperiment(run); setArchive(contents) }
-      }
-    })().catch(e => { if (!stop.signal.aborted) setError(String(e)) })
-    return () => stop.abort()
-  }, [task])
+  const { experiment, archive, task, events, start } = useExperiment<Experiment, Archive>(api, setError)
+
   async function act(action: () => Promise<void>) {
     setError(''); setBusy(true)
     try { await action() } catch (e) { setError(String(e)) } finally { setBusy(false) }
@@ -92,8 +77,9 @@ export default function App() {
   async function run() {
     const r = await write<Experiment>('experiments', { seed: 17, max_generations: generations,
       max_evaluations: generations, wait: false })
-    setEvents([]); setArchive(undefined); setNode(undefined); setCandidateDiff(undefined)
-    setExperiment(r); setTask(r.experiment_id)
+    setNode(undefined)
+    setCandidateDiff(undefined)
+    start(r)
   }
   async function open(fromWinner: boolean) {
     const d = await write<Draft>('drafts', fromWinner ? { experiment_id: task } : {})
@@ -114,39 +100,54 @@ export default function App() {
     setReport(r); setPreview('')
   }
   async function inspect(id: string) {
+    setCandidateDiff(undefined)
     setNode(archive?.nodes.find(n => n.candidate_id === id))
     setCandidateDiff(await api.json<Diff>('experiments/' + task + '/diff?candidate_id=' + encodeURIComponent(id)))
   }
   const running = experiment && ['queued', 'running'].includes(experiment.status)
-  return <WorkspaceShell titleBar={<header><strong>Solver Starter</strong><span>{health}</span></header>}>
+  return <WorkspaceShell preset="workbench" titleBar={<header className="identity">
+    <strong>Solver Starter</strong><StatusBadge status={health === 'Host offline' ? 'danger' : 'info'} label={health} />
+  </header>}>
     <article><h1>Scheduling experiments</h1>
-      <div className="actions"><label>Generation limit <input type="number" min="1" max="12"
-        value={generations} onChange={e => setGenerations(Number(e.target.value))}/></label>
+      <div className="actions"><Field label="Generation limit"><TextInput type="number" min="1" max="12"
+        value={generations} onChange={e => setGenerations(Number(e.target.value))} /></Field>
         <Button variant="primary" disabled={busy || running || generations < 1 || generations > 12}
           onClick={() => act(run)}>Run experiment</Button></div>
-      {error && <p role="alert" className="veto">{error}</p>}
-      {experiment && <section><h2>Budget <small>{experiment.status}</small></h2>
+      {error && <ErrorCard title="Unable to complete request" detail={error} />}
+      {experiment && <section><h2>Budget <StatusBadge status={running ? 'info' : 'neutral'} label={experiment.status} /></h2>
         <div className="meters">{Object.entries(experiment.budget_limits || {}).map(([key, cap]) => {
           const used = experiment.budget_usage?.[key.replace('max_', 'consumed_')] || 0
-          return <label key={key}>{key.slice(4).replaceAll('_', ' ')}
-            <progress value={used} max={cap || 1}/><small>{Number(used.toFixed(3))} / {cap}</small></label>
+          return <div key={key}>
+            <Progress label={key.slice(4).replaceAll('_', ' ')} value={used} max={cap || 1} />
+            <small>{Number(used.toFixed(3))} / {cap}</small>
+          </div>
         })}</div></section>}
       {archive && <section><h2>Pareto frontier</h2>
         <DataTable label="Pareto frontier" rows={archive.nodes.filter(n => archive.frontier_ids.includes(n.candidate_id))}
           rowKey={n => n.candidate_id} columns={[
-          {id:'candidate',header:'Candidate',cell:n => <button onClick={() => act(() => inspect(n.candidate_id))}>{
-            n.generation ? 'Generation ' + n.generation : 'Incumbent'}</button>},
+          {id:'candidate',header:'Candidate',cell:n => <Button disabled={busy} onClick={() => act(() => inspect(n.candidate_id))}>{
+            n.generation ? 'Generation ' + n.generation : 'Incumbent'}</Button>},
           {id:'gap',header:'Gap',cell:n => metric(n,'optimality_gap')},
           {id:'time',header:'Time (ms)',cell:n => metric(n,'solve_time_ms')},
           {id:'memory',header:'Peak (MiB)',cell:n => metric(n,'peak_memory_mb')}]}/>
-        <h2>Behavior grid</h2><div className="scroll"><table><thead><tr><th>Mean runtime</th>
-          {families.map(f => <th key={f}>{f.replaceAll('_', ' ')}</th>)}</tr></thead><tbody>
-          {buckets.map((b,i) => <tr key={b}><th>{bucketLabels[i]}</th>{families.map(f => {
-            const id = archive.cells[JSON.stringify([b,f])]
-            const elite = archive.nodes.find(n => n.candidate_id===id)
-            return <td key={f}>{elite ? <button onClick={() => act(() => inspect(id))}>
-              Gap {metric(elite,'optimality_gap')}</button> : '—'}</td>
-          })}</tr>)}</tbody></table></div>
+        <h2>Behavior grid</h2>
+        <Table caption="Mean runtime by search family">
+          <TableHeader><TableRow>
+            <TableHead scope="col">Mean runtime</TableHead>
+            {families.map(family => <TableHead key={family} scope="col">{family.replaceAll('_', ' ')}</TableHead>)}
+          </TableRow></TableHeader>
+          <TableBody>{buckets.map((bucket, index) => <TableRow key={bucket}>
+            <TableHead scope="row">{bucketLabels[index]}</TableHead>
+            {families.map(family => {
+              const id = archive.cells[JSON.stringify([bucket, family])]
+              const elite = archive.nodes.find(candidate => candidate.candidate_id === id)
+              return <TableCell key={family}>{elite
+                ? <Button disabled={busy} onClick={() => act(() => inspect(id))}>
+                  Gap {metric(elite, 'optimality_gap')}
+                </Button> : '—'}</TableCell>
+            })}
+          </TableRow>)}</TableBody>
+        </Table>
         {node && <><h2>Generation {node.generation} evidence</h2><Funnel tiers={node.tier_outcomes}/>
           {candidateDiff && <UnifiedDiffBlock {...candidateDiff}/>}</>}
       </section>}
@@ -163,9 +164,13 @@ export default function App() {
         const p = await write<{preview_id:string}>('releases/preview',{draft_id:draft!.draft_id,eval_run_id:report.eval_run.eval_run_id})
         setPreview(p.preview_id)
       })}>Preview release</Button></>}
-      {(preview || release) && <div className="approval"><label>Review reason<input value={approval}
-        onChange={e => setApproval(e.target.value)}/></label>{!health.includes('dev_trusted_local') &&
-        <label>Reviewer token<input type="password" value={token} onChange={e => setToken(e.target.value)}/></label>}
+      {(preview || release) && <div className="actions">
+        <Field label="Review reason" required>
+          <TextInput disabled={busy} value={approval} onChange={e => setApproval(e.target.value)} />
+        </Field>
+        {!health.includes('dev_trusted_local') && <Field label="Reviewer token">
+          <TextInput type="password" disabled={busy} value={token} onChange={e => setToken(e.target.value)} />
+        </Field>}
         {preview && <Button disabled={busy || !approval.trim()} onClick={() => act(async () => {
           const r=await write<{release_id:string}>('releases/publish',{preview_id:preview,reason:approval},'POST',token)
           setRelease(r.release_id); setPreview('')

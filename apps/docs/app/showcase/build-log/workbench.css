@@ -3,81 +3,32 @@
 .ac-build-header { padding: var(--ac-sys-space-inset); }
 .ac-build-header h1 { margin: 0; font-size: var(--ac-sys-type-heading-2-size); line-height: var(--ac-sys-type-heading-2-lineHeight); }
 .ac-build-shell { flex: 1; }
-.ac-build-shell .ac-WorkspaceShell-title { height: auto; flex-wrap: wrap; padding: var(--ac-sys-space-snug) var(--ac-sys-space-inset); }
 .ac-build-toolbar label { white-space: nowrap; }
-.ac-build-shell .ac-WorkspaceShell-content > .ac-ResizableSplit { height: 100%; }
-.ac-build-shell .ac-WorkspaceShell-pane { width: 100%; }
 .ac-build-pane { padding: var(--ac-sys-space-inset); }
 .ac-build-pane h2 { font-size: var(--ac-sys-type-heading-3-size); margin: 0 0 var(--ac-sys-space-inset); }
 .ac-build-pane h3 { font-size: var(--ac-sys-type-body-size); }
-.ac-build-icon { display: block; inline-size: 18px; block-size: 18px; }
-.ac-build-link { color: var(--ac-sys-action-accent); background: none; border: none; padding: 0; cursor: pointer; font: inherit; text-align: start; }
+.ac-build-icon { display: block; inline-size: var(--ac-sys-size-icon); block-size: var(--ac-sys-size-icon); }
+.ac-build-link { color: var(--ac-sys-action-accent); background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: inherit; text-align: start; }
 .ac-build-link:hover, .ac-build-link[aria-pressed="true"] { text-decoration: underline; }
 .ac-build-tree { padding: 0; margin-block-end: var(--ac-sys-space-inset); background: transparent; }
 
 .ac-build-log { padding: var(--ac-sys-space-inset); background: var(--ac-sys-surface-sunken);
-  font: var(--ac-sys-type-code-size)/var(--ac-sys-type-code-lineHeight) var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-code-size); line-height: var(--ac-sys-type-code-lineHeight); font-family: var(--ac-sys-type-family-mono);
   border-radius: var(--ac-sys-radius-md); font-variant-numeric: var(--ac-sys-type-numeric); }
 .ac-build-log { list-style: none; min-height: calc(var(--ac-sys-size-row) * 3); }
 .ac-build-log li { padding-block: var(--ac-sys-space-tight); }
 .ac-build-log time, .ac-build-level, .ac-build-footer { color: var(--ac-sys-ink-secondary); }
 .ac-build-level { text-transform: uppercase; }
 .ac-build-footer { padding: var(--ac-sys-space-tight) var(--ac-sys-space-inset); }
-@media (max-width: 58em) {
-  .ac-build-shell:not([data-layout], [data-measured]) .ac-WorkspaceShell-body { flex-direction: column; }
-  .ac-build-shell:not([data-layout], [data-measured]) .ac-ActivityRail { width: 100%; min-width: 0; padding: var(--ac-sys-space-hair) var(--ac-sys-space-tight); }
-  .ac-build-shell:not([data-layout], [data-measured]) .ac-ActivityRail-list { display: flex; flex-direction: row; justify-content: space-around; }
-  .ac-build-shell:not([data-layout], [data-measured]) .ac-ActivityRail-item[aria-current="page"]::before {
-    inset-inline-start: 50%;
-    inset-block: auto calc(var(--ac-sys-space-hair) * -1);
-    transform: translateX(-50%);
-    inline-size: var(--ac-sys-size-icon);
-    block-size: var(--ac-sys-space-hair);
-    border-radius: var(--ac-sys-radius-pill) var(--ac-sys-radius-pill) 0 0;
-  }
-  .ac-build-shell:not([data-layout], [data-measured]) .ac-WorkspaceShell-content > .ac-ResizableSplit { display: block; overflow: auto; }
-  .ac-build-shell:not([data-layout], [data-measured]) .ac-ResizeHandle { display: none; }
-}
-
-.ac-build-shell[data-layout] > .ac-WorkspaceShell-title {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--ac-sys-space-tight);
-}
-.ac-build-shell[data-layout] .ac-build-toolbar {
-  grid-area: 1 / 1 / 2 / -1;
-  justify-content: space-between;
-  gap: var(--ac-sys-space-tight);
-}
-.ac-build-shell[data-layout] .ac-build-toolbar label {
-  display: grid;
-  font-size: var(--ac-sys-type-meta-size);
-  color: var(--ac-sys-ink-secondary);
-}
+.ac-build-toolbar { padding: var(--ac-sys-space-tight); gap: var(--ac-sys-space-tight); }
+.ac-build-toolbar label { font-size: var(--ac-sys-type-meta-size); }
 .ac-build-link { min-block-size: var(--ac-sys-size-hitTarget); }
-@media (max-width: 520px) {
+.ac-build-log { overflow-wrap: anywhere; }
+@media (width < 65ch) {
   .ac-build-header { gap: var(--ac-sys-space-snug); padding-block: var(--ac-sys-space-snug); }
   .ac-build-header h1 { font-size: var(--ac-sys-type-body-size); }
-  .ac-build-header .ac-Badge { display: none; }
   .ac-build-header a { font-size: var(--ac-sys-type-meta-size); }
   .ac-build-pane h2 { margin-block-end: var(--ac-sys-space-tight); }
   .ac-build-pane p { margin-block: var(--ac-sys-space-snug); }
-}
-@media (max-width: 359px) {
   .ac-build-toolbar strong { display: none; }
 }
-
-/* The sheet already names the active task. Keep the file picker and the patch together. */
-.ac-BottomSheet .ac-build-changes { padding: 0; }
-.ac-BottomSheet .ac-build-changes > :is(h2, h3) { display: none; }
-.ac-BottomSheet .ac-build-tree .ac-NavTree-list {
-  display: flex;
-  flex-direction: row;
-  gap: var(--ac-sys-space-tight);
-  overflow-x: auto;
-  padding: var(--ac-sys-space-tight);
-}
-.ac-BottomSheet .ac-build-tree .ac-NavTree-item { flex: none; }
-.ac-BottomSheet .ac-build-tree { margin-block-end: var(--ac-sys-space-tight); }
-.ac-Drawer .ac-build-pane { padding: 0; }
-.ac-Drawer .ac-build-pane > h2 { display: none; }

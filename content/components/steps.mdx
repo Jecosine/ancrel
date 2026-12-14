@@ -1,0 +1,40 @@
+---
+title: 操作步骤 · Steps
+description: 把每一步的说明、命令和预期结果放在一起，宽屏并列，窄屏按阅读顺序排列。
+---
+
+# 操作步骤 · Steps
+
+写接入教程时，让读者在同一步里看清要做什么、运行哪条命令，以及如何确认结果。`@ancrel/ui` 的 `Steps` 渲染有序列表，每个 `Step` 都把说明和对应的 `aside` 放在同一行布局中。
+
+<Demo id="fe.steps" />
+
+<Gallery item="fe.steps" />
+
+## 按可用宽度排版
+
+```tsx
+import { CodeBlock, Step, Steps } from '@ancrel/ui'
+
+export function Setup() {
+  return <Steps layout="split">
+    <Step title="安装依赖" aside={<CodeBlock language="sh" code="pnpm install" />}>
+      在已有项目的根目录执行，等安装完成后再启动服务。
+    </Step>
+    <Step title="启动预览" aside={<CodeBlock language="sh" code="pnpm exec vite" />}>
+      打开终端打印的本地地址，确认首页可以访问。
+    </Step>
+  </Steps>
+}
+```
+
+- `layout="stack"` 是默认值。每步先读说明，再看示例，适合单栏文章。
+- `layout="split"` 在列表容器达到 `38rem` 时将说明与 `aside` 分列。较高的一侧撑开整行，下一步两侧仍然对齐。容器变窄时自动上下排列，没有 `aside` 的步骤始终使用整行。
+
+`title` 渲染为三级标题，正文放在 `children`。默认按顺序编号，需要标出可选步骤时可用 `step` 自定义标记，并在标题里写明“可选”。
+
+步骤本身不记录完成状态。只展示一段命令用 [CodeBlock](/docs/frontend/code-block/)，让读者直接操作组件再查看源码用 [ShowcaseStage](/docs/frontend/showcase-stage/)。
+
+<Props item="fe.steps" />
+
+<StateMatrix item="fe.steps" />

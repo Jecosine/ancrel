@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
-import { Badge, StatusBadge } from '@ancrel/ui'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Badge, Field, StatusBadge, TextInput } from '@ancrel/ui'
 import { ActivityRail, NavTree, WorkspaceShell, type ActivityRailItem, type NavTreeNode } from '@ancrel/workspace'
 import '@ancrel/tokens/css'
 import '@ancrel/ui/styles.css'
@@ -40,18 +40,28 @@ const diff = [
   '+}',
 ]
 
-export default function App() {
+function FileList({ selected, select }: { selected: string; select(id: string): void }) {
+  const list = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (list.current?.closest('[role="dialog"]')) {
+      list.current.querySelector<HTMLElement>('[aria-current="page"]')?.focus()
+    }
+  }, [])
+  return <NavTree ref={list} aria-label="Changed files" heading="Changed files" className="ac-WorkspaceExample-tree"
+    nodes={fileNodes} activeId={selected} onSelect={select} />
+}
+
+export default function App({ embedded = false }: { embedded?: boolean } = {}) {
   const [selectedFile, setSelectedFile] = useState('rail.css')
   return <section aria-label="Review workspace" className="ac-WorkspaceExample">
-    <WorkspaceShell mainAs="div" narrowBreakpoint={640}
+    <WorkspaceShell mainAs={embedded ? 'div' : 'main'} preset="workbench" narrowBreakpoint={640} labels={{ backToMain: 'Return to review' }}
       titleBar={<div className="ac-WorkspaceExample-title">
         <span className="ac-WorkspaceExample-name">atlas-api</span>
         <Badge variant="outline">main</Badge>
         <StatusBadge status="success" label="Deployed" />
       </div>}
       rail={<ActivityRail aria-label="Project sections" items={railItems} selectedId="deployments" />}
-      sidebar={<NavTree aria-label="Changed files" heading="Changed files" className="ac-WorkspaceExample-tree"
-        nodes={fileNodes} activeId={selectedFile} onSelect={setSelectedFile} />}
+      sidebar={<FileList selected={selectedFile} select={setSelectedFile} />}
       inspector={<div className="ac-WorkspaceExample-pane">
         <h3>Deployment</h3>
         <dl className="ac-WorkspaceExample-facts">
@@ -73,6 +83,7 @@ export default function App() {
       <div className="ac-WorkspaceExample-pane">
         <h3>Focus ring for the selected rail item</h3>
         <p>The selected destination pairs a borderless soft capsule with a straight outer-edge indicator bar, keeping both visible under keyboard focus.</p>
+        <Field label="Review draft"><TextInput placeholder="Leave a review note" /></Field>
         <pre className="ac-WorkspaceExample-diff" tabIndex={0}><code>{diff.join('\n')}</code></pre>
       </div>
     </WorkspaceShell>

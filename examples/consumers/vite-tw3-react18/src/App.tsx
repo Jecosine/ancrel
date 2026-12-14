@@ -36,7 +36,7 @@ export default function App() {
   const rail = <ActivityRail aria-label="Navigation" selectedId="checks"
     items={[{ id: 'checks', label: 'Checks', icon: '✓', href: '#checks' }]} />
   return (
-    <WorkspaceShell rail={rail} titleBar="Release checks">
+    <WorkspaceShell preset="workbench" rail={rail} titleBar="Release checks">
       <div id="checks"><Checks /></div>
       <button onClick={() => document.documentElement.classList.toggle('dark')}>Toggle dark mode</button>
     </WorkspaceShell>

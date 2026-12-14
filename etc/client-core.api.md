@@ -55,6 +55,10 @@ export declare interface SubscribeOptions {
         maxMs?: number;
         jitter?: number;
     };
+    maxRetries?: number;
+    onError?(error: unknown, retrying: boolean): void;
+    clock?(milliseconds: number, signal?: AbortSignal): Promise<void>;
+    random?(): number;
     isTerminal?(frame: SseFrame): boolean;
     commitCursor?: 'on-id' | 'on-dispatch';
     onUnexpectedEof?: 'reconnect' | 'close' | 'error';

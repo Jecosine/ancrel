@@ -1,0 +1,36 @@
+{
+  "id": "fe.domain-bar",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Navigate product areas from a shared header with identity, search and action slots.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "DomainBar"
+  },
+  "constraints": [
+    "Match activeId to a stable item id and label the navigation."
+  ],
+  "antiPatterns": [
+    "Using a button for a destination that needs an addressable URL."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.domain-bar/App.tsx",
+      "fixture": "examples/fe.domain-bar/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/domain-bar.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

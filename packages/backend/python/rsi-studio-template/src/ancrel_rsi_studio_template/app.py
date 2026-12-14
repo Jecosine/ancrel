@@ -5,7 +5,6 @@ import os
 import re
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from datetime import datetime
 from pathlib import Path
 
 from ancrel_rsi_evolution.ports import ModelProvider
@@ -27,6 +26,7 @@ from . import __version__
 from .adapters.commit import PromptApprovalPolicy, WorkspaceFileCommitAdapter
 from .adapters.ontology import canonical
 from .adapters.verbs import PromptDomainVerbs
+from .clock import Clock, utc_clock
 from .commands import HUMAN, CommandHandler, PromptCommands
 from .durable import DurableStudio
 from .experiments import EXPERIMENTS, ExperimentService
@@ -146,7 +146,7 @@ def create_app(
     workspace: Path | None = None,
     policy: PromptApprovalPolicy | None = None,
     poll_seconds: float = 0.05,
-    clock: Callable[[], datetime] = now,
+    clock: Clock = now,
     data_dir: Path | None = None,
     secrets: tuple[str, ...] = (),
     commit_adapter: WorkspaceFileCommitAdapter | None = None,
@@ -162,15 +162,16 @@ def create_app(
     workspace = workspace or Path(os.getenv("PROMPT_STUDIO_WORKSPACE", ".prompt-studio"))
     root = data_dir or workspace / "data"
     redaction = RedactionPolicy(secrets)
+    read_clock = utc_clock(clock)
     owned = store is None
     durable = None
     if store is None and kernel is None and handler is None:
         root.mkdir(parents=True, exist_ok=True)
         store = SQLiteTaskStore(
-            root / "tasks.sqlite3", clock=clock, redactor=SecretRedactor(secrets)
+            root / "tasks.sqlite3", clock=read_clock, redactor=SecretRedactor(secrets)
         )
     elif store is None:
-        runtime = PreviewRuntime()
+        runtime = PreviewRuntime(clock=clock)
         store, event_log, notifier = runtime, runtime, runtime
     if isinstance(store, SQLiteTaskStore):
         event_log = event_log or store
@@ -183,7 +184,7 @@ def create_app(
                 commit_adapter or WorkspaceFileCommitAdapter(workspace),
                 policy or PromptApprovalPolicy(),
                 agent,
-                clock,
+                read_clock,
                 redaction,
                 before_execute,
                 lease_seconds,
@@ -201,7 +202,7 @@ def create_app(
         store.migrate()
     if handler is None:
         kernel = kernel or PreviewKernel(
-            WorkspaceFileCommitAdapter(workspace), policy or PromptApprovalPolicy()
+            WorkspaceFileCommitAdapter(workspace), policy or PromptApprovalPolicy(), clock=clock
         )
         agent = agent or OfflinePromptAgentExecutor(data_dir=root)
         handler = PromptCommands(store, event_log, notifier, kernel, agent, experiments)

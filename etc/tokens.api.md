@@ -12,7 +12,7 @@
 `types`
 
 ```ts
-export declare type CompTokenPath = 'comp.drawer.maxWidth' | 'comp.split.handle.size' | 'comp.split.handle.hitArea' | 'comp.rail.width';
+export declare type CompTokenPath = 'comp.drawer.maxWidth' | 'comp.editorial.navigationWidth' | 'comp.editorial.outlineWidth' | 'comp.editorial.readingWidth' | 'comp.rail.width' | 'comp.showcase.mobileWidth' | 'comp.split.handle.hitArea' | 'comp.split.handle.size';
 export declare function cssVar(path: SysTokenPath | CompTokenPath): `var(--ac-${string})`;
 export declare function cssVarName(path: SysTokenPath | CompTokenPath): `--ac-${string}`;
 export declare const DEFAULT_CONTEXT: {

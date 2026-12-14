@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { runInNewContext } from 'node:vm'
+import { resolveReleaseVersion } from '../../../tooling/catalog/release.mjs'
 import { serve, siteRoot } from '../../../tooling/catalog/dist/verify/serve.js'
 import worker, { prefersMarkdown } from '../src/worker.ts'
 
-const version = '/v/' + (process.env.ANCREL_RELEASE || '0.4.4')
+const version = '/v/' + resolveReleaseVersion()
 const immutable = 'public, max-age=31536000, immutable'
 const latest = 'public, max-age=300'
 const origin = 'https://docs.example.test'
@@ -28,6 +29,24 @@ function get(path: string, accept = '*/*', method = 'GET', userAgent = 'test') {
   if (accept) headers.set('Accept', accept)
   return worker.fetch(new Request(origin + path, { method, headers }), env)
 }
+
+test('redirects only the two archived template reports to their matching tags', async () => {
+  const report = '/research/experiments/prompt-studio-l2-blind-test.md'
+  for (const tag of ['0.4.3', '0.4.4']) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await get('/v/' + tag + report, 'text/markdown', method)
+      assert.equal(response.status, 302)
+      assert.equal(response.headers.get('Location'), 'https://github.com/Jecosine/ancrel/blob/v' + tag + report)
+      assert.equal(response.headers.get('Cache-Control'), latest)
+      assert.equal(response.body, null)
+    }
+  }
+  for (const path of [report, version + report, '/v/0.4.2' + report, '/v/0.4.4' + report + '/']) {
+    const response = await get(path)
+    assert.equal(response.headers.has('Location'), false, path)
+    await response.body?.cancel()
+  }
+})
 
 test('honors UTF-8 parameters and valid weights on matching media ranges', () => {
   for (const header of ['text/markdown;q=0',

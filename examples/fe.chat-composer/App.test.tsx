@@ -9,7 +9,11 @@ it('runs the chat-composer example', () => {
   render(<App />)
   const input = screen.getByRole('textbox', { name: 'Message' })
   fireEvent.change(input, { target: { value: 'Hello' } })
+  const model = screen.getByRole('combobox', { name: 'Review model' }) as HTMLSelectElement
+  fireEvent.change(model, { target: { value: 'Thorough' } })
+  expect(screen.getByText('Build #1282 · Thorough review')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+  expect(model.disabled).toBe(true)
   expect(screen.getByText('Hello')).toBeTruthy()
   expect(screen.getByRole('status').textContent).toBe('Sending')
   input.focus()

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { once } from 'node:events'
 import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
-import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { basename, extname, join, resolve, sep } from 'node:path'
+import { basename, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, expect } from '@playwright/test'
+import { serve } from './serve.mjs'
+import { smokeConsoles } from './consoles-smoke.mjs'
 
 const fixtures = import.meta.dirname
 const root = resolve(fixtures, '../..')
@@ -16,6 +16,7 @@ const versions = new Map()
 const packages = ['tokens', 'ui', 'workspace', 'client-core', 'math']
 const vite = 'vite-tw3-react18'
 const next = 'next-tw4-react19'
+const editorial = 'editorial'
 
 function run(cwd, ...args) {
   console.log('>', ...args)
@@ -46,18 +47,26 @@ async function pack() {
   return tarballs
 }
 
-async function install(dir, name, tarballs) {
+async function install(dir, name, tarballs, reactSource) {
   const generated = new Set(['node_modules', '.turbo', 'dist', '.next', 'out', 'next-env.d.ts'])
   await cp(join(fixtures, name), dir, {
     recursive: true, filter: path => !generated.has(basename(path)) && !path.endsWith('.tsbuildinfo'),
   })
   const file = join(dir, 'package.json')
   const manifest = JSON.parse(await readFile(file, 'utf8'))
+  if (name === editorial) {
+    const pins = JSON.parse(await readFile(join(fixtures, reactSource, 'package.json'), 'utf8'))
+    for (const lib of ['react', 'react-dom']) {
+      manifest.dependencies[lib] = pins.dependencies[lib]
+      manifest.devDependencies['@types/' + lib] = pins.devDependencies['@types/' + lib]
+    }
+    tarballs = Object.fromEntries(['@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace'].map(pkg => [pkg, tarballs[pkg]]))
+  }
   for (const pkg of Object.keys(tarballs)) assert.equal(manifest.dependencies[pkg], versions.get(pkg), name + ' pin for ' + pkg)
   Object.assign(manifest.dependencies, tarballs)
   manifest.pnpm = { overrides: { '@ancrel/workspace>@ancrel/ui': tarballs['@ancrel/ui'] } }
   await writeFile(file, JSON.stringify(manifest, null, 2))
-  run(dir, 'install', '--ignore-workspace', '--no-frozen-lockfile', '--strict-peer-dependencies')
+  run(dir, 'install', '--ignore-workspace', '--prefer-offline', '--no-frozen-lockfile', '--strict-peer-dependencies')
   run(dir, 'why', 'react')
 
   for (const pkg of Object.keys(tarballs)) {
@@ -75,6 +84,7 @@ async function install(dir, name, tarballs) {
   const react = await realpath(consumer.resolve('react'))
   assert.equal(consumer('react').version, manifest.dependencies.react)
   for (const dependency of ['react-dom', '@ancrel/math', '@ancrel/ui', '@ancrel/workspace']) {
+    if (!manifest.dependencies[dependency]) continue
     const installed = await realpath(join(dir, 'node_modules', dependency, 'package.json'))
     assert.ok(installed.startsWith(dir + sep), dependency + ' must be installed in the isolated fixture')
     assert.equal(await realpath(createRequire(installed).resolve('react')), react, dependency + ' React copy')
@@ -83,32 +93,14 @@ async function install(dir, name, tarballs) {
     const { default: config } = await import(pathToFileURL(join(dir, 'tailwind.config.js')))
     assert.deepEqual(config.content, ['./index.html', './src/**/*.{ts,tsx}'])
     assert.equal(config.corePlugins.preflight, true)
-  } else {
+  } else if (name === next) {
     const css = await readFile(join(dir, 'app/globals.css'), 'utf8')
     assert.doesNotMatch(css, /@(?:source|config)\b|node_modules/)
     assert.match(css, /@import\s+"tailwindcss";/)
   }
-  await cp(join(fixtures, 'responsive-api.tsx'), join(dir, name === vite ? 'src' : 'app', 'responsive-api.tsx'))
+  await cp(join(fixtures, 'responsive-api.tsx'), join(dir, name === next ? 'app' : 'src', 'responsive-api.tsx'))
   run(dir, 'run', 'typecheck')
   run(dir, 'run', 'build')
-}
-
-async function serve(directory) {
-  const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }
-  const server = createServer(async (req, res) => {
-    try {
-      const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
-      const file = resolve(directory, '.' + (path === '/' ? '/index.html' : path))
-      assert.ok(file.startsWith(directory + sep))
-      const data = await readFile(file)
-      res.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream' }).end(data)
-    } catch {
-      res.writeHead(404).end()
-    }
-  })
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  return server
 }
 
 async function checkScope(scope, theme) {
@@ -143,12 +135,47 @@ async function checkScope(scope, theme) {
   return colors
 }
 
+async function narrow(page) {
+  const main = await page.getByRole('main').elementHandle()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('[data-layout="workbench"]')).toHaveAttribute('data-ac-touch', 'auto')
+  const checks = page.getByRole('navigation', { name: 'Navigation' }).getByRole('link', { name: 'Checks' })
+  await expect(checks).toBeInViewport()
+  await checks.focus()
+  await checks.press('Enter')
+  await expect(page).toHaveURL(/#checks$/)
+  assert.ok(await main.evaluate(node => node === document.querySelector('main')))
+  await expect(page.locator('#checks').getByRole('status')).toHaveText('24 checks passed')
+}
+
+async function inspectGuide(page) {
+  await expect(page.getByRole('navigation', { name: 'Project' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'On this page' })).toBeVisible()
+  await expect(page.getByText('Branch')).toBeVisible()
+  await expect(page.getByText('pnpm install --frozen-lockfile')).toBeVisible()
+  await page.getByRole('button', { name: 'Other checks' }).click()
+  await page.getByRole('button', { name: 'Lint' }).click()
+  await page.getByRole('radio', { name: 'Code', exact: true }).check()
+  await expect(page.getByText('pnpm test')).toBeVisible()
+  await page.getByRole('radio', { name: 'Preview', exact: true }).check()
+  await expect(page.getByRole('status')).toHaveText('Lint queued')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Details' }).click()
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Install' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('status')).toHaveText('Lint queued')
+}
+
 async function inspect(browser, dir, name) {
-  const server = await serve(join(dir, name === vite ? 'dist' : 'out'))
+  const server = await serve(join(dir, name === next ? 'out' : 'dist'))
   try {
     const page = await browser.newPage()
     try {
       await page.goto('http://127.0.0.1:' + server.address().port)
+      if (name === editorial) {
+        await inspectGuide(page)
+        return
+      }
       await expect(page.locator('[data-ac="ActivityRail"]')).toBeVisible()
       const outer = page.locator('#checks')
       const first = await checkScope(outer, name === vite ? 'light' : 'dark')
@@ -164,6 +191,7 @@ async function inspect(browser, dir, name) {
       await expect(outer.getByRole('status')).toHaveText('24 checks passed')
       assert.notEqual(first.accent, second.accent)
       assert.notEqual(first.panel, second.panel)
+      await narrow(page)
       console.log(name, 'passed both theme scopes', first, second)
     } finally {
       await page.close()
@@ -183,17 +211,18 @@ function checkMarkdownSize(directory) {
   const compressed = execFileSync('gzip', ['-9', '-nc'], { input: bundle })
   const sizes = `Plain SimpleMarkdown consumer: ${bundle.length} bytes raw, ${compressed.length} bytes gzip`
   console.log(sizes)
-  assert.ok(bundle.length <= 7679 && compressed.length <= 3299, sizes)
+  assert.ok(bundle.length <= 7548 && compressed.length <= 3284, sizes)
 }
 
 const tarballs = await pack()
+await smokeConsoles(destination)
 const browser = await chromium.launch()
 try {
-  for (const name of [vite, next]) {
+  for (const [name, source] of [[vite], [next], [editorial, vite], [editorial, next]]) {
     const dir = await realpath(await mkdtemp(join(tmpdir(), name + '-')))
     try {
       assert.ok(!dir.startsWith(root + sep), 'fixture must be outside the repository')
-      await install(dir, name, tarballs)
+      await install(dir, name, tarballs, source)
       if (name === vite) {
         checkMarkdownSize(dir)
         execFileSync('pnpm', ['exec', 'vitest', 'run', '--config', 'examples/consumers/rsi-vectors/vitest.config.ts'], {
@@ -201,6 +230,7 @@ try {
         })
       }
       await inspect(browser, dir, name)
+      if (source) console.log(name, 'passed with React from', source)
     } finally {
       await rm(dir, { recursive: true, force: true })
     }

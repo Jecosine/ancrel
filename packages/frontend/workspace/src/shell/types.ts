@@ -1,10 +1,24 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import type { Theme, Density } from '@ancrel/tokens'
 import type { ResizableSplitProps } from '../split/types.js'
 
 export type ShellPane = 'main' | 'sidebar' | 'inspector'
 
+export type ShellLayout = 'workbench' | 'studio' | 'editorial'
+
 export interface WorkspaceShellProps {
+  /** @default workbench */
+  preset?: ShellLayout
+  domainBar?: ReactNode
+  outline?: ReactNode
+  /** @default 1160 */
+  outlineBreakpoint?: number
+  inlineProperties?: ReactNode
+  companionBar?: ReactNode
+  mainRef?: Ref<HTMLElement>
+  inspectorCollapsed?: boolean
+  defaultInspectorCollapsed?: boolean
+  onInspectorCollapsedChange?(collapsed: boolean): void
   titleBar?: ReactNode
   rail?: ReactNode
   sidebar?: ReactNode
@@ -24,15 +38,6 @@ export interface WorkspaceShellProps {
   defaultNarrowPane?: ShellPane
   onNarrowPaneChange?(pane: ShellPane): void
   mainAs?: 'main' | 'div'
-  labels?: Partial<{ showSidebar: string; showInspector: string; backToMain: string }>
+  labels?: Partial<{ showSidebar: string; showInspector: string; backToMain: string; hideInspector: string }>
   className?: string
-}
-
-export type NarrowLayout = 'legacy' | 'workbench' | 'studio' | 'editorial'
-
-export interface ResponsiveWorkspaceShellProps extends WorkspaceShellProps {
-  /** @default legacy */
-  narrowLayout?: NarrowLayout
-  inlineProperties?: ReactNode
-  companionBar?: ReactNode
 }

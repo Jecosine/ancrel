@@ -13,7 +13,9 @@ description: 阅读服务端生成的 unified diff，并构建轻量的本地预
 
 ## 按文件阅读
 
-默认的 `plain` 连续展示原文。传入 `narrowMode="files"` 后，容器窄于 768px 时可以点按文件头折叠已读文件。长行在组件内横向滚动，未带文件头的片段仍然可读。组件和 `ResponsiveUnifiedDiffBlockProps` 都从 `@ancrel/workspace/diff` 导入。
+`narrowMode` 默认是 `'plain'`，连续展示 `diff`。传入 `narrowMode="files"` 后，容器宽度低于 `narrowBreakpoint`（默认 768px）时可点按文件头折叠已读文件。长行在组件内横向滚动。
+
+如果应用已有结构化差异，可传 `files`（只读的 `ClientFileDiff` 数组），每项提供 `path`、`kind` 和 `diff`。非空数组在宽屏也会分组。`diff` 仍然必填，设置 `plain={true}` 时始终连续展示这份文本。`UnifiedDiffBlock` 和 `UnifiedDiffBlockProps` 在 `@ancrel/workspace` 与 `@ancrel/workspace/diff` 使用同一签名，`ref` 指向 `<pre>`。
 
 ## 本地预览
 

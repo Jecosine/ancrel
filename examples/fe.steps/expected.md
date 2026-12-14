@@ -1,0 +1,1 @@
+With **Split when space allows** on, commands appear beside the instructions in a wide panel and below them in a narrow one. Turn it off to stack them at any width. Install dependencies stays first and Start the server stays second.

@@ -1,0 +1,36 @@
+{
+  "id": "fe.split-button",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Pair a primary action with a popover of related alternatives.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "SplitButton"
+  },
+  "constraints": [
+    "Give the menu a distinct accessible name and each action a stable id."
+  ],
+  "antiPatterns": [
+    "Leaving alternate actions available during an in-flight operation."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.split-button/App.tsx",
+      "fixture": "examples/fe.split-button/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/split-button.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

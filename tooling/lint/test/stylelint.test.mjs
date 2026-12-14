@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import stylelint from 'stylelint'
+import { checkCoverage } from '../stylelint/verify-tracked-css.mjs'
 import config from '../fixtures/stylelint.config.mjs'
 import { knownTokens } from '../stylelint/index.js'
 
@@ -50,7 +51,7 @@ test('token visibility and injected allowlist updates', async t => {
   const path = join(dir, 'allowlist.json')
   const settings = { ...config, rules: { ...config.rules, 'ac/known-token': [true, { allowlistPath: path }] } }
   const names = ['--ac-ref-internal', '--ac-private-local']
-  assert.ok(knownTokens(undefined, path).has('--ac-sys-surface-panel'))
+  assert.throws(() => knownTokens(undefined, path), /pnpm --filter @ancrel\/tokens build/)
   await writeFile(path, JSON.stringify({ vars: names }))
   assert.deepEqual([...knownTokens(undefined, path)], names)
   for (const name of [...names, '--ac-sys-new']) {
@@ -82,4 +83,68 @@ test('exception scope, expiry, and required metadata', async () => {
 test('bottom safe area belongs to a layout spacer, never raw padding', async () => {
   assert.deepEqual(await rules(block('block-size: env(safe-area-inset-bottom, 0px)')), [])
   assert.deepEqual(await rules(block('padding-bottom: env(safe-area-inset-bottom, 0px)')), ['ac/no-raw-dimension'])
+})
+
+test('local names require clean definitions in this file, including overrides and transitive references', async () => {
+  for (const file of [css, 'apps/docs/app/styles.css', 'examples/foo/example.css']) {
+    for (const value of ['11px', '1rem', 'calc(var(--ac-sys-space-inset) + 1em)', 'var(--ac-sys-space-inset, 11px)']) {
+      const warnings = await rules(block('--header-height: ' + value + '; --ac-private-x: var(--header-height); padding: var(--ac-private-x)'), file)
+      assert.ok(warnings.includes('ac/no-raw-dimension'))
+      assert.ok(warnings.includes('ac/known-token'))
+    }
+    for (const value of ['var(--ac-private-x)', 'var(--ac-sys-unknown)', 'var(--missing)', '#eee']) {
+      assert.ok((await rules(block('--ac-private-x: ' + value + '; color: var(--ac-private-x)'), file)).includes('ac/known-token'))
+    }
+    assert.ok((await rules('.a { --ac-private-x: 0 } .b { --ac-private-x: 2px; gap: var(--ac-private-x) }', file)).includes('ac/known-token'))
+    assert.deepEqual(await rules(block('padding: var(--ac-private-x); --ac-private-x: calc(var(--local) / 2); --local: var(--ac-sys-space-inset)'), file), [])
+    assert.deepEqual(await rules(block('color: var(--ac-private-x)'), file), ['ac/known-token'])
+  }
+})
+
+test('font shorthand and custom dimensions distinguish literals from weights, track ratios and token math', async () => {
+  for (const decl of ['font: 500 13px/1.4 sans-serif', 'font: 1em serif', 'font: var(--ac-sys-space-inset, 2rem) serif',
+    '--ac-private-stage-radius: 11px', '--header-height: 52px', '--x: minmax(2rem, 1fr)']) {
+    assert.deepEqual(await rules(block(decl)), ['ac/no-raw-dimension'], decl)
+  }
+  assert.deepEqual(await rules(block('font: 500 var(--ac-sys-space-inset)/1.4 serif; --cols: 10% minmax(0, 1fr) auto; border: 1px solid currentColor')), [])
+})
+
+test('all component packages require named selectors, apps require every branch to be anchored', async () => {
+  for (const selector of ['.host h2', ':where(.a, button)', ':hover', '#only', '[data-x] *']) {
+    assert.deepEqual(await rules(selector + ' { color: inherit }', 'packages/frontend/new/src/a.css'), ['ac/no-global-selectors'])
+  }
+  for (const file of ['apps/docs/styles.css', 'examples/demo/index.css']) {
+    for (const selector of ['.ac-prose h2', '.ac-solver-console td', '.ac-docs-html[data-theme] *', '[data-theme] body',
+      ':is(.a, :where(.b, [data-x])) h2, .c table', '.ac-NavTreeExample li']) {
+      assert.deepEqual(await rules(selector + ' { color: inherit }', file), [], selector)
+    }
+    for (const selector of ['html', 'body', '*', ':root', '[title] h1', 'header .a', '.a, input', ':is(.a, :where(.b, table))',
+      '.a :where(.b, section)', '.ac-shell', '.a .ac-shell-content', '.a :is(.ac-rail-item, .b)', '.ac-drawer', '.ac-nav-tree',
+      '.a[class*="ac-split"]', '.a .ac-WorkspaceShell-body', '.a .ac-WorkspaceShell-internal', '.a .ac-NavTree-item', '.a .ac-Button']) {
+      assert.deepEqual(await rules(selector + ' { color: inherit }', file), ['ac/no-global-selectors'], selector)
+    }
+  }
+})
+
+test('app and example selectors cannot target component structure through attributes', async () => {
+  for (const file of ['apps/docs/app/styles.css', 'examples/demo/index.css']) {
+    for (const selector of ['.app [data-ac="WorkspaceShell"]', '[data-pane=left]', '.app:has([DATA-PANE])',
+      '.app [class*="ac-"]', '.app [class*="WorkspaceShell"]', '.app [class*="showcasestage" i]',
+      '.app [class^="ac-"]', '.app [class$="NavTree"]', '.app [class~="ac-Button"]']) {
+      assert.deepEqual(await rules(selector + ' { display: none }', file), ['ac/no-global-selectors'], selector)
+    }
+    for (const selector of ['.app textarea:not([class])', '.app [class*="ac-docs-"]', '.app [data-accent]', '.app [data-panel]']) {
+      assert.deepEqual(await rules(selector + ' { color: inherit }', file), [], selector)
+    }
+  }
+  assert.deepEqual(await rules('.ac-card [data-pane=left] { display: flex }'), [])
+})
+
+test('coverage rejects ignored, uncovered and disabled CSS including fixtures', () => {
+  const source = 'apps/docs/x.css'
+  for (const results of [[], [{ source, ignored: true }]]) assert.throws(() => checkCoverage([source], results, () => ''), /missing/)
+  for (const text of ['/* stylelint-disable-next-line */', '/* ac-lint-allow */']) {
+    assert.throws(() => checkCoverage([source], [{ source }], () => text))
+  }
+  checkCoverage([source], [{ source }], () => '.x {}')
 })

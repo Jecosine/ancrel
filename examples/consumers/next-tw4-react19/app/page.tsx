@@ -38,7 +38,7 @@ export default function App() {
   const rail = <ActivityRail aria-label="Navigation" selectedId="checks"
     items={[{ id: 'checks', label: 'Checks', icon: '✓', href: '#checks' }]} />
   return (
-    <WorkspaceShell theme="dark" rail={rail} titleBar="Release checks">
+    <WorkspaceShell preset="workbench" theme="dark" rail={rail} titleBar="Release checks">
       <div id="checks"><Checks /></div>
       <div data-theme="light"><Checks /></div>
     </WorkspaceShell>

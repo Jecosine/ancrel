@@ -30,11 +30,12 @@ const files: FileReview[] = [
 ]
 
 export default function App() {
-  const [side, setSide] = useState<'left' | 'right' | null>(null)
+  const [side, setSide] = useState<'left' | 'right' | 'bottom' | null>(null)
   return <>
     <Button onClick={() => setSide('left')}>Review from the left</Button>
     <Button onClick={() => setSide('right')}>Review from the right</Button>
-    <Drawer open={side !== null} side={side ?? 'right'} onOpenChange={() => setSide(null)}
+    <Button onClick={() => setSide('bottom')}>Review from the bottom</Button>
+    <Drawer closeLabel="Close file review" open={side !== null} side={side ?? 'right'} onOpenChange={() => setSide(null)}
       title="Review changed files"
       description="Read the diff summary before approving the release."
       footer={<>

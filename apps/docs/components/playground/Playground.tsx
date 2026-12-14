@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import { DENSITIES, THEMES } from '@ancrel/tokens'
 import dynamic from 'next/dynamic'
-import { Checkbox, Select, TextInput } from '@ancrel/ui'
+import { CodeBlock, Checkbox, Select, TextInput } from '@ancrel/ui'
 import { releaseHref } from '@/lib/paths'
 import { contexts, matrixView, readSettings, sampleControls, sampleProps, type Control, type Settings } from './settings'
 import { Sample as ActivityRailSample } from './samples/activity-rail'
@@ -41,8 +41,22 @@ import { Sample as TooltipSample } from './samples/tooltip'
 import { Sample as TranscriptSample } from './samples/transcript'
 import { Sample as UnifiedDiffBlockSample } from './samples/unified-diff-block'
 import { Sample as WorkspaceShellSample } from './samples/workspace-shell'
+import { Sample as CodeBlockSample } from './samples/code-block'
+import { Sample as SplitButtonSample } from './samples/split-button'
+import { Sample as StepsSample } from './samples/steps'
+import { Sample as DomainBarSample } from './samples/domain-bar'
+import { Sample as PageOutlineSample } from './samples/page-outline'
+import { Sample as MetadataStripSample } from './samples/metadata-strip'
+import { Sample as ShowcaseStageSample } from './samples/showcase-stage'
 
 const samples = {
+  'fe.showcase-stage': ShowcaseStageSample,
+  'fe.metadata-strip': MetadataStripSample,
+  'fe.page-outline': PageOutlineSample,
+  'fe.domain-bar': DomainBarSample,
+  'fe.steps': StepsSample,
+  'fe.split-button': SplitButtonSample,
+  'fe.code-block': CodeBlockSample,
   'fe.activity-rail': ActivityRailSample,
   'fe.badge': BadgeSample,
   'fe.button': ButtonSample,
@@ -80,6 +94,55 @@ const samples = {
   'fe.unified-diff-block': UnifiedDiffBlockSample,
   'fe.workspace-shell': WorkspaceShellSample,
 }
+const tokens = ['@ancrel/tokens/css']
+const ui = [...tokens, '@ancrel/ui/styles.css']
+const workspace = [...ui, '@ancrel/workspace/styles.css']
+const sampleStyles: Record<keyof typeof samples, string[]> = {
+  'fe.activity-rail': workspace,
+  'fe.badge': ui,
+  'fe.bottom-sheet': ui,
+  'fe.button': ui,
+  'fe.chat-composer': workspace,
+  'fe.checkbox': ui,
+  'fe.chip-bar': ui,
+  'fe.client-core': [],
+  'fe.code-block': ui,
+  'fe.data-table': workspace,
+  'fe.dialog': ui,
+  'fe.disclosure': ui,
+  'fe.domain-bar': workspace,
+  'fe.drawer': ui,
+  'fe.error-card': ui,
+  'fe.event-list': workspace,
+  'fe.field': ui,
+  'fe.filter-bar': workspace,
+  'fe.icon-button': ui,
+  'fe.ime': workspace,
+  'fe.math': workspace,
+  'fe.metadata-strip': workspace,
+  'fe.nav-tree': workspace,
+  'fe.overlay': ui,
+  'fe.page-outline': workspace,
+  'fe.popover': ui,
+  'fe.progress': ui,
+  'fe.resizable-split': workspace,
+  'fe.safe-image': ui,
+  'fe.select': ui,
+  'fe.showcase-stage': workspace,
+  'fe.simple-markdown': workspace,
+  'fe.split-button': ui,
+  'fe.status-badge': ui,
+  'fe.steps': ui,
+  'fe.table': ui,
+  'fe.tabs': ui,
+  'fe.toast': ui,
+  'fe.tokens': tokens,
+  'fe.tooltip': ui,
+  'fe.transcript': workspace,
+  'fe.unified-diff-block': workspace,
+  'fe.workspace-shell': workspace,
+}
+
 const Playground = createContext<{
   id: keyof typeof samples; fields: Control[]; settings: Settings; update: (name: string, value: string) => void
 } | null>(null)
@@ -117,7 +180,7 @@ function Specimen({ settings }: { settings: Settings }) {
   const { id, fields } = useContext(Playground)!
   const Sample = samples[id] as ComponentType<Record<string, unknown>>
   const props = sampleProps(fields, settings)
-  return <div className="ac-play-specimen" data-theme={settings.theme} data-density={settings.density}>
+  return <div className="ac-play-specimen" data-example={id} data-theme={settings.theme} data-density={settings.density}>
     <Sample key={JSON.stringify(props)} {...props} />
   </div>
 }
@@ -127,6 +190,9 @@ function StateMatrix() {
   const axes = ['variant', 'tone', 'status', 'size', 'checked'].filter(key => fields.some(f => f.name === key))
   const variants = axes.reduce<Settings[]>((rows, name) =>
     rows.flatMap(row => fields.find(field => field.name === name)!.options!.map(value => ({ ...row, [name]: value }))), [{}])
+  // A second copy of an entire workspace would duplicate named landmarks.
+  // Only tabulate actual variants and stateful control props.
+  if (!axes.length && !fields.some(field => field.name === 'disabled')) return null
   const interactive = ['fe.button', 'fe.icon-button', 'fe.select', 'fe.checkbox', 'fe.field', 'fe.activity-rail',
     'fe.ime', 'fe.resizable-split', 'fe.workspace-shell'].includes(id)
   const states = ['Default', ...(interactive ? ['Hover', 'Focus-visible', 'Active'] : []),
@@ -159,12 +225,10 @@ export function LiveSource({ source }: { source: string }) {
   const { fields, settings, id } = useContext(Playground)!
   const attributes = Object.entries(sampleProps(fields, settings)).map(([name, value]) =>
     name + '={' + JSON.stringify(value) + '}').join('\n        ')
-  const styles = id === 'fe.client-core' ? [] : ["import '@ancrel/tokens/css'"]
-  if (!['fe.tokens', 'fe.client-core', 'fe.math'].includes(id)) styles.push("import '@ancrel/ui/styles.css'")
-  if (source.includes("from '@ancrel/workspace")) styles.push("import '@ancrel/workspace/styles.css'")
+  const styles = sampleStyles[id].map(path => "import '" + path + "'")
   const call = 'export default function Preview() {\n  return (\n    <div data-theme="' +
     settings.theme + '" data-density="' + settings.density + '">\n      <Sample\n        ' + attributes + '\n      />\n    </div>\n  )\n}'
-  const code = ["'use client'", styles.join('\n'), source.trimEnd().replace('export function Sample', () => call + '\n\nexport function Sample')].join('\n\n')
-  return <><h3>Live source</h3><pre aria-label="Live source"><code>{code}</code></pre>
+  const code = ["'use client'", styles.join('\n'), source.trimEnd(), call].join('\n\n')
+  return <><h2>Live source</h2><div aria-label="Live source" role="region"><CodeBlock code={code} language="tsx" /></div>
     <a href={releaseHref('playground/')}>All playgrounds</a></>
 }

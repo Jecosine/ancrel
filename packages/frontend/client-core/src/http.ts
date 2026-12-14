@@ -8,6 +8,16 @@ export class HttpError extends Error {
   readonly rawBody?: string
 }
 
+export function isCancellation(error: unknown, signal?: AbortSignal | null) {
+  return signal?.aborted || (typeof error === 'object' && error !== null &&
+    'name' in error && error.name === 'AbortError')
+}
+
+export function isPermanent(error: unknown) {
+  return error instanceof HttpError && error.status >= 400 && error.status < 500 &&
+    error.status !== 408 && error.status !== 429
+}
+
 export function httpError(message: string, status: number, fields?: Pick<HttpError, 'code' | 'details' | 'rawBody'>): HttpError {
   return Object.assign(new HttpError(message), { name: 'HttpError', status }, fields)
 }
@@ -20,7 +30,14 @@ function record(value: unknown): Record<string, unknown> | undefined {
 
 async function responseError(response: Response, signal?: AbortSignal | null): Promise<HttpError> {
   const fallback = `HTTP ${response.status}${response.statusText ? ' ' + response.statusText : ''}`
-  const rawBody = await readText(response, signal)
+  let rawBody: string
+  try {
+    rawBody = await readText(response, signal)
+  } catch (error) {
+    if (isCancellation(error, signal)) throw error
+    // Retain a known failure status even if its diagnostic body was truncated.
+    return httpError(fallback, response.status)
+  }
   let payload: unknown
   try {
     payload = JSON.parse(rawBody)

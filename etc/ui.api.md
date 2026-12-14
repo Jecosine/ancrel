@@ -17,6 +17,7 @@ import type { ChangeEvent } from 'react';
 import type { HTMLAttributes } from 'react';
 import type { ImgHTMLAttributes } from 'react';
 import type { InputHTMLAttributes } from 'react';
+import { JSX } from 'react/jsx-runtime';
 import * as React_2 from 'react';
 import type { ReactElement } from 'react';
 import type { ReactNode } from 'react';
@@ -62,7 +63,30 @@ export declare interface ChipBarProps {
     children: ReactNode;
     className?: string;
 }
+export declare interface ClipboardOptions {
+    onCopyError?(error: unknown): void;
+    resetMs?: number;
+}
+export declare const CodeBlock: React_2.ForwardRefExoticComponent<CodeBlockProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface CodeBlockProps extends ClipboardOptions {
+    code: string;
+    filename?: string;
+    language?: string;
+    tone?: 'surface' | 'contrast';
+    actions?: React_2.ReactNode;
+    copyLabel?: string;
+    copiedLabel?: string;
+    errorLabel?: string;
+    children?: React_2.ReactNode;
+}
 export declare type ControlSize = 'sm' | 'md';
+export declare const CopyButton: React_2.ForwardRefExoticComponent<CopyButtonProps & React_2.RefAttributes<HTMLButtonElement>>;
+export declare interface CopyButtonProps extends ClipboardOptions {
+    text: string;
+    copyLabel?: string;
+    copiedLabel?: string;
+    errorLabel?: string;
+}
 export declare const Dialog: React_2.ForwardRefExoticComponent<DialogProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface DialogProps {
     open: boolean;
@@ -90,9 +114,10 @@ export declare interface DismissOptions {
     onDismiss(reason: 'escape' | 'outside'): void;
     disabled?: boolean;
 }
-export declare const Drawer: React_2.ForwardRefExoticComponent<ResponsiveDrawerProps & React_2.RefAttributes<HTMLDivElement>> & React_2.ForwardRefExoticComponent<DrawerProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare const Drawer: React_2.ForwardRefExoticComponent<DrawerProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface DrawerProps extends DialogProps {
-    side?: 'right' | 'left';
+    side?: 'left' | 'right' | 'bottom';
+    closeLabel?: string;
 }
 export declare const EmptyState: React_2.ForwardRefExoticComponent<EmptyStateProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface EmptyStateProps {
@@ -167,9 +192,6 @@ export declare interface ProgressProps {
     indeterminate?: boolean;
     className?: string;
 }
-export declare interface ResponsiveDrawerProps extends DialogProps {
-    side?: 'left' | 'right' | 'bottom';
-}
 export declare const SafeImage: React_2.ForwardRefExoticComponent<SafeImageProps & React_2.RefAttributes<HTMLImageElement>>;
 export declare interface SafeImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'onError' | 'style'> {
     alt: string;
@@ -188,12 +210,40 @@ export declare interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelec
     placeholder?: string;
 }
 export declare type SheetDetent = 'peek' | 'half' | 'full';
+export declare const SplitButton: React_2.ForwardRefExoticComponent<SplitButtonProps & React_2.RefAttributes<HTMLButtonElement>>;
+export declare interface SplitButtonItem {
+    id: string;
+    label: React_2.ReactNode;
+    description?: React_2.ReactNode;
+    icon?: React_2.ReactNode;
+    disabled?: boolean;
+    onSelect(): void;
+}
+export declare interface SplitButtonProps extends Omit<ButtonProps, 'loading'> {
+    items: readonly SplitButtonItem[];
+    busy?: boolean;
+    menuLabel?: string;
+}
 export declare type Status = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 export declare const StatusBadge: React_2.ForwardRefExoticComponent<StatusBadgeProps & React_2.RefAttributes<HTMLSpanElement>>;
 export declare interface StatusBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
     status: Status;
     label: string;
     icon?: ReactNode;
+}
+export declare function Step({ title, step, children, aside, headingLevel, titleId }: StepProps): JSX.Element;
+export declare interface StepProps {
+    title: ReactNode;
+    headingLevel?: 2 | 3 | 4;
+    titleId?: string;
+    step?: ReactNode;
+    children: ReactNode;
+    aside?: ReactNode;
+}
+export declare function Steps({ layout, children }: StepsProps): JSX.Element;
+export declare interface StepsProps {
+    layout?: 'stack' | 'split';
+    children: ReactNode;
 }
 export declare const Tab: React_2.ForwardRefExoticComponent<TabProps & React_2.RefAttributes<HTMLButtonElement>>;
 export declare const Table: React_2.ForwardRefExoticComponent<TableProps & React_2.RefAttributes<HTMLTableElement>>;
@@ -275,8 +325,44 @@ export declare interface TooltipProps {
     delayMs?: number;
     placement?: 'top' | 'bottom' | 'left' | 'right';
 }
+export declare function useClipboard({ onCopyError, resetMs }?: ClipboardOptions): {
+    status: "error" | "idle" | "copying" | "copied";
+    copy: (text: string) => Promise<boolean>;
+};
 export declare function useDismiss(options: DismissOptions): void;
 export declare function useToast(): ToastController;
+export {};
+```
+
+## `./internal`
+
+```json
+{
+  "types": "./dist/internal/index.d.ts",
+  "import": "./dist/internal/index.js"
+}
+```
+
+`types`
+
+```ts
+import * as React_2 from 'react';
+export declare function observeViewport(element: Element, read: ReadViewport): {
+    schedule: () => void;
+    disconnect: () => void;
+};
+declare type ReadViewport = (snapshot: ViewportSnapshot) => (() => void) | undefined;
+export declare function useControllableState<T>(name: string, value: T | undefined, initial: T, onChange?: (next: T) => void): readonly [
+    T,
+    (next: T) => void,
+    React_2.Dispatch<React_2.SetStateAction<T>>
+];
+declare interface ViewportSnapshot {
+    height: number;
+    offsetTop: number;
+    layoutHeight: number;
+    keyboard: number;
+}
 export {};
 ```
 

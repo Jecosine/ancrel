@@ -1,0 +1,36 @@
+{
+  "id": "fe.steps",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Present ordered instructions with optional side-by-side examples.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Steps"
+  },
+  "constraints": [
+    "Use Step children with descriptive titles and place supporting material in aside."
+  ],
+  "antiPatterns": [
+    "Relying on the visual position of a snippet to convey the order of instructions."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.steps/App.tsx",
+      "fixture": "examples/fe.steps/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/steps.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

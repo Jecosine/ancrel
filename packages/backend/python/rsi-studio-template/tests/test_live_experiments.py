@@ -2,6 +2,7 @@ import json
 import shutil
 import sqlite3
 from collections import Counter
+from collections.abc import Iterator
 from contextlib import closing
 from pathlib import Path
 from random import Random
@@ -17,10 +18,11 @@ from ancrel_rsi_studio_template.app import create_app
 from ancrel_rsi_studio_template.search_model import offline_edit
 from ancrel_task_runtime.models import JsonObject
 from fastapi.testclient import TestClient
-from jsonschema import Draft202012Validator
 from pydantic import SecretStr
 
-from .conftest import REGISTRY, ROOT, SCHEMAS, installed_cli
+from test_support import schema_validator, sealed_example
+
+from .conftest import installed_cli
 from .test_durable_host import invoke, network_host
 
 BENCHMARK = (
@@ -33,15 +35,18 @@ BENCHMARK = (
     "--max-generations",
     "6",
 )
-SEALED = ROOT / "examples/be.rsi-studio-template/sealed_holdout"
+
+
+@pytest.fixture
+def sealed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+    with sealed_example("be.rsi-studio-template/sealed_holdout", tmp_path / "sealed") as directory:
+        monkeypatch.setenv("PROMPT_STUDIO_SEALED_DIR", str(directory))
+        yield directory
 
 
 @pytest.mark.skipif(shutil.which("sandbox-exec") is None, reason="Darwin OS sandbox probe")
-def test_f11_restricted_model_process_cannot_open_window(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("PROMPT_STUDIO_SEALED_DIR", str(SEALED))
-    profile = f"(version 1)(allow default)(deny file-read* (subpath {json.dumps(str(SEALED))}))"
+def test_f11_restricted_model_process_cannot_open_window(tmp_path: Path, sealed: Path) -> None:
+    profile = f"(version 1)(allow default)(deny file-read* (subpath {json.dumps(str(sealed))}))"
     with network_host(tmp_path, mode="probe-seal", prefix=("sandbox-exec", "-p", profile)) as (
         client,
         _,
@@ -52,10 +57,13 @@ def test_f11_restricted_model_process_cannot_open_window(
 
 
 def test_f11_f14_real_http_blind_search(
-    tmp_path: Path, capfd: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+    tmp_path: Path,
+    sealed: Path,
+    capfd: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
-    marker = json.loads((SEALED / "manifest.json").read_bytes())["sentinel"]
-    assert marker in (SEALED / "cases.jsonl").read_text()
+    marker = json.loads((sealed / "manifest.json").read_bytes())["sentinel"]
+    assert marker in (sealed / "cases.jsonl").read_text()
     copies = []
     for replicate in ("first", "second"):
         root = tmp_path / replicate
@@ -64,7 +72,7 @@ def test_f11_f14_real_http_blind_search(
             url = str(client.base_url)
             envelope = installed_cli(*BENCHMARK, "--url", url, exit_code=0)
             data = envelope["data"]
-            Draft202012Validator(SCHEMAS["rsi-evolution.v1.json"], registry=REGISTRY).validate(data)
+            schema_validator("rsi-evolution.v1.json").validate(data)
             comparison = BlindTestComparison.model_validate_json(json.dumps(data))
             copies.append(comparison.model_dump_json().encode())
             for arm in comparison.arms:
@@ -155,7 +163,7 @@ def test_optional_gateway_hook_uses_secret_provider(tmp_path: Path) -> None:
         assert len(calls) == 1 and calls[0].endswith("/mutate")
 
 
-def test_blind_provider_receives_no_evaluation_evidence(tmp_path: Path) -> None:
+def test_blind_provider_receives_no_evaluation_evidence(tmp_path: Path, sealed: Path) -> None:
     observed: dict[str, list[dict[str, object]]] = {}
 
     def inspect_request(request: ModelRequest, rng: Random) -> JsonObject:
@@ -165,7 +173,9 @@ def test_blind_provider_receives_no_evaluation_evidence(tmp_path: Path) -> None:
         return offline_edit(request, rng)
 
     provider = OfflineStubProvider(42, script=inspect_request)
-    with TestClient(create_app(workspace=tmp_path, model_provider=provider)) as client:
+    with TestClient(
+        create_app(workspace=tmp_path, model_provider=provider, sealed_dir=sealed)
+    ) as client:
         assert invoke(client, *BENCHMARK)["ok"]
     for arm in ("single_shot", "best_of_n"):
         for message in observed[arm]:

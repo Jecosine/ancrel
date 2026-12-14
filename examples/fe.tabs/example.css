@@ -4,7 +4,7 @@
   }
 
   .ac-TabsExample-table,
-  .ac-TabsExample-table .ac-StatusBadge {
+  .ac-TabsExample-table .ac-StatusBadgeExample-content {
     overflow-wrap: normal;
   }
 }

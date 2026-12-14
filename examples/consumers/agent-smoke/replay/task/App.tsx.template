@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { StatusBadge } from '@ancrel/ui'
+import { WorkspaceShell } from '@ancrel/workspace'
+import { Button, StatusBadge } from '@ancrel/ui'
 
 export default function App() {
   const [dark, setDark] = useState(false)
@@ -7,9 +8,9 @@ export default function App() {
     setDark(document.documentElement.classList.toggle('dark'))
   }
   return (
-    <main>
+    <WorkspaceShell preset="workbench" theme={dark ? 'dark' : 'light'}>
       <StatusBadge status="success" label="通过" />
-      <button type="button" aria-pressed={dark} onClick={toggleTheme}>深色主题</button>
-    </main>
+      <Button type="button" aria-pressed={dark} onClick={toggleTheme}>深色主题</Button>
+    </WorkspaceShell>
   )
 }

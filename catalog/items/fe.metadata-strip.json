@@ -1,0 +1,36 @@
+{
+  "id": "fe.metadata-strip",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Show labeled package details, related links and a copyable import in a row or an inspector.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "MetadataStrip"
+  },
+  "constraints": [
+    "Use stable ids for facts and links and provide a plain-text importSnippet."
+  ],
+  "antiPatterns": [
+    "Encoding status in the badge color alone."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.metadata-strip/App.tsx",
+      "fixture": "examples/fe.metadata-strip/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/metadata-strip.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

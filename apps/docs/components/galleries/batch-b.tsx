@@ -7,7 +7,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TextInput, ToastProvider,
   ToastViewport, Tooltip, useDismiss, useToast, type Tone,
 } from '@ancrel/ui'
-import { ComponentGallery, GalleryCell, ShowcaseSection, ShowcaseStage, StateRow } from '../stage'
+import { ComponentGallery, GalleryCell, ShowcaseSection, GalleryPreview, StateRow } from '../stage'
 import './batch-b.css'
 
 /* ------------------------------------------------------------------ shared data */
@@ -143,8 +143,7 @@ export function TabsGallery() {
   return <>
     <ShowcaseSection title="Orientation and overflow"
       description="A horizontal list scrolls inside its own track; a vertical list stacks beside its panel.">
-      <ShowcaseStage id="fe.tabs-gallery-orientation" title="Tabs orientation" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.tabs-gallery-orientation" title="Tabs orientation">
         <ComponentGallery columns={2}>
           <GalleryCell label='orientation="horizontal"' hint="Left and right arrows move the tab stop.">
             <PanelSet panels={releasePanels} label="Release view" defaultValue="checks" />
@@ -161,13 +160,12 @@ export function TabsGallery() {
             <ControlledTabs />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
 
     <ShowcaseSection title="Selection and state matrix"
       description="The selected tab rises as a framed card inside the sunken track and retains its elevated look under keyboard focus.">
-      <ShowcaseStage id="fe.tabs-gallery-states" title="Tabs states" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.tabs-gallery-states" title="Tabs states">
           <StateRow label="rest" hint="aria-selected on the active tab">
             <PanelSet panels={releasePanels} label="Release view" defaultValue="summary" />
           </StateRow>
@@ -182,7 +180,7 @@ export function TabsGallery() {
           <StateRow label="disabled" hint="disabled">
             <PanelSet panels={releasePanels} label="Release view" defaultValue="summary" disabledValue="artifacts" />
           </StateRow>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -205,8 +203,7 @@ export function DisclosureGallery() {
   return <>
     <ShowcaseSection title="Collapsed, expanded and controlled"
       description="The summary is a native button, so Enter and Space work without any extra wiring.">
-      <ShowcaseStage id="fe.disclosure-gallery-open" title="Disclosure open states" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.disclosure-gallery-open" title="Disclosure open states">
         <ComponentGallery columns={3}>
           <GalleryCell label="collapsed" hint="The default.">
             <Disclosure summary="Formatting details">
@@ -222,13 +219,12 @@ export function DisclosureGallery() {
             <ControlledDisclosure />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
 
     <ShowcaseSection title="Long summaries and nesting"
       description="A summary that wraps keeps its chevron aligned, and a nested disclosure keeps its own state.">
-      <ShowcaseStage id="fe.disclosure-gallery-nesting" title="Disclosure nesting" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.disclosure-gallery-nesting" title="Disclosure nesting">
         <ComponentGallery columns={2}>
           <GalleryCell label="long summary" hint="The label wraps; the chevron stays on the first line.">
             <Disclosure summary="The release cannot be promoted until the bundle budget check passes on every supported browser">
@@ -245,13 +241,12 @@ export function DisclosureGallery() {
             </Disclosure>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
 
     <ShowcaseSection title="Trigger states"
       description="The trigger draws its own hover and focus ring, so hover it or Tab into the row to read them.">
-      <ShowcaseStage id="fe.disclosure-gallery-states" title="Disclosure trigger states" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.disclosure-gallery-states" title="Disclosure trigger states">
           <StateRow label="collapsed" hint="aria-expanded=false">
             <Disclosure summary="Formatting details">
               <p className="ac-GalleryB-prose">Trailing spaces are trimmed.</p>
@@ -272,7 +267,7 @@ export function DisclosureGallery() {
               <p className="ac-GalleryB-prose">Trailing spaces are trimmed.</p>
             </Disclosure>
           </StateRow>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -316,8 +311,7 @@ export function TableGallery() {
   return <>
     <ShowcaseSection title="Column recipes"
       description="Numeric columns align on the right and use tabular figures; a status column pairs a shape with a word.">
-      <ShowcaseStage id="fe.table-gallery-columns" title="Table columns" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.table-gallery-columns" title="Table columns">
         <ComponentGallery columns={1}>
           <GalleryCell label="numeric + mono + status" hint="The default reading of a build table.">
             <div className="ac-GalleryB-fill"><JobTable caption="Build jobs" sort="descending" /></div>
@@ -328,13 +322,12 @@ export function TableGallery() {
             </div>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
 
     <ShowcaseSection title="Row states"
       description="Selection is announced as well as filled, so it never depends on colour alone.">
-      <ShowcaseStage id="fe.table-gallery-states" title="Table row states" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.table-gallery-states" title="Table row states">
           <StateRow label="rest" hint="no state">
             <div className="ac-GalleryB-fill"><JobTable caption="Build jobs" rows={jobs.slice(0, 3)} /></div>
           </StateRow>
@@ -353,13 +346,12 @@ export function TableGallery() {
               <JobTable caption="Build jobs" rows={jobs.slice(0, 3)} selectedId="test" />
             </div>
           </StateRow>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
 
     <ShowcaseSection title="Empty and loading inside the table"
       description="A state that keeps the table structure spans the displayed columns instead of replacing the table.">
-      <ShowcaseStage id="fe.table-gallery-empty" title="Table empty and loading" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.table-gallery-empty" title="Table empty and loading">
         <ComponentGallery columns={2}>
           <GalleryCell label="empty" hint="EmptyState inside a spanning cell.">
             <div className="ac-GalleryB-fill">
@@ -404,7 +396,7 @@ export function TableGallery() {
             </div>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -500,8 +492,7 @@ export function DialogGallery() {
   return <>
     <ShowcaseSection title="Confirmation variants"
       description="Every variant names itself, describes the consequence and keeps its dismissal controls in the footer.">
-      <ShowcaseStage id="fe.dialog-gallery-confirm" title="Dialog confirmations" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.dialog-gallery-confirm" title="Dialog confirmations">
         <ComponentGallery columns={3}>
           <GalleryCell label="standard" hint="A reversible action with a cancel path.">
             <StandardConfirm />
@@ -513,13 +504,12 @@ export function DialogGallery() {
             <BusyConfirm />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
 
     <ShowcaseSection title="Nesting and content length"
       description="A nested dialog is a layer of its own, and a long body scrolls without moving the footer.">
-      <ShowcaseStage id="fe.dialog-gallery-nesting" title="Dialog nesting" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.dialog-gallery-nesting" title="Dialog nesting">
         <ComponentGallery columns={2}>
           <GalleryCell label="nested" hint="Escape returns to the control that opened the inner layer.">
             <NestedDialog />
@@ -528,7 +518,7 @@ export function DialogGallery() {
             <LongDialog />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -595,8 +585,7 @@ export function DrawerGallery() {
   return <>
     <ShowcaseSection title="Edge and width"
       description="Side drawers have a width limit. The bottom drawer spans the available width.">
-      <ShowcaseStage id="fe.drawer-gallery-edge" title="Drawer edges" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.drawer-gallery-edge" title="Drawer edges">
         <ComponentGallery columns={2}>
           <GalleryCell label='side="right"' hint="The default edge.">
             <EdgeDrawer side="right" />
@@ -608,13 +597,12 @@ export function DrawerGallery() {
             <EdgeDrawer side="bottom" />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
 
     <ShowcaseSection title="Long content, busy state and nesting"
       description="The body scrolls inside the sheet, dismissal can wait for a request, and a dialog can sit above the sheet.">
-      <ShowcaseStage id="fe.drawer-gallery-content" title="Drawer content" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.drawer-gallery-content" title="Drawer content">
         <ComponentGallery columns={2}>
           <GalleryCell label="busy" hint="Escape, the backdrop and the close control all wait.">
             <BusyDrawer />
@@ -623,7 +611,7 @@ export function DrawerGallery() {
             <DrawerWithDialog />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -705,8 +693,7 @@ export function PopoverGallery() {
   return <>
     <ShowcaseSection title="Placement"
       description="Each panel is anchored to one edge of its trigger and follows it while the page scrolls.">
-      <ShowcaseStage id="fe.popover-gallery-placement" title="Popover placement" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.popover-gallery-placement" title="Popover placement">
         <ComponentGallery columns={4}>
           {(['top', 'bottom', 'left', 'right'] as const).map(placement => (
             <GalleryCell key={placement} label={'placement="' + placement + '"'} hint="Open the trigger.">
@@ -714,13 +701,12 @@ export function PopoverGallery() {
             </GalleryCell>
           ))}
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
 
     <ShowcaseSection title="Panel content and control"
       description="A panel holds real controls, so it stays open while the reader works inside it.">
-      <ShowcaseStage id="fe.popover-gallery-content" title="Popover content" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.popover-gallery-content" title="Popover content">
         <ComponentGallery columns={2}>
           <GalleryCell label="checkbox group" hint="Interacting inside keeps the panel open.">
             <CheckboxPopover />
@@ -735,7 +721,7 @@ export function PopoverGallery() {
             <ControlledPopover />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -754,8 +740,7 @@ export function TooltipGallery() {
   return <>
     <ShowcaseSection title="Placement"
       description="A hint appears on hover or on keyboard focus, so hover a trigger or Tab into the cell.">
-      <ShowcaseStage id="fe.tooltip-gallery-placement" title="Tooltip placement" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.tooltip-gallery-placement" title="Tooltip placement">
         <ComponentGallery columns={4}>
           {(['top', 'bottom', 'left', 'right'] as const).map(placement => (
             <GalleryCell key={placement} label={'placement="' + placement + '"'} hint="Hover or focus the trigger.">
@@ -763,13 +748,12 @@ export function TooltipGallery() {
             </GalleryCell>
           ))}
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
 
     <ShowcaseSection title="Delay and trigger kind"
       description="The hint never replaces the accessible name of its trigger, and the delay only applies to hover.">
-      <ShowcaseStage id="fe.tooltip-gallery-delay" title="Tooltip delay" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.tooltip-gallery-delay" title="Tooltip delay">
         <ComponentGallery columns={3}>
           <GalleryCell label="delayMs=350" hint="The default hover delay.">
             <Tooltip content="Keyboard shortcut: Ctrl + P" placement="bottom">
@@ -787,7 +771,7 @@ export function TooltipGallery() {
             </Tooltip>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -834,8 +818,7 @@ export function ToastGallery() {
     <ToastProvider durationMs={4500}>
       <ShowcaseSection title="Tones"
         description="Each tone combines a uniform hairline semantic border, a subtle status indicator dot, and a tinted surface; the danger tone is announced assertively.">
-        <ShowcaseStage id="fe.toast-gallery-tones" title="Toast tones" playground={false}
-          layout="wide" align="start" canvas="plain" minHeight="sm">
+        <GalleryPreview id="fe.toast-gallery-tones" title="Toast tones">
           <ComponentGallery columns={2}>
             <GalleryCell label='tone="info"' hint="Progress that does not need an answer.">
               <TonePush tone="info" message="Export queued for 12 files." label="Queue export" />
@@ -850,13 +833,12 @@ export function ToastGallery() {
               <TonePush tone="danger" message="Draft deleted permanently." label="Delete draft" variant="danger" />
             </GalleryCell>
           </ComponentGallery>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
 
       <ShowcaseSection title="Lifetime and dismissal"
         description="Every notification owns its identifier and its deadline, so one can be dismissed without touching the others.">
-        <ShowcaseStage id="fe.toast-gallery-lifetime" title="Toast lifetime" playground={false}
-          layout="wide" align="start" canvas="plain" minHeight="sm">
+        <GalleryPreview id="fe.toast-gallery-lifetime" title="Toast lifetime">
           <ComponentGallery columns={2}>
             <GalleryCell label="durationMs=0" hint="The notification stays until it is dismissed.">
               <PinnedPush />
@@ -865,7 +847,7 @@ export function ToastGallery() {
               <DismissById />
             </GalleryCell>
           </ComponentGallery>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
       <ToastViewport aria-label="Gallery notifications" />
     </ToastProvider>
@@ -975,8 +957,7 @@ export function OverlayGallery() {
   return <>
     <ShowcaseSection title="Scoped theme and density"
       description="A portal mounted outside its subtree still inherits the theme and the density of the place it was opened from.">
-      <ShowcaseStage id="fe.overlay-gallery-scope" title="Overlay scope" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.overlay-gallery-scope" title="Overlay scope">
         <ComponentGallery columns={2}>
           <GalleryCell label="data-theme + data-density" hint="The panel keeps the scope of this section.">
             <ScopedCell />
@@ -985,19 +966,18 @@ export function OverlayGallery() {
             <ReasonCell />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
 
     <ShowcaseSection title="Nested layers and focus"
       description="Each layer sits inside the stack of the one that opened it, and focus returns one level at a time.">
-      <ShowcaseStage id="fe.overlay-gallery-nesting" title="Overlay nesting" playground={false}
-        layout="wide" align="start" canvas="plain" minHeight="sm">
+      <GalleryPreview id="fe.overlay-gallery-nesting" title="Overlay nesting">
         <ComponentGallery columns={1}>
           <GalleryCell label="two layers" hint="Escape closes the top layer, then the one below it.">
             <NestedCell />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }

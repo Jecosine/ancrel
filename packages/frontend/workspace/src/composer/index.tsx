@@ -1,14 +1,12 @@
 import * as React from 'react'
+import { observeViewport } from '@ancrel/ui/internal'
 import { Button } from '@ancrel/ui'
 import { formatSendShortcutDisplay, isImeComposing, isMacPlatform, useImeSafeSubmit } from '../keyboard/index.js'
-import type { ResponsiveChatComposerProps, ChatComposerProps } from './types.js'
+import type { ChatComposerProps } from './types.js'
 
 export type * from './types.js'
 
-export const ChatComposer:
-  React.ForwardRefExoticComponent<ResponsiveChatComposerProps & React.RefAttributes<HTMLTextAreaElement>> &
-  React.ForwardRefExoticComponent<ChatComposerProps & React.RefAttributes<HTMLTextAreaElement>> =
-  React.forwardRef<HTMLTextAreaElement, ResponsiveChatComposerProps>(function ChatComposer(
+export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerProps>(function ChatComposer(
   { value, onValueChange, onSend, onInterrupt, busy = false, disabled = false, compact = false,
     shortcut = 'enter', placeholder, label, sendLabel = 'Send', interruptLabel = 'Stop',
     leading, trailing, modelSelector, aboveComposer, className },
@@ -24,23 +22,17 @@ export const ChatComposer:
 
   const composer = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => {
-    const viewport = window.visualViewport
     const node = composer.current
-    if (!viewport || !node) return
-    const update = () => {
-      // Measure actual overlap, including any offset already applied by a host.
+    if (!node) return
+    const observer = observeViewport(node, ({ height, offsetTop, layoutHeight }) => {
       const bottom = node.getBoundingClientRect().bottom
-      const overlap = Math.max(0, Math.min(window.innerHeight, bottom) - viewport.height - viewport.offsetTop)
-      node.style.setProperty('--ac-private-composer-offset', overlap + 'px')
-      node.toggleAttribute('data-occluded', overlap > 0)
-    }
-    update()
-    viewport.addEventListener('resize', update)
-    viewport.addEventListener('scroll', update)
-    return () => {
-      viewport.removeEventListener('resize', update)
-      viewport.removeEventListener('scroll', update)
-    }
+      const overlap = Math.max(0, Math.min(layoutHeight, bottom) - height - offsetTop)
+      return () => {
+        node.style.setProperty('--ac-private-composer-offset', overlap + 'px')
+        node.toggleAttribute('data-occluded', overlap > 0)
+      }
+    })
+    return observer.disconnect
   }, [])
 
   function handleEscape(event: React.KeyboardEvent<HTMLDivElement>) {

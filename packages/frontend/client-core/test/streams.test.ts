@@ -115,6 +115,52 @@ describe('GET subscriptions', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
+  it.each([400, 401, 403, 404, 410, 422])('stops and reports HTTP %s without retrying', async status => {
+    const fetch = vi.fn().mockResolvedValue(new Response('stop', { status }))
+    const onError = vi.fn()
+    await expect(collect(subscribe({ url: events, client: { baseUrl, fetch }, onError })))
+      .rejects.toMatchObject({ status })
+    expect(fetch).toHaveBeenCalledOnce()
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ status }), false)
+  })
+
+  it('ignores cancellation even when the transport aborts independently', async () => {
+    const fetch = vi.fn().mockRejectedValue(new DOMException('cancel', 'AbortError'))
+    const onError = vi.fn()
+    expect(await collect(subscribe({ url: events, client: { baseUrl, fetch }, onError }))).toEqual([])
+    expect(onError).not.toHaveBeenCalled()
+    expect(fetch).toHaveBeenCalledOnce()
+  })
+
+  it('exhausts consecutive failures across empty opens and heartbeat-only disconnects', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(new Response('', { status: 408 }))
+      .mockResolvedValueOnce(new Response(': ping\n\nid: 9\n\n'))
+      .mockResolvedValueOnce(new Response('', { status: 429 }))
+      .mockResolvedValueOnce(new Response('', { status: 503 }))
+    const clock = vi.fn().mockResolvedValue(undefined)
+    const onError = vi.fn()
+    await expect(collect(subscribe({ url: events, client: { baseUrl, fetch }, clock, random: () => 1,
+      backoff: { initialMs: 10, factor: 2, jitter: 0.5 }, maxRetries: 3, onError, onUnexpectedEof: 'reconnect',
+    }))).rejects.toMatchObject({ status: 503 })
+    expect(clock.mock.calls.map(([ms]) => ms)).toEqual([15, 30, 60])
+    expect(onError.mock.calls.map(([, retry]) => retry)).toEqual([true, true, true, false])
+    expect(fetch).toHaveBeenCalledTimes(4)
+  })
+
+  it.each(['on-id', 'on-dispatch'] as const)('keeps both resume cursors monotonic with %s', async commitCursor => {
+    const cursor = '9007199254740993'
+    const fetch = vi.fn().mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(new Response('id: ' + cursor + '\ndata: new\n\nid: 9007199254740992\ndata: stale\n\n'))
+      .mockResolvedValueOnce(new Response(end))
+    const clock = vi.fn().mockResolvedValue(undefined)
+    await collect(subscribe({ url: events, client: { baseUrl, fetch }, commitCursor, clock,
+      maxRetries: 1, onUnexpectedEof: 'reconnect', isTerminal }))
+    expect(clock.mock.calls.map(([ms]) => ms)).toEqual([1200, 1200])
+    const [url, init] = fetch.mock.calls[2]
+    expect(new URL(url).searchParams.get('after')).toBe(cursor)
+    expect(new Headers(init.headers).get('Last-Event-ID')).toBe(cursor)
+  })
+
   it('propagates failures from the caller predicate and cancels the stream', async () => {
     const { stream, cancel } = hangingStream('data: item\n\n')
     const issue = new Error('invalid application event')

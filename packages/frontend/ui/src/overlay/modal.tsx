@@ -12,11 +12,13 @@ interface ModalProps extends DialogProps {
   closeLabel?: string
   handle?: React.ReactNode
   detent?: string
+  headerRef?: React.Ref<HTMLDivElement>
+  safeAreaRef?: React.Ref<HTMLDivElement>
 }
 
 const Panel = React.forwardRef<HTMLDivElement, ModalProps>(function Panel(
   { component, side, title, description, footer, children, busy = false, onOpenChange, className,
-    modal = true, closeLabel = 'Close', handle, detent }, ref,
+    modal = true, closeLabel = 'Close', handle, detent, headerRef, safeAreaRef }, ref,
 ) {
   const panel = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => panel.current!, [])
@@ -41,13 +43,13 @@ const Panel = React.forwardRef<HTMLDivElement, ModalProps>(function Panel(
       aria-labelledby={titleId} aria-describedby={description != null ? descriptionId : undefined}>
       <FocusScope trapped={modal}>
         {handle}
-        <div className="ac-ModalHeader">
+        <div ref={headerRef} className="ac-ModalHeader">
           <h2 className="ac-ModalTitle" id={titleId}>{title}</h2>
           <Button variant="ghost" aria-label={closeLabel} disabled={busy} onClick={() => onOpenChange(false)}>×</Button>
         </div>
         {bottom ? <div className="ac-ModalBody" hidden={peek}>{content}</div> : content}
         {footer != null && !peek && <div className="ac-ModalFooter">{footer}</div>}
-        {bottom && <div className="ac-ModalSafeArea" aria-hidden="true" />}
+        {bottom && <div ref={safeAreaRef} className="ac-ModalSafeArea" aria-hidden="true" />}
       </FocusScope>
     </div>
   )

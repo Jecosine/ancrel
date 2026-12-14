@@ -19,7 +19,7 @@ Worker 在公开的 `ancrel-docs.<账户子域>.workers.dev` 提供同一份静�
 从仓库根目录运行，使用 Node 22.22.0 和 pnpm 9.15.0。预览链接以本地 Worker 为源，构建目录应使用本次发布的全新快照。
 
 ```sh
-export ANCREL_RELEASE=0.4.4 ANCREL_ORIGIN=http://localhost:8787
+export ANCREL_ORIGIN=http://localhost:8787
 pnpm install --frozen-lockfile
 pnpm build
 pnpm registry:build --force

@@ -15,6 +15,7 @@
     "symbol": "ChatComposer"
   },
   "constraints": [
+    "Place model selection in modelSelector and review context in aboveComposer.",
     "Keep the draft controlled and set busy while a send is in progress."
   ],
   "antiPatterns": [

@@ -1,24 +1,66 @@
 ---
 title: 为什么可以信任一个发布版本
-description: 用不可变的 0.4.4 快照核对组件接口、示例、设计令牌和后端契约。
+description: 用不可变的 0.5.0 快照核对组件接口、示例、设计令牌和后端契约。
 ---
 
 # 为什么可以信任一个发布版本
 
-如果开发者查到的按钮属性和 Agent 读到的不一样，先看看两者是否在读同一个版本。Ancrel 将文档、示例源码、接口清单和设计值一起发布到固定地址。**0.4.4 快照包含 41 个公开条目，其中 36 项是前端组件、令牌与客户端模块，5 项是 Python 后端包。**
+如果开发者查到的按钮属性和 Agent 读到的不一样，先看看两者是否在读同一个版本。Ancrel 将文档、示例源码、接口清单和设计值一起发布到固定地址。**0.5.0 快照包含 43 项前端组件与原语和 5 项后端运行时与演化模块，共 48 项。**
 
 ## 给人和 Agent 固定同一个地址
 
-在 [0.4.4 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.4.4/`；包的安装版本以该条目的 `package.version` 为准。
+在 [0.5.0 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.5.0/`；包的安装版本以该条目的 `package.version` 为准。
 
 每个版本都有 [发布清单](/release.json)，记录源提交和清单所列文件的字节数、SHA-256 指纹。下载后重新计算指纹就能核对内容；发布校验还会重复构建并逐文件比对。同一版本的内容一经发布就固定下来。站点切换当前版本时会整体切换入口，也可以把入口切回之前的快照。
 
 ## 哪些包要一起用？
 
 - **做 React 工作台。** 先在应用入口加载 `@ancrel/tokens` 的样式，再加载 `@ancrel/ui` 和所用的 `@ancrel/workspace` 样式。UI 提供控件，workspace 用这些控件组合出分栏、差异视图等部件。[按技术栈接入](/docs/start/vite-tailwind-v3/)
-- **只读接口和事件流。** `@ancrel/client-core` 提供 HTTP 与可续传的服务端事件（SSE）客户端，可以独立于 React 使用。[客户端参考](/docs/frontend/client-core/)
-- **显示数学公式。** 需要公式时再安装 `@ancrel/math`。用 `validateLatex` 检查表达式，用 `MathExpr` 显示公式。字体随包提供，离线也能使用。[数学公式](/docs/frontend/math/)
-- **运行后端任务。** 0.4.4 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估和发布结果。[后端快速上手](/docs/start/prompt-studio/)
+- **只读接口和事件流。** `@ancrel/client-core@0.2.1` 提供 HTTP 与可续传的服务端事件（SSE）客户端，可以独立于 React 使用。[客户端参考](/docs/frontend/client-core/)
+- **显示数学公式。** 需要公式时再安装 `@ancrel/math@0.2.1`。用 `validateLatex` 检查表达式，用 `MathExpr` 显示公式。字体随包提供，离线也能使用。[数学公式](/docs/frontend/math/)
+- **运行后端任务。** 0.5.0 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估和发布结果。[后端快速上手](/docs/start/prompt-studio/)
+
+## v0.5.0（前端包 `0.3.0`）升级指南
+
+先把界面相关的三个包一起升级，再对应用和封装组件运行类型检查。
+
+```sh
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.3.0
+```
+
+### 1. 按整屏任务选择布局
+
+把 [WorkspaceShell](/docs/frontend/workspace-shell/) 的旧属性 `narrowLayout` 改为 `preset`。新预设同时决定桌面和窄屏的布局。省略时采用 `workbench`，适合分栏查阅。编辑和审批用 `studio`，桌面可收起检查器。长文档用 `editorial`，桌面采用固定栏宽，窄屏从底栏打开页内目录。
+
+跨越断点、打开侧栏或检查器都会保留同一个 `<main>`，主区草稿会继续保留。如果过去靠卸载清空编辑器，把 React `key` 设为文档 ID，例如 `<Editor key={documentId} />`。只想在关闭面板时清空某个字段，则在 `onNarrowPaneChange` 收到 `'main'` 时显式重置该字段。
+
+### 2. 补齐抽屉方向
+
+[Drawer](/docs/frontend/drawer/) 的 `DrawerProps.side` 现在接受 `'left' | 'right' | 'bottom'`，省略时从右侧打开。给所有穷举方向的 `switch` 和 `Record` 补上 `bottom` 分支。用 `closeLabel` 传入关闭按钮名称。
+
+```tsx
+import { Drawer, type DrawerProps } from '@ancrel/ui'
+
+const names: Record<NonNullable<DrawerProps['side']>, string> = {
+  left: '目录', right: '问答', bottom: '筛选条件',
+}
+
+export function Panel({ side = 'right', ...rest }: Omit<DrawerProps, 'title'>) {
+  return <Drawer {...rest} side={side} title={names[side]} closeLabel={'关闭' + names[side]} />
+}
+```
+
+### 3. 迁移封装组件的类型
+
+移除对旧别名 `Responsive*Props` 的导入。`@ancrel/ui` 导出 `DrawerProps`，`@ancrel/workspace` 导出 `WorkspaceShellProps`、`ChatComposerProps`、`FilterBarProps` 和 `UnifiedDiffBlockProps`。差异块的类型也可以从 `@ancrel/workspace/diff` 导入。`React.ComponentProps<typeof WorkspaceShell>` 现在能直接推断 `preset`、`domainBar`、`outline` 等属性，其他四个组件也能推断各自的窄屏选项或插槽。
+
+升级后在正文中输入草稿，缩窄容器，依次打开和关闭浮层，再恢复宽屏。确认草稿和滚动位置仍在，切换文档时才触发预期的重置。
+
+## 组件手册要引入哪些入口？
+
+用 [DomainBar](/docs/frontend/domain-bar/) 切换栏目，用 [PageOutline](/docs/frontend/page-outline/) 标示当前小节，用 [MetadataStrip](/docs/frontend/metadata-strip/) 展示版本与导入语句。这三个组件来自 `@ancrel/workspace`。教程可以组合 `@ancrel/ui` 的 [Steps](/docs/frontend/steps/) 和 [CodeBlock](/docs/frontend/code-block/)，复制以外的备选操作可用 [SplitButton](/docs/frontend/split-button/)。
+
+交互预览单独从 `@ancrel/workspace/showcase` 导入 [ShowcaseStage](/docs/frontend/showcase-stage/)、`ShowcaseGallery` 和 `ShowcaseMatrix`。工作台包的根入口不导出这些组件。仅使用业务工作台的页面无需导入这个子路径。
 
 ## 当前已支持
 

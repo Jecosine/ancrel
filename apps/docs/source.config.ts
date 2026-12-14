@@ -1,4 +1,5 @@
 import { defineCollections, defineConfig, frontmatterSchema } from 'fumadocs-mdx/config'
+import { editorial } from './lib/editorial'
 import remarkGfm from 'remark-gfm'
 import { z } from 'zod'
 
@@ -16,5 +17,5 @@ export const documents = defineCollections({
 export const expectations = defineCollections({ type: 'doc', dir: '../../examples', files: ['*/expected.md'], schema })
 
 export default defineConfig({
-  mdxOptions: { preset: 'minimal', remarkPlugins: [remarkGfm] },
+  mdxOptions: { preset: 'minimal', remarkPlugins: [remarkGfm, editorial] },
 })

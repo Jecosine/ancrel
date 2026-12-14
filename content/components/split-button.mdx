@@ -1,0 +1,37 @@
+---
+title: 分裂按钮 · SplitButton
+description: 把最常用的动作和一组相关备选动作放在一起，分别支持键盘操作。
+---
+
+# 分裂按钮 · SplitButton
+
+导出报告时，大多数人要 CSV，偶尔有人要 JSON。用 `@ancrel/ui` 的 `SplitButton` 把默认格式写在主按钮上，一次点击就能导出。旁边的箭头只打开备选列表。
+
+<Demo id="fe.split-button" />
+
+<Gallery item="fe.split-button" />
+
+## 分开处理两种点击
+
+```tsx
+import { SplitButton } from '@ancrel/ui'
+
+export function ExportReport({ save }: { save(format: 'csv' | 'json'): void }) {
+  return <SplitButton variant="primary" onClick={() => save('csv')}
+    menuLabel="其他导出格式"
+    items={[{ id: 'json', label: '导出 JSON', description: '保留嵌套字段',
+      onSelect: () => save('json') }]}>
+    导出 CSV
+  </SplitButton>
+}
+```
+
+主按钮接收 `onClick` 和 `ref`。每个备选项用稳定的 `id` 标识，选中后面板关闭，执行该项的 `onSelect()`。选一次 JSON 不会改变下次点击主按钮的结果。若应用要记住上次选择，请同时更新主按钮文字和回调。
+
+用 Tab 分别聚焦主按钮和带 `menuLabel` 的入口。某种格式不可用时，只给对应条目设置 `disabled`。`items` 为空时仍可执行主操作。请求期间用 `busy` 同时锁定两侧并收起列表，可用 `loadingLabel` 提示进度。
+
+只有一个动作时用 [Button](/docs/frontend/button/)。如果用户还需要勾选字段或填写文件名，用 [Popover](/docs/frontend/popover/) 放置表单。
+
+<Props item="fe.split-button" />
+
+<StateMatrix item="fe.split-button" />

@@ -1,7 +1,7 @@
 """Volatile draft and release services used by the checkout demonstration."""
 
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 from ancrel_rsi_kernel.errors import (
     HumanApprovalRequiredError,
@@ -23,10 +23,12 @@ from ancrel_rsi_kernel.models import (
     UnifiedDiffPayload,
     WritebackJournalEntry,
 )
+from ancrel_rsi_kernel.storage import now
 from ancrel_task_runtime.models import JsonObject
 
 from .adapters.commit import TARGET, PromptApprovalPolicy, WorkspaceFileCommitAdapter
 from .adapters.ontology import PromptOntologyAdapter, digest, initial_bundle
+from .clock import Clock, utc_clock
 from .preview_runtime import uid
 
 SCOPE = "support-summary"
@@ -47,7 +49,14 @@ class PinnedPreview:
 
 
 class PreviewKernel:
-    def __init__(self, commit: WorkspaceFileCommitAdapter, policy: PromptApprovalPolicy) -> None:
+    def __init__(
+        self,
+        commit: WorkspaceFileCommitAdapter,
+        policy: PromptApprovalPolicy,
+        *,
+        clock: Clock = now,
+    ) -> None:
+        self.clock = utc_clock(clock)
         self.ontology = PromptOntologyAdapter()
         self.commit = commit
         self.policy = policy
@@ -127,7 +136,7 @@ class PreviewKernel:
         preview = ReleasePreview(
             preview_id=uid("preview"),
             scope_id=SCOPE,
-            expires_at=datetime.now(UTC) + timedelta(seconds=ttl),
+            expires_at=self.clock() + timedelta(seconds=ttl),
             material_sha256=draft.content_sha256,
             base_revision=draft.base_revision,
             eval_run_id=evaluation.eval_run_id,
@@ -149,7 +158,7 @@ class PreviewKernel:
             return self.published[preview_id]
         pinned = self.previews[preview_id]
         preview = pinned.record
-        if preview.expires_at <= datetime.now(UTC):
+        if preview.expires_at <= self.clock():
             raise PreviewExpiredError("Create a new preview")
         if (
             self.accepted != preview.base_revision
@@ -168,7 +177,7 @@ class PreviewKernel:
             preview_id=preview_id,
             actor=ctx.actor,
             policy_version=self.policy.policy_version,
-            approved_at=datetime.now(UTC),
+            approved_at=self.clock(),
             reason=reason,
             unverified_acknowledged_by=ctx.actor if preview.requires_unverified_ack else None,
         )
@@ -181,7 +190,7 @@ class PreviewKernel:
             pre_target_digest=preview.target_pre_sha256,
             post_target_digest=preview.material_sha256,
             observed_target_digest=None,
-            updated_at=datetime.now(UTC),
+            updated_at=self.clock(),
         )
         self.journal[entry.journal_id] = entry
         try:
@@ -194,7 +203,7 @@ class PreviewKernel:
             self.journal[entry.journal_id] = entry.model_copy(
                 update={
                     "state": "CONFLICT_HELD",
-                    "updated_at": datetime.now(UTC),
+                    "updated_at": self.clock(),
                     "observed_target_digest": self.commit.inspect_target(TARGET).digest,
                 }
             )
@@ -202,7 +211,7 @@ class PreviewKernel:
         self.journal[entry.journal_id] = entry.model_copy(
             update={
                 "state": "COMMITTED",
-                "updated_at": datetime.now(UTC),
+                "updated_at": self.clock(),
                 "observed_target_digest": applied.post_digest,
             }
         )

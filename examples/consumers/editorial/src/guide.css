@@ -1,0 +1,3 @@
+.guide { margin: 0; }
+.guide #root { block-size: 100dvh; }
+.guide article { padding: var(--ac-sys-space-inset); }

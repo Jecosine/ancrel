@@ -1,13 +1,15 @@
 import { readFile, readdir, realpath } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parse as parseYaml } from 'yaml'
 import { loadBackendExport } from './adapters/backend.js'
 import { loadDescriptors, readDescriptor, sourceFile } from './descriptor.js'
 import { createApiExtractor } from './extract/api.js'
 import { extractTokenDependencies, readTokenGraph } from './extract/tokens.js'
 import type { TokenGraph, TokenName } from './extract/tokens.js'
 import { validateSchema } from './schemas.js'
-import type { RegistryItem } from './types.js'
+import type { Descriptor, RegistryItem } from './types.js'
+export { DEFAULT_RELEASE, resolveReleaseVersion } from '../release.mjs'
 export type { Descriptor, RegistryItem, RegistryProp } from './types.js'
 
 export interface CatalogToken extends TokenName {
@@ -16,6 +18,8 @@ export interface CatalogToken extends TokenName {
 }
 
 export interface NavPage {
+  status?: 'active' | 'archived'
+  supersededBy?: string
   slug: string
   source: string
   raw: string
@@ -29,6 +33,8 @@ export interface ReleaseModel {
   items: RegistryItem[]
   unlistedItems: RegistryItem[]
   tokens: readonly CatalogToken[]
+  contexts: string[]
+  states: Record<string, string[]>
   nav: NavPage[]
 }
 
@@ -45,7 +51,18 @@ export interface BuildOptions {
   tokenGraph?: TokenGraph
 }
 
-async function contentPages(root: string, itemSources: Set<string>) {
+export function documentMetadata(text: string, file: string): Pick<NavPage, 'status' | 'supersededBy'> {
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)
+  const { status = 'active', supersededBy } = frontmatter ? parseYaml(frontmatter[1]) ?? {} : {}
+  if (status !== 'active' && status !== 'archived') throw new Error(file + ': invalid document status')
+  if (supersededBy !== undefined && (typeof supersededBy !== 'string' || !supersededBy.trim())) {
+    throw new Error(file + ': invalid supersededBy')
+  }
+  return { status, ...(supersededBy ? { supersededBy } : {}) }
+}
+
+export async function documentPages(root: string, descriptors: readonly Descriptor[]) {
+  const itemSources = new Set(descriptors.map(d => d.docs))
   const pages: NavPage[] = []
   async function walk(directory: string) {
     for (const entry of await readdir(join(root, directory), { withFileTypes: true })) {
@@ -59,7 +76,16 @@ async function contentPages(root: string, itemSources: Set<string>) {
     }
   }
   await walk('content')
-  return pages
+  for (const { id, docs, layer, editableProps, unlisted } of descriptors) {
+    if (unlisted) continue
+    const slug = layer + '/' + id.slice(3)
+    pages.push({ itemId: id, slug, raw: 'raw/' + slug + '.md', source: docs, ...(editableProps ? { editableProps } : {}) })
+  }
+  for (const page of pages) {
+    const source = await readFile(await sourceFile(root, page.source), 'utf8')
+    Object.assign(page, documentMetadata(source, page.source))
+  }
+  return pages.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0)
 }
 
 export async function buildReleaseModel(options: BuildOptions): Promise<ReleaseModel> {
@@ -79,12 +105,15 @@ export async function buildReleaseModel(options: BuildOptions): Promise<ReleaseM
   let graph = options.tokenGraph
   const items: RegistryItem[] = []
   const unlistedItems: RegistryItem[] = []
-  const nav = await contentPages(root, new Set(descriptors.map(d => d.docs)))
+  const nav = await documentPages(root, descriptors)
   const ids = new Set<string>()
+  const contexts = ['dark/compact', 'dark/comfortable', 'light/compact', 'light/comfortable']
+  const states: Record<string, string[]> = {}
   for (const descriptor of descriptors) {
     if (ids.has(descriptor.id)) throw new Error(`Duplicate catalog id: ${descriptor.id}`)
     ids.add(descriptor.id)
-    const { id, editableProps, ...metadata } = descriptor
+    const { id, ...metadata } = descriptor
+    delete metadata.editableProps
     const slug = descriptor.layer + '/' + id.slice(3)
     const examples = await Promise.all(descriptor.examples.map(async e => ({
       ...e, code: await readFile(await sourceFile(root, e.entry), 'utf8'),
@@ -117,6 +146,8 @@ export async function buildReleaseModel(options: BuildOptions): Promise<ReleaseM
         // tsc preserves component directories in dist. The recipe lives beside the corresponding source module.
         const subdir = relative(join(dir, 'dist'), dirname(declaration))
         const css = await readFile(join(dir, 'src', subdir, basename(subdir) + '.css'), 'utf8')
+        states[id] = ['default', ...['hover', 'focus-visible', 'active'].filter(s => css.includes(':' + s)),
+          ...['disabled', 'loading'].filter(s => api.props.some(p => p.name === s) || css.includes(':' + s) || css.includes('data-' + s))]
         graph ??= await readTokenGraph(tokenDir)
         const { closure } = extractTokenDependencies(css, tokens, graph)
         item = { ...common, ...identity, kind: descriptor.kind, api, tokenDependencies: closure, package: { ...pkg, version } }
@@ -127,11 +158,7 @@ export async function buildReleaseModel(options: BuildOptions): Promise<ReleaseM
     }
     validateSchema('registry-item', item, id)
     if (item.unlisted) unlistedItems.push(item)
-    else {
-      items.push(item)
-      nav.push({ itemId: id, slug, raw: item.docs, source: descriptor.docs, ...(editableProps ? { editableProps } : {}) })
-    }
+    else items.push(item)
   }
-  nav.sort((a, b) => a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0)
-  return { release, baseUrl: `${origin.origin}/v/${release}/`, items, unlistedItems, tokens, nav }
+  return { release, baseUrl: `${origin.origin}/v/${release}/`, items, unlistedItems, tokens, contexts, states, nav }
 }

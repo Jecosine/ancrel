@@ -14,8 +14,9 @@ import type { ReleaseModel } from '../model.js'
 const markdown = unified().use(remarkParse).use(remarkGfm, { tablePipeAlign: false }).use(remarkStringify, { fences: true })
 const mdx = markdown().use(remarkFrontmatter).use(remarkMdx)
 const attributes = { Demo: 'id', Props: 'item', StateMatrix: 'item', Gallery: 'item', TokenRef: 'path', Include: 'path' }
-const contexts = ['dark/compact', 'dark/comfortable', 'light/compact', 'light/comfortable']
 
+// Keep pipe characters literal in the AST. The GFM serializer escapes them
+// within table code spans. Pre-escaping here would change the displayed type.
 function table(rows: string[][]): Table {
   return { type: 'table', children: rows.map(row => ({ type: 'tableRow', children: row.map(value => ({
     type: 'tableCell', children: [{ type: 'inlineCode', value: value.replace(/\s*[\r\n]+\s*/g, ' ') }],
@@ -51,7 +52,7 @@ export async function projectMarkdown(root: string, file: string, source: string
       if (tag === 'TokenRef') {
         const token = model.tokens.find(t => t.path === value)
         if (!token) return fail('Unknown token ' + value)
-        const values = table([['Context', token.cssVar], ...contexts.map(c => [c, token.values[c]])])
+        const values = table([['Context', token.cssVar], ...model.contexts.map(c => [c, token.values[c]])])
         const label = { type: 'inlineCode' as const, value: token.cssVar }
         if (node.type === 'mdxJsxTextElement') { after.push(values); return [label] }
         return [{ type: 'paragraph', children: [label] }, values]
@@ -83,11 +84,7 @@ export async function projectMarkdown(root: string, file: string, source: string
         return [table(rows), code(await input(declaration), 'ts')]
       }
       if (item.kind !== 'react-component') return fail('StateMatrix requires a React component')
-      const recipeDir = dirname(declaration).replace('/dist/', '/src/')
-      const css = await input(recipeDir + '/' + posix.basename(recipeDir) + '.css')
-      const states = ['default', ...['hover', 'focus-visible', 'active'].filter(s => css.includes(':' + s)),
-        ...['disabled', 'loading'].filter(s => item.api.props.some(p => p.name === s) || css.includes(':' + s) || css.includes('data-' + s))]
-      return markdown.parse(states.map(s => '- ' + s + ' — ' + contexts.join(', ')).join('\n')).children
+      return markdown.parse(model.states[item.id].map(s => '- ' + s + ' — ' + model.contexts.join(', ')).join('\n')).children
     }
     if (node.type.startsWith('mdx') || node.type === 'html') return fail('Unsupported ' + node.type)
     if (node.type === 'image' && node.url.startsWith('/') && !node.url.startsWith('//')) {

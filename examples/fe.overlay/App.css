@@ -1,3 +1,10 @@
+.ac-PreviewScope {
+  padding: var(--ac-sys-space-inset);
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-surface-panel);
+  border-radius: var(--ac-sys-radius-md);
+}
+
 .ac-PreviewNote {
   margin: 0 0 var(--ac-sys-space-snug);
   max-inline-size: calc(var(--ac-sys-space-section) * 14);

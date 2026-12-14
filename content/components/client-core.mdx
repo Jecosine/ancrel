@@ -5,7 +5,7 @@ description: 在 Node、浏览器和 Worker 中读取 HTTP 响应、恢复 GET �
 
 # HTTP 与流式事件 · client-core
 
-`@ancrel/client-core` 使用 Node 22+、浏览器和 Worker 都具备的 Fetch 与 Web Streams API。每个流都是惰性的异步可迭代对象：开始迭代才发出请求，跳出循环会释放它的读取器。它不包含任何界面组件。
+`@ancrel/client-core@0.2.1` 使用 Node 22+、浏览器和 Worker 都具备的 Fetch 与 Web Streams API。每个流都是惰性的异步可迭代对象：开始迭代才发出请求，跳出循环会释放它的读取器。它不包含任何界面组件。
 
 ## 读取快照并跟随更新
 
@@ -23,26 +23,27 @@ HTTP 客户端可以接收一个 Fetch 实现，以及 `headers` 对象或工厂
 
 `decodeSse(body, { signal })` 返回帧序列，帧的 `data` 是原始字符串。每个 `data:` 行都会向负载追加一行，包括空行。注释行被忽略。解码器在各帧之间保留最后一个有效的 ID，遇到空 ID 时清除它，并把有效的 `retry:` 值放在对应帧上。即使传输结束时没有空行，最后一个数据帧也会被交付。
 
-`subscribe()` 把游标同时放在查询参数 `after` 和请求头 `Last-Event-ID` 里发送。由你选择观察到的 ID 什么时候成为下一次连接的游标。
+`subscribe({ url, cursor })` 把游标同时放在查询参数 `after` 和请求头 `Last-Event-ID` 里发送。用 `SubscribeOptions.commitCursor` 指定事件 ID 何时成为下一次连接的游标。
 
 - `on-id`（默认）收到完整的 ID 行就立即提交。因此，在剩余行到达前断线，游标可能超过尚未完成的事件。
 - `on-dispatch` 在完整的数据帧被派发时才提交。事件中途断线时，会从最后一个已派发的帧恢复。
 
-终止谓词会看到每一个被派发的帧。它返回 true 时，该终止帧就是最后一个值。如果没有终止帧就正常结束（EOF），`onUnexpectedEof` 接受 `close`（默认）、`reconnect` 或 `error`。`error` 策略会抛出代码为 `UNEXPECTED_EOF` 的 `HttpError`。
+`isTerminal(frame)` 会看到每一个被派发的帧。它返回 true 时，该终止帧就是最后一个值。如果没有终止帧就正常结束（EOF），`onUnexpectedEof` 接受 `close`（默认）、`reconnect` 或 `error`。`error` 策略会抛出代码为 `UNEXPECTED_EOF` 的 `HttpError`。
 
-连接失败和被中断的 GET 读取默认在 1200 毫秒后重试。每次连续失败都把延迟乘以 1.8，上限为 10000 毫秒，成功连接会重置延迟。`backoff` 选项接受 `initialMs`、`factor`、`maxMs` 和小数形式的 `jitter`，抖动默认为零。重连计划使用这些设置。传入 `AbortSignal` 可以停止读取和等待中的重试。
+连接失败和被中断的 GET 读取默认在 1200 毫秒后重试。每次连续失败都把延迟乘以 1.8，上限为 10000 毫秒，成功连接会重置延迟。`backoff` 选项接受 `initialMs`、`factor`、`maxMs` 和小数形式的 `jitter`，抖动默认为零。重连计划使用这些设置。通过 `signal` 传入 `AbortSignal` 可以停止读取和等待中的重试。用 `maxRetries` 限制重试次数，用 `onError(error, retrying)` 区分正在重连和已停止。
 
 ## 消费命令结果流
 
 ```ts
 import { postStream } from '@ancrel/client-core'
 
+const controller = new AbortController()
 for await (const frame of postStream('commands', { text: 'Hello' }, {
   client: { baseUrl: 'https://example.test/api/' },
-  signal,
+  signal: controller.signal,
   isDone: frame => frame.event === 'complete',
 })) {
-  consume(frame.data)
+  console.log(frame.data)
 }
 ```
 
@@ -51,3 +52,5 @@ for await (const frame of postStream('commands', { text: 'Hello' }, {
 ### 从 POST 404 回退迁移
 
 旧应用在流式端点缺失时，会用另一个普通 POST 重试。现在 404 会以 `HttpError` 的形式交给调用方。命令请求会禁用自动重定向，防止重复提交。需要支持较旧服务器的应用，可以在发送前选择端点，或者用自己的幂等协议处理结果不明的提交。
+
+<Props item="fe.client-core" />

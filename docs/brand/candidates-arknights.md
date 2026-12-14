@@ -64,7 +64,7 @@
 #### 3) 六大工程表面与前缀方案
 | 表面 | 形态 |
 |---|---|
-| Git 仓库 | `/Users/jecosine/Projects/ancrel` |
+| Git 仓库 | `$ANCREL_ROOT` |
 | npm Scope | `@ancrel/tokens` · `@ancrel/ui` · `@ancrel/workspace` · `@ancrel/client-core` |
 | CLI 命令 | `ancrel list` · `ancrel show fe.status-badge` · `ancrel check`（6 字母，双音节硬朗） |
 | Go Module | `<git-host>/<org>/ancrel/go/...`（主机待 D1 定） |
@@ -120,7 +120,7 @@
 #### 3) 六大工程表面与前缀方案
 | 表面 | 形态 |
 |---|---|
-| Git 仓库 | `/Users/jecosine/Projects/obvel` |
+| Git 仓库 | `<workspace>/obvel` |
 | npm Scope | `@obvel/tokens` · `@obvel/ui` · `@obvel/workspace` · `@obvel/client-core` |
 | CLI 命令 | `obvel list` · `obvel check`（5 字母，短促清脆） |
 | Go Module | `<git-host>/<org>/obvel/go/...` |
@@ -173,7 +173,7 @@
 #### 3) 六大工程表面与前缀方案
 | 表面 | 形态 |
 |---|---|
-| Git 仓库 | `/Users/jecosine/Projects/oricel` |
+| Git 仓库 | `<workspace>/oricel` |
 | npm Scope | `@oricel/tokens` · `@oricel/ui` · `@oricel/workspace` · `@oricel/client-core` |
 | CLI 命令 | `oricel list` · `oricel check`（6 字母，键盘左右交替极流畅） |
 | Go Module | `<git-host>/<org>/oricel/go/...` |
@@ -226,7 +226,7 @@
 #### 3) 六大工程表面与前缀方案
 | 表面 | 形态 |
 |---|---|
-| Git 仓库 | `/Users/jecosine/Projects/civern` |
+| Git 仓库 | `<workspace>/civern` |
 | npm Scope | `@civern/tokens` · `@civern/ui` · `@civern/workspace` · `@civern/client-core` |
 | CLI 命令 | `civern list` · `civern check`（6 字母，沉稳清晰） |
 | Go Module | `<git-host>/<org>/civern/go/...` |
@@ -279,7 +279,7 @@
 #### 3) 六大工程表面与前缀方案
 | 表面 | 形态 |
 |---|---|
-| Git 仓库 | `/Users/jecosine/Projects/arkel` |
+| Git 仓库 | `<workspace>/arkel` |
 | npm Scope | `@arkel/tokens` · `@arkel/ui` · `@arkel/workspace` · `@arkel/client-core` |
 | CLI 命令 | `arkel list` · `arkel check`（5 字母，短促顺手） |
 | Go Module | `<git-host>/<org>/arkel/go/...` |

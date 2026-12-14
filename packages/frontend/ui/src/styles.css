@@ -23,3 +23,6 @@
 @import './bottom-sheet/bottom-sheet.css';
 @import './chip-bar/chip-bar.css';
 @import './touch.css';
+@import './code-block/code-block.css';
+@import './split-button/split-button.css';
+@import './steps/steps.css';

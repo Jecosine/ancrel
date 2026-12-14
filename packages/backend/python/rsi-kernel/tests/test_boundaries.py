@@ -24,14 +24,15 @@ from ancrel_rsi_kernel.storage import InvalidRequestError
 from ancrel_task_runtime.errors import IdempotencyMismatchError, InterventionExpiredError
 from ancrel_task_runtime.models import InterventionKind, JsonObject
 from ancrel_task_runtime.ports import RunContextProtocol
-from conftest import SCHEMAS, Services
-from jsonschema import Draft202012Validator
+from kernel_fixtures import Services
+
+from test_support import offline_validator, schema_validator
 
 SENTINEL = "synthetic-only-private-value"
 
 
 def validator(schema: JsonObject, payload: JsonObject) -> None:
-    if not Draft202012Validator(schema).is_valid(payload):
+    if not offline_validator(schema).is_valid(payload):
         raise ValueError("Invalid payload")
 
 
@@ -271,5 +272,5 @@ async def test_sentinel_absent_from_persisted_events_errors_and_audit(host: Serv
         audit = db.execute("SELECT record FROM audit").fetchone()["record"]
     assert SENTINEL not in audit and "[REDACTED]" in audit
     wire = router.error_envelope(ctx, "fail", exc.value)
-    Draft202012Validator(json.loads((SCHEMAS / "cli-envelope.v1.json").read_text())).validate(wire)
+    schema_validator("cli-envelope.v1.json").validate(wire)
     assert SENTINEL not in json.dumps(wire) and "private" not in json.dumps(wire)

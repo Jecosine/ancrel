@@ -1,3 +1,4 @@
+import { useControllableState } from '../internal/index.js'
 import * as React from 'react'
 import type { TabsProps, TabListProps, TabProps, TabPanelProps } from './types.js'
 
@@ -42,7 +43,9 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   { value, defaultValue, onValueChange, orientation = 'horizontal', className, children, ...props }, ref,
 ) {
   const prefix = React.useId()
-  const [choice, setChoice] = React.useState(defaultValue)
+  const [choice, change, setChoice] = useControllableState<string | undefined>(
+    'Tabs', value, defaultValue, next => { if (next !== undefined) onValueChange?.(next) },
+  )
   const [focused, setFocused] = React.useState<string>()
   const [parts, setParts] = React.useState<Part[]>([])
   const register = React.useCallback((part: Part) => {
@@ -52,7 +55,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   const tabParts = parts.filter(p => p.kind === 'tab')
   const enabled = tabParts.filter(p => !p.disabled)
   const choiceIsEnabled = enabled.some(p => p.value === choice)
-  const selected = value ?? (choiceIsEnabled || !tabParts.length ? choice : enabled[0]?.value)
+  const selected = choiceIsEnabled || !tabParts.length ? choice : enabled[0]?.value
   const tabStop = [focused, selected].find(key => enabled.some(p => p.value === key))
     ?? enabled[0]?.value ?? selected
   useMountEffect(() => {
@@ -61,8 +64,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs(
 
   function select(next: string) {
     if (next === selected) return
-    if (value === undefined) setChoice(next)
-    onValueChange?.(next)
+    change(next)
   }
 
   return <Context.Provider value={{ prefix, parts, register, selected, tabStop, orientation, focus: setFocused, select }}>

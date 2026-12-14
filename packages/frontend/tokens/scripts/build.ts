@@ -5,8 +5,9 @@ import { compileContexts, densities, themes, readJson } from './resolve.ts'
 import { contrastReport } from './contrast.ts'
 import { cssValue } from './values.ts'
 import type { Tokens } from './values.ts'
+import { publicPaths } from '../src/manifest.ts'
 import { cssVarName } from '../src/names.ts'
-import type { CompTokenPath, SysTokenPath, TokenIndexEntry } from '../src/types.js'
+import type { TokenIndexEntry } from '../src/types.js'
 import { styles } from './css.ts'
 import { tailwind } from './tailwind.ts'
 
@@ -27,11 +28,12 @@ function tokenTree(tokens: Tokens) {
 async function build(src: string, out: string) {
   const { contexts, themeKeys, densityKeys } = compileContexts(src)
   const defaults = contexts.get('dark/comfortable')!
-  const types = readFileSync(join(src, 'types.ts'), 'utf8')
-  const paths = [...defaults.keys()].filter(p => !p.startsWith('ref.') && !p.startsWith('sys.internal.')).sort()
-  const frozen = [...types.matchAll(/'((?:sys|comp)\.[^']+)'/g)].map(m => m[1]).sort()
-  if (paths.join() !== frozen.join()) {
-    throw new Error('Frozen path mismatch: ' + [...paths.filter(p => !frozen.includes(p)), ...frozen.filter(p => !paths.includes(p))].join(', '))
+  const paths = [...publicPaths].sort()
+  const actual = [...defaults.keys()].filter(p => !p.startsWith('ref.') && !p.startsWith('sys.internal.')).sort()
+  const frozen = new Set<string>(paths)
+  if (frozen.size !== paths.length || paths.join() !== actual.join()) {
+    const changes = [...paths.filter(p => !defaults.has(p)), ...actual.filter(p => !frozen.has(p))]
+    throw new Error('Frozen path mismatch: ' + changes.join(', '))
   }
 
   function write(file: string, text: string) {
@@ -51,7 +53,7 @@ async function build(src: string, out: string) {
 
   const index: TokenIndexEntry[] = paths.map(path => ({
     path,
-    cssVar: cssVarName(path as SysTokenPath | CompTokenPath),
+    cssVar: cssVarName(path),
     type: defaults.get(path)!.$type,
     values: Object.fromEntries([...contexts].map(([c, tokens]) => [c, cssValue(path, tokens.get(path)!)])) as TokenIndexEntry['values'],
   }))
@@ -80,8 +82,11 @@ async function build(src: string, out: string) {
     outDir: out,
     define: { __ANCREL_TOKEN_INDEX__: JSON.stringify(index) },
   })
-  const union = paths.filter(p => p.startsWith('sys.')).map(p => `  | '${p}'`).join('\n')
-  write('types.d.ts', types.replace(/export type SysTokenPath =[\s\S]+?(?=\n\n)/, 'export type SysTokenPath =\n' + union))
+  const unions = ['Sys', 'Comp'].map(name => {
+    const entries = paths.filter(path => path.startsWith(name.toLowerCase() + '.'))
+    return 'export type ' + name + "TokenPath =\n" + entries.map(path => "  | '" + path + "'").join('\n')
+  })
+  write('manifest.d.ts', unions.join('\n\n') + '\n')
   console.log(`${index.length} public tokens, ${contexts.size} contexts, ${report.passed} contrast checks passed`)
 }
 

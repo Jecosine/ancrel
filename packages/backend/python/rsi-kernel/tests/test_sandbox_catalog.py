@@ -10,9 +10,10 @@ from ancrel_rsi_kernel.errors import SandboxCapabilityUnavailableError
 from ancrel_rsi_kernel.export import manifest
 from ancrel_rsi_kernel.ports.sandbox import SandboxExecutionSpec
 from ancrel_rsi_kernel.sandbox import SubprocessSandboxRunner
-from conftest import SCHEMAS
-from jsonschema import Draft202012Validator
-from referencing import Registry, Resource
+from process_gate import assert_cleanup, child_script, listener
+
+from test_support import ROOT, schema_validator
+from test_support.vectors import records
 
 
 @pytest.mark.asyncio
@@ -47,26 +48,28 @@ async def test_f8_capability_refusal_before_start(
 
 
 @pytest.mark.asyncio
-async def test_process_group_timeout_stops_descendant(tmp_path: Path) -> None:
+@pytest.mark.parametrize("cancel", [False, True], ids=["timeout", "cancel"])
+async def test_process_group_stops_descendant(cancel: bool) -> None:
     runner = SubprocessSandboxRunner()
-    started, late = tmp_path / "started", tmp_path / "late"
-    child = (
-        "from pathlib import Path;import sys,time;Path(sys.argv[1]).touch();"
-        "time.sleep(1.3);Path(sys.argv[2]).touch()"
-    )
-    parent = (
-        "import subprocess,sys,time;subprocess.Popen([sys.executable,'-c',*sys.argv[1:]]);"
-        "time.sleep(10)"
-    )
+    parent = "import subprocess,sys;subprocess.run([sys.executable,'-c',sys.argv[1]],check=True)"
+    with listener() as server:
+        spec = SandboxExecutionSpec(
+            argv=[sys.executable, "-c", parent, child_script(server)],
+            requirements=runner.declared_capabilities(),
+            timeout_seconds=30,
+        )
+        await assert_cleanup(server, runner.run(spec), cancel=cancel)
+
+
+@pytest.mark.asyncio
+async def test_subprocess_real_timeout() -> None:
+    runner = SubprocessSandboxRunner()
     spec = SandboxExecutionSpec(
-        argv=[sys.executable, "-c", parent, child, str(started), str(late)],
+        argv=[sys.executable, "-c", "import signal; signal.pause()"],
         requirements=runner.declared_capabilities(),
         timeout_seconds=1,
     )
-    result = await asyncio.wait_for(runner.run(spec), timeout=4)
-    assert result.exit_code == 124 and started.exists()
-    await asyncio.sleep(0.6)
-    assert not late.exists()
+    assert (await asyncio.wait_for(runner.run(spec), timeout=15)).exit_code == 124
 
 
 @pytest.mark.asyncio
@@ -103,12 +106,8 @@ async def test_temp_workspace_and_minimal_environment(monkeypatch: pytest.Monkey
 
 
 def test_catalog_export_and_wire_vectors() -> None:
-    root = SCHEMAS.parent
+    root = ROOT
     package = root / "packages/backend/python/rsi-kernel"
-    registry = Registry().with_resources(
-        (p.name, Resource.from_contents(json.loads(p.read_text())))
-        for p in SCHEMAS.glob("*.v1.json")
-    )
     export = json.loads((package / "ancrel.export.json").read_text())
     assert manifest() == export
     assert (
@@ -123,14 +122,6 @@ def test_catalog_export_and_wire_vectors() -> None:
         ),
         ("backend-export.v1.json", export),
     ]:
-        Draft202012Validator(
-            json.loads((SCHEMAS / schema).read_text()), registry=registry
-        ).validate(record)
-    for number in (3, 6, 7, 8):
-        path = next((SCHEMAS / "golden-vectors/rsi-v1").glob(f"{number:02}-*.json"))
-        vector = json.loads(path.read_text())
-        check = Draft202012Validator(
-            json.loads((SCHEMAS / vector["schema"]).read_text()), registry=registry
-        )
-        for record in vector["records"]:
-            check.validate(record)
+        schema_validator(schema).validate(record)
+    for key in ("03", "06", "07", "08"):
+        assert records(key)

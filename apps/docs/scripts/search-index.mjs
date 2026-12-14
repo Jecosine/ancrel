@@ -1,3 +1,4 @@
+import { resolveReleaseVersion } from '../../../tooling/catalog/release.mjs'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { insert, save } from '@orama/orama'
@@ -5,7 +6,7 @@ import { createSearchIndex } from '../lib/search.mjs'
 import { readContent } from '../lib/content.mjs'
 
 const root = resolve('../..')
-const release = process.env.ANCREL_RELEASE || '0.4.4'
+const release = resolveReleaseVersion()
 const read = (path) => readFileSync(resolve(root, path), 'utf8')
 const model = JSON.parse(read('.release/' + release + '/model.json'))
 const db = createSearchIndex()
@@ -28,6 +29,7 @@ const aliases = {
   'fe.table': '表格', 'fe.tokens': '设计令牌 主题 密度', 'fe.workspace-shell': '工作台 外壳',
 }
 for (const page of model.nav) {
+  if (page.status === 'archived') continue
   const content = readContent(read(page.source))
   const item = model.items.find(item => item.id === page.itemId)
   const title = item?.api.symbol ?? content.title

@@ -15,6 +15,7 @@
     "symbol": "WorkspaceShell"
   },
   "constraints": [
+    "Choose preset explicitly. The default workbench preserves main while narrow panes open.",
     "Give the parent a definite height.",
     "Use mainAs=\"div\" when embedding the shell in an existing main landmark."
   ],

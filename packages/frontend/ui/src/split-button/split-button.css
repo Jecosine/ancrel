@@ -1,0 +1,38 @@
+.ac-SplitButton {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  isolation: isolate;
+}
+
+.ac-SplitButton > .ac-Button {
+  border-inline-end-width: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.ac-SplitButton .ac-SplitButton-trigger[data-variant] {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-inline-start-color: var(--ac-sys-border-hairline);
+  padding-inline: var(--ac-sys-space-snug);
+}
+
+.ac-SplitButton .ac-Button:is(:focus, :focus-visible) {
+  position: relative;
+  z-index: 1;
+}
+
+.ac-SplitButton-items {
+  display: grid;
+  padding: var(--ac-sys-space-tight);
+  gap: var(--ac-sys-space-tight);
+}
+
+.ac-SplitButton-items > .ac-Button { justify-items: start; text-align: start; }
+
+.ac-SplitButton-description {
+  display: block;
+  color: var(--ac-sys-ink-secondary);
+  font-size: var(--ac-sys-type-meta-size);
+}

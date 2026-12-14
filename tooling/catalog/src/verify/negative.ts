@@ -41,6 +41,7 @@ async function pendingRights(dir: string) {
   const descriptor = await readJson(join(root, descriptorFile))
   const pkg = 'packages/frontend/' + descriptor.package.name.slice('@ancrel/'.length)
   for (const path of ['schemas', 'tooling/catalog/dist', 'tooling/catalog/package.json',
+    'tooling/catalog/release.json', 'tooling/catalog/release.mjs',
     'packages/frontend/tokens/src', 'packages/frontend/tokens/dist', 'packages/frontend/tokens/package.json',
     pkg + '/dist', pkg + '/src', pkg + '/package.json', descriptor.docs,
     descriptorFile, ...descriptor.examples.map((e: { entry: string }) => e.entry)]) {

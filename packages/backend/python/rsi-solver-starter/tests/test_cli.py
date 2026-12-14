@@ -5,11 +5,10 @@ import sys
 from pathlib import Path
 
 import httpx
-import jsonschema
 from ancrel_rsi_solver_starter import cli
 from ancrel_rsi_solver_starter.export import manifest
 
-ROOT = Path(__file__).resolve().parents[5]
+from test_support import ROOT, schema_validator
 
 
 def test_cli_has_zero_sqlite3_imports() -> None:
@@ -50,9 +49,9 @@ def test_http_envelopes_and_exit_codes() -> None:
     assert calls[0].headers["idempotency-key"] == "same" and calls[0].headers["if-match"] == "base"
     assert calls[0].url.path == "/api/v1/drafts" and calls[0].headers["traceparent"]
     assert json.loads(calls[1].content) == {"max_evaluations": 4}
-    schema = json.loads((ROOT / "schemas/cli-envelope.v1.json").read_text())
+    schema = schema_validator("cli-envelope.v1.json")
     for record in (ok, refused, usage):
-        jsonschema.validate(record, schema)
+        schema.validate(record)
 
 
 def test_skill_is_byte_identical_and_export_matches() -> None:

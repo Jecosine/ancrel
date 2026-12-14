@@ -1,0 +1,36 @@
+{
+  "id": "fe.code-block",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Display a source file or command with a copy action and optional custom rendering.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "CodeBlock"
+  },
+  "constraints": [
+    "Keep code equal to the plain text users should copy."
+  ],
+  "antiPatterns": [
+    "Including terminal prompts in a command intended for pasting."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.code-block/App.tsx",
+      "fixture": "examples/fe.code-block/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/code-block.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

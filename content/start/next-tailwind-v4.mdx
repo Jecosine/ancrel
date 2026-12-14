@@ -5,13 +5,13 @@ description: 在 React 19 App Router 静态导出中配置级联层和局部主�
 
 # Next.js App Router 与 Tailwind v4
 
-使用 Node 22.22.0、pnpm 9.15.0，并将 `@ancrel` 指向组织 npm 包源。此指南对应 0.4.4 目录快照，令牌、UI 和工作台使用 0.2.1，客户端核心包使用 0.2.0。以下命令从空目录建立 React 19 应用。
+使用 Node 22.22.0、pnpm 9.15.0，并将 `@ancrel` 指向组织 npm 包源。此指南对应 v0.5.0 目录快照，令牌、UI 和工作台统一使用 `0.3.0`。以下命令从空目录建立 React 19 应用。
 
 ```sh
 mkdir ac-next && cd ac-next
 pnpm init
 pnpm add -E next@16.2.6 react@19.1.1 react-dom@19.1.1
-pnpm add -E @ancrel/tokens@0.2.1 @ancrel/ui@0.2.1 @ancrel/workspace@0.2.1 @ancrel/client-core@0.2.0
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.3.0
 pnpm add -D tailwindcss@4.1.17 @tailwindcss/postcss@4.1.17 postcss@8.5.6
 mkdir app
 ```
@@ -41,6 +41,8 @@ export default { plugins: { '@tailwindcss/postcss': {} } }
 @import "@ancrel/tokens/tailwind-v4.css";
 @import "@ancrel/ui/styles.css";
 @import "@ancrel/workspace/styles.css";
+
+html, body { height: 100%; margin: 0; }
 ```
 
 在 `app/layout.jsx` 引入一次全局样式。服务端首帧使用暗色舒适密度。
@@ -67,7 +69,7 @@ export default function App() {
   const rail = <ActivityRail aria-label="工作区" selectedId="build"
     items={[{ id: 'build', label: '构建', icon: '◇', href: '#build' }]} />
   return (
-    <WorkspaceShell rail={rail} titleBar="构建工作台">
+    <WorkspaceShell preset="workbench" rail={rail} titleBar="构建工作台">
       <div id="build" className="bg-ac-panel p-ac-inset text-ac-ink-primary">
         <Table caption="最近构建">
           <tbody><tr><th scope="row">文档</th><td><StatusBadge status="success" label="通过" /></td></tr></tbody>
@@ -94,7 +96,7 @@ pnpm dlx serve@14 out
 
 ## 检查文件变更
 
-在构建结果旁显示服务器返回的统一差异。组件样式来自前面引入的 workspace 样式表。HTTP 或 SSE 数据可由宿主通过 `@ancrel/client-core` 取得。
+在构建结果旁显示服务器返回的统一差异。组件样式来自前面引入的 workspace 样式表。需要从 HTTP 或 SSE 读取数据时，再按[客户端指南](/docs/frontend/client-core/)安装 `@ancrel/client-core`。
 
 ```jsx
 import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
@@ -105,6 +107,8 @@ export function ChangedFile({ patch }) {
 ```
 
 ## 验收
+
+- [ ] 缩窄容器到 768px 以下，确认 `workbench` 的导航轨移到底部，仍可用键盘跳到“构建”。
 
 - [ ] 切换主题，外层按钮计算后的背景色随 `--ac-sys-action-accent` 改变，内层预览始终取浅色值。
 - [ ] `bg-ac-panel` 容器与 `Table` 的背景一致。开启 preflight 后主按钮仍有底色，`mt-4` 的上边距生效。

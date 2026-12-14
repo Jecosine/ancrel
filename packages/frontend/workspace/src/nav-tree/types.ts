@@ -38,6 +38,8 @@ export interface NavTreeProps {
   heading?: ReactNode
   nodes: readonly NavTreeNode[]
   activeId?: string | null
+  revealActive?: boolean
+  /** When supplied, owns expansion for all groups, including nodes with open set. */
   expandedIds?: readonly string[]
   defaultExpandedIds?: readonly string[]
   onExpandedChange?(id: string, open: boolean): void

@@ -1,0 +1,54 @@
+.ac-Steps {
+  container: ac-steps / inline-size;
+  list-style: none;
+  counter-reset: ac-step;
+  margin: 0;
+  padding: 0;
+}
+
+.ac-Step {
+  position: relative;
+  counter-increment: ac-step;
+  display: grid;
+  gap: var(--ac-sys-space-gap);
+  padding-inline-start: calc(var(--ac-sys-size-control) + var(--ac-sys-space-gap));
+  padding-block-end: var(--ac-sys-space-section);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-Step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--ac-sys-size-control) / 2);
+  inset-block: var(--ac-sys-size-control) 0;
+  border-inline-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+}
+
+.ac-Step-marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--ac-sys-size-control);
+  block-size: var(--ac-sys-size-control);
+  border-radius: var(--ac-sys-radius-pill);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  background: var(--ac-sys-surface-panel);
+  font-size: var(--ac-sys-type-label-size);
+}
+
+.ac-Step-marker:empty::before { content: counter(ac-step); }
+.ac-Step-prose, .ac-Step-aside { min-inline-size: 0; overflow-wrap: anywhere; }
+
+.ac-Step-title {
+  margin: 0 0 var(--ac-sys-space-gap);
+  font-size: var(--ac-sys-type-heading-3-size);
+  line-height: var(--ac-sys-type-heading-3-lineHeight);
+}
+
+@container ac-steps (inline-size >= 38rem) {
+  .ac-Steps[data-layout="split"] > .ac-Step:has(> .ac-Step-aside) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--ac-sys-space-section);
+  }
+}

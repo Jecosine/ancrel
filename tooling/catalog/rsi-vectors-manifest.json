@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "vectors": [
+    {
+      "id": "cli-success-and-waiting",
+      "file": "01-cli-success-and-waiting.json",
+      "$schema": "cli-envelope.v1.json",
+      "recordKinds": [
+        "CliEnvelope",
+        "CliEnvelope"
+      ]
+    },
+    {
+      "id": "cli-conflict-and-idempotency",
+      "file": "02-cli-conflict-and-idempotency.json",
+      "$schema": "cli-envelope.v1.json",
+      "recordKinds": [
+        "CliEnvelope",
+        "CliEnvelope"
+      ]
+    },
+    {
+      "id": "ontology-draft-diff",
+      "file": "03-ontology-draft-diff.json",
+      "$schema": "rsi-ontology.v1.json",
+      "recordKinds": [
+        "Scope",
+        "ArtifactRef",
+        "OntologyRevision",
+        "Draft",
+        "UnifiedDiffPayload",
+        "DraftChange"
+      ]
+    },
+    {
+      "id": "task-lifecycle-events",
+      "file": "04-task-lifecycle-events.json",
+      "$schema": "rsi-task.v1.json",
+      "recordKinds": [
+        "Task",
+        "Run",
+        "TaskEvent",
+        "TaskEvent",
+        "TaskEvent",
+        "Intervention",
+        "Receipt",
+        "IdempotencyReceipt",
+        "IdempotencyError"
+      ]
+    },
+    {
+      "id": "sse-cursor-resume",
+      "file": "05-sse-cursor-resume.json",
+      "$schema": "rsi-task.v1.json",
+      "recordKinds": [
+        "TaskEvent",
+        "TaskEvent",
+        "TaskEvent"
+      ]
+    },
+    {
+      "id": "eval-four-states",
+      "file": "06-eval-four-states.json",
+      "$schema": "rsi-eval.v1.json",
+      "recordKinds": [
+        "EvaluationSuite",
+        "EvaluationSuite",
+        "EvaluationSuite",
+        "EvaluationRun",
+        "EvaluationRun",
+        "EvaluationRun",
+        "EvaluationRun",
+        "ApprovalPolicy"
+      ]
+    },
+    {
+      "id": "release-preview-approval",
+      "file": "07-release-preview-approval.json",
+      "$schema": "rsi-release.v1.json",
+      "recordKinds": [
+        "ReleasePreview",
+        "ApprovalRecord"
+      ]
+    },
+    {
+      "id": "writeback-journal-reconcile",
+      "file": "08-writeback-journal-reconcile.json",
+      "$schema": "rsi-release.v1.json",
+      "recordKinds": [
+        "WritebackJournalEntry",
+        "WritebackJournalEntry",
+        "WritebackJournalEntry",
+        "WritebackJournalEntry",
+        "InternalRollback",
+        "ExternalRevert"
+      ]
+    },
+    {
+      "id": "evolution-experiment-and-budget",
+      "file": "09-evolution-experiment-and-budget.json",
+      "$schema": "rsi-evolution.v1.json",
+      "recordKinds": [
+        "BudgetLimits",
+        "BudgetUsage",
+        "Experiment",
+        "CandidateNode",
+        "ArchiveSnapshot",
+        "Experiment"
+      ]
+    },
+    {
+      "id": "cascade-tier0-veto-and-metrics",
+      "file": "10-cascade-tier0-veto-and-metrics.json",
+      "$schema": "rsi-evolution.v1.json",
+      "recordKinds": [
+        "CascadeEvaluationReport"
+      ]
+    },
+    {
+      "id": "archive-pareto-and-map-elites",
+      "file": "11-archive-pareto-and-map-elites.json",
+      "$schema": "rsi-evolution.v1.json",
+      "recordKinds": [
+        "CandidateNode",
+        "CandidateNode",
+        "CandidateNode",
+        "CandidateNode",
+        "ArchiveSnapshot",
+        "ArchiveSnapshot"
+      ]
+    },
+    {
+      "id": "fair-budget-blind-comparison",
+      "file": "12-fair-budget-blind-comparison.json",
+      "$schema": "rsi-evolution.v1.json",
+      "recordKinds": [
+        "BlindTestComparison"
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Button, Drawer, type ResponsiveDrawerProps } from '@ancrel/ui'
+import { Button, Drawer, type DrawerProps } from '@ancrel/ui'
 
-export function Sample({ open, ...props }: Pick<ResponsiveDrawerProps, 'open' | 'side' | 'busy' | 'title'>) {
+export function Sample({ open, ...props }: Pick<DrawerProps, 'open' | 'side' | 'busy' | 'title'>) {
   const [visible, setVisible] = useState(open)
   return <>
     <Button onClick={() => setVisible(true)}>Inspect build</Button>

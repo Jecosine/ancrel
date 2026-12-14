@@ -41,6 +41,10 @@ export default function App() {
 
   return <>
     <FilterBar label={labels.search} value={value} onValueChange={setValue}
+      narrowMode="sheet" activeChips={pinned || region ? <>
+        {pinned && <Button size="sm" onClick={() => setPinned(false)}>Remove pinned</Button>}
+        {region && <Button size="sm" onClick={() => setRegion('')}>Remove {region}</Button>}
+      </> : null}
       filters={<>
         <div className="ac-ButtonGroup" role="group" aria-label="Project selection">
           <Button aria-pressed={!pinned} onClick={() => setPinned(false)}>All</Button>

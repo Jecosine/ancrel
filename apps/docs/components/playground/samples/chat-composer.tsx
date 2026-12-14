@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { BottomSheet, Button, ChipBar, Select } from '@ancrel/ui'
-import { ChatComposer } from '@ancrel/workspace'
+import { ChatComposer, type ChatComposerProps } from '@ancrel/workspace'
 import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
 
-export function Sample({ compact }: { compact: boolean }) {
+export function Sample({ compact }: Pick<ChatComposerProps, 'compact'>) {
   const [draft, setDraft] = useState('')
   const [sent, setSent] = useState('')
   const [review, setReview] = useState(false)

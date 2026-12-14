@@ -21,7 +21,7 @@ description: 根据最近的主题和密度作用域解析设计令牌，保留�
 
 ## 触控与密度
 
-`Density` 的可选值为 `compact` 和 `comfortable`。触控下限独立于密度。以 [IconButton](/docs/frontend/icon-button/) 的 `sm` 为例，细指针桌面上，两种密度下的最小边长分别为 `1.5rem` 和 `1.75rem`（按默认 `16px` 根字号换算为 `24px` 和 `28px`）。在 `[data-ac-touch="auto"]` 作用域内、`(pointer: coarse)` 匹配或视口窄于 768px 时，点击区域至少为 44×44px，最小边长为 `max(2.75rem, 44px)`。这些条件下，`IconButton` 的字号和内边距继续随密度变化，`TextInput` 和 `Select` 的输入字号至少为 `16px`。
+`Density` 的可选值为 `compact` 和 `comfortable`。触控下限独立于密度。以 [IconButton](/docs/frontend/icon-button/) 的 `sm` 为例，细指针桌面上，两种密度下的最小边长分别为 `1.5rem` 和 `1.75rem`（按默认 `16px` 根字号换算为 `24px` 和 `28px`）。在 `[data-ac-touch="auto"]` 作用域内、`(pointer: coarse)` 匹配或视口窄于 768px 时，点击区域至少为 44×44px，最小边长为 `max(2.75rem, 44px)`。这些条件下，`IconButton` 的图标和字号随密度调整，两种密度的内边距均为 `0.25rem`（根字号 `16px` 时为 `4px`），`TextInput` 和 `Select` 的输入字号至少为 `16px`。
 
 ## 接入已有主题开关
 
@@ -33,7 +33,7 @@ Tailwind v3 使用 `darkMode: 'class'` 时，在 token CSS 之后引入 `@ancrel
 
 ## 定制组件
 
-应用自己的元素可直接使用 `sys.*`。对于 Ancrel 组件，优先选 props（例如 `Button.variant`）；用 `className` 安排外边距或栅格位置。组件内部视觉定制通过已公开的 `comp.*` 槽位传入。0.4.4 快照提供 `comp.rail.width`、`comp.split.handle.size` 和 `comp.split.handle.hitArea`，后两者分别控制可见分隔线和可操作区域。
+应用自己的元素可直接使用 `sys.*`。对于 Ancrel 组件，优先选 props（例如 `Button.variant`）；用 `className` 安排外边距或栅格位置。组件内部视觉定制通过已公开的 `comp.*` 槽位传入。0.5.0 快照提供 `comp.rail.width`、`comp.split.handle.size` 和 `comp.split.handle.hitArea`，后两者分别控制可见分隔线和可操作区域。阅读布局的三栏宽度由 `comp.editorial.navigationWidth`、`comp.editorial.readingWidth` 和 `comp.editorial.outlineWidth` 控制。用 `comp.showcase.mobileWidth` 调整移动预览宽度。
 
 ```css
 .preview-rail {

@@ -1,0 +1,49 @@
+---
+title: 页内目录 · PageOutline
+description: 根据正文滚动位置标出当前小节，用标题锚点分享具体段落。
+---
+
+# 页内目录 · PageOutline
+
+长文档有两种目录。去另一篇文章用 [NavTree](/docs/frontend/nav-tree/)，在这一篇里找小节用 `@ancrel/workspace` 的 `PageOutline`。按正文顺序传入 `items`，每项的 `id` 对应标题元素的 `id`，无需加 `#`。
+
+<Demo id="fe.page-outline" />
+
+<Gallery item="fe.page-outline" />
+
+## 监听真正滚动的容器
+
+[WorkspaceShell](/docs/frontend/workspace-shell/) 的主区独立滚动。把同一个 ref 交给外壳的 `mainRef` 和目录的 `scrollRoot`，目录就能跟随正文移动。普通网页随窗口滚动时可以省略 `scrollRoot`。
+
+```tsx
+import { useRef } from 'react'
+import { PageOutline, WorkspaceShell } from '@ancrel/workspace'
+
+const sections = [
+  { id: 'setup', title: '安装' },
+  { id: 'check', title: '验证', level: 3 },
+] as const
+
+export function Manual() {
+  const main = useRef<HTMLElement>(null)
+  return <WorkspaceShell preset="editorial" mainRef={main}
+    outline={<PageOutline title="本页内容" items={sections} scrollRoot={main} />}>
+    <h2 id="setup">安装</h2>
+    <p>在项目根目录安装依赖。</p>
+    <h3 id="check">验证</h3>
+    <p>确认构建成功。</p>
+  </WorkspaceShell>
+}
+```
+
+`level` 默认为 `2`，子标题用 `3`。少于 `minItems`（默认 2）项时隐藏目录。短文也想省去外壳的详情入口时，在传入 `outline` 前先判断条目数。
+
+## 同步当前小节
+
+顶部有吸附工具栏时，把其高度按像素传给 `offset`，让高亮判断线下移。当前链接带有 `aria-current="location"`。用 `onSelectItem(item, event)` 监听点击，接管锚点跳转时再调用 `event.preventDefault()`。
+
+应用已有当前章节时可传 `activeId` 覆盖自动判断。若只需要在自定义工具栏显示章节名，从同一包导入 `useScrollSpy`，在组件顶层调用 `useScrollSpy({ items, scrollRoot, offset })`。返回值是当前小节的 ID，尚未定位时为 `undefined`。
+
+<Props item="fe.page-outline" />
+
+<StateMatrix item="fe.page-outline" />

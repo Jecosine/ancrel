@@ -1,4 +1,6 @@
 .ac-NavTree {
+  overflow: auto;
+  max-block-size: 100%;
   box-sizing: border-box;
   margin: 0;
   padding-block: var(--ac-sys-space-inset);

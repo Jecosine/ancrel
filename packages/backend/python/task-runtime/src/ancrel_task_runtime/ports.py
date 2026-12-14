@@ -30,6 +30,7 @@ class TaskStore(Protocol):
     def get_task_input(self, task_id: str) -> JsonObject:
         """Return the immutable input bound to the task's input_digest."""
         ...
+
     def claim_next_run(
         self, owner_id: str, lease_seconds: int, task_types: Sequence[str] | None = None
     ) -> RunRecord | None: ...

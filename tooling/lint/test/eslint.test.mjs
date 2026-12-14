@@ -37,6 +37,18 @@ test('public identifiers and member names use whole domain terms and camel-case 
   assert.deepEqual(await rules('export type FocusScope = { profile: string; scope: string; branded: boolean }; const Preset = 1; export { Preset as Value }'), [])
   assert.deepEqual(await rules('export interface PresetView {}', 'apps/docs/example.ts').then(ids => ids.filter(x => x === 'ac/no-domain-terms')), [])
 })
+test('allows navigation slots and layout presets while protecting the public API', async () => {
+  assert.deepEqual(await rules(`export interface DomainBarProps { brand?: React.ReactNode }
+    export type ShellLayout = 'studio' | 'workbench' | 'editorial'
+    export interface WorkspaceShellProps { preset?: ShellLayout }`), [])
+  for (const name of ['ruleStudio', 'rule-studio', 'ruleSet', 'ruleset', 'InfringementReport',
+    'counterfeit', 'trademark', 'claimant', 'cluster', 'brandName', 'presetId']) {
+    assert.deepEqual(await rules(`export type Props = { "${name}": string }`), ['ac/no-domain-terms'], name)
+  }
+  assert.deepEqual(await rules('export interface Props { preset: "rule-studio"; brand: Trademark }'),
+    ['ac/no-domain-terms', 'ac/no-domain-terms'])
+})
+
 test('deep imports are rejected across import, re-export, dynamic import and require', async () => {
   for (const code of [
     'import "@ancrel/ui/src/text-input"', 'export * from "@ancrel/workspace/dist/index.js"',

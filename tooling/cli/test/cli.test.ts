@@ -6,13 +6,14 @@ import { basename, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { resolveReleaseVersion } from '../../catalog/release.mjs'
 import { runCli } from '../src/index.js'
 import { hasRawColorOverride } from '../src/raw-color.js'
 import { checkVersions } from '../src/versions.js'
 
 const repo = resolve(import.meta.dirname, '../../..')
-const release = process.env.ANCREL_RELEASE ?? '0.4.4'
-const uiVersion = '0.2.1'
+const release = resolveReleaseVersion()
+const uiVersion: string = JSON.parse(await readFile(join(repo, 'packages/frontend/ui/package.json'), 'utf8')).version
 const packageVersions = new Map([['@ancrel/ui', uiVersion]])
 const dir = join(repo, '.release', release)
 const cli = join(repo, 'tooling/cli/dist/bin.js')
@@ -69,9 +70,9 @@ it('lists the published IDs and applies all filters', async () => {
   const ids = data.items.map((i: { id: string }) => i.id)
   expect(ids).toContain('fe.math')
   expect(ids).toContain('fe.nav-tree')
-  expect(ids).toHaveLength(41)
-  expect(ids).toEqual(expect.arrayContaining(['fe.bottom-sheet', 'fe.chip-bar']))
-  expect(ids.filter((id: string) => id.startsWith('fe.'))).toHaveLength(36)
+  const registry = JSON.parse(await readFile(join(dir, 'registry.json'), 'utf8'))
+  expect(registry.release).toBe(release)
+  expect(ids).toEqual(registry.items.map((item: { id: string }) => item.id))
   expect(ids).toEqual([...ids].sort())
   expect(source.verifiedSha256).toBe(true)
   const filtered = await run('list', '--layer', 'frontend', '--kind', 'react-component', '--tag', 'typescript', '--query', 'fe.button', ...dirArgs)
@@ -139,7 +140,7 @@ it('checks the published UI version against a verified release online and offlin
   } finally { await http.close() }
   expect(await run('check', '--offline')).toMatchObject({ exitCode: 0, release, diagnostics: [], source: { mode: 'cache' } })
 })
-it.each(['0.1.0', '0.3.0'])('rejects UI %s for the mixed-version release', async version => {
+it.each(['0.2.1', '0.4.0'])('rejects UI %s for the mixed-version release', async version => {
   await setup()
   await writeJson('package.json', { dependencies: { '@ancrel/ui': version } })
   expect(binaryCheck()).toMatchObject({ exitCode: 2, release, diagnostics: [{ code: 'AC_VERSION_MISMATCH' }] })

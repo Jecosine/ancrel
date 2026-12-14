@@ -1,3 +1,4 @@
+import { resolveReleaseVersion } from '../../../tooling/catalog/release.mjs'
 import { test, expect } from '@playwright/test'
 import type { ReleaseModel } from '@ancrel/catalog'
 import { openSearchIndex } from '../lib/search.mjs'
@@ -7,10 +8,9 @@ import { join } from 'node:path'
 import { openPanel } from './panel'
 
 const reference = 'docs/frontend/resizable-split/'
-const release = process.env.ANCREL_RELEASE || '0.4.4'
+const release = resolveReleaseVersion()
 const { nav, items }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
 const quickStart = 'docs/start/vite-tailwind-v3/'
-const pane = (name: string) => '.ac-docs-shell > .ac-WorkspaceShell-body .ac-WorkspaceShell-pane[data-pane="' + name + '"]'
 
 test('groups release pages by concept and package while retaining their published URLs', async ({ page }) => {
   await page.goto('docs/guides/rsi-architecture/')
@@ -26,7 +26,7 @@ test('groups release pages by concept and package while retaining their publishe
   for (const page of promoted) await expect(concepts.locator('a[href="' + prefix + 'docs/' + page.slug + '/"]')).toHaveCount(1)
   await expect(tree.locator('a[aria-current="page"]')).toHaveText('RSI 自改进引擎如何工作')
   await expect(page.locator('head link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', prefix + 'raw/guides/rsi-architecture.md')
-  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel 0.4.4')
+  await expect(page.locator('main article')).toContainText('当前已支持（Ancrel ' + release)
   await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core', 'Math'])
   await expect(top.nth(2).locator('details > summary')).toHaveText(['Runtime', 'RSI Engine & Templates'])
   const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core', '@ancrel/math': 'Math' }
@@ -48,9 +48,10 @@ test('groups release pages by concept and package while retaining their publishe
 
 test('all three RSI diagrams render and repaint when the reader switches theme', async ({ page }) => {
   await page.goto('docs/guides/rsi-architecture/')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   const diagrams = page.locator('article').getByRole('img')
   await expect(diagrams).toHaveCount(3)
-  const toggle = page.getByRole('button', { name: 'Light theme' })
+  const toggle = page.getByRole('button', { name: 'Switch to light theme' })
   for (const theme of ['dark', 'light']) {
     if (theme === 'light') await toggle.click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
@@ -90,16 +91,17 @@ for (const theme of ['light', 'dark'] as const) test('diagram labels fit in ' + 
 })
 
 test('wide workspace supports keyboard resizing and retains the committed width', async ({ page }) => {
-  await page.goto(reference)
-  for (const name of ['main', 'sidebar', 'inspector']) await expect(page.locator(pane(name))).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+  await page.goto('showcase/build-log/')
+  await expect(page.locator('.ac-build-shell')).toHaveAttribute('data-measured', '')
+  await expect(page.locator('.ac-build-shell')).toHaveAttribute('data-layout', 'workbench')
   const separator = page.getByRole('separator', { name: 'Resize left panel' })
   const initial = Number(await separator.getAttribute('aria-valuenow'))
   await separator.press('ArrowRight')
   await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 16))
   await page.reload()
+  await expect(page.locator('.ac-build-shell')).toHaveAttribute('data-measured', '')
   await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 16))
-  for (const [side, landmark] of [['left', 'sidebar'], ['right', 'inspector']]) {
+  for (const [side, landmark] of [['left', 'Projects'], ['right', 'Changed files']]) {
     const panel = page.getByRole('complementary', { name: landmark, exact: true })
     const handle = panel.getByRole('separator', { name: 'Resize ' + side + ' panel' })
     const points = await handle.evaluate(el => {
@@ -122,20 +124,65 @@ test('wide workspace supports keyboard resizing and retains the committed width'
   }
 })
 
-for (const width of [375, 767]) test('switches between single panes at ' + width, async ({ page }) => {
-  await page.setViewportSize({ width, height: 812 })
-  await page.goto(reference + '?narrowLayout=legacy')
+test('editorial navigation, scroll spy and container breakpoints', async ({ page }) => {
+  await page.goto('docs/frontend/steps/?narrowLayout=legacy')
+  const shell = page.locator('.ac-docs-shell')
+  await expect(shell).toHaveAttribute('data-measured', '')
+  await expect(shell).toHaveAttribute('data-layout', 'editorial')
+  const bar = page.getByRole('navigation', { name: 'Workspace', exact: true })
+  await expect(bar.getByRole('link')).toHaveText(['Docs', 'Components', 'Backend', 'Catalog', 'Playground', 'Tokens'])
+  await expect(bar.locator('[aria-current]')).toHaveText('Components')
+  await expect(shell.locator('[data-ac="ActivityRail"], [role="separator"]')).toHaveCount(0)
+  await expect(shell.getByText('Inspector', { exact: true })).toHaveCount(0)
+  await expect(page.locator('.ac-docs-meta [data-ac="MetadataStrip"]')).toContainText('@ancrel/ui')
+  await expect(page.locator('.ac-docs-heading [data-ac="SplitButton"]')).toContainText('Copy for AI')
+  const outline = page.getByRole('navigation', { name: 'On this page' })
+  const links = outline.getByRole('link')
+  await expect(links.first()).toHaveAttribute('aria-current', 'location')
+  await page.locator('main').evaluate(main => { main.scrollTop = main.scrollHeight })
+  await expect(links.last()).toHaveAttribute('aria-current', 'location')
+  await page.setViewportSize({ width: 1160, height: 800 })
+  await expect(outline).toBeVisible()
+  await page.setViewportSize({ width: 1159, height: 800 })
+  await expect(outline).toHaveCount(0)
+  await expect(page.getByRole('complementary')).toHaveCount(1)
+  expect((await page.locator('main').boundingBox())!.width).toBeGreaterThan(900)
+})
+
+test('quickstart step headings retain anchors and pair with source', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText(text: string) { sessionStorage.setItem('command', text) } },
+  }))
+  await page.goto(quickStart)
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+  const step = page.locator('[data-ac="Steps"][data-layout="split"] > li').first()
+  const title = step.getByRole('heading', { level: 2 })
+  await expect(title).toHaveAttribute('id', /.+/)
+  const code = step.locator('[data-ac="CodeBlock"][data-tone="contrast"]').first()
+  expect((await code.boundingBox())!.x).toBeGreaterThan((await title.boundingBox())!.x)
+  await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.getByRole('button', { name: 'Contents', exact: true })).toBeVisible()
-  await expect(page.locator(pane('sidebar'))).toHaveCount(0)
-  await page.getByRole('button', { name: 'Contents', exact: true }).click()
-  await expect(page.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
-  await expect(page.locator(pane('main'))).toHaveCount(0)
-  await page.getByRole('button', { name: 'Back to page' }).click()
-  await page.getByRole('button', { name: 'Details', exact: true }).click()
-  await expect(page.getByRole('link', { name: 'Registry JSON' })).toBeVisible()
-  await page.getByRole('button', { name: 'Back to page' }).click()
-  await expect(page.getByRole('heading', { name: '可调分栏 · ResizableSplit', exact: true })).toBeVisible()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  expect((await code.boundingBox())!.y).toBeGreaterThan((await title.boundingBox())!.y)
+  const command = page.locator('article [data-ac="CodeBlock"]').first()
+  const source = await command.locator('pre').textContent()
+  expect(source).toContain('pnpm add -E @ancrel/tokens')
+  expect(await command.locator('pre').evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0)
+  await command.getByRole('button', { name: 'Copy', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('command'))).toBe(source)
+})
+
+test('archives retain links and notices without appearing in search', async ({ page, baseURL }) => {
+  const find = await openSearchIndex(new URL('search-index.json', baseURL).href)
+  const archive = nav.filter(p => p.status === 'archived')
+  expect(archive).toHaveLength(15)
+  for (const term of ['Wave 1b', 'ADR', 'RFC', ...archive.map(p => p.slug)]) {
+    for (const hit of find(term)) expect(hit.url).not.toMatch(/\/docs\/(adr|rfc)\//)
+  }
+  for (const path of ['adr/0001-docs-stack', 'rfc/0003-generalized-rsi-and-solver-platform']) {
+    await page.goto('docs/' + path + '/')
+    await expect(page.getByRole('note')).toContainText('Historical archive')
+    await expect(page.getByRole('navigation', { name: 'Page tree' }).locator('[aria-current]')).toBeVisible()
+  }
 })
 
 test('finds a component in either language, navigates by keyboard and restores focus', async ({ page }) => {
@@ -150,6 +197,7 @@ test('finds a component in either language, navigates by keyboard and restores f
     await expect(dialog).toBeHidden()
     await expect(trigger).toBeFocused()
   }
+  await expect(trigger).toBeEnabled()
   await trigger.click()
   await dismissSearch()
   await page.keyboard.press('Control+k')
@@ -177,7 +225,7 @@ test('indexes every published item and the bilingual release guides', async ({ b
     ['任务运行时', 'backend/task-runtime'], ['内核', 'backend/rsi-kernel'],
     ['提示词', 'backend/rsi-studio-template'], ['Prompt Studio', 'backend/rsi-studio-template'],
     ['事件流', 'frontend/client-core'], ['架构', 'guides/architecture'], ['architecture', 'guides/architecture'],
-    ['Wave 1b', 'adr/0006-wave-1b-components-and-client-core'], ['快速开始', 'start/vite-tailwind-v3'],
+    ['快速开始', 'start/vite-tailwind-v3'],
     ['Next.js', 'start/next-tailwind-v4']]) {
     expect(find(query).map(result => result.url), query).toContain('/v/' + release + '/docs/' + slug + '/')
   }
@@ -185,6 +233,7 @@ test('indexes every published item and the bilingual release guides', async ({ b
 
 test('filters the catalog by URL and updates the query in place', async ({ page }) => {
   await page.goto('docs/catalog/?owner=frontend-infra&q=ResizableSplit')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await expect(page.getByRole('status').first()).toHaveText('1 of ' + items.length + ' items')
   await expect(page.getByRole('table').getByRole('link')).toHaveText('ResizableSplit')
   await page.getByRole('button', { name: 'Clear filters' }).click()
@@ -219,7 +268,7 @@ test('lists frontend playgrounds and backend contracts at the public playground 
   await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(items.filter(item => item.layer === 'frontend').length)
   const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
   const links = section.getByRole('link')
-  expect(items.length).toBeGreaterThanOrEqual(41)
+  expect(items).toHaveLength(48)
   await expect(links).toHaveCount(items.filter(item => item.layer === 'backend').length)
   for (const [id, name] of [
     ['task-runtime', 'Task Runtime'],
@@ -234,6 +283,30 @@ test('lists frontend playgrounds and backend contracts at the public playground 
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test('keeps main readable and stages switchable at ' + viewport.width, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      const main = page.locator('main')
+      for (const path of ['showcase/build-log/', 'docs/components/split-button/']) {
+        await page.goto(path)
+        await expect(main).toBeInViewport()
+        expect(await main.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThanOrEqual(320)
+        expect(await main.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0)
+        if (path.startsWith('showcase/')) {
+          await expect(main.getByRole('list', { name: 'Log records' }).locator('li').first()).toBeInViewport()
+        }
+      }
+      const stage = main.locator('[data-stage="fe.split-button"]')
+      await stage.getByRole('radio', { name: 'Code', exact: true }).check()
+      await expect(stage.locator('pre code')).toBeVisible()
+      await expect(stage.locator('.ac-ShowcaseStage-canvas')).toBeHidden()
+      await stage.getByRole('radio', { name: 'Preview', exact: true }).check()
+      await expect(stage.locator('.ac-ShowcaseStage-canvas')).toBeVisible()
+      await expect(page.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
+      await page.goto('docs/frontend/client-core/')
+      await expect(page.getByRole('button', { name: 'Resume example feed' })).toBeDisabled()
+    })
+  }
   for (const item of items) {
     if (item.layer !== 'backend') continue
     test('reads ' + item.id + ' and its contracts', async ({ page, request }) => {
@@ -242,7 +315,7 @@ test.describe('without JavaScript', () => {
       await expect(article.locator('h1').first()).toBeVisible()
       await expect(article.getByRole('heading', { name: '预期结果' })).toBeVisible()
       await expect(article.locator('.ac-docs-example pre code').first()).toHaveText(item.examples[0].code)
-      await expect(article.locator('.ac-docs-demo')).toHaveCount(0)
+      await expect(article.locator('.ac-ShowcaseStage-canvas')).toHaveCount(0)
       for (const target of [item.docs, 'registry/' + item.id + '.json', item.api.contractRef]) {
         const href = '/v/' + release + '/' + target
         await expect(page.locator('a[href="' + href + '"]').first()).toBeVisible()
@@ -290,9 +363,12 @@ for (const theme of ['dark', 'light']) test.describe('accessibility in ' + theme
         await page.goto(path)
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
         await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
-        if (path.startsWith('docs/frontend/')) await expect(page.locator('.ac-docs-demo').first()).toBeVisible()
+        if (path.startsWith('docs/frontend/')) {
+          await expect(page.locator('.ac-docs-example[data-stage]')).toHaveAttribute('data-demo-ready', '')
+          await expect(page.locator('.ac-ShowcaseStage-canvas').first()).toBeVisible()
+        }
         const { violations } = await new AxeBuilder({ page }).analyze()
-        const issues = violations.filter(issue => issue.impact === 'serious' || issue.impact === 'critical')
+        const issues = violations
         expect.soft(issues.map(issue => [issue.id, issue.nodes.map(node => node.target)]), path).toEqual([])
       }
     })
@@ -301,9 +377,10 @@ for (const theme of ['dark', 'light']) test.describe('accessibility in ' + theme
 
 test('runs the released button example alongside its static source', async ({ page }) => {
   await page.goto('docs/frontend/button/')
+  await expect(page.locator('[data-stage="fe.button"]')).toHaveAttribute('data-demo-ready', '')
   await page.getByRole('button', { name: 'Save draft' }).click()
   await expect(page.getByText('Draft saved', { exact: true })).toBeVisible()
-  await expect(page.locator('.ac-docs-example > pre code')).toContainText("from '@ancrel/ui'")
+  await expect(page.locator('.ac-docs-example pre code')).toContainText("from '@ancrel/ui'")
 })
 
 const mathAndRecipe = ['docs/frontend/math/', 'playground/fe.math/', 'docs/recipes/anchored-side-chat/']
@@ -340,8 +417,9 @@ for (const theme of ['light', 'dark'] as const) for (const width of [320, 1440])
         expect(await response.text()).toContain('# 边读边问，回到原文审核变更')
       } else {
         if (path.startsWith('docs/')) {
+          await expect(page.locator('[data-stage="fe.math"]')).toHaveAttribute('data-demo-ready', '')
           await page.getByRole('button', { name: 'Finish expression' }).click()
-          await expect(page.locator('.ac-docs-demo output')).toHaveText('Valid expression')
+          await expect(page.locator('.ac-docs-example .ac-ShowcaseStage-frame output')).toHaveText('Valid expression')
         } else {
           const specimen = page.locator('.ac-play-specimen').first()
           await expect(specimen).toHaveAttribute('data-theme', theme)
@@ -371,20 +449,38 @@ for (const theme of ['light', 'dark'] as const) for (const width of [320, 1440])
 }
 
 test('resumes the client-core example from a snapshot', async ({ page }) => {
-  await page.goto('docs/frontend/client-core/')
-  const demo = page.locator('.ac-docs-example')
-  await demo.getByRole('button', { name: 'Resume example feed' }).click()
+  // Hold scripts until the exported button has been inspected, even on a fast host.
+  let releaseScripts!: () => void
+  const pending = new Promise<void>(resolve => { releaseScripts = resolve })
+  await page.route('**/*.js', async route => {
+    await pending
+    await route.continue()
+  })
+  const demo = page.locator('[data-stage="fe.client-core"]')
+  const resume = demo.getByRole('button', { name: 'Resume example feed' })
+  try {
+    await page.goto('docs/frontend/client-core/', { waitUntil: 'commit' })
+    await expect(resume).toBeDisabled()
+    await expect(demo).not.toHaveAttribute('data-demo-ready', '')
+  } finally {
+    releaseScripts()
+  }
+  await expect(demo).toHaveAttribute('data-demo-ready', '')
+  await resume.click()
   await expect(demo.getByRole('status')).toHaveText('Before → After')
   await expect(demo.getByRole('link', { name: 'Open playground' })).toHaveAttribute('href', '/v/' + release + '/playground/fe.client-core/')
 })
 
 test('theme and density survive a reload', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('button', { name: 'Light theme' }).click()
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Switch to light theme' }).click()
   await page.getByRole('button', { name: 'Compact density' }).click()
   await page.reload()
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await expect(page.locator('html')).toHaveAttribute('data-density', 'compact')
+  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).not.toHaveAttribute('aria-pressed')
 })
 
 test('exported assets contain only public package imports', () => {
@@ -403,9 +499,10 @@ test('exported assets contain only public package imports', () => {
 })
 
 for (const width of [375, 390, 767]) test('editorial keeps the original article, draft and offset at ' + width, async ({ page }) => {
-  await page.setViewportSize({ width, height: 812 })
   await page.goto('docs/frontend/chat-composer/')
+  await expect(page.locator('.ac-docs-shell')).toHaveAttribute('data-measured', '')
   await expect(page.locator('.ac-docs-shell')).toHaveAttribute('data-layout', 'editorial')
+  await expect(page.locator('[data-stage="fe.chat-composer"]')).toHaveAttribute('data-demo-ready', '')
   const input = page.locator('[data-stage="fe.chat-composer"] textarea')
   await input.fill('Keep this unsent')
   const original = await page.evaluateHandle(() => {
@@ -421,6 +518,7 @@ for (const width of [375, 390, 767]) test('editorial keeps the original article,
       input.value, main.scrollTop, document.documentElement.scrollWidth - window.innerWidth,
     ])).toEqual([true, true, true, 'Keep this unsent', 160, 0])
   }
+  await page.setViewportSize({ width, height: 812 })
   const contents = await openPanel(page, 'Contents')
   await expect(page.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
   await expect(contents.dialog).toHaveAttribute('data-side', 'left')
@@ -428,70 +526,121 @@ for (const width of [375, 390, 767]) test('editorial keeps the original article,
   await contents.close('Back to page')
   await retained()
   const details = await openPanel(page, 'Details')
-  await expect(page.getByRole('link', { name: 'Registry JSON' })).toBeVisible()
+  await expect(details.dialog.getByRole('navigation', { name: 'On this page' })).toBeVisible()
   await expect(details.dialog).toHaveAttribute('data-detent', 'half')
   await retained()
   await details.close('Back to page')
   await retained()
-  for (const name of ['Contents', 'Details']) {
+  for (const name of ['Contents', 'Details', 'Package details']) {
     const panel = await openPanel(page, name)
+    await retained()
     await panel.close('Escape')
     await retained()
   }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(page.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
+  await retained()
   await page.keyboard.press('Control+k')
   await expect(page.getByRole('combobox', { name: 'Search pages' })).toBeFocused()
 })
 
-test('copies release text and item metadata, with selectable and linked recovery paths', async ({ page, request, baseURL }) => {
+test('pastes native page copies over a CodeBlock sentinel, during and after prefetch', async ({ page, request, baseURL, browserName }) => {
+  if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-write'])
+  const route = 'docs/frontend/code-block/'
+  const raw = await (await request.get('raw/frontend/code-block.md')).text()
+  const header = ['Ancrel release: ' + release, 'Page: ' + baseURL + route, 'Item: fe.code-block',
+    'Package: @ancrel/ui@0.3.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
+  let releaseRequest!: () => void
+  const pending = new Promise<void>(resolve => { releaseRequest = resolve })
+  let requests = 0
+  await page.route('**/raw/frontend/code-block.md', async route => {
+    requests++
+    await pending
+    await route.continue()
+  })
+  await page.goto(route)
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+  await expect(page.locator('[data-stage="fe.code-block"]')).toHaveAttribute('data-demo-ready', '')
+  await expect.poll(() => requests).toBe(1)
+  const copy = (label: string) => page.getByRole('button', { name: label, exact: true }).click()
+  async function paste(expected: string) {
+    await page.evaluate(() => {
+      const input = document.createElement('textarea')
+      input.id = 'paste-target'
+      document.body.append(input)
+      input.focus({ preventScroll: true })
+    })
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+v' : 'Control+v')
+    const input = page.locator('#paste-target')
+    await expect(input).toHaveValue(expected)
+    await input.evaluate(node => node.remove())
+  }
+  for (const context of [true, false]) {
+    await copy('Copy command')
+    await expect(page.locator('[data-stage="fe.code-block"]')).toContainText('Copied')
+    await paste('pnpm test')
+    if (context) {
+      await copy('Copy for AI')
+      await expect(page.locator('.ac-docs-copy button:disabled')).toHaveCount(2)
+      releaseRequest()
+    } else {
+      await copy('Copy options')
+      await copy('Copy Markdown')
+    }
+    await expect(page.locator('.ac-docs-copy [aria-live]')).toHaveText('Copied')
+    await paste(context ? header + '\n\n' + raw : raw)
+  }
+  expect(requests).toBe(1)
+})
+
+test('offers selectable and linked recovery paths and copies non-item metadata', async ({ page, request, baseURL }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
     configurable: true, value: { writeText(text: string) { sessionStorage.setItem('copy', text) } },
   }))
   const route = 'docs/frontend/chip-bar/'
   await page.goto(route + '?narrowLayout=unknown')
   const raw = await (await request.get('raw/frontend/chip-bar.md')).text()
-  await expect(page.locator('h1')).toHaveCount(1)
   const copy = (label: string) => page.getByRole('button', { name: label, exact: true }).click()
   const read = () => page.evaluate(() => sessionStorage.getItem('copy'))
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
-  await copy('Copy Markdown')
-  await expect.poll(read).toBe(raw)
-  await copy('Copy for AI')
-  const header = ['Ancrel release: ' + release, 'Page: ' + baseURL + route, 'Item: fe.chip-bar',
-    'Package: @ancrel/ui@0.2.1', 'Registry: ' + baseURL + 'registry/fe.chip-bar.json'].join('\n')
-  await expect.poll(read).toBe(header + '\n\n' + raw)
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
     value: { writeText() { return Promise.reject(new Error('Denied')) } },
   }))
+  await copy('Copy options')
   await copy('Copy Markdown')
   await expect(page.getByLabel('Markdown to copy')).toHaveValue(raw)
   await page.route('**/raw/frontend/chip-bar.md', route => route.fulfill({ status: 503 }))
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect(page.getByRole('alert').getByRole('link')).toHaveAttribute('href', '/v/' + release + '/raw/frontend/chip-bar.md')
   await page.goto('docs/guides/architecture/')
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect.poll(read).toContain('Registry: ' + baseURL + 'registry.json\n\n')
-  await expect.poll(read).toMatch(/41 个公开条目，其中 36 项.*5 项是 Python 后端包/)
+  await expect.poll(read).toMatch(/43 项前端组件与原语和 5 项后端运行时与演化模块，共 48 项/)
 })
 
 test('persists the 390px viewport per stage while preserving page preferences', async ({ page }) => {
   await page.goto('docs/frontend/workspace-shell/')
   const stage = page.locator('[data-stage="fe.workspace-shell"]')
-  const canvas = stage.locator('.ac-Stage-canvas')
+  const canvas = stage.locator('.ac-ShowcaseStage-frame')
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
-  await stage.getByRole('radio', { name: 'Mobile (390px)' }).check()
+  await expect(stage).toHaveAttribute('data-demo-ready', '')
+  await stage.getByRole('radio', { name: 'Mobile' }).check()
   await expect(canvas).toHaveAttribute('data-ac-touch', 'auto')
   await expect(canvas.locator('.ac-WorkspaceShell')).toHaveCSS('width', '390px')
   await expect(canvas.getByRole('button', { name: 'Show sidebar' })).toBeVisible()
-  await expect(page.locator('[data-stage="fe.workspace-shell.studio"]')).toHaveAttribute('data-viewport', 'desktop')
+  await expect(page.locator('[data-stage="fe.workspace-shell.studio"] .ac-ShowcaseStage-frame')).toHaveAttribute('data-viewport', 'desktop')
   expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('ac-docs:stage:'))))
-    .toEqual(['ac-docs:stage:fe.workspace-shell:viewport'])
+    .toEqual(['ac-docs:stage:fe.workspace-shell'])
   await page.reload()
-  await expect(stage).toHaveAttribute('data-viewport', 'mobile')
+  await expect(stage).toHaveAttribute('data-demo-ready', '')
+  await expect(canvas).toHaveAttribute('data-viewport', 'mobile')
   await page.setViewportSize({ width: 320, height: 900 })
   await expect(page.locator('.ac-docs-shell')).toHaveAttribute('data-layout', 'editorial')
-  expect(await stage.locator('.ac-Stage-viewport').evaluate(node => [node.scrollWidth > node.clientWidth,
-    document.documentElement.scrollWidth])).toEqual([true, 320])
+  expect(await stage.locator('.ac-ShowcaseStage-canvas').evaluate(node => [node.scrollWidth > node.clientWidth,
+    document.documentElement.scrollWidth])).toEqual([false, 320])
   await stage.getByRole('radio', { name: 'Desktop' }).check()
   await expect(canvas).not.toHaveAttribute('data-ac-touch')
 })
@@ -501,7 +650,7 @@ test('uses the 390px viewport with blocked storage and emits touch-sized control
   await page.goto('docs/frontend/filter-bar/')
   const stage = page.locator('[data-stage="fe.filter-bar.composed"]')
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
-  await stage.getByRole('radio', { name: 'Mobile (390px)' }).check()
+  await stage.getByRole('radio', { name: 'Mobile' }).check()
   await expect(stage.getByRole('searchbox')).toHaveCSS('font-size', '16px')
   const trigger = stage.getByRole('button', { name: /Filters \(/ })
   expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44)
@@ -512,14 +661,29 @@ test('uses the 390px viewport with blocked storage and emits touch-sized control
 
 test.describe('static stage navigation', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 900 } })
+  test('reserves a readable main pane before shell measurement', async ({ page }) => {
+    for (const path of ['showcase/build-log/', 'docs/frontend/workspace-shell/']) {
+      await page.goto(path)
+      for (const width of [320, 390, 767, 768, 844, 919, 920, 1024, 1280, 1440]) {
+        await page.setViewportSize({ width, height: 844 })
+        const [reading, overflow, pageOverflow] = await page.locator('main').evaluate(main => [
+          main.getBoundingClientRect().width, main.scrollWidth - main.clientWidth,
+          document.documentElement.scrollWidth - innerWidth,
+        ])
+        expect(reading, path + width).toBeGreaterThanOrEqual(320)
+        expect([overflow, pageOverflow], path + width).toEqual([0, 0])
+      }
+    }
+  })
+
   test('keeps Preview and Code, the page tree and release files readable', async ({ page }) => {
     await page.goto('docs/frontend/bottom-sheet/')
     const stage = page.locator('[data-stage="fe.bottom-sheet"]')
     await stage.getByRole('radio', { name: 'Code', exact: true }).check()
     await expect(stage.locator('pre code')).toBeVisible()
-    await expect(stage.locator('.ac-docs-demo')).toBeHidden()
+    await expect(stage.locator('.ac-ShowcaseStage-canvas')).toBeHidden()
     await stage.getByRole('radio', { name: 'Preview', exact: true }).check()
-    await expect(stage.locator('.ac-docs-demo')).toBeVisible()
+    await expect(stage.locator('.ac-ShowcaseStage-canvas')).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Raw Markdown' })).toBeVisible()
   })

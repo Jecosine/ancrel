@@ -439,7 +439,7 @@ v0.1 只落地"如何加入"，不落地任何后端代码：
 
 | 决定 | 状态 | 已批准的契约 |
 |---|---|---|
-| D1 品牌与工具链 | Accepted | Ancrel（字标 `ancrel`），仓库 `/Users/jecosine/Projects/ancrel`，npm scope `@ancrel/*`。Node 22 LTS、pnpm 9.15.0。配置 `.ancrel.json`，环境变量 `ANCREL_RELEASE` 与 `ANCREL_ORIGIN`。 |
+| D1 品牌与工具链 | Accepted | Ancrel（字标 `ancrel`），仓库 `$ANCREL_ROOT`，npm scope `@ancrel/*`。Node 22 LTS、pnpm 9.15.0。配置 `.ancrel.json`，环境变量 `ANCREL_RELEASE` 与 `ANCREL_ORIGIN`。 |
 | D1b 统一短前缀（路径 A） | Accepted | CSS 使用 `--ac-sys-*`、`--ac-comp-*`、`--ac-private-*`，ref 层仅保留在源数据中。类名 `.ac-<Component>`、属性 `data-ac="<Component>"`、层序 `@layer ac.reset, ac.components;`。Tailwind 如 `bg-ac-panel`、`p-ac-inset`；lint 规则 `ac/*`；存储键 `ac:split:v1:`、`ac-docs:*`。 |
 | D2 文档栈 | Accepted | Fumadocs Core（headless）+ fumadocs-mdx + Next.js App Router，静态导出 `output: 'export'`。 |
 | D3 v0.1 范围 | Accepted | 计划 §1 的 14 个条目，随 `@ancrel/tokens`、`@ancrel/ui`、`@ancrel/workspace` 发布。其中四个真实抽取项为 SafeImage、ResizableSplit、ime、ActivityRail。ChatComposer、SimpleMarkdown、UnifiedDiffBlock、Overlay、FilterBar 与 `@ancrel/client-core` 进入 Wave 1b。 |

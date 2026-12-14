@@ -7,6 +7,12 @@ description: 用现有 React 组件把选中的原文带入问答，在小屏保
 
 读到“明早联系客户”时，你想问这句话从哪条工单得来。把原文带进侧栏就可以问；如果回答还建议改稿，审核者应当能回到这一段，看清改了什么，再决定是否接受。
 
+以下示例使用 v0.5.0 目录中的三个界面包。已有 React 项目可以直接安装。
+
+```sh
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.3.0
+```
+
 ## 1. 先决定怎样找回那段原文
 
 文档站可以用段落 ID 定位，日志查看器可能用事件序号。页面最清楚自己的路由、内容版本和会话存在哪里。让它保存问题与出处，布局只管分栏，输入框只管收集文字。同一套问答界面就能用在两种页面里。
@@ -45,7 +51,7 @@ export function ReadingDesk({ navigation, children, chat }: DeskProps) {
   }, [])
 
   return <div ref={root} data-reading-desk="">
-    <WorkspaceShell narrowBreakpoint={0}
+    <WorkspaceShell preset="workbench" narrowBreakpoint={0}
       sidebar={narrow ? undefined : navigation} inspector={narrow ? undefined : chat}
       split={{
         leftConfig: { defaultWidth: 200, minWidth: 140, maxWidth: 280 },
@@ -60,6 +66,7 @@ export function ReadingDesk({ navigation, children, chat }: DeskProps) {
       {children}
     </WorkspaceShell>
     <Drawer title={pane ?? '问答'} side={pane === '目录' ? 'left' : 'right'}
+      closeLabel={pane === '目录' ? '关闭目录' : '关闭问答'}
       open={narrow && pane !== null} onOpenChange={open => { if (!open) setPane(null) }}>
       {pane === '目录' ? navigation : chat}
     </Drawer>
@@ -67,17 +74,18 @@ export function ReadingDesk({ navigation, children, chat }: DeskProps) {
 }
 ```
 
-这里把 `narrowBreakpoint` 设为零，让宿主统一控制抽屉。先在应用入口加载令牌、UI 和工作台样式，再加下面的页面 CSS。示例占满一屏；嵌入已有面板时，把 `100dvh` 换成面板分配的高度。[React 接入步骤](/docs/start/vite-tailwind-v3/)
+默认的 [工作台布局](/docs/frontend/workspace-shell/) 在窄屏用底部面板展示检查器。这里需要从右侧打开模态问答，因此把 `narrowBreakpoint` 设为零，关闭外壳自带的窄屏切换。`ResizeObserver` 测得容器窄于 840px 时，宿主移除两侧停靠内容，用同一个受控 [Drawer](/docs/frontend/drawer/) 展示目录或问答。
+
+`pane` 决定方向和内容，`open` 由宽度和 `pane` 共同决定。关闭按钮或 Escape 触发 `onOpenChange(false)`，将 `pane` 清空。恢复宽屏时也清空它，避免再次缩窄时自动打开。先在应用入口加载令牌、UI 和工作台样式，再加下面的页面 CSS。示例占满一屏；嵌入已有面板时，把 `100dvh` 换成面板分配的高度。[React 接入步骤](/docs/start/vite-tailwind-v3/)
 
 ```css
 [data-reading-desk] { height: 100dvh; min-width: 0; }
-[data-reading-desk] .ac-WorkspaceShell-content > .ac-ResizableSplit { height: 100%; }
-[data-reading-desk] .ac-WorkspaceShell-pane { width: 100%; }
+[data-reading-quote], [data-reading-desk] p { overflow-wrap: anywhere; }
 ```
 
 ## 3. 把选中的句子放到输入框旁
 
-在 `AnchoredReader.tsx` 中，把正文、版本链接（如 `/manual/v2`）和段落 ID 交给页面。读者可以划选文字，也可以用键盘直接引用整段。引用条放在 `ChatComposer` 的 `leading` 槽里，移除后焦点回到输入框。草稿和引文保存在抽屉外，收起问答再打开仍能继续写。
+在 `AnchoredReader.tsx` 中，把正文、版本链接（如 `/manual/v2`）和段落 ID 交给页面。读者可以划选文字，也可以用键盘直接引用整段。引用条放在 `ChatComposer` 的 `aboveComposer` 槽里，移除后焦点回到输入框。草稿和引文保存在抽屉外，收起问答再打开仍能继续写。
 
 ```tsx
 import { useRef, useState, type ReactNode } from 'react'
@@ -115,7 +123,7 @@ export function AnchoredReader({ navigation, passage, versionUrl, passageId, mes
         setDraft('')
         setQuote(null)
       }}
-      leading={quote && <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+      aboveComposer={quote && <div data-reading-quote="">
         <q>{quote.text}</q>{' '}
         <Button size="sm" onClick={() => { setQuote(null); input.current?.focus() }}>
           移除引用
@@ -123,7 +131,7 @@ export function AnchoredReader({ navigation, passage, versionUrl, passageId, mes
       </div>} />
   </>
   return <ReadingDesk navigation={navigation} chat={chat}>
-    <p id={passageId} style={{ overflowWrap: 'anywhere' }} onPointerUp={e => capture(e.currentTarget)}
+    <p id={passageId} onPointerUp={e => capture(e.currentTarget)}
       onKeyUp={e => capture(e.currentTarget)}>{passage}</p>
     <Button onClick={() => setQuote({ href, text: passage })}>引用整段</Button>
   </ReadingDesk>

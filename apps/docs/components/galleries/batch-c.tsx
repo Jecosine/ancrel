@@ -24,7 +24,7 @@ import { UnifiedDiffBlock, computeClientFileDiffs } from '@ancrel/workspace/diff
 import { formatSendShortcutDisplay } from '@ancrel/workspace/keyboard'
 import { subscribe, type SseFrame } from '@ancrel/client-core'
 import '@ancrel/math/styles.css'
-import { ComponentGallery, GalleryCell, ShowcaseSection, ShowcaseStage, StateRow } from '../stage'
+import { ComponentGallery, GalleryCell, ShowcaseSection, GalleryPreview, StateRow } from '../stage'
 import './batch-c.css'
 
 /* ------------------------------------------------------------------ progress */
@@ -39,8 +39,7 @@ const PROGRESS_STEPS = [
 function ProgressDeterminate() {
   return <ShowcaseSection title="Determinate progress"
     description="A known amount of work. The value and the maximum are counted in the same unit, and the percentage beside the label is derived from them.">
-    <ShowcaseStage id="fe.progress-determinate" title="Determinate values" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.progress-determinate" title="Determinate values">
       <ComponentGallery columns={2}>
         {PROGRESS_STEPS.map(step => <GalleryCell key={step.label} label={step.label} hint={step.hint}>
           <div className="ac-BatchC-stack">
@@ -49,15 +48,14 @@ function ProgressDeterminate() {
           </div>
         </GalleryCell>)}
       </ComponentGallery>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
 function ProgressUnknown() {
   return <ShowcaseSection title="Unknown progress"
     description="While the amount finished is unknown the label stays, the percentage is withheld and the bar drops aria-valuenow, so a reader is never told a number the application does not have.">
-    <ShowcaseStage id="fe.progress-unknown" title="Unknown amount" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.progress-unknown" title="Unknown amount">
       <ComponentGallery columns={2}>
         <GalleryCell label="value omitted" hint="The default when a request has no measurable progress.">
           <Progress label="Waiting for the worker" />
@@ -72,15 +70,14 @@ function ProgressUnknown() {
           <Progress label="Restoring" value={38} max={0} />
         </GalleryCell>
       </ComponentGallery>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
 function ProgressStates() {
   return <ShowcaseSection title="Label, range and focus"
     description="The same bar read three ways: the visible label, the accessible range, and the focus ring a keyboard reader gets when the bar itself takes focus.">
-    <ShowcaseStage id="fe.progress-states" title="State matrix" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.progress-states" title="State matrix">
       <StateRow label="known" hint="value=38 max=100">
         <Progress label="Pages reviewed" value={38} max={100} />
       </StateRow>
@@ -90,7 +87,7 @@ function ProgressStates() {
       <StateRow label="focus" hint={'data-state="focus"'}>
         <Progress label="Pages reviewed" value={76} max={100} />
       </StateRow>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -131,8 +128,7 @@ const ERROR_TONES = [
 function ErrorCardTones() {
   return <ShowcaseSection title="Three tones, one shape"
     description="The tone carries the severity; the title states the problem. Only danger and warning interrupt with an alert role, so an informational notice does not compete with a real failure.">
-    <ShowcaseStage id="fe.error-card-tones" title="Tone comparison" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.error-card-tones" title="Tone comparison">
       <ComponentGallery columns={1}>
         {ERROR_TONES.map(entry => <GalleryCell key={entry.tone} label={'tone="' + entry.tone + '"'} hint={entry.hint}>
           <div className="ac-BatchC-fill">
@@ -140,7 +136,7 @@ function ErrorCardTones() {
           </div>
         </GalleryCell>)}
       </ComponentGallery>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -149,8 +145,7 @@ function ErrorCardRetry() {
   const recovered = attempt >= 2
   return <ShowcaseSection title="Retry and repair"
     description="Actions are supplied by the caller and are the ones the reader can actually take here. A retry counts its attempts; a repair opens the field that has to change.">
-    <ShowcaseStage id="fe.error-card-actions" title="Caller-supplied actions" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.error-card-actions" title="Caller-supplied actions">
       <ComponentGallery columns={2}>
         <GalleryCell label="retry" hint="The action repeats the failed request; the count is visible.">
           <div className="ac-BatchC-fill">
@@ -174,15 +169,14 @@ function ErrorCardRetry() {
           </div>
         </GalleryCell>
       </ComponentGallery>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
 function ErrorCardContent() {
   return <ShowcaseSection title="What the card carries"
     description="A title is required. A code, a detail and actions are optional: a card that only needs to be read omits the action row rather than offering a button that does nothing.">
-    <ShowcaseStage id="fe.error-card-content" title="Optional parts" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.error-card-content" title="Optional parts">
       <StateRow label="title only" hint="the minimum">
         <ErrorCard tone="danger" title="The export failed" />
       </StateRow>
@@ -195,7 +189,7 @@ function ErrorCardContent() {
       <StateRow label="focus" hint={'data-state="focus"'}>
         <ErrorCard tone="info" title="Export queued" detail="The report will be ready in about two minutes." />
       </StateRow>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -223,8 +217,7 @@ const BROKEN = 'data:image/svg+xml,%3Csvg'
 function SafeImageLoading() {
   return <ShowcaseSection title="Loading and failing"
     description="The image decodes asynchronously and loads lazily by default. A failed source is replaced by an accessible placeholder that keeps the alternative text; an absent source goes straight to the placeholder.">
-    <ShowcaseStage id="fe.safe-image-loading" title="Load, fail, retry" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.safe-image-loading" title="Load, fail, retry">
       <ComponentGallery columns={3}>
         <GalleryCell label="loaded" hint="The alternative text names the picture, not the file.">
           <SafeImage src={LANDSCAPE} alt="Mountain silhouette at dusk" width={160} height={90} />
@@ -236,7 +229,7 @@ function SafeImageLoading() {
           <SafeImage alt="Mountain silhouette at dusk" width={160} height={90} />
         </GalleryCell>
       </ComponentGallery>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -245,8 +238,7 @@ function SafeImageFallback() {
   const failed = source === BROKEN
   return <ShowcaseSection title="Fallbacks and recovery"
     description="A caller can replace the placeholder, and a new source is attempted even when the previous one failed — the view is never remounted to recover.">
-    <ShowcaseStage id="fe.safe-image-fallback" title="Custom fallback and retry" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.safe-image-fallback" title="Custom fallback and retry">
       <ComponentGallery columns={2}>
         <GalleryCell label="custom fallback" hint="Descriptive and non-interactive.">
           <div className="ac-BatchC-stack">
@@ -264,7 +256,7 @@ function SafeImageFallback() {
           </div>
         </GalleryCell>
       </ComponentGallery>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -273,8 +265,7 @@ const LONG_ALT = 'A wide panorama of a mountain range at dusk, with the nearest 
 function SafeImageFraming() {
   return <ShowcaseSection title="Ratios and long descriptions"
     description="The frame decides the crop; the component keeps the intrinsic ratio. A long alternative text stays readable without stretching the cell it sits in.">
-    <ShowcaseStage id="fe.safe-image-framing" title="Aspect ratios" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.safe-image-framing" title="Aspect ratios">
       <ComponentGallery columns={3}>
         <GalleryCell label="16:9 cover" hint="Fills the frame and crops the overflow.">
           <div className="ac-BatchC-frame">
@@ -307,7 +298,7 @@ function SafeImageFraming() {
           </div>
         </GalleryCell>
       </ComponentGallery>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -339,8 +330,7 @@ const PROSE = [
 function MathForms() {
   return <ShowcaseSection title="Inline, display and boxed"
     description="An expression is passed without its dollar delimiters. Inline formulas sit in the sentence, a display formula takes its own line and can be focused and scrolled, and bare removes the frame when the formula already sits inside a bordered card.">
-    <ShowcaseStage id="fe.math-forms" title="Presentation" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.math-forms" title="Presentation">
       <ComponentGallery columns={2}>
         <GalleryCell label="inline" hint="Inside a sentence, no delimiters in source.">
           <p className="ac-BatchC-fill">Integrate <MathExpr source="x^2" /> over the unit interval.</p>
@@ -363,7 +353,7 @@ function MathForms() {
           <div className="ac-BatchC-scroll"><MathExpr source={String.raw`\R`} display macros={R_MACROS} /></div>
         </GalleryCell>
       </ComponentGallery>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -373,8 +363,7 @@ function MathStreaming() {
   const validation = validateLatex(streaming ? String.raw`\frac{1}` : String.raw`\frac{1}{3}`)
   return <ShowcaseSection title="Streaming and unclosed formulas"
     description="While a reply is still arriving an unclosed delimiter stays readable as text, and an incomplete expression falls back to its source. The finished update renders the formula and validates it.">
-    <ShowcaseStage id="fe.math-streaming" title="Streamed update" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.math-streaming" title="Streamed update">
       <div className="ac-BatchC-stack">
         <SimpleMarkdownWithMath source={source} streaming={streaming}
           renderMath={(tex, { display }) => <MathExpr source={tex} display={display} />} />
@@ -387,7 +376,7 @@ function MathStreaming() {
           </span>
         </div>
       </div>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -396,8 +385,7 @@ function MathValidation() {
   const strict = useMemo(() => validateLatex(String.raw`\htmlData{ac-symbol=radius}{r}`, { strict: true }), [])
   return <ShowcaseSection title="Checking an expression before publishing"
     description="validateLatex reports valid and diagnostics. A content test can reject an unfinished formula before it reaches a reader, and strict mode applies the standard KaTeX rules.">
-    <ShowcaseStage id="fe.math-validation" title="Validation feedback" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.math-validation" title="Validation feedback">
       <div className="ac-BatchC-stack">
         <pre className="ac-BatchC-source">{INVALID}</pre>
         <Table aria-label="Validation diagnostics">
@@ -421,21 +409,20 @@ function MathValidation() {
           <MathExpr source={INVALID} fallback="error" />
         </div>
       </div>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
 function MathProse() {
   return <ShowcaseSection title="Formulas inside Markdown"
     description="SimpleMarkdownWithMath takes the accumulated source and a renderMath callback. A dollar sign in a price, an escaped dollar sign and code spans stay text.">
-    <ShowcaseStage id="fe.math-prose" title="Mixed prose" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.math-prose" title="Mixed prose">
       <div className="ac-BatchC-pair">
         <pre className="ac-BatchC-source">{PROSE}</pre>
         <SimpleMarkdownWithMath source={PROSE}
           renderMath={(tex, { display }) => <MathExpr source={tex} display={display} />} />
       </div>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -513,8 +500,7 @@ function ImeComposer() {
 
   return <ShowcaseSection title="Composing Enter versus an ordinary Enter"
     description="An input method uses Enter to accept a candidate. The hook withholds that keystroke — including the one some engines deliver just after the composition ends — and only an ordinary Enter submits.">
-    <ShowcaseStage id="fe.ime-composer" title="Composition-aware composer" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="md">
+    <GalleryPreview id="fe.ime-composer" title="Composition-aware composer">
       <div className="ac-BatchC-composer">
         <div onKeyDownCapture={onKeyDownCapture} onCompositionStartCapture={onCompositionStartCapture}
           onCompositionEndCapture={onCompositionEndCapture}>
@@ -547,15 +533,14 @@ function ImeComposer() {
           </TableBody>
         </Table>
       </div>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
 function ImeRules() {
   return <ShowcaseSection title="What each keystroke does"
     description="shouldSubmit reads the wrapper and native composition flags, the legacy 229 code and the Process key. The shortcut mode decides which modifier combination sends.">
-    <ShowcaseStage id="fe.ime-rules" title="Keystroke matrix" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.ime-rules" title="Keystroke matrix">
       <StateRow label="ordinary Enter" hint="mode=enter">
         <span className="ac-BatchC-numeric">submits</span>
       </StateRow>
@@ -568,7 +553,7 @@ function ImeRules() {
       <StateRow label="mode=mod-enter" hint="Command+Enter on Apple platforms, Ctrl+Enter elsewhere">
         <span className="ac-BatchC-numeric">{formatSendShortcutDisplay('mod-enter', { isMac: false })}</span>
       </StateRow>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -675,8 +660,7 @@ function FeedResume() {
 
   return <ShowcaseSection title="Resume a feed from its cursor"
     description="The first connection is refused and the second drops mid-stream. Each failure backs off, and the next connection carries the last committed cursor in both the after parameter and the Last-Event-ID header.">
-    <ShowcaseStage id="fe.client-core-feed" title="Reconnect and backoff" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="md">
+    <GalleryPreview id="fe.client-core-feed" title="Reconnect and backoff">
       <div className="ac-BatchC-stack">
         <Progress label="Frames received" value={frames.filter(frame => frame.event === 'message').length}
           max={FEED_CHUNKS.length} />
@@ -718,15 +702,14 @@ function FeedResume() {
           </TableBody>
         </Table>
       </div>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
 function FeedPolicies() {
   return <ShowcaseSection title="Policies the caller chooses"
     description="The transport does not decide what a terminal frame is, when a cursor is committed, or what an unexpected end of stream means. Those three answers belong to the application.">
-    <ShowcaseStage id="fe.client-core-policies" title="Cursor and end-of-stream policy" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.client-core-policies" title="Cursor and end-of-stream policy">
       <StateRow label="commitCursor" hint="on-id or on-dispatch">
         <span className="ac-BatchC-caption">on-id commits as soon as a complete id line arrives; on-dispatch waits for the whole frame.</span>
       </StateRow>
@@ -739,7 +722,7 @@ function FeedPolicies() {
       <StateRow label="backoff" hint="1200 ms, ×1.8, capped at 10000 ms">
         <span className="ac-BatchC-caption">A successful connection resets the delay; jitter defaults to zero.</span>
       </StateRow>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -778,13 +761,12 @@ const PENDING_SOURCE = MARKDOWN_SOURCE + '\n| Three | Still arriving |'
 function MarkdownBlocks() {
   return <ShowcaseSection title="Blocks and inline marks"
     description="Headings, quotes, nested lists, task labels, fenced code and tables render as React elements. A backslash escapes a literal pipe in a cell, and pipes inside a code span stay together.">
-    <ShowcaseStage id="fe.simple-markdown-blocks" title="Rendered source" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="md">
+    <GalleryPreview id="fe.simple-markdown-blocks" title="Rendered source">
       <div id="overview" className="ac-BatchC-pair">
         <pre className="ac-BatchC-source">{MARKDOWN_SOURCE}</pre>
         <SimpleMarkdown source={MARKDOWN_SOURCE} />
       </div>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -792,8 +774,7 @@ function MarkdownStreaming() {
   const [streaming, setStreaming] = useState(true)
   return <ShowcaseSection title="Streaming and a pending table"
     description="Pass the accumulated source on every update. A trailing table stays readable as plain text until a blank line or a following block closes it.">
-    <ShowcaseStage id="fe.simple-markdown-streaming" title="Streamed update" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="md">
+    <GalleryPreview id="fe.simple-markdown-streaming" title="Streamed update">
       <div className="ac-BatchC-stack">
         <div className="ac-BatchC-row">
           <Button size="sm" onClick={() => setStreaming(current => !current)}>
@@ -803,7 +784,7 @@ function MarkdownStreaming() {
         </div>
         <SimpleMarkdown source={PENDING_SOURCE} streaming={streaming} />
       </div>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -821,8 +802,7 @@ function MarkdownLinks() {
   const current = LINKS.find(entry => entry.href === source) ?? LINKS[0]
   return <ShowcaseSection title="Safe link destinations"
     description="sanitizeHref accepts HTTP, HTTPS, mail and relative references, including fragments. A rejected destination leaves the label as text, so a link can never smuggle a scheme into the page.">
-    <ShowcaseStage id="fe.simple-markdown-links" title="Destination filter" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="md">
+    <GalleryPreview id="fe.simple-markdown-links" title="Destination filter">
       <div className="ac-BatchC-stack">
         <div className="ac-BatchC-row">
           {LINKS.map(entry => <Button key={entry.href} size="sm" variant={entry.href === source ? 'primary' : 'secondary'}
@@ -832,15 +812,14 @@ function MarkdownLinks() {
         <SimpleMarkdown source={'[' + current.label + '](' + current.href + ')'} />
         <span className="ac-BatchC-caption">{current.outcome}</span>
       </div>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
 function MarkdownScale() {
   return <ShowcaseSection title="Scales that stay inside the specimen"
     description="The rendered body reads the stage type scale, and the class only selects a scale. Nothing in a specimen reaches the surrounding article, so the page prose and the demo never disturb each other.">
-    <ShowcaseStage id="fe.simple-markdown-scale" title="Body scales" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.simple-markdown-scale" title="Body scales">
       <ComponentGallery columns={3}>
         <GalleryCell label="ac-Markdown-md" hint="The default scale.">
           <SimpleMarkdown source={'## Heading\n\nBody text at the default scale.'} className="ac-Markdown-md" />
@@ -852,7 +831,7 @@ function MarkdownScale() {
           <SimpleMarkdown source={'## Heading\n\nBody text at the compact scale.'} className="ac-Markdown-compact" />
         </GalleryCell>
       </ComponentGallery>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
@@ -903,8 +882,7 @@ function DiffHunks() {
   const diff = context ? SERVER_DIFF : withoutContext(SERVER_DIFF)
   return <ShowcaseSection title="Hunks, gutters and change signs"
     description="Each hunk starts its own old and new line numbers. The left gutter advances on removals, the right on additions, and context advances both. The literal plus, minus and space prefixes stay readable when colour is unavailable.">
-    <ShowcaseStage id="fe.unified-diff-block-hunks" title="Server patch" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="md">
+    <GalleryPreview id="fe.unified-diff-block-hunks" title="Server patch">
       <div className="ac-BatchC-stack">
         <div className="ac-BatchC-row">
           <Checkbox checked={compact} onCheckedChange={next => setCompact(next)} label="Compact" />
@@ -913,15 +891,14 @@ function DiffHunks() {
         <UnifiedDiffBlock narrowMode="files" label="Review by file" diff={diff}
           className={compact ? 'ac-BatchC-diffCompact' : undefined} />
       </div>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
 function DiffFiles() {
   return <ShowcaseSection title="Several files, one review"
     description="computeClientFileDiffs compares two maps of path to text and returns the changed paths in sorted order, each with a change kind and a bounded preview. A descriptive label keeps several regions apart on one page.">
-    <ShowcaseStage id="fe.unified-diff-block-files" title="Local preview" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="md">
+    <GalleryPreview id="fe.unified-diff-block-files" title="Local preview">
       <ComponentGallery columns={1}>
         {LOCAL_FILES.map(file => <GalleryCell key={file.path} label={file.path} hint={'kind="' + file.kind + '"'}>
           <div className="ac-BatchC-fill">
@@ -929,15 +906,14 @@ function DiffFiles() {
           </div>
         </GalleryCell>)}
       </ComponentGallery>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 
 function DiffPresentation() {
   return <ShowcaseSection title="Reading the rows"
     description="The same patch read row by row: an addition, a removal, a context line and a hunk header. A region takes keyboard focus and scrolls horizontally instead of wrapping a long line.">
-    <ShowcaseStage id="fe.unified-diff-block-rows" title="Row kinds" titleLevel={3} playground={false}
-      layout="wide" align="start" canvas="plain" minHeight="sm">
+    <GalleryPreview id="fe.unified-diff-block-rows" title="Row kinds">
       <StateRow label="add" hint="right gutter advances">
         <span className="ac-BatchC-numeric">+Second edition</span>
       </StateRow>
@@ -950,7 +926,7 @@ function DiffPresentation() {
       <StateRow label="hunk" hint="restarts both gutters">
         <span className="ac-BatchC-numeric">@@ -1,4 +1,4 @@</span>
       </StateRow>
-    </ShowcaseStage>
+    </GalleryPreview>
   </ShowcaseSection>
 }
 

@@ -1,3 +1,4 @@
+import { animationFrames } from '../../test/observe-size.js'
 import { createRef } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
@@ -135,22 +136,25 @@ it('[preserve-5] finishes through window listeners if the browser refuses captur
 })
 
 it('[preserve-6] observes the container and recovers its preferred widths on expansion', () => {
+  const frame = animationFrames()
   const rect = measure(1500)
   let notify!: () => void
   const observe = vi.fn()
   const disconnect = vi.fn()
   vi.stubGlobal('ResizeObserver', class {
-    constructor(callback: () => void) { notify = callback }
+    constructor(callback: (entries: never[]) => void) { notify = () => callback([]) }
     observe = observe
     disconnect = disconnect
   })
   const view = render(split())
-  expect(observe).toHaveBeenCalledWith(view.container.firstChild)
+  expect(observe).toHaveBeenCalledWith(view.container.firstChild, { box: 'border-box' })
   rect.mockReturnValue(new DOMRect(0, 0, 930.9, 200))
-  act(() => notify())
+  notify()
+  frame()
   expect([width(), width('right')]).toEqual([248, 322])
   rect.mockReturnValue(new DOMRect(0, 0, 1500, 200))
-  act(() => notify())
+  notify()
+  frame()
   expect([width(), width('right')]).toEqual([300, 400])
   view.unmount()
   expect(disconnect).toHaveBeenCalledOnce()
@@ -158,11 +162,13 @@ it('[preserve-6] observes the container and recovers its preferred widths on exp
 
 it('[preserve-6] measures on window resize when ResizeObserver is unavailable', () => {
   vi.stubGlobal('ResizeObserver', undefined)
+  const frame = animationFrames()
   const rect = measure(0)
   render(split())
   expect(width()).toBe(300)
   rect.mockReturnValue(new DOMRect(0, 0, 600, 200))
   fireEvent(window, new Event('resize'))
+  frame()
   expect(width()).toBe(160)
 })
 

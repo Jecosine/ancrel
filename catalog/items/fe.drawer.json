@@ -21,6 +21,7 @@
     "title"
   ],
   "constraints": [
+    "Use closeLabel to name the close button in context.",
     "Choose a physical edge with side and supply a descriptive title.",
     "Use the comp.drawer.maxWidth token to customize the left and right width ceiling."
   ],

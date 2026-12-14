@@ -1,22 +1,18 @@
 import importlib.util
-import json
 from datetime import UTC, datetime
-from pathlib import Path
 from types import ModuleType
 
 import pytest
 from ancrel_rsi_evolution import BudgetLimits, CandidateNode, MetricVector, ObjectiveAxis
-from jsonschema import Draft202012Validator, FormatChecker
-from referencing import Registry, Resource
+from jsonschema import Draft202012Validator
 
-ROOT = Path(__file__).resolve().parents[5]
+from test_support import copy_example, schema_validator
 
 
 @pytest.fixture(scope="session")
-def demo() -> ModuleType:
-    spec = importlib.util.spec_from_file_location(
-        "walkthrough", ROOT / "examples/be.rsi-evolution/walkthrough.py"
-    )
+def demo(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
+    example = copy_example("be.rsi-evolution", tmp_path_factory.mktemp("demo") / "walkthrough")
+    spec = importlib.util.spec_from_file_location("walkthrough", example / "walkthrough.py")
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -59,10 +55,4 @@ def node() -> CandidateNode:
 
 @pytest.fixture(scope="session")
 def schema() -> Draft202012Validator:
-    definitions = {p.name: json.loads(p.read_text()) for p in (ROOT / "schemas").glob("*.v1.json")}
-    registry = Registry().with_resources(
-        (name, Resource.from_contents(value)) for name, value in definitions.items()
-    )
-    return Draft202012Validator(
-        definitions["rsi-evolution.v1.json"], registry=registry, format_checker=FormatChecker()
-    )
+    return schema_validator("rsi-evolution.v1.json")

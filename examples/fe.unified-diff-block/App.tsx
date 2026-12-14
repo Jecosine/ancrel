@@ -31,7 +31,7 @@ export default function App() {
   return <>
     <Checkbox checked={local} onCheckedChange={next => setLocal(next)} label="Show local preview" />
     {local
-      ? files.map(file => <UnifiedDiffBlock key={file.path} label={'Local preview · ' + file.path} diff={file.diff} />)
-      : <UnifiedDiffBlock label="Server diff" diff={serverDiff} />}
+      ? <UnifiedDiffBlock label="Local preview" files={files} narrowMode="files" diff={files.map(file => file.diff).join('\n')} />
+      : <UnifiedDiffBlock plain label="Server diff" diff={serverDiff} />}
   </>
 }

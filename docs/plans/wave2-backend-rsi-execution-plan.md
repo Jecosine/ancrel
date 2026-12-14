@@ -6,7 +6,7 @@
 | 架构权威 | [`docs/rfcs/0002-ancrel-backend-and-rsi-template.md`](../rfcs/0002-ancrel-backend-and-rsi-template.md)（下称 **RFC-0002**）；与 RFC-0001 共同构成全仓约束 |
 | 决策简报 | [`research/rfc-0002-decision-brief.md`](../../research/rfc-0002-decision-brief.md) |
 | 输入证据 | [`research/rule-studio-backend-and-rsi-audit.md`](../../research/rule-studio-backend-and-rsi-audit.md)（Ancrel 提交 `977a758`，简称 **[B]**） |
-| 源仓锚点 | `/Users/jecosine/Projects/jws/rule-studio` @ **`cf2c47642e0bffc8fc52cf955dc34150a9cfa69e`**（下文简称 **`$SRC_SHA`**，严格只读） |
+| 源仓锚点 | `<workspace>/rule-studio` @ **`cf2c47642e0bffc8fc52cf955dc34150a9cfa69e`**（下文简称 **`$SRC_SHA`**，严格只读） |
 | 读者 | OB（Stage 3 分派 Astra 6.2 并行 worker）；Stage 4 独立 Astra 6.2 验收评审 |
 
 ---
@@ -18,12 +18,12 @@
 唯一允许的源仓读取方式——按固定 `$SRC_SHA` 只读提取对象，永不触碰工作树或运行源仓命令：
 
 ```sh
-SRC=/Users/jecosine/Projects/jws/rule-studio
+SRC="$SOURCE_REPO"  # rule-studio
 SRC_SHA=cf2c47642e0bffc8fc52cf955dc34150a9cfa69e
 git -C "$SRC" show "$SRC_SHA:backend/app/task_runner.py" | sed -n '60,310p'
 ```
 
-- **严禁**：在 `/Users/jecosine/Projects/jws/rule-studio` 内执行 `checkout`、`switch`、`stash`、`commit`、`uv`、`pytest`、写入任何文件或创建符号链接。
+- **严禁**：在 `<workspace>/rule-studio` 内执行 `checkout`、`switch`、`stash`、`commit`、`uv`、`pytest`、写入任何文件或创建符号链接。
 - **出处规范**：
   - `be.task-runtime` 与 `be.rsi-kernel`：`provenance.mode = "extracted"`、`origin = "rule-studio"`、`commit = "cf2c47642e0bffc8fc52cf955dc34150a9cfa69e"`、`rights = "org-internal; approved-by=owner; ref=item-27"`。
   - `be.rsi-studio-template`：`provenance.mode = "original"`、`origin = "ancrel"`、`references[]` 指向 `$SRC_SHA` 对应设计文档与 CLI/Skill 约定；100% 合成 Prompt Studio 内容，零 Rule Studio 业务数据与领域词。
@@ -287,4 +287,4 @@ Stage 4 必须由未参与编码的独立验收审查者执行，**全部条目�
 - [ ] **双读与负例门禁**：`be.example-queue` 在 `/` 与 `/v/0.3.0/` 均严格返回 HTTP `404`；全部 `schemas/*.v1.json`（含新增 5 份）字节一致且 MIME 为 `application/schema+json`；3 个 `docs/backend/<slug>/` 静态 HTML 含指向 `raw/backend/<slug>.md`、`registry/be.<slug>.json` 与 `contractRef` 的有效链接；无 JS 模式可读且 Axe 零 serious/critical 无障碍违例。
 - [ ] **双构建确定性**：同一提交清缓存执行两次 `registry:build` + `docs:build` + `assemble`，`.release/site/**` 逐字节 SHA-256 完全一致。
 - [ ] **跨语言黄金向量与控制台闭环**：Python `pytest` 与 TS `vitest` 消费同一份 `schemas/golden-vectors/rsi-v1/*` 全过；Prompt Studio 后端 + `ancrel-prompt-studio` CLI + `examples/be.rsi-studio-template/console/` 走通完整 `evidence -> draft -> eval -> diff -> preview -> approve -> writeback -> rollback` 闭环。
-- [ ] **只读源仓与泄漏审计**：`git -C /Users/jecosine/Projects/jws/rule-studio status --short` 输出 0 字节；`node tooling/lint/leak/scan.mjs` 0 发现。
+- [ ] **只读源仓与泄漏审计**：`git -C "$SOURCE_REPO" status --short` 输出 0 字节；`node tooling/lint/leak/scan.mjs` 0 发现。

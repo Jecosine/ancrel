@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useNarrow } from '../narrow.js'
-import type { ResponsiveUnifiedDiffBlockProps, UnifiedDiffBlockProps, UnifiedDiffLine } from './types.js'
+import type { UnifiedDiffBlockProps, UnifiedDiffLine } from './types.js'
 
 export type * from './types.js'
 export { computeClientFileDiffs, computeUnifiedDiffText } from './preview.js'
@@ -96,15 +96,20 @@ function FileGroup({ file }: { file: ReturnType<typeof files>[number] }) {
   </span>
 }
 
-export const UnifiedDiffBlock:
-  React.ForwardRefExoticComponent<ResponsiveUnifiedDiffBlockProps & React.RefAttributes<HTMLPreElement>> &
-  React.ForwardRefExoticComponent<UnifiedDiffBlockProps & React.RefAttributes<HTMLPreElement>> =
-  React.forwardRef<HTMLPreElement, ResponsiveUnifiedDiffBlockProps>(function UnifiedDiffBlock(
-  { diff, label = 'Unified diff', className, narrowMode = 'plain' }, ref,
+export const UnifiedDiffBlock = React.forwardRef<HTMLPreElement, UnifiedDiffBlockProps>(function UnifiedDiffBlock(
+  { diff, label = 'Unified diff', className, plain, files: supplied, narrowBreakpoint, narrowMode = 'plain' }, ref,
 ) {
   const lines = React.useMemo(() => readLines(diff), [diff])
-  const [root, narrow] = useNarrow(ref, narrowMode === 'files')
-  const groups = React.useMemo(() => narrow ? files(lines) : [], [lines, narrow])
+  const [root, narrow] = useNarrow(ref, narrowMode === 'files' || !!supplied, narrowBreakpoint)
+  const groups = React.useMemo(() => {
+    if (plain || (!narrow && !supplied)) return []
+    if (!supplied) return files(lines)
+    return supplied.map(({ path, diff }) => {
+      const rows = readLines(diff)
+      return { name: path, lines: rows, added: rows.filter(row => row.kind === 'add').length,
+        removed: rows.filter(row => row.kind === 'remove').length }
+    })
+  }, [lines, narrow, supplied, plain])
   return (
     <pre ref={root} data-ac-touch={narrow ? 'auto' : undefined} role="region" aria-label={label} tabIndex={0} data-ac="UnifiedDiffBlock"
       className={className ? `ac-UnifiedDiffBlock ${className}` : 'ac-UnifiedDiffBlock'}>

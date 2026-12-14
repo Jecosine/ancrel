@@ -46,6 +46,43 @@
   user-select: none;
 }
 
+/* Query the space left after the rail. Match the split's 40% center floor
+   and stack below 800px, where that share would drop under 320px. */
+.ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content {
+  container: ac-shell-content / inline-size;
+}
+
+.ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content >
+  .ac-ResizableSplit > .ac-WorkspaceShell-side {
+  flex-shrink: 1;
+}
+
+.ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content >
+  .ac-ResizableSplit > [data-pane="center"] {
+  min-inline-size: 40%;
+}
+
+/* Keep the page tree and other side panes reachable after the main pane
+   until the shell measures itself and chooses its interactive layout. */
+@container ac-shell-content (inline-size < 800px) {
+  .ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content > .ac-ResizableSplit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 100%;
+    overflow-y: auto;
+  }
+
+  .ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content >
+    .ac-ResizableSplit > [data-pane="center"] {
+    order: -1;
+  }
+
+  .ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content >
+    .ac-ResizableSplit > [data-pane] > .ac-ResizeHandle {
+    display: none;
+  }
+}
+
 /* At rest the separator is a hairline between two panes, not a control edge. It only
    becomes a line you can see when the pointer or the keyboard reaches it. */
 .ac-ResizeHandle::before {

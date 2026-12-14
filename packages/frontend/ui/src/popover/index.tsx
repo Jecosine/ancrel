@@ -1,3 +1,4 @@
+import { useControllableState } from '../internal/index.js'
 import * as React from 'react'
 import { Anchor, type TriggerProps } from '../overlay/anchor.js'
 import { FocusScope, LayerStack, useDismiss } from '../overlay/index.js'
@@ -18,12 +19,7 @@ const Content = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEle
 export const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(function Popover(
   { trigger, open, defaultOpen = false, onOpenChange, placement = 'bottom', children, className, 'aria-label': label }, ref,
 ) {
-  const [local, setLocal] = React.useState(defaultOpen)
-  const expanded = open ?? local
-  const change = (next: boolean) => {
-    if (open === undefined) setLocal(next)
-    onOpenChange?.(next)
-  }
+  const [expanded, change] = useControllableState('Popover', open, defaultOpen, onOpenChange)
   const anchor = React.useRef<HTMLSpanElement>(null)
   const id = React.useId()
   const element = trigger as React.ReactElement<TriggerProps>

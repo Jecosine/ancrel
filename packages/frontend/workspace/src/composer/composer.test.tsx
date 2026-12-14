@@ -1,3 +1,4 @@
+import { animationFrames } from '../../test/observe-size.js'
 import { createRef } from 'react'
 import { createPortal } from 'react-dom'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -152,6 +153,7 @@ it('keeps the approval strip above the draft and the model in the toolbar with i
 })
 
 it('subtracts only actual keyboard overlap and detaches visual viewport listeners', () => {
+  const frame = animationFrames()
   const viewport = Object.assign(new EventTarget(), { height: 500, offsetTop: 50 })
   const remove = vi.spyOn(viewport, 'removeEventListener')
   vi.stubGlobal('visualViewport', viewport)
@@ -160,9 +162,13 @@ it('subtracts only actual keyboard overlap and detaches visual viewport listener
     const root = view.getByRole('textbox').parentElement!
     vi.spyOn(root, 'getBoundingClientRect').mockReturnValue({ bottom: 700 } as DOMRect)
     viewport.dispatchEvent(new Event('resize'))
+    frame()
+    frame()
     expect(root.style.getPropertyValue('--ac-private-composer-offset')).toBe('150px')
     viewport.offsetTop = 200
     viewport.dispatchEvent(new Event('scroll'))
+    frame()
+    frame()
     expect(root.hasAttribute('data-occluded')).toBe(false)
     view.unmount()
     expect(remove).toHaveBeenCalledTimes(2)

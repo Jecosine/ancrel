@@ -42,7 +42,7 @@ function PreviewLayer({ close }: { close(): void }) {
 
 export default function App() {
   const [open, setOpen] = useState(false)
-  return <section data-theme="light" data-density="compact">
+  return <section className="ac-PreviewScope" data-theme="light" data-density="compact">
     <p className="ac-PreviewNote">This section pins the light theme and the compact density; the layers opened from it inherit both.</p>
     <Button onClick={() => setOpen(true)}>Open preview</Button>
     {open && <LayerStack><PreviewLayer close={() => setOpen(false)} /></LayerStack>}

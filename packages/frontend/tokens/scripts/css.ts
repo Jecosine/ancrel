@@ -33,6 +33,7 @@ export function styles(index: TokenIndexEntry[], theme: Set<string>, density: Se
     media('pointer: coarse', rule(densityScopes, floor)),
     media('width < 768px', rule(densityScopes, floor)),
     rule(touchScopes, floor),
+    rule(scope('density', 'touch'), floor),
     media('prefers-reduced-motion: reduce', rule(root, index.filter(e => e.type === 'duration').map(e => `${e.cssVar}: ${zero};`))),
   ]
   // The bridge owns the full theme axis only. Root data-density and user motion preferences still apply.

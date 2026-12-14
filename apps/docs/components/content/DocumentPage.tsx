@@ -6,7 +6,7 @@ import { getBreadcrumb } from '@/lib/navigation'
 import { DocsLayout } from '../shell/DocsLayout'
 import { Demo, Markdown, Props } from './Markdown'
 import { ReferenceControls } from './ReferenceControls'
-import { Inspector } from './Inspector'
+import { Metadata } from './Metadata'
 
 export function documentMetadata(slug: string) {
   const page = getReleaseModel().nav.find(page => page.slug === slug)
@@ -20,7 +20,8 @@ export function DocumentPage({ slug }: { slug: string }) {
   if (!page) notFound()
   const item = page.itemId ? getItem(page.itemId) : undefined
   const doc = getDocument(page)
-  return <DocsLayout slug={slug} inspector={<Inspector page={page} />}>
+  const metadata = item && { id: item.id, package: item.package, stability: item.stability, api: item.api }
+  return <DocsLayout slug={slug} metadata={metadata && <Metadata item={metadata} variant="inspector" />}>
     <article tabIndex={0} lang={doc.language} className={'ac-docs-prose' + (slug === 'index' ? ' ac-docs-home' : '')}>
       {slug !== 'index' && <nav className="ac-docs-breadcrumb" aria-label="Breadcrumb"><ol>
         {getBreadcrumb(slug).map((crumb, index, all) => <li key={crumb.name + index}>
@@ -29,7 +30,10 @@ export function DocumentPage({ slug }: { slug: string }) {
           {index < all.length - 1 && <span className="ac-docs-breadcrumb-sep" aria-hidden="true">/</span>}
         </li>)}
       </ol></nav>}
-      <Markdown page={page} Content={doc.body} controls={<ReferenceControls slug={slug} raw={page.raw}
+      {page.status === 'archived' && <p className="ac-docs-archive" role="note">
+        Historical archive · This document records a past decision. See the <a href={releaseHref()}>current guides</a> for supported APIs.
+      </p>}
+      <Markdown metadata={metadata && <Metadata item={metadata} variant="inline" />} page={page} Content={doc.body} controls={<ReferenceControls slug={slug} raw={page.raw}
         item={item && { id: item.id, package: item.package }} />} />
       {item?.layer === 'backend' && !doc.includes.includes(item.examples[0].entry) && <Demo id={item.id} />}
       {item?.layer === 'backend' && <section><h2>接口数据格式</h2>
@@ -49,6 +53,10 @@ export function DocumentPage({ slug }: { slug: string }) {
           <div className="ac-docs-disclosure-body"><Props item="fe.workspace-shell" /></div>
         </details>
       )}
+      <footer className="ac-docs-resources">
+        <a href={releaseHref(page.raw)}>Raw Markdown ↗</a>
+        <a href={releaseHref(item ? 'registry/' + item.id + '.json' : 'registry.json')}>Registry JSON ↗</a>
+      </footer>
     </article>
   </DocsLayout>
 }

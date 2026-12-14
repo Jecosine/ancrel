@@ -375,6 +375,22 @@
       "drawerMaxWidth": {
         "$type": "dimension",
         "$value": "{ref.size.drawerMaxWidth}"
+      },
+      "mobileWidth": {
+        "$type": "dimension",
+        "$value": "{ref.space.px390}"
+      },
+      "readingWidth": {
+        "$type": "dimension",
+        "$value": "{ref.space.px960}"
+      },
+      "navigationWidth": {
+        "$type": "dimension",
+        "$value": "{ref.space.px252}"
+      },
+      "outlineWidth": {
+        "$type": "dimension",
+        "$value": "{ref.space.px208}"
       }
     },
     "radius": {

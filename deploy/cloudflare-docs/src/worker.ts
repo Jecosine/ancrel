@@ -93,17 +93,27 @@ export default {
     }
     const path = safePath(request.url)
     if (!path) return new Response(null, { status: 404 })
-    const { origin, search } = new URL(request.url)
+    const { origin, pathname, search } = new URL(request.url)
+    // The frozen template READMEs link to a report outside their packaged files.
+    const report = '/research/experiments/prompt-studio-l2-blind-test.md'
+    if (pathname === '/v/0.4.3' + report || pathname === '/v/0.4.4' + report) {
+      return new Response(null, { status: 302, headers: {
+        Location: 'https://github.com/Jecosine/ancrel/blob/v' + pathname.slice(3),
+        'Cache-Control': 'public, max-age=300',
+      } })
+    }
     const site: Site = sites.get(ASSETS) ?? { models: new Map() }
     sites.set(ASSETS, site)
 
     const prefix = /^\/v\/[a-z0-9][a-z0-9.+_-]*(?=\/|$)/i.exec(path)?.[0] ?? ''
     const local = path.slice(prefix.length).replace(/\/index\.html$/, '/').replace(/\/?$/, '/')
     const model = local === '/' || local.startsWith('/docs/') ? await getModel(ASSETS, site, origin, prefix) : undefined
-    const raw = model?.pages.get(local)
+    const canonical = local === '/docs/' ? '/' : local.replace(/^\/docs\/components\//, '/docs/frontend/')
+    const raw = model?.pages.get(canonical)
     const rawPath = raw && prefix + '/' + raw
     const markdown = rawPath && prefersMarkdown(request.headers.get('Accept') ?? '')
-    const resource = rawPath ? (markdown ? rawPath : prefix + local) : path
+    const resource = path === '/releases.json' ? '/api/v1/catalog/releases.json'
+      : rawPath ? (markdown ? rawPath : prefix + local) : path
     const assetRequest = resource === path ? request : new Request(origin + resource + search, request)
     const response = await ASSETS.fetch(assetRequest)
     if (response.status >= 400) return response

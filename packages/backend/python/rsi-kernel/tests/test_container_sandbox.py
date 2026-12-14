@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from ancrel_rsi_kernel.errors import SandboxCapabilityUnavailableError
 from ancrel_rsi_kernel.ports.sandbox import SandboxCapability, SandboxExecutionSpec
 from ancrel_rsi_kernel.sandbox import ContainerSandboxRunner
 from ancrel_rsi_studio_template.durable_tasks import EvaluationTasks
+from process_gate import assert_cleanup, child_script, listener
 
 IMAGE = "registry.example/solver@sha256:" + "1" * 64
 NEEDS = SandboxCapability(
@@ -21,7 +23,7 @@ NEEDS = SandboxCapability(
     max_memory_mb=32,
     max_concurrency=1,
 )
-SHIM = """import json, os, sys, time
+SHIM = """import json, os, sys, signal
 from pathlib import Path
 root = Path(__file__).parent
 args = sys.argv[1:]
@@ -53,10 +55,10 @@ elif args[2] == '/bin/cat':
         print(17825792)
 elif args[2] == 'sleep':
     (root / 'exec-active').touch()
-    time.sleep(10)
+    exec((root / 'gate.py').read_text())
 elif args[2] == 'large':
     os.write(1, b'x' * 256)
-    time.sleep(10)
+    signal.pause()
 else:
     print('candidate result')
 """
@@ -136,37 +138,34 @@ async def test_unhealthy_refuses_scheduling_and_execution(tmp_path: Path) -> Non
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(("argv", "code"), [(["sleep"], 124), (["large"], 125)])
-async def test_oci_timeout_and_combined_output_cleanup(
-    tmp_path: Path, argv: list[str], code: int
-) -> None:
+async def test_oci_combined_output_cleanup(tmp_path: Path) -> None:
     runner = ContainerSandboxRunner(IMAGE, runtime_binary=str(make_shim(tmp_path, "docker")))
     result = await runner.run(
-        SandboxExecutionSpec(argv=argv, requirements=NEEDS, timeout_seconds=1)
+        SandboxExecutionSpec(argv=["large"], requirements=NEEDS, timeout_seconds=30)
     )
-    assert result.exit_code == code
+    assert result.exit_code == 125
     assert not (tmp_path / "live").exists()
-    if code == 125:
-        assert len(result.stdout.encode()) + len(result.stderr.encode()) == NEEDS.max_output_bytes
+    assert len(result.stdout.encode()) + len(result.stderr.encode()) == NEEDS.max_output_bytes
 
 
 @pytest.mark.asyncio
-async def test_oci_missing_cgroup_and_cancellation_clean_up(tmp_path: Path) -> None:
+async def test_oci_missing_cgroup_clean_up(tmp_path: Path) -> None:
     runner = ContainerSandboxRunner(IMAGE, runtime_binary=str(make_shim(tmp_path, "docker")))
-    spec = SandboxExecutionSpec(argv=["sleep"], requirements=NEEDS, timeout_seconds=5)
-    marker = tmp_path / "unbounded"
-    marker.touch()
+    spec = SandboxExecutionSpec(argv=["sleep"], requirements=NEEDS, timeout_seconds=30)
+    (tmp_path / "unbounded").touch()
     with pytest.raises(SandboxCapabilityUnavailableError, match="cgroup"):
         await runner.run(spec)
     assert not (tmp_path / "exec-active").exists() and not (tmp_path / "live").exists()
-    marker.unlink()
-    task = asyncio.create_task(runner.run(spec))
-    async with asyncio.timeout(4):
-        while not (tmp_path / "exec-active").exists():  # noqa: ASYNC110 (external CLI process)
-            await asyncio.sleep(0.01)
-    task.cancel()
-    with pytest.raises(asyncio.CancelledError):
-        await task
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("cancel", [False, True], ids=["timeout", "cancel"])
+async def test_oci_exec_cleanup(tmp_path: Path, cancel: bool) -> None:
+    runner = ContainerSandboxRunner(IMAGE, runtime_binary=str(make_shim(tmp_path, "docker")))
+    spec = SandboxExecutionSpec(argv=["sleep"], requirements=NEEDS, timeout_seconds=30)
+    with listener() as server:
+        (tmp_path / "gate.py").write_text(child_script(server))
+        await assert_cleanup(server, runner.run(spec), cancel=cancel)
     assert not (tmp_path / "live").exists()
 
 
@@ -179,9 +178,13 @@ def linux_docker() -> bool:
         return False
 
 
-@pytest.mark.skipif(not linux_docker(), reason="requires a healthy Linux Docker daemon")
+@pytest.mark.skipif(
+    os.getenv("ANCREL_REQUIRE_CONTAINER_RUNTIME") != "1" and not linux_docker(),
+    reason="requires a healthy Linux Docker daemon",
+)
 @pytest.mark.asyncio
 async def test_linux_docker_isolation_limits_and_cleanup(tmp_path: Path) -> None:
+    assert linux_docker(), "required Linux Docker daemon unavailable"
     tag = "python:3.12-alpine"
     await asyncio.to_thread(subprocess.run, ["docker", "pull", tag], check=True, timeout=120)
     image = (
@@ -214,7 +217,7 @@ async def test_linux_docker_isolation_limits_and_cleanup(tmp_path: Path) -> None
     assert result.cpu_seconds and result.cpu_seconds > 0
     assert result.peak_memory_mb and result.peak_memory_mb > 0
     for script, timeout, code in [
-        ("import time;time.sleep(20)", 2, 124),
+        ("import signal;signal.pause()", 5, 124),
         ("print('x'*4096)", 10, 125),
         ("bytearray(160*1024*1024)", 10, 137),
     ]:

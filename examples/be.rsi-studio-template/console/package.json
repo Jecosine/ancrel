@@ -9,10 +9,10 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
-    "@ancrel/tokens": "file:.packages/ancrel-tokens-0.2.0.tgz",
-    "@ancrel/ui": "file:.packages/ancrel-ui-0.2.0.tgz",
-    "@ancrel/workspace": "file:.packages/ancrel-workspace-0.2.0.tgz",
-    "@ancrel/client-core": "file:.packages/ancrel-client-core-0.2.0.tgz",
+    "@ancrel/tokens": "file:.packages/tokens.tgz",
+    "@ancrel/ui": "file:.packages/ui.tgz",
+    "@ancrel/workspace": "file:.packages/workspace.tgz",
+    "@ancrel/client-core": "file:.packages/client-core.tgz",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
@@ -24,7 +24,7 @@
   },
   "pnpm": {
     "overrides": {
-      "@ancrel/workspace>@ancrel/ui": "file:.packages/ancrel-ui-0.2.0.tgz"
+      "@ancrel/workspace>@ancrel/ui": "file:.packages/ui.tgz"
     }
   }
 }

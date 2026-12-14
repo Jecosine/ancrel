@@ -8,3 +8,7 @@
 @import './data-table/data-table.css';
 @import './transcript/transcript.css';
 @import './nav-tree/nav-tree.css';
+@import './domain-bar/domain-bar.css';
+@import './page-outline/page-outline.css';
+@import './metadata-strip/metadata-strip.css';
+@import './showcase/showcase.css';

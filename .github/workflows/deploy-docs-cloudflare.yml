@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v*.*.*']
 
 permissions:
   contents: read
@@ -18,7 +19,6 @@ jobs:
       name: CF
       url: https://ancrel.prts.dev
     env:
-      ANCREL_RELEASE: '0.4.4'
       ANCREL_DOCS_CUSTOM_DOMAIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN }}
       ANCREL_ORIGIN: ${{ vars.ANCREL_DOCS_CUSTOM_DOMAIN && format('https://{0}', vars.ANCREL_DOCS_CUSTOM_DOMAIN) || 'http://127.0.0.1:4173' }}
     steps:
@@ -51,6 +51,19 @@ jobs:
         with:
           node-version: 22.22.0
           cache: pnpm
+      - name: Resolve ANCREL_RELEASE from tooling/catalog/release.json or the repository override
+        env:
+          ANCREL_RELEASE: ${{ vars.ANCREL_RELEASE }}
+        run: |
+          node --input-type=module -e '
+            import { DEFAULT_RELEASE, resolveReleaseVersion } from "./tooling/catalog/release.mjs"
+            const release = resolveReleaseVersion(process.env.ANCREL_RELEASE ? process.env : {})
+            if (process.env.GITHUB_REF_TYPE === "tag" &&
+                (process.env.GITHUB_REF_NAME !== "v" + release || release !== DEFAULT_RELEASE)) {
+              throw new Error("Release tag must match tooling/catalog/release.json and ANCREL_RELEASE")
+            }
+            console.log("ANCREL_RELEASE=" + release)
+          ' >> "$GITHUB_ENV"
       - run: pnpm install --frozen-lockfile
       - name: Resolve public workers.dev origin for a public-only deployment
         if: env.ANCREL_DOCS_CUSTOM_DOMAIN == ''
@@ -68,12 +81,28 @@ jobs:
       - run: pnpm build
       - run: pnpm registry:build --force
       - run: pnpm docs:build
-      - name: Restore pinned snapshots and probe both representations through the Worker
+      - name: Check tagged release against the built manifest
+        if: github.ref_type == 'tag'
+        run: |
+          node --input-type=module -e '
+            import assert from "node:assert/strict"
+            import { readFileSync } from "node:fs"
+            const manifest = JSON.parse(readFileSync(".release/" + process.env.ANCREL_RELEASE + "/release.json", "utf8"))
+            assert.equal("v" + manifest.release, process.env.GITHUB_REF_NAME)
+            assert.equal(manifest.sourceSha, process.env.GITHUB_SHA)
+          '
+      - name: Restore immutable docs archives
+        uses: actions/cache@v4
+        with:
+          path: .release/archive
+          key: docs-archives-${{ hashFiles('scripts/hydrate-prior-releases.mjs') }}
+      - name: Hydrate pinned releases and probe Worker HTML, Markdown, registry and CLI
         run: pnpm docs:hydrate
       - run: pnpm verify:release
       - run: pnpm --filter @ancrel/cloudflare-docs typecheck
       - run: pnpm --filter @ancrel/cloudflare-docs test
       - name: Deploy verified site
+        id: deploy
         working-directory: deploy/cloudflare-docs
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -89,3 +118,12 @@ jobs:
             args+=(--domains "$ANCREL_DOCS_CUSTOM_DOMAIN")
           fi
           npx --yes wrangler@4 deploy "${args[@]}"
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
+      - name: Verify the live root and each version through the deployed Worker
+        if: steps.deploy.outputs.deployed == 'true'
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if pnpm docs:hydrate --deployed "$ANCREL_ORIGIN"; then exit 0; fi
+            if [[ "$attempt" == 5 ]]; then exit 1; fi
+            sleep 15
+          done

@@ -6,11 +6,12 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { resolveReleaseVersion } from '../../../../tooling/catalog/release.mjs'
 
 export const fixture = resolve(import.meta.dirname, '..')
 export const root = resolve(fixture, '../../..')
 const { parse, stringify } = createRequire(join(root, 'tooling/catalog/package.json'))('yaml')
-export const release = process.env.ANCREL_RELEASE ?? '0.4.4'
+export const release = resolveReleaseVersion()
 export const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
 export const writeJson = (path, value) => writeFile(path, JSON.stringify(value, null, 2) + '\n')
 
@@ -22,7 +23,7 @@ export function pnpm(cwd, ...args) {
 export async function packArtifacts(destination) {
   pnpm(root, 'pack:all')
   await mkdir(destination, { recursive: true })
-  for (const pkg of ['ui', 'tokens']) {
+  for (const pkg of ['ui', 'tokens', 'workspace']) {
     const { version } = await readJson(join(root, 'packages/frontend', pkg, 'package.json'))
     const archive = 'ancrel-' + pkg + '-' + version + '.tgz'
     await cp(join(root, '.release/tarballs', archive), join(destination, archive))
@@ -62,7 +63,7 @@ export async function prepareConsumer(directory, artifacts, catalogBase) {
   }
   await writeFile(lockPath, stringify(lock))
   const config = await readJson(join(destination, '.ancrel.json'))
-  if (catalogBase) await writeJson(join(destination, '.ancrel.json'), { ...config, catalogBase })
+  await writeJson(join(destination, '.ancrel.json'), { ...config, release, catalogBase: catalogBase ?? config.catalogBase })
   pnpm(destination, 'install', '--ignore-workspace', '--frozen-lockfile', '--strict-peer-dependencies')
 }
 
