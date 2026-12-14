@@ -135,6 +135,7 @@ async function verifyWorker(origin, dispatch, remote) {
     }
     console.log('Verified Worker HTML, Markdown, registry and CLI for ' + version)
   }
+  await probe('/releases.json', digest(json({ latest: current, releases })))
   await probe('/api/v1/catalog/releases.json', digest(json({ latest: current, releases })))
   console.log('Verified merged discovery index with latest ' + current)
 }

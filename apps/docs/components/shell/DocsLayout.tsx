@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Node } from 'fumadocs-core/page-tree'
 import { getNavigation } from '@/lib/navigation'
-import { docHref, release, releaseHref } from '@/lib/paths'
+import { docHref, releaseHref } from '@/lib/paths'
 import { DocsSidebar, type DocsTreeData } from './DocsSidebar'
 import { Shell, type Section } from './Shell'
 
@@ -31,18 +31,18 @@ function serializeTree(nodes: Node[], prefix = ''): DocsTreeData[] {
   return result
 }
 
-export function DocsLayout({ children, inspector, section = 'Docs', slug, sidebar }: {
-  children: ReactNode; inspector?: ReactNode; section?: Section; slug?: string; sidebar?: ReactNode
+export function DocsLayout({ children, inspector, metadata, section = 'Docs', slug, sidebar }: {
+  children: ReactNode; inspector?: ReactNode; metadata?: ReactNode; section?: Section; slug?: string; sidebar?: ReactNode
 }) {
-  return <Shell section={section} sidebar={sidebar ?? <DocsSidebar
+  return <Shell metadata={metadata} section={slug?.startsWith('frontend/') ? 'Components'
+    : slug?.startsWith('backend/') ? 'Backend' : section} sidebar={sidebar ?? <DocsSidebar
     overviewHref={releaseHref()}
     catalogHref={releaseHref('docs/catalog/')}
     isOverview={slug === 'index'}
     isCatalog={section === 'Catalog'}
     activeHref={slug && slug !== 'index' ? docHref(slug) : undefined}
     entries={serializeTree(getNavigation().children)} />}
-    inspector={<div className="ac-docs-inspector"><h2 className="ac-docs-label">{section === 'Playground' ? 'Playground reference' : 'Inspector'}</h2>{inspector ?? <>
-      <dl><dt>Release</dt><dd>{release}</dd></dl><a href={releaseHref('registry.json')}>Registry JSON</a></>}</div>}>
+    inspector={inspector && <div className="ac-docs-inspector">{inspector}</div>}>
     {children}
   </Shell>
 }

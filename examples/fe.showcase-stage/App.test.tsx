@@ -18,6 +18,6 @@ it('retains the queued build across source, viewport and local appearance change
   fireEvent.click(screen.getByRole('radio', { name: 'Mobile' }))
   expect(run.closest('[data-viewport="mobile"]')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Queued' })).toBe(run)
-  fireEvent.click(screen.getByText('Reset preview'))
+  fireEvent.click(screen.getByRole('button', { name: 'Reset preview' }))
   expect(screen.getByRole('button', { name: 'Run checks' })).toBe(run)
 })

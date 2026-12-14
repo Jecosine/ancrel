@@ -3,8 +3,6 @@ import { DocsLayout } from '@/components/shell/DocsLayout'
 import { getItem, getRegistry, itemName } from '@/lib/release'
 
 export const metadata = { title: 'Catalog' }
-export const dynamicParams = false
-export function generateStaticParams() { return [{}] }
 export default function Page() {
   const rows = getRegistry().items.map(entry => {
     const item = getItem(entry.id)

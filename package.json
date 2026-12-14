@@ -21,7 +21,7 @@
     "dev:docs": "turbo run dev:docs",
     "verify:release": "turbo run verify:release",
     "test:agent-replay": "node examples/consumers/agent-smoke/replay/replay.mjs",
-    "lint": "turbo run lint && eslint . && stylelint \"packages/frontend/*/src/**/*.css\" && depcruise apps packages tooling --config .dependency-cruiser.cjs",
+    "lint": "pnpm --filter @ancrel/tokens build && turbo run lint && eslint . && stylelint \"packages/frontend/*/src/**/*.css\" \"apps/docs/**/*.css\" \"examples/**/*.css\" --max-warnings 0 --ignore-path .gitignore && node tooling/lint/stylelint/verify-tracked-css.mjs && node tooling/lint/leak/scan.mjs --tracked && depcruise apps packages tooling --config .dependency-cruiser.cjs",
     "test": "node --test tooling/lint/ownership/check.test.mjs && turbo run test",
     "api:check": "turbo run build && node scripts/api-check.mjs",
     "check:ownership": "node tooling/lint/ownership/check.mjs"

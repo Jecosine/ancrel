@@ -1,0 +1,28 @@
+'use client'
+
+import { MetadataStrip } from '@ancrel/workspace'
+import type { RegistryItem } from '@/lib/release'
+import { release, releaseHref } from '@/lib/paths'
+
+export function Metadata({ item, variant }: {
+  item: Pick<RegistryItem, 'id' | 'package' | 'stability' | 'api'>; variant: 'inline' | 'inspector'
+}) {
+  const { api } = item
+  const symbols = 'symbol' in api ? [api.symbol] : 'symbols' in api ? api.symbols : []
+  const snippet = 'importPath' in api
+    ? 'import ' + (symbols.length === 1 ? '{ ' + symbols[0] + ' }' : '* as api') + " from '" + api.importPath + "'"
+    : 'import ' + api.entrypoint.split(':')[0]
+  const source = 'typeRef' in api
+    ? 'frontend/' + api.typeRef.split('/')[1] + '/src/' + api.typeRef.split('/').slice(2, -1).join('/')
+    : 'backend/python/' + item.id.slice(3)
+  return <MetadataStrip variant={variant} importSnippet={snippet}
+    items={[
+      { id: 'package', label: 'Package', value: item.package.name },
+      { id: 'version', label: 'Version', value: item.package.version },
+      { id: 'status', label: 'Status', value: item.stability, tone: item.stability === 'stable' ? 'success' : 'warning' },
+    ]}
+    links={[
+      { id: 'source', label: 'Source ↗', href: 'https://github.com/Jecosine/ancrel/tree/v' + release + '/packages/' + source },
+      { id: 'api', label: 'API ↗', href: releaseHref('typeRef' in api ? api.typeRef : api.contractRef) },
+    ]} />
+}

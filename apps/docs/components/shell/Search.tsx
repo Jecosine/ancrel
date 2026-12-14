@@ -60,7 +60,7 @@ export function Search() {
   return <>
     <Button size="sm" ref={trigger} disabled={!shortcut} variant="secondary" aria-haspopup="dialog" onClick={openSearch}
       aria-label="Search documentation" className="ac-docs-search-trigger" leadingIcon={<Icon name="Search" />}>
-      <span>Search</span><kbd>{shortcut || 'Ctrl K'}</kbd>
+      <span className="ac-docs-search-caption">Search</span><kbd>{shortcut || 'Ctrl K'}</kbd>
     </Button>
     <dialog ref={dialog} className="ac-docs-search" aria-labelledby="ac-search-title"
       onClose={event => {

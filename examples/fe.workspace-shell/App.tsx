@@ -51,10 +51,10 @@ function FileList({ selected, select }: { selected: string; select(id: string): 
     nodes={fileNodes} activeId={selected} onSelect={select} />
 }
 
-export default function App() {
+export default function App({ embedded = false }: { embedded?: boolean } = {}) {
   const [selectedFile, setSelectedFile] = useState('rail.css')
   return <section aria-label="Review workspace" className="ac-WorkspaceExample">
-    <WorkspaceShell preset="workbench" narrowBreakpoint={640} labels={{ backToMain: 'Return to review' }}
+    <WorkspaceShell mainAs={embedded ? 'div' : 'main'} preset="workbench" narrowBreakpoint={640} labels={{ backToMain: 'Return to review' }}
       titleBar={<div className="ac-WorkspaceExample-title">
         <span className="ac-WorkspaceExample-name">atlas-api</span>
         <Badge variant="outline">main</Badge>

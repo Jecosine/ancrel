@@ -45,6 +45,13 @@ const controls: Record<string, Control[]> = {
 
 // These fixtures exercise library calls and workspace slots whose descriptors have no editableProps.
 const fixtures: Record<string, Control[]> = {
+  'fe.code-block': [choice('tone', 'contrast', ['contrast', 'surface']), text('code', 'pnpm install')],
+  'fe.split-button': [toggle('busy'), disabled, size],
+  'fe.steps': [choice('layout', 'split', ['split', 'stack'])],
+  'fe.domain-bar': [choice('activeId', 'Guide', ['Guide', 'API']), text('brand', 'Atlas')],
+  'fe.page-outline': [text('title', 'Guide outline')],
+  'fe.metadata-strip': [choice('variant', 'inline', ['inline', 'inspector'])],
+  'fe.showcase-stage': [choice('defaultView', 'preview', ['preview', 'code']), toggle('showThemeControl', true), toggle('showDensityControl', true)],
   'fe.math': [text('source', String.raw`\frac{1}{3}`), toggle('display', true), toggle('markdown')],
   'fe.overlay': [text('message', 'Preview inherits the selected theme and density.')],
   'fe.toast': [text('message', 'Draft saved')],
@@ -57,7 +64,7 @@ const fixtures: Record<string, Control[]> = {
   'fe.transcript': [text('reply', 'Added a package index.')],
   'fe.client-core': [text('message', 'Build complete')],
   'fe.activity-rail': [toggle('showLabels', true)],
-  'fe.workspace-shell': [toggle('inspector', true), choice('narrowLayout', 'workbench', ['legacy', 'workbench', 'studio', 'editorial'])],
+  'fe.workspace-shell': [toggle('inspector', true), choice('preset', 'workbench', [ 'workbench', 'studio', 'editorial'])],
   'fe.resizable-split': [toggle('rightPane', true)],
   'fe.tokens': [choice('token', 'sys.action.accent', ['sys.action.accent', 'sys.surface.chrome', 'sys.status.success.fg'])],
   'fe.ime': [choice('shortcut', 'enter', ['enter', 'mod-enter'])],

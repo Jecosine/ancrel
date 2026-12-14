@@ -50,10 +50,12 @@ export function CatalogTable() {
     [row.id, row.name, row.summary, row.symbols].join(' ').toLowerCase().includes(query))
   return <><p className="ac-docs-count" role="status">{matches.length} of {rows.length} items</p>
     <div className="ac-docs-table-scroll"><Table aria-label="Catalog items"><TableHeader><TableRow>
-      <TableHead>Item</TableHead><TableHead>Kind</TableHead><TableHead>Stability</TableHead>
+      <TableHead>Item</TableHead><TableHead className="ac-docs-facet">Kind</TableHead><TableHead className="ac-docs-facet">Stability</TableHead>
     </TableRow></TableHeader><TableBody>{matches.map(row => <TableRow key={row.id}><TableCell>
-      <a href={docHref(row.slug)}>{row.name}</a><small>{row.summary}</small></TableCell>
-      <TableCell><Badge variant="outline">{row.kind}</Badge></TableCell><TableCell><Stability value={row.stability} /></TableCell></TableRow>)}
+      <a href={docHref(row.slug)}>{row.name}</a><small>{row.summary}</small>
+      <div className="ac-docs-card-tags"><Badge variant="outline">{row.kind}</Badge><Stability value={row.stability} /></div>
+      </TableCell><TableCell className="ac-docs-facet"><Badge variant="outline">{row.kind}</Badge></TableCell>
+      <TableCell className="ac-docs-facet"><Stability value={row.stability} /></TableCell></TableRow>)}
       {!matches.length && <TableRow><TableCell colSpan={3}>No items match these filters.</TableCell></TableRow>}
     </TableBody></Table></div></>
 }

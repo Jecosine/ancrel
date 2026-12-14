@@ -509,7 +509,7 @@ export declare function ShowcaseMatrix({ children }: {
 export declare function ShowcaseStage({ children, code, filename, language, view, defaultView, onViewChange, viewport, defaultViewport, onViewportChange, theme, density, showThemeControl, showDensityControl, playgroundLink, toolbarActions, storageKey, storage, }: ShowcaseStageProps): JSX.Element;
 export declare interface ShowcaseStageProps {
     children: React_2.ReactNode;
-    code: string;
+    code?: string;
     filename?: string;
     language?: string;
     view?: ShowcaseView;

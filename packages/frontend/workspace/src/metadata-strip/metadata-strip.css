@@ -30,7 +30,7 @@
 .ac-MetadataStrip-snippet {
   box-sizing: border-box;
   max-inline-size: 100%;
-  flex: 1;
+  flex: 1 1 var(--ac-comp-editorial-outlineWidth);
   flex-wrap: nowrap;
   padding: var(--ac-sys-space-tight);
   border-radius: var(--ac-sys-radius-md);

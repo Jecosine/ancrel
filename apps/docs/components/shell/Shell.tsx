@@ -1,15 +1,18 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
-import { ActivityRail, WorkspaceShell, type NarrowLayout } from '@ancrel/workspace'
-import { IconButton } from '@ancrel/ui'
+import { useEffect, useRef, useState } from 'react'
+import { DomainBar, WorkspaceShell, PageOutline, type PageOutlineItem } from '@ancrel/workspace'
+import { BottomSheet, Button, IconButton } from '@ancrel/ui'
 import { release, releaseHref } from '@/lib/paths'
 import { Mark } from './Mark'
 import { Icon } from './Icons'
 import { Search } from './Search'
 
-const sections = { Docs: '', Catalog: 'docs/catalog/', Tokens: 'tokens/', Playground: 'playground/fe.button/', Showcase: 'showcase/build-log/' }
+const sections = {
+  Docs: '', Components: 'docs/frontend/workspace-shell/', Backend: 'docs/backend/task-runtime/',
+  Catalog: 'docs/catalog/', Playground: 'playground/fe.button/', Tokens: 'tokens/',
+}
 export type Section = keyof typeof sections
 function Preferences() {
   const [light, setLight] = useState(false)
@@ -32,27 +35,54 @@ function Preferences() {
   </>
 }
 
-export function Shell({ children, sidebar, inspector, section }: {
-  children: ReactNode; sidebar: ReactNode; inspector: ReactNode; section: Section
+function Companion({ metadata }: { metadata?: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return <div className="ac-docs-companion">
+    {metadata && <>
+      <Button size="sm" variant="ghost" aria-haspopup="dialog" onClick={() => setOpen(true)}>Package details</Button>
+      <BottomSheet open={open} onOpenChange={setOpen} title="Package details">{metadata}</BottomSheet>
+    </>}
+    {!metadata && <span>v{release}</span>}
+  </div>
+}
+
+export function Shell({ children, sidebar, inspector, section, metadata }: {
+  children: ReactNode; sidebar: ReactNode; inspector?: ReactNode; section: Section; metadata?: ReactNode
 }) {
-  const [layout, setLayout] = useState<NarrowLayout>('editorial')
+  const main = useRef<HTMLElement>(null)
+  const [headings, setHeadings] = useState<PageOutlineItem[]>([])
   useEffect(() => {
-    const value = new URLSearchParams(window.location.search).get('narrowLayout')
-    if (value === 'legacy' || value === 'workbench' || value === 'studio' || value === 'editorial') setLayout(value)
-  }, [])
-  const items = (Object.keys(sections) as Section[]).map(label => ({
-    id: label, label, icon: <Icon name={label} />, href: releaseHref(sections[label]),
-  }))
-  return <WorkspaceShell className="ac-docs-shell" narrowLayout={layout}
-    companionBar={<footer className="ac-docs-companion">Ancrel · v{release}</footer>} split={{
-    persistKey: 'ac-docs:split', minCenterWidth: 360,
-    leftConfig: { defaultWidth: 226, minWidth: 160, maxWidth: 380 },
-    rightConfig: { defaultWidth: 242, minWidth: 170, maxWidth: 420 },
-  }}
-    titleBar={<header className="ac-docs-toolbar"><a href={releaseHref()} aria-label="Ancrel" className="ac-docs-brand">
-      <Mark /><strong>Ancrel</strong></a><span className="ac-docs-product">Documentation</span>
-      <span className="ac-docs-version">v{release}</span><div className="ac-docs-tools"><Search /><Preferences /></div></header>}
-    rail={<ActivityRail aria-label="Workspace" items={items} selectedId={section} />}
-    labels={{ showSidebar: 'Contents', showInspector: 'Details', backToMain: 'Back to page' }}
-    sidebar={sidebar} inspector={inspector}>{children}</WorkspaceShell>
+    if (inspector) return
+    // Only article headings participate. Embedded demos own their own navigation.
+    const nodes = main.current!.querySelectorAll<HTMLElement>(
+      ':scope > article > h2, :scope > article > section > h2, :scope > article > section > header > h2, :scope > article > ol > li > div > h2',
+    )
+    const used = new Set<string>()
+    setHeadings(Array.from(nodes, node => {
+      const title = node.textContent!.trim()
+      const base = node.id || title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
+      let id = base
+      for (let n = 2; used.has(id); n++) id = base + '-' + n
+      used.add(id)
+      node.id = id
+      return { title, id }
+    }))
+  }, [children, inspector])
+  const items = Object.entries(sections).map(([label, path]) => ({ id: label, label, href: releaseHref(path) }))
+  return <WorkspaceShell className="ac-docs-shell" preset="editorial" mainRef={main}
+    domainBar={<DomainBar aria-label="Workspace" items={items} activeId={section}
+      brand={<a href={releaseHref()} aria-label="Ancrel" className="ac-docs-brand"><Mark /><strong>Ancrel</strong></a>}
+      meta={<span className="ac-docs-version">v{release}</span>}
+      search={<Search />} actions={<><Preferences />
+        <a className="ac-docs-github" href="https://github.com/Jecosine/ancrel" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" className="ac-docs-icon" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <path d="M9 21v-3c-4 1-4-2-6-2m12 5v-4c0-1-.3-1.6-1-2 4-.5 6-2 6-6 0-1.4-.5-2.6-1.5-3.5.3-1 .2-2-.1-3-1.4 0-2.6.6-3.6 1.3a12 12 0 0 0-5.6 0C8 3 7 2.5 5.6 2.5c-.3 1-.4 2-.1 3C4.5 6.4 4 7.6 4 9c0 4 2 5.5 6 6-.7.4-1 1-1 2v2" />
+          </svg>
+        </a></>} />}
+    sidebar={<div className="ac-docs-sidebar">{sidebar}</div>}
+    outline={headings.length >= 2 ? <PageOutline items={headings} scrollRoot={main} offset={32} /> : undefined}
+    inspector={inspector} companionBar={<Companion metadata={metadata} />}
+    labels={{ showSidebar: 'Contents', showInspector: 'Details', backToMain: 'Back to page' }}>
+    {children}
+  </WorkspaceShell>
 }

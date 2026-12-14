@@ -137,7 +137,8 @@
 .ac-WorkspaceShell-companion {
   display: flex;
   align-items: center;
-  gap: var(--ac-sys-space-snug);
+  gap: var(--ac-sys-space-tight);
+  padding-block: var(--ac-sys-space-tight);
   overflow-x: auto;
   padding-inline: var(--ac-sys-space-snug);
   border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
@@ -225,3 +226,6 @@
     min-inline-size: var(--ac-sys-size-hitTarget);
   }
 }
+
+.ac-WorkspaceShell[data-layout="editorial"] > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content >
+  .ac-ResizableSplit > .ac-WorkspaceShell-side .ac-NavTree { background: transparent; }

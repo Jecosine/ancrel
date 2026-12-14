@@ -1,14 +1,12 @@
 import type { DocData } from 'fumadocs-mdx'
-import type { ReactNode } from 'react'
+import { Children, isValidElement, type ReactNode } from 'react'
 import { posix } from 'node:path'
 import { docHref, releaseHref } from '@/lib/paths'
-import { getExample, getInclude, getItem, getRawMarkdown, getReleaseModel, type NavPage } from '@/lib/release'
+import { getExample, getInclude, getItem, getReleaseModel, type NavPage } from '@/lib/release'
 import { getExpectedBehavior } from '@/lib/source'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './DocsTable'
+import { CodeBlock, Step, Steps, ShowcaseStage, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './DocsTable'
 import { LiveDemo } from './LiveDemo'
-import { ComponentGallery, GalleryCell, ShowcaseSection, ShowcaseStage, StateRow } from '../stage'
 import { Gallery } from '../galleries'
-import { Mark } from '../shell/Mark'
 
 export function Props({ item }: { item: string }) {
   const entry = getItem(item)
@@ -25,8 +23,15 @@ export function Props({ item }: { item: string }) {
     </Table></div></section>
 }
 
-function CodeBlock({ children }: { children?: ReactNode }) {
-  return <pre tabIndex={0}>{children}</pre>
+function Fence({ code, language }: { code: string; language?: string }) {
+  return <div className="ac-docs-fence"><CodeBlock code={code} language={language} tone="contrast" /></div>
+}
+
+function GuideStep({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  const [prose, cards] = Children.toArray(children).filter(isValidElement<{ children: ReactNode }>)
+  return <Step title={title} headingLevel={2} titleId={id} aside={cards?.props.children}>
+    {prose.props.children}
+  </Step>
 }
 
 export function Demo({ id }: { id: string }) {
@@ -35,28 +40,30 @@ export function Demo({ id }: { id: string }) {
   const Expected = getExpectedBehavior(expectedPath)
   if (item.layer === 'backend') return <section className="ac-docs-example">
     <h2>可运行示例</h2><p><a href={releaseHref(entry)}>{entry}</a></p>
-    <pre tabIndex={0}><code>{code}</code></pre>
-    <h3>运行命令</h3><pre tabIndex={0}><code>{item.examples[0].command}</code></pre>
+    <Fence code={code} language="python" />
+    <h3>运行命令</h3><Fence code={item.examples[0].command} language="sh" />
     <a href={releaseHref(item.api.contractRef)}>接口数据格式</a>
-    <h3>预期结果</h3><Expected components={{ h1: 'h4', h2: 'h4', pre: CodeBlock }} />
+    <h3>预期结果</h3><Expected components={{ h1: 'h4', h2: 'h4', Fence }} />
   </section>
   return <>
-    <ShowcaseStage id={id} title="Live example" titleLevel={2} code={code} codeFilename="App.tsx">
-      <LiveDemo id={id} />
-    </ShowcaseStage>
-    <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4', pre: CodeBlock }} />
+    <section className="ac-docs-example" data-stage={id}>
+      <h2 id="live-example">Live example</h2>
+      <ShowcaseStage code={code} filename="App.tsx" language="tsx" storageKey={'ac-docs:stage:' + id}
+        showThemeControl showDensityControl
+        playgroundLink={<a className="ac-docs-play-link" aria-label="Open playground" href={releaseHref('playground/' + id + '/')}><span>Playground</span> ↗</a>}>
+        <LiveDemo id={id} />
+      </ShowcaseStage>
+    </section>
+    <h3>Expected behavior</h3><Expected components={{ h1: 'h4', h2: 'h4', Fence }} />
   </>
 }
 
 function StateMatrix({ item }: { item: string }) {
-  // The publisher derives supported states from the component recipe. Reuse its snapshot.
-  const page = getReleaseModel().nav.find(p => p.itemId === item)!
-  const raw = getRawMarkdown(page)
-  const rows = [...raw.matchAll(/^\* ([\w-]+) — (dark\/compact, dark\/comfortable, light\/compact, light\/comfortable)$/gm)]
-  if (!rows.length) throw new Error('Missing published state matrix for ' + item)
+  const { contexts, states } = getReleaseModel()
+  const rows = states[item]
   return <section><h2>State matrix</h2><div className="ac-docs-table-scroll"><Table aria-label="State matrix">
     <TableHeader><TableRow><TableHead>State</TableHead><TableHead>Theme / density</TableHead></TableRow></TableHeader>
-    <TableBody>{rows.map(([, state, contexts]) => <TableRow key={state}><TableHead scope="row">{state}</TableHead><TableCell>{contexts}</TableCell></TableRow>)}</TableBody>
+    <TableBody>{rows.map(state => <TableRow key={state}><TableHead scope="row">{state}</TableHead><TableCell>{contexts.join(', ')}</TableCell></TableRow>)}</TableBody>
   </Table></div></section>
 }
 
@@ -64,6 +71,22 @@ function TokenRef({ path }: { path: string }) {
   const token = getReleaseModel().tokens.find(token => token.path === path)
   if (!token) throw new Error('Unknown token ' + path)
   return <a href={releaseHref('tokens/?token=' + encodeURIComponent(path))}><code>{token.cssVar}</code></a>
+}
+
+function TokenValues({ paths }: { paths: string }) {
+  const { contexts, tokens } = getReleaseModel()
+  const selected = paths.split(' ').map(path => tokens.find(token => token.path === path)!)
+  return <section><h2>Token values</h2><div className="ac-docs-table-scroll">
+    <Table aria-label="Token values">
+      <TableHeader><TableRow><TableHead>Context</TableHead>
+        {selected.map(token => <TableHead key={token.path}><TokenRef path={token.path} /></TableHead>)}
+      </TableRow></TableHeader>
+      <TableBody>{contexts.map(context => <TableRow key={context}>
+        <TableHead scope="row">{context}</TableHead>
+        {selected.map(token => <TableCell key={token.path} mono>{token.values[context]}</TableCell>)}
+      </TableRow>)}</TableBody>
+    </Table>
+  </div></section>
 }
 
 function linkTo(href: string, source: string) {
@@ -78,13 +101,15 @@ function linkTo(href: string, source: string) {
   const destination = getReleaseModel().nav.find(page => page.source === path)
   return destination ? docHref(destination.slug) + suffix : releaseHref(path) + suffix
 }
-export function Markdown({ page, Content, controls }: { page: NavPage; Content: DocData['body']; controls: ReactNode }) {
+export function Markdown({ page, Content, controls, metadata }: { metadata?: ReactNode; page: NavPage; Content: DocData['body']; controls: ReactNode }) {
   return <Content components={{
-    Demo, Props, StateMatrix, TokenRef, Gallery,
-    ShowcaseStage, ComponentGallery, GalleryCell, ShowcaseSection, StateRow,
-    pre: CodeBlock,
+    Demo, Props, StateMatrix, TokenRef, TokenValues, Gallery,
+    GuideStep, Guide: ({ children }: { children: ReactNode }) => <Steps layout="split">{children}</Steps>,
+    Prose: 'div', Cards: 'div',
+    ArticleMetadata: () => metadata ? <div className="ac-docs-meta">{metadata}</div> : null,
+    Fence,
     Include: ({ path }: { path: string }) => page.itemId && path === getExample(page.itemId).entry
-      ? <Demo id={page.itemId} /> : <pre tabIndex={0}><code>{getInclude(path)}</code></pre>,
+      ? <Demo id={page.itemId} /> : <CodeBlock code={getInclude(path)} filename={path} tone="contrast" />,
     table: ({ children }: { children?: ReactNode }) => <div className="ac-docs-table-scroll"><table>{children}</table></div>,
     li: ({ className, children }: { className?: string; children?: ReactNode }) => <li className={className}>
       {className === 'task-list-item' ? <label>{children}</label> : children}</li>,
@@ -102,8 +127,8 @@ export function Markdown({ page, Content, controls }: { page: NavPage; Content: 
       const target = linkTo(href, page.source)
       return target ? <a href={target}>{children}</a> : <code>{children}</code>
     },
-    h1: ({ children }: { children?: ReactNode }) => page.slug === 'index' ? <header className="ac-docs-hero">
-      <div><div className="ac-docs-label">Documentation</div><h1>{children}</h1>{controls}</div><div className="ac-docs-blueprint"><Mark /></div></header>
-      : <header><h1>{children}</h1>{controls}</header>,
+    h1: ({ children }: { children?: ReactNode }) => <header className="ac-docs-heading">
+      <h1>{children}</h1>{controls}
+    </header>,
   }} />
 }

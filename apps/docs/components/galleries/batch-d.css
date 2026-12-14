@@ -210,7 +210,7 @@
 
   .ac-BatchD-scroll { overflow: auto; min-inline-size: 0; }
 
-  @media (max-width: 767px) {
+  @media (max-width: 90ch) {
     .ac-BatchD-shell { block-size: calc(var(--ac-sys-size-row) * 12); }
     .ac-BatchD-split { block-size: calc(var(--ac-sys-size-row) * 8); }
     .ac-BatchD-split--short { block-size: calc(var(--ac-sys-size-row) * 5); }

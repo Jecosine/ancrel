@@ -66,13 +66,14 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
     if (!present(content)) return
     return <div className="ac-WorkspaceShell-pane" data-pane={name} tabIndex={0}>{content}</div>
   }
-  const title = present(titleBar) || layout.drawer || (layout.sheet && !layout.companion) || layout.toggleInspector
+  const dockNavigation = layout.companion && layout.drawer && present(domainBar)
+  const title = present(titleBar) || (layout.drawer && !dockNavigation) || (layout.sheet && !layout.companion) || layout.toggleInspector
   return <NarrowShell.Provider value={narrow}><div ref={root} className={['ac-WorkspaceShell', className].filter(Boolean).join(' ')}
     data-ac="WorkspaceShell" data-theme={theme} data-density={density} data-layout={preset}
     data-measured={width === undefined ? undefined : ''} data-ac-touch={narrow ? 'auto' : undefined} {...swipe}>
     {domainBar}
     {title && <div className="ac-WorkspaceShell-title">
-      {layout.drawer && trigger('sidebar', navigationLabel)}
+      {layout.drawer && !dockNavigation && trigger('sidebar', navigationLabel)}
       {titleBar}
       {layout.sheet && !layout.companion && trigger('inspector', detailsLabel)}
       {layout.toggleInspector && <button className="ac-WorkspaceShell-trigger" type="button"
@@ -103,7 +104,9 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
     {present(statusBar) && <div className="ac-WorkspaceShell-status">{statusBar}</div>}
     {narrow && <div className="ac-WorkspaceShell-dock" ref={dock}>
       {layout.rail === 'bottom' && <RailPlacement.Provider value="bottom">{rail}</RailPlacement.Provider>}
-      {layout.companion && (layout.sheet || present(companionBar)) && <div className="ac-WorkspaceShell-companion">
+      {layout.companion && (dockNavigation || layout.sheet || present(companionBar)) &&
+        <div className="ac-WorkspaceShell-companion" role="region" aria-label={navigationLabel + ' / ' + detailsLabel}>
+        {dockNavigation && trigger('sidebar', navigationLabel)}
         {layout.sheet && trigger('inspector', detailsLabel)}
         {companionBar}
       </div>}

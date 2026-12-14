@@ -3,21 +3,21 @@
 /**
  * Batch D galleries: the same-page variant, state and composition specimens for the
  * eight workspace and composite component pages. Every specimen sits on a
- * `ShowcaseStage` so it follows the stage's theme and density; none of them sets its
+ * `GalleryPreview` so it follows the stage's theme and density; none of them sets its
  * own. Each page renders one of these through `<Gallery item="fe.<id>" />`.
  */
 import { useCallback, useId, useMemo, useState, type ComponentType } from 'react'
 import { Badge, Button, Disclosure, EmptyState, IconButton, LoadingState, Select, StatusBadge, type Status, type Tone } from '@ancrel/ui'
 import {
   ActivityRail, ChatComposer, DataTable, FilterBar, NavTree, ResizableSplit, ResizeHandle, WorkspaceShell,
-  type ActivityRailItem, type DataTableColumn, type NavTreeNode, type NavTreeProps, type PaginationState, type ShellPane, type SplitWidths,
+  type ActivityRailItem, type DataTableColumn, type NavTreeNode, type NavTreeProps, type PaginationState, type SplitWidths,
 } from '@ancrel/workspace'
 import { SimpleMarkdown } from '@ancrel/workspace/markdown'
 import {
   EventList, Transcript, groupEvents,
   type EventGroup, type EventRecord, type TranscriptMessage,
 } from '@ancrel/workspace/transcript'
-import { ComponentGallery, GalleryCell, ShowcaseSection, ShowcaseStage } from '../stage'
+import { ComponentGallery, GalleryCell, ShowcaseSection, GalleryPreview } from '../stage'
 import { Presets, ReviewComposer } from './responsive'
 import './batch-d.css'
 
@@ -144,12 +144,12 @@ function DeploymentFilters({ label, query, scope, environment }: {
 export function FilterBarGallery() {
   return <>
     <ShowcaseSection title="组合筛选" description="搜索、分段器、Select、计数与 Reset 放在同一个 search 地标内。启用数由调用方计算，Reset 在一次操作里恢复全部条件；结果由 DataTable 呈现。">
-      <ShowcaseStage id="fe.filter-bar.composed" title="Deployments · composed filters" layout="wide" playground={false}>
+      <GalleryPreview id="fe.filter-bar.composed" title="Deployments · composed filters">
         <div className="ac-BatchD-table"><DeploymentExplorer /></div>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="零结果与默认操作" description="没有匹配时，筛选栏保持原样，由结果区域的 emptyState 解释下一步。不传 actions 时，组件自己显示计数与 Clear。">
-      <ShowcaseStage id="fe.filter-bar.states" title="FilterBar · result states" layout="wide" playground={false}>
+      <GalleryPreview id="fe.filter-bar.states" title="FilterBar · result states">
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="query=canary · 0 个结果" hint="筛选栏不变，DataTable 的 emptyState 接管表格体">
             <div className="ac-BatchD-stack">
@@ -167,12 +167,12 @@ export function FilterBarGallery() {
             </div>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="紧凑工具栏密度" description="同一组筛选条件在 compact 密度下的控件高度与间距。密度由舞台画布提供，示例本身不设置。">
-      <ShowcaseStage id="fe.filter-bar.compact" title="FilterBar · compact density" layout="wide" defaultDensity="compact" playground={false}>
+      <GalleryPreview id="fe.filter-bar.compact" title="FilterBar · compact density" defaultDensity="compact">
         <div className="ac-BatchD-table"><DeploymentExplorer compact /></div>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -263,12 +263,12 @@ function SelectableBuilds() {
 export function DataTableGallery() {
   return <>
     <ShowcaseSection title="批量操作、排序与分页" description="选择集合保存在调用方，跨页保留。排序由调用方完成后再传入当前页；批量操作把选中的构建重新排队。">
-      <ShowcaseStage id="fe.data-table.selection" title="Builds · selection, sort and paging" layout="wide" playground={false}>
+      <GalleryPreview id="fe.data-table.selection" title="Builds · selection, sort and paging">
         <div className="ac-BatchD-table"><BuildTable /></div>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="加载、空表与选择状态" description="取数中与没有记录共用 emptyState 插槽。部分选中时表头复选框呈混合状态；不传 onSelectionChange 时复选框只读。">
-      <ShowcaseStage id="fe.data-table.states" title="DataTable · loading, empty and selection states" layout="wide" playground={false}>
+      <GalleryPreview id="fe.data-table.states" title="DataTable · loading, empty and selection states">
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="loading" hint="rows=[] 且 emptyState 为 LoadingState">
             <DataTable label="Builds (loading)" columns={compactBuildColumns} rows={[]} rowKey={row => row.id}
@@ -288,7 +288,7 @@ export function DataTableGallery() {
               rowKey={row => row.id} selectedKeys={['b1283']} />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -326,7 +326,7 @@ function ProjectLinks({ label, initial, badges, focus }: {
 export function ActivityRailGallery() {
   return <>
     <ShowcaseSection title="默认、选中、角标、禁用与键盘聚焦" description={'选中项带 aria-current="page"、无边框柔和胶囊与贴齐外侧直边缘的独立直立指示条。数字角标最多显示 99+，读屏仍读出精确数量；圆点表示有新内容。禁用项不参与键盘漫游。'}>
-      <ShowcaseStage id="fe.activity-rail.states" title="ActivityRail · item states" layout="wide" playground={false}>
+      <GalleryPreview id="fe.activity-rail.states" title="ActivityRail · item states">
         <ComponentGallery className="ac-BatchD-gallery ac-BatchD-gallery--center ac-BatchD-gallery--rails">
           <GalleryCell label="默认" hint="未选中任何项">
             <ActivityRail aria-label="Project sections (default)" items={projectItems()} />
@@ -344,10 +344,10 @@ export function ActivityRailGallery() {
             <ProjectLinks label="Project sections (keyboard focus)" initial="overview" focus />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="链接、图标模式与页脚" description="带 href 的项渲染为链接；路由场景用 renderLink 转发全部属性。showLabels={false} 隐藏可见文字但保留可访问名称。页脚可以放独立可聚焦的控件。">
-      <ShowcaseStage id="fe.activity-rail.variants" title="ActivityRail · links, icons and footer" layout="wide" playground={false}>
+      <GalleryPreview id="fe.activity-rail.variants" title="ActivityRail · links, icons and footer">
         <ComponentGallery className="ac-BatchD-gallery ac-BatchD-gallery--center ac-BatchD-gallery--rails">
           <GalleryCell label="链接" hint="href 渲染为 <a>">
             <ProjectLinks label="Project sections (links)" initial="deployments" badges />
@@ -366,7 +366,7 @@ export function ActivityRailGallery() {
               footer={<IconButton aria-label="Keyboard shortcuts" icon={Icon.terminal} />} />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -416,14 +416,14 @@ function Diff() {
 }
 
 function ReviewNotes({ label }: { label: string }) {
-  return <aside aria-label={label} className="ac-BatchD-stack" data-tight="">
+  return <section aria-label={label} className="ac-BatchD-stack" data-tight="">
     <p className="ac-BatchD-heading">Review notes</p>
     <ul className="ac-BatchD-list">
       <li className="ac-BatchD-listItem"><Badge tone="warning">Blocking</Badge><span>Keep the configured widths until the container reports one.</span></li>
       <li className="ac-BatchD-listItem"><Badge tone="neutral">Nit</Badge><span>Name the guard so the next reader knows why it exists.</span></li>
       <li className="ac-BatchD-listItem"><Badge tone="success">Approved</Badge><span>Test covers an unmeasured container.</span></li>
     </ul>
-  </aside>
+  </section>
 }
 
 function ReviewSplit() {
@@ -459,12 +459,12 @@ function HandleSpecimen({ label, state, initial }: { label: string; state?: Forc
 export function ResizableSplitGallery() {
   return <>
     <ShowcaseSection title="拖拽与键盘调节" description="指针拖动只预览布局，松开或键盘调整结束时才提交并通知 onWidthsChange。分隔线在静止时只是一条发丝线。">
-      <ShowcaseStage id="fe.resizable-split.interactive" title="Code review · three panes" layout="wide" playground={false}>
+      <GalleryPreview id="fe.resizable-split.interactive" title="Code review · three panes">
         <ReviewSplit />
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="最小与最大约束" description="侧栏宽度被夹在 minWidth 与 maxWidth 之间；到达边界后，方向键与拖动都不再改变宽度。">
-      <ShowcaseStage id="fe.resizable-split.bounds" title="ResizableSplit · minimum and maximum" layout="wide" playground={false}>
+      <GalleryPreview id="fe.resizable-split.bounds" title="ResizableSplit · minimum and maximum">
         <ComponentGallery columns={1} className="ac-BatchD-gallery">
           <GalleryCell label="leftConfig 180 / 180 / 360" hint="defaultWidth 等于 minWidth：左栏已到下限">
             <ResizableSplit className="ac-BatchD-split ac-BatchD-split--short" storage={null}
@@ -483,10 +483,10 @@ export function ResizableSplitGallery() {
             </ResizableSplit>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="悬停显线手柄" description="手柄的可视宽度只有 1 像素，但命中区域更宽并跨在两侧面板的边缘上。指针或键盘到达时才显线。">
-      <ShowcaseStage id="fe.resizable-split.handle" title="ResizeHandle · rest, hover, active and focus" layout="wide" playground={false}>
+      <GalleryPreview id="fe.resizable-split.handle" title="ResizeHandle · rest, hover, active and focus">
         <ComponentGallery columns={4} className="ac-BatchD-gallery">
           <GalleryCell label="静止" hint="发丝线，不抢面板的边">
             <HandleSpecimen label="Resize file tree (at rest)" initial={240} />
@@ -501,7 +501,7 @@ export function ResizableSplitGallery() {
             <HandleSpecimen label="Resize file tree (focus)" state="focus" initial={240} />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -522,9 +522,9 @@ const workspaceFileNodes: readonly NavTreeNode[] = [
   },
 ]
 
-function ReviewWorkspace({ label, pane }: { label: string; pane?: ShellPane }) {
+function ReviewWorkspace({ label, preset }: { label: string; preset: 'workbench' }) {
   const [selectedFile, setSelectedFile] = useState('src/split/widths.ts')
-  return <WorkspaceShell mainAs="div" defaultNarrowPane={pane}
+  return <WorkspaceShell mainAs="div" preset={preset}
     titleBar={<div className="ac-BatchD-row">
       <span className="ac-BatchD-heading">atlas-api</span>
       <Badge tone="neutral" variant="outline">main</Badge>
@@ -564,30 +564,30 @@ export function WorkspaceShellGallery() {
   return <>
     <Presets />
     <ShowcaseSection title="桌面三栏工作台" description="容器宽度达到断点时，侧栏、主栏与检查器交给 ResizableSplit，各自独立滚动；标题栏与状态栏固定在上下。">
-      <ShowcaseStage id="fe.workspace-shell.desktop" title="atlas-api · review workspace" layout="flush" canvas="plain" playground={false}>
-        <div className="ac-BatchD-shell"><ReviewWorkspace label="Desktop" /></div>
-      </ShowcaseStage>
+      <GalleryPreview id="fe.workspace-shell.desktop" title="atlas-api · review workspace">
+        <div className="ac-BatchD-shell"><ReviewWorkspace preset="workbench" label="Desktop" /></div>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="紧凑密度" description="同一工作台在 compact 密度下：行高、控件高度与内边距一起收紧，布局结构不变。">
-      <ShowcaseStage id="fe.workspace-shell.compact" title="atlas-api · compact density" layout="flush" canvas="plain" defaultDensity="compact" playground={false}>
-        <div className="ac-BatchD-shell"><ReviewWorkspace label="Compact" /></div>
-      </ShowcaseStage>
+      <GalleryPreview id="fe.workspace-shell.compact" title="atlas-api · compact density" defaultDensity="compact">
+        <div className="ac-BatchD-shell"><ReviewWorkspace preset="workbench" label="Compact" /></div>
+      </GalleryPreview>
     </ShowcaseSection>
-    <ShowcaseSection title="legacy：折叠为单栏" description="容器宽度低于 narrowBreakpoint 时只挂载当前面板，标题栏提供切换按钮；返回主栏时焦点回到对应的标题栏按钮。">
-      <ShowcaseStage id="fe.workspace-shell.narrow" title="WorkspaceShell · narrow container" layout="wide" canvas="plain" playground={false}>
+    <ShowcaseSection title="窄屏对照" description="从标题栏打开文件树或检查器，再回到原来的阅读位置。">
+      <GalleryPreview id="fe.workspace-shell.narrow" title="WorkspaceShell · narrow container">
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
-          <GalleryCell label="defaultNarrowPane=sidebar" hint="文件树占据整个内容区">
+          <GalleryCell label="Show sidebar" hint="从左侧展开文件树">
             <div className="ac-BatchD-narrow"><div className="ac-BatchD-shell" data-short="">
-              <ReviewWorkspace label="Narrow sidebar" pane="sidebar" />
+              <ReviewWorkspace preset="workbench" label="Narrow sidebar" />
             </div></div>
           </GalleryCell>
-          <GalleryCell label="defaultNarrowPane=inspector" hint="检查器占据整个内容区">
+          <GalleryCell label="Show inspector" hint="从底部展开检查器">
             <div className="ac-BatchD-narrow"><div className="ac-BatchD-shell" data-short="">
-              <ReviewWorkspace label="Narrow inspector" pane="inspector" />
+              <ReviewWorkspace preset="workbench" label="Narrow inspector" />
             </div></div>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -622,7 +622,7 @@ export function ChatComposerGallery() {
   return <>
     <ReviewComposer />
     <ShowcaseSection title="空草稿、多行输入与附件" description="空白草稿不能发送。回调拿到的是原始空格与换行。leading 与 trailing 槽位放附件与快捷键提示；compact 从一行起步。">
-      <ShowcaseStage id="fe.chat-composer.drafts" title="ChatComposer · draft states" layout="wide" playground={false}>
+      <GalleryPreview id="fe.chat-composer.drafts" title="ChatComposer · draft states">
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="空草稿" hint="Send 禁用；快捷键提示为 Enter">
             <ComposerSpecimen label="Review note (empty draft)" />
@@ -639,10 +639,10 @@ export function ChatComposerGallery() {
             <ComposerSpecimen label="Review note (compact)" compact initial="Ship it" />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="发送中、禁用与聚焦" description="busy 时主按钮换成 Stop，提示改为 Esc；此时发送不可用。Escape 可以在文本框或页脚控件上中断。聚焦时只有外壳上的一层焦点环。">
-      <ShowcaseStage id="fe.chat-composer.busy" title="ChatComposer · busy, disabled and focus" layout="wide" playground={false}>
+      <GalleryPreview id="fe.chat-composer.busy" title="ChatComposer · busy, disabled and focus">
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="busy" hint="Stop 取代 Send，提示为 Esc">
             <ComposerSpecimen label="Review note (sending)" busy />
@@ -657,7 +657,7 @@ export function ChatComposerGallery() {
             <ComposerSpecimen label="Review note (Command or Ctrl+Enter)" shortcut="mod-enter" initial="Confirm the rerun" />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -686,7 +686,7 @@ const renderReview = (streaming: boolean) => (message: TranscriptMessage) =>
 export function TranscriptGallery() {
   return <>
     <ShowcaseSection title="空态、流式输出与完整对话" description="三个阶段并排对照：没有消息时的空态、回复仍在到达的流式阶段，以及包含工具与轨迹折叠块的完整多轮对话。">
-      <ShowcaseStage id="fe.transcript.phases" title="Review conversation · three phases" layout="wide" playground={false}>
+      <GalleryPreview id="fe.transcript.phases" title="Review conversation · three phases">
         <ComponentGallery columns={3} className="ac-BatchD-gallery">
           <GalleryCell label="空态" hint="messages=[]">
             <div className="ac-BatchD-transcript"><Transcript label="Review conversation (empty)" messages={[]} /></div>
@@ -705,10 +705,10 @@ export function TranscriptGallery() {
             </div>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="正文渲染与角色" description="默认把字符串当作文本渲染并保留换行；renderMessage 可以按消息选择正文组件。角色为 trace、reasoning 或 tool 的消息渲染成可折叠的摘要。">
-      <ShowcaseStage id="fe.transcript.bodies" title="Transcript · bodies and roles" layout="wide" playground={false}>
+      <GalleryPreview id="fe.transcript.bodies" title="Transcript · bodies and roles">
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="默认文本" hint="不传 renderMessage">
             <div className="ac-BatchD-transcript">
@@ -721,7 +721,7 @@ export function TranscriptGallery() {
             </div>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -792,12 +792,12 @@ const replacedEvents: readonly EventRecord[] = [
 export function EventListGallery() {
   return <>
     <ShowcaseSection title="分组时间线与排序切换" description="相邻且同一 runId 与 itemId 的片段合并成一组，展开状态按首序号保持。排序切换用 ButtonGroup 与 aria-pressed 表示当前顺序。">
-      <ShowcaseStage id="fe.event-list.timeline" title="Run #1282 · grouped timeline" layout="wide" playground={false}>
+      <GalleryPreview id="fe.event-list.timeline" title="Run #1282 · grouped timeline">
         <RunTimeline />
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="事件级别、折叠详情与重复序号" description="自定义行用 Badge 区分级别，用首序号查本地时间。initialExpandedCount 控制默认展开的组数；同一序号只保留最后到达的记录。">
-      <ShowcaseStage id="fe.event-list.levels" title="EventList · levels, collapsed details and replacements" layout="wide" playground={false}>
+      <GalleryPreview id="fe.event-list.levels" title="EventList · levels, collapsed details and replacements">
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="默认渲染" hint="Badge 显示种类，#序号 显示范围">
             <EventList events={runEvents} label="Run events (default rows)" initialExpandedCount={2} />
@@ -812,7 +812,7 @@ export function EventListGallery() {
             <EventList events={replacedEvents} label="Run events (replaced sequence)" initialExpandedCount={0} />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }
@@ -966,7 +966,7 @@ function InteractiveRepoTree({ label }: { label: string }) {
 export function NavTreeGallery() {
   return <>
     <ShowcaseSection title="多级文档目录与工作台文件树" description="父级采用 14px 圆头单线旋转箭头，子列表 1px 笔直发丝导轨严格对齐父级箭头几何中轴。链接模式支持路由适配与前置图标，动作模式用于工作台文件选择。">
-      <ShowcaseStage id="fe.nav-tree.hierarchy" title="NavTree · documentation and workspace file trees" layout="wide" playground={false}>
+      <GalleryPreview id="fe.nav-tree.hierarchy" title="NavTree · documentation and workspace file trees">
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="多级文档导航树" hint="前置单线图标 · 活动分支导轨微亮 · 折叠分组静音计数">
             <InteractiveDocsTree label="Documentation preview tree" />
@@ -975,10 +975,10 @@ export function NavTreeGallery() {
             <InteractiveRepoTree label="Changed files preview tree" />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="悬停、激活、键盘聚焦与禁用状态矩阵" description="悬停在笔直导轨上点亮中性细线段并浮现微胶囊底色；激活态在导轨上叠加 1.5px 笔直强调色竖线段，右侧物理脱开渲染柔和无框胶囊。">
-      <ShowcaseStage id="fe.nav-tree.states" title="NavTree · hover, active, focus and disabled states" layout="wide" playground={false}>
+      <GalleryPreview id="fe.nav-tree.states" title="NavTree · hover, active, focus and disabled states">
         <ComponentGallery columns={4} className="ac-BatchD-gallery">
           <GalleryCell label="常态与禁用" hint="未选中 · 末项 disabled">
             <div className="ac-BatchD-pane" data-flush="">
@@ -1001,10 +1001,10 @@ export function NavTreeGallery() {
             </div>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="折叠计数静音策略" description="默认 collapsed 仅在折叠分组右侧显示等宽弱化数字，展开后自动隐藏以消除整列数字噪音；也可切换为 always 或 never。">
-      <ShowcaseStage id="fe.nav-tree.counts" title="NavTree · countVisibility modes" layout="wide" playground={false}>
+      <GalleryPreview id="fe.nav-tree.counts" title="NavTree · countVisibility modes">
         <ComponentGallery columns={3} className="ac-BatchD-gallery">
           <GalleryCell label='countVisibility="collapsed"' hint="默认：仅未展开分组显示计数">
             <div className="ac-BatchD-pane" data-flush="">
@@ -1022,10 +1022,10 @@ export function NavTreeGallery() {
             </div>
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
     <ShowcaseSection title="紧凑密度中轴锁定" description="切换到 compact 密度后，行高与间距同步收紧，1px 笔直导轨依旧严格居中对齐父级 14px 折叠箭头中轴。">
-      <ShowcaseStage id="fe.nav-tree.compact" title="NavTree · compact density alignment" layout="wide" defaultDensity="compact" playground={false}>
+      <GalleryPreview id="fe.nav-tree.compact" title="NavTree · compact density alignment" defaultDensity="compact">
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="紧凑文档目录" hint="compact · 箭头与导轨同轴">
             <InteractiveDocsTree label="Compact documentation preview tree" compact />
@@ -1034,7 +1034,7 @@ export function NavTreeGallery() {
             <InteractiveRepoTree label="Compact changed files preview tree" />
           </GalleryCell>
         </ComponentGallery>
-      </ShowcaseStage>
+      </GalleryPreview>
     </ShowcaseSection>
   </>
 }

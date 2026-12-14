@@ -26,7 +26,7 @@ export function checkCoverage(tracked, results, read) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const tracked = execFileSync('git', ['ls-files', '-z', '*.css'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean)
   const globs = process.argv.slice(2)
-  const { results } = await stylelint.lint({ cwd: root, files: [...(globs.length ? globs : defaults), ...fixtures] })
+  const { results } = await stylelint.lint({ cwd: root, ignorePath: '.gitignore', files: [...(globs.length ? globs : defaults), ...fixtures] })
   const read = path => readFileSync(join(root, path), 'utf8')
   const reports = results.map(({ source, ignored, warnings }) => ({
     source: relative(root, source).replaceAll('\\', '/'), ignored, warnings,

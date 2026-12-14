@@ -10,14 +10,15 @@
  * `aria-pressed` stay real props.
  */
 
+import { useEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import {
   Badge, Button, Checkbox, Field, IconButton, Select, StatusBadge, Table, TableBody, TableCell,
   TableHead, TableHeader, TableRow, TextInput,
   type ButtonProps, type IconButtonProps, type SelectProps, type Status, type TextInputProps, type Tone,
 } from '@ancrel/ui'
-import { cssVar, tokenIndex, type SysTokenPath } from '@ancrel/tokens'
-import { ComponentGallery, GalleryCell, ShowcaseSection, ShowcaseStage, StateRow, useStage } from '../stage'
+import { cssVar, type SysTokenPath } from '@ancrel/tokens'
+import { ComponentGallery, GalleryCell, ShowcaseSection, GalleryPreview, StateRow } from '../stage'
 import './batch-a.css'
 
 type ForcedState = { 'data-state'?: 'hover' | 'active' | 'focus' }
@@ -100,7 +101,7 @@ export function ButtonGallery() {
   return (
     <>
       <ShowcaseSection title="变体与尺寸" description="四种意图各有两个尺寸。尺寸只改变高度与内边距，文字与图标的比例保持一致。">
-        <ShowcaseStage id="fe.button-variants" title="按钮变体与尺寸" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.button-variants" title="按钮变体与尺寸">
           <div className="ac-BatchA-stack">
             <ComponentGallery columns={4}>
               {(['md', 'sm'] as const).flatMap(size => buttonVariants.map(({ variant, text, hint }) => (
@@ -143,10 +144,10 @@ export function ButtonGallery() {
               </GalleryCell>
             </ComponentGallery>
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="悬停、按下与聚焦用 data-state 静态渲染，不需要把指针移上去。禁用、忙碌与按下状态使用真实属性。">
-        <ShowcaseStage id="fe.button-states" title="按钮状态矩阵" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.button-states" title="按钮状态矩阵">
           <div className="ac-BatchA-stack">
             <ButtonRow label="default" hint="无附加属性" />
             <ButtonRow label="hover" hint='data-state="hover"' data-state="hover" />
@@ -157,7 +158,7 @@ export function ButtonGallery() {
             <ButtonRow label="pressed" hint='aria-pressed="true"' aria-pressed />
             <ButtonRow label="pressed + hover" hint='aria-pressed + data-state="hover"' aria-pressed data-state="hover" />
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
     </>
   )
@@ -186,7 +187,7 @@ export function IconButtonGallery() {
   return (
     <>
       <ShowcaseSection title="变体与尺寸" description="图形尺寸与点击区域分开控制：size 缩小图形与可见框，命中区域始终不小于 sys.size.hitTarget。">
-        <ShowcaseStage id="fe.icon-button-variants" title="图标按钮变体与尺寸" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.icon-button-variants" title="图标按钮变体与尺寸">
           <div className="ac-BatchA-stack">
             <ComponentGallery columns={4}>
               {(['md', 'sm'] as const).flatMap(size => iconVariants.map(({ variant, hint }) => (
@@ -215,10 +216,10 @@ export function IconButtonGallery() {
               </GalleryCell>
             </ComponentGallery>
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="悬停、按下与聚焦用 data-state 静态渲染。按下状态由受控的 pressed 属性给出，屏幕阅读器会另外报告。">
-        <ShowcaseStage id="fe.icon-button-states" title="图标按钮状态矩阵" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.icon-button-states" title="图标按钮状态矩阵">
           <div className="ac-BatchA-stack">
             <IconRow label="default" hint="无附加属性" />
             <IconRow label="hover" hint='data-state="hover"' data-state="hover" />
@@ -227,7 +228,7 @@ export function IconButtonGallery() {
             <IconRow label="disabled" hint="disabled" disabled />
             <IconRow label="pressed" hint="pressed" pressed />
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
     </>
   )
@@ -252,7 +253,7 @@ export function FieldGallery() {
   return (
     <>
       <ShowcaseSection title="组合方式" description="Field 负责标签、说明与校验消息，控件可以是 TextInput、Select 或 Checkbox。点击标签即可聚焦或激活控件。">
-        <ShowcaseStage id="fe.field-variants" title="字段组合方式" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.field-variants" title="字段组合方式">
           <ComponentGallery columns={2}>
             <GalleryCell label="标签与说明" hint="description 解释输入格式">
               <Field label="Project name" description="Shown in the sidebar and in build logs.">
@@ -300,10 +301,10 @@ export function FieldGallery() {
               </Field>
             </GalleryCell>
           </ComponentGallery>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="聚焦用 data-state 静态渲染在原生输入框上，外框通过 :has() 读取它。校验失败与禁用使用真实的 error 与 disabled。">
-        <ShowcaseStage id="fe.field-states" title="字段状态矩阵" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.field-states" title="字段状态矩阵">
           <div className="ac-BatchA-stack">
             <FieldRow label="default" hint="无附加属性" />
             <FieldRow label="focus" hint='data-state="focus"' data-state="focus" />
@@ -311,7 +312,7 @@ export function FieldGallery() {
             <FieldRow label="invalid + focus" hint='invalid + data-state="focus"' invalid data-state="focus" />
             <FieldRow label="disabled" hint="disabled" disabled />
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
     </>
   )
@@ -343,7 +344,7 @@ export function SelectGallery() {
   return (
     <>
       <ShowcaseSection title="选项与尺寸" description="选项结构简单时传入 options，需要分组时传入原生选项子节点。提示占用空字符串值，选择后不再出现在列表中。">
-        <ShowcaseStage id="fe.select-variants" title="选择框选项与尺寸" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.select-variants" title="选择框选项与尺寸">
           <ComponentGallery columns={3}>
             <GalleryCell label="options + placeholder" hint="提示占用空值，required 时触发原生校验">
               <Field label="Paper size" required>
@@ -389,10 +390,10 @@ export function SelectGallery() {
               </div>
             </GalleryCell>
           </ComponentGallery>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="聚焦用 data-state 静态渲染。校验失败用真实的 invalid，禁用用真实的 disabled。">
-        <ShowcaseStage id="fe.select-states" title="选择框状态矩阵" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.select-states" title="选择框状态矩阵">
           <div className="ac-BatchA-stack">
             <SelectRow label="default" hint="无附加属性" />
             <SelectRow label="focus" hint='data-state="focus"' data-state="focus" />
@@ -400,7 +401,7 @@ export function SelectGallery() {
             <SelectRow label="invalid + focus" hint='invalid + data-state="focus"' invalid data-state="focus" />
             <SelectRow label="disabled" hint="disabled" disabled />
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
     </>
   )
@@ -431,7 +432,7 @@ export function CheckboxGallery() {
   return (
     <>
       <ShowcaseSection title="状态与标签" description="复选框保留原生控件，只重设尺寸与焦点环。mixed 表示一组里只有部分被选中，由调用方从选中集合计算。">
-        <ShowcaseStage id="fe.checkbox-variants" title="复选框状态与标签" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.checkbox-variants" title="复选框状态与标签">
           <ComponentGallery columns={3}>
             <GalleryCell label="未选中" hint="label 扩大可点击区域">
               <Checkbox label="Include page numbers" />
@@ -463,10 +464,10 @@ export function CheckboxGallery() {
               </div>
             </GalleryCell>
           </ComponentGallery>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="聚焦用 data-state 静态渲染。校验失败与禁用使用真实的 aria-invalid 与 disabled。">
-        <ShowcaseStage id="fe.checkbox-states" title="复选框状态矩阵" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.checkbox-states" title="复选框状态矩阵">
           <div className="ac-BatchA-stack">
             <CheckboxRow label="default" hint="无附加属性" />
             <CheckboxRow label="focus" hint='data-state="focus"' state={{ 'data-state': 'focus' }} />
@@ -474,7 +475,7 @@ export function CheckboxGallery() {
             <CheckboxRow label="invalid + focus" hint='aria-invalid + data-state="focus"' invalid state={{ 'data-state': 'focus' }} />
             <CheckboxRow label="disabled" hint="disabled" disabled />
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
     </>
   )
@@ -495,7 +496,7 @@ export function BadgeGallery() {
   return (
     <>
       <ShowcaseSection title="色调与样式" description="六种色调各有 soft 与 outline 两种样式。分类名称始终写成可见文字，颜色只作辅助。">
-        <ShowcaseStage id="fe.badge-variants" title="标签色调与样式" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.badge-variants" title="标签色调与样式">
           <ComponentGallery columns={4}>
             {(['soft', 'outline'] as const).flatMap(variant => badgeTones.map(({ tone, text, hint }) => (
               <GalleryCell key={tone + variant} label={`tone="${tone}" · variant="${variant}"`} hint={hint}>
@@ -512,10 +513,10 @@ export function BadgeGallery() {
               </div>
             </GalleryCell>
           </ComponentGallery>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态与表面" description="标签本身不是控件；需要触发筛选时改用带明确操作名称的按钮。outline 会透出所在表面的背景。">
-        <ShowcaseStage id="fe.badge-states" title="标签状态与表面" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.badge-states" title="标签状态与表面">
           <div className="ac-BatchA-stack">
             <StateRow label="default" hint="无附加属性">
               <Badge tone="accent">Internal</Badge>
@@ -548,7 +549,7 @@ export function BadgeGallery() {
               </span>
             </StateRow>
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
     </>
   )
@@ -580,7 +581,7 @@ export function StatusBadgeGallery() {
   return (
     <>
       <ShowcaseSection title="五种状态" description="每个状态都有自己的图形与可见标签。灰阶或强制颜色下，形状与文字仍然能区分状态。">
-        <ShowcaseStage id="fe.status-badge-variants" title="状态标签的五种状态" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.status-badge-variants" title="状态标签的五种状态">
           <div className="ac-BatchA-stack">
             <Table aria-label="Release checks">
               <TableHeader>
@@ -615,10 +616,10 @@ export function StatusBadgeGallery() {
               </GalleryCell>
             </ComponentGallery>
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="每一行是一种状态：默认图形、聚焦时的焦点环，以及用 icon 覆盖的同轮廓图形。">
-        <ShowcaseStage id="fe.status-badge-states" title="状态标签状态矩阵" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.status-badge-states" title="状态标签状态矩阵">
           <div className="ac-BatchA-stack">
             {statusRows.map(({ status, label, glyph }) => (
               <StateRow key={status} label={status} hint={glyph}>
@@ -628,7 +629,7 @@ export function StatusBadgeGallery() {
               </StateRow>
             ))}
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
     </>
   )
@@ -637,9 +638,19 @@ export function StatusBadgeGallery() {
 /* ------------------------------------------------------------------ tokens */
 
 function TokenValue({ path }: { path: SysTokenPath }) {
-  const { effectiveTheme, effectiveDensity } = useStage()
-  const entry = tokenIndex.find(token => token.path === path)
-  return <span className="ac-BatchA-tokenValue">{entry?.values[`${effectiveTheme}/${effectiveDensity}`]}</span>
+  const ref = useRef<HTMLSpanElement>(null)
+  const [value, setValue] = useState('')
+  useEffect(() => {
+    const node = ref.current!
+    const update = () => setValue(getComputedStyle(node).getPropertyValue(cssVar(path).slice(4, -1)).trim())
+    const observer = new MutationObserver(update)
+    for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+      observer.observe(parent, { attributeFilter: ['data-theme', 'data-density'] })
+    }
+    update()
+    return () => observer.disconnect()
+  }, [path])
+  return <span ref={ref} className="ac-BatchA-tokenValue">{value}</span>
 }
 
 function TokenCell({ path, kind }: { path: SysTokenPath; kind: 'surface' | 'border' | 'radius' | 'elevation' }) {
@@ -688,7 +699,7 @@ export function TokensGallery() {
   return (
     <>
       <ShowcaseSection title="表面、边框、圆角与阴影" description="六个表面从画布到凹陷依次排列，容器与控件使用不同的边框令牌。切换舞台上方的外观或密度，色块与数值会一起更新。">
-        <ShowcaseStage id="fe.tokens-surfaces" title="表面、边框、圆角与阴影" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.tokens-surfaces" title="表面、边框、圆角与阴影">
           <div className="ac-BatchA-stack">
             <ComponentGallery columns={3}>
               {surfaces.map(path => <TokenCell key={path} path={path} kind="surface" />)}
@@ -712,10 +723,10 @@ export function TokensGallery() {
               ))}
             </ComponentGallery>
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="文字与排版" description="排版令牌只给出字号、行高与字重，颜色来自 ink 阶梯。数字列使用等宽数字特性。">
-        <ShowcaseStage id="fe.tokens-type" title="文字与排版" playground={false} layout="wide" align="start" minHeight="sm">
+        <GalleryPreview id="fe.tokens-type" title="文字与排版">
           <div className="ac-BatchA-stack">
             {typeScale.map(({ size, lineHeight, weight, mono, text }) => (
               <StateRow key={size} label={size} hint={<TokenValue path={size} />}>
@@ -742,7 +753,7 @@ export function TokensGallery() {
               </Table>
             </StateRow>
           </div>
-        </ShowcaseStage>
+        </GalleryPreview>
       </ShowcaseSection>
     </>
   )

@@ -8,6 +8,18 @@ import { resolveLayout } from './layout.js'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
+it('groups editorial navigation and details below the article when a domain bar is supplied', () => {
+  const resize = observeSize()
+  const ref = createRef<HTMLDivElement>()
+  render(<WorkspaceShell ref={ref} preset="editorial" domainBar="Domains" sidebar="Tree" outline="Outline">
+    Reading
+  </WorkspaceShell>)
+  resize(ref.current!, 390)
+  const region = screen.getByRole('region', { name: 'Contents / Details' })
+  expect(region.contains(screen.getByRole('button', { name: 'Contents' }))).toBe(true)
+  expect(region.contains(screen.getByRole('button', { name: 'Details' }))).toBe(true)
+})
+
 it('scopes nested themes and densities and allows a single outer main', () => {
   render(<WorkspaceShell theme="dark" density="compact">
     <WorkspaceShell mainAs="div" theme="light" density="comfortable">Preview</WorkspaceShell>

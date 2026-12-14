@@ -13,7 +13,7 @@ import { serve } from '../src/verify/serve.js'
 import { root, status } from './data.js'
 
 const model: ReleaseModel = {
-  release: '0.2.0', baseUrl: 'https://example.test/v/0.2.0/', tokens: [], nav: [], items: [], unlistedItems: [],
+  release: '0.2.0', baseUrl: 'https://example.test/v/0.2.0/', tokens: [], nav: [], items: [], unlistedItems: [], contexts: [], states: {},
 }
 
 describe('static release publication', () => {

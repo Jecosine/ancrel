@@ -2,6 +2,7 @@
 
 import type { ComponentType } from 'react'
 import { BottomSheetGallery, ChipBarGallery } from './responsive'
+import { editorialGalleries } from './editorial'
 import { batchAGalleries } from './batch-a'
 import { batchBGalleries } from './batch-b'
 import { batchCGalleries } from './batch-c'
@@ -10,7 +11,7 @@ import { batchDGalleries } from './batch-d'
 export const galleries: Record<string, ComponentType> = {
   'fe.bottom-sheet': BottomSheetGallery,
   'fe.chip-bar': ChipBarGallery,
-  ...batchAGalleries, ...batchBGalleries, ...batchCGalleries, ...batchDGalleries,
+  ...editorialGalleries, ...batchAGalleries, ...batchBGalleries, ...batchCGalleries, ...batchDGalleries,
 }
 
 export function Gallery({ item }: { item: string }) {

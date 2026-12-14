@@ -22,8 +22,8 @@ const preferences = `(() => {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return <html lang="en" data-theme="dark" data-density="comfortable" suppressHydrationWarning
-    className={GeistSans.variable + ' ' + GeistMono.variable}>
+    className={'ac-docs-html ' + GeistSans.variable + ' ' + GeistMono.variable}>
     <head><script dangerouslySetInnerHTML={{ __html: preferences }} /></head>
-    <body>{children}</body>
+    <body className="ac-docs-body">{children}</body>
   </html>
 }

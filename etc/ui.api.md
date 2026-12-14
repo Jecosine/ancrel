@@ -231,9 +231,11 @@ export declare interface StatusBadgeProps extends Omit<HTMLAttributes<HTMLSpanEl
     label: string;
     icon?: ReactNode;
 }
-export declare function Step({ title, step, children, aside }: StepProps): JSX.Element;
+export declare function Step({ title, step, children, aside, headingLevel, titleId }: StepProps): JSX.Element;
 export declare interface StepProps {
     title: ReactNode;
+    headingLevel?: 2 | 3 | 4;
+    titleId?: string;
     step?: ReactNode;
     children: ReactNode;
     aside?: ReactNode;

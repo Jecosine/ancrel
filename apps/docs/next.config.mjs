@@ -1,6 +1,7 @@
+import { resolveReleaseVersion } from '../../tooling/catalog/release.mjs'
 import { createMDX } from 'fumadocs-mdx/next'
 
-const release = process.env.ANCREL_RELEASE || '0.4.4'
+const release = resolveReleaseVersion()
 
 const withMDX = createMDX({ outDir: 'dist/.source' })
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Button, StatusBadge } from '@ancrel/ui'
+import { SplitButton, StatusBadge } from '@ancrel/ui'
 import { docHref, release, releaseHref } from '@/lib/paths'
 import type { RegistryItem } from '@ancrel/catalog'
 
@@ -9,15 +9,6 @@ export function Stability({ value }: { value: RegistryItem['stability'] }) {
   const statuses = { stable: 'success', experimental: 'warning', deprecated: 'danger' } as const
   return <StatusBadge status={statuses[value]} label={value} />
 }
-export function CopyImport({ code, label = 'Copy import' }: { code: string; label?: string }) {
-  const [message, setMessage] = useState('')
-  return <><pre className="ac-docs-import"><code>{code}</code></pre>
-    <Button size="sm" onClick={async () => {
-      try { await navigator.clipboard.writeText(code); setMessage('Copied') }
-      catch { setMessage('Select the text above to copy it.') }
-    }}>{label}</Button> <span role="status">{message}</span></>
-}
-
 export function ReferenceControls({ slug, raw, item }: {
   slug: string; raw: string; item?: Pick<RegistryItem, 'id' | 'package'>
 }) {
@@ -52,8 +43,11 @@ export function ReferenceControls({ slug, raw, item }: {
     }
   }
   return <div className="ac-docs-copy">
-    <Button size="sm" disabled={state === 'loading'} onClick={() => copy(false)}>Copy Markdown</Button>
-    <Button size="sm" disabled={state === 'loading'} onClick={() => copy(true)}>Copy for AI</Button>
+    <SplitButton size="sm" busy={state === 'loading'} onClick={() => copy(true)} menuLabel="Copy options"
+      items={[
+        { id: 'markdown', label: 'Copy Markdown', onSelect: () => void copy(false) },
+        { id: 'raw', label: 'Open raw .md', onSelect: () => window.location.assign(href) },
+      ]}>Copy for AI</SplitButton>
     <span aria-live="polite">{state === 'copied' ? 'Copied' : state === 'select' ? 'Select and copy the text below.' : ''}</span>
     {state === 'select' && <textarea aria-label="Markdown to copy" readOnly value={fallback}
       rows={5} onFocus={event => event.target.select()} />}

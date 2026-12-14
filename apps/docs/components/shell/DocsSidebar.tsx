@@ -65,5 +65,5 @@ export function DocsSidebar({
     { id: 'catalog', label: 'Catalog', href: catalogHref, icon: catalogIcon, active: isCatalog },
     ...toNodes(entries),
   ]
-  return <NavTree aria-label="Page tree" heading="Documentation" nodes={nodes} activeId={activeHref} />
+  return <NavTree revealActive aria-label="Page tree" heading="Documentation" nodes={nodes} activeId={activeHref} />
 }

@@ -1,6 +1,6 @@
 .ac-play-page { max-width: 100%; }
-@media (width < 768px) {
-  .ac-play-page.ac-docs-prose > h2:not(.ac-Stage *) { margin-block: var(--ac-sys-space-inset); font-size: var(--ac-sys-type-heading-3-size); }
+@media (width < 90ch) {
+  .ac-play-page.ac-docs-prose > h2 { margin-block: var(--ac-sys-space-inset); font-size: var(--ac-sys-type-heading-3-size); }
 }
 .ac-play-fields { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ac-sys-space-inset); margin-block: var(--ac-sys-space-inset); }
 .ac-play-fields > label { display: flex; align-items: center; gap: var(--ac-sys-space-tight); }
@@ -11,10 +11,7 @@
 .ac-play-scroll th { white-space: nowrap; }
 .ac-play-scroll caption { text-align: start; padding: var(--ac-sys-space-snug); color: var(--ac-sys-ink-secondary); }
 .ac-play-scroll .ac-play-specimen { width: max-content; min-width: 100%; }
-.ac-play-specimen .ac-ResizableSplit { min-height: calc(var(--ac-sys-size-row) * 3); }
-.ac-play-specimen > :is(.ac-ResizableSplit, .ac-WorkspaceShell) { min-width: min(100%, calc(var(--ac-sys-size-row) * 8)); }
-.ac-play-scroll .ac-play-specimen > :is(.ac-ResizableSplit, .ac-WorkspaceShell) { width: calc(var(--ac-sys-size-row) * 10); }
-.ac-play-specimen > .ac-WorkspaceShell { height: calc(var(--ac-sys-size-row) * 10); }
-/* A bare textarea in a specimen inherits the specimen's type; a component's own
-   textarea, such as the composer's, keeps its own scale. */
-.ac-play-specimen textarea:not([class]) { font: inherit; max-width: 100%; }
+.ac-play-specimen[data-example="fe.workspace-shell"] { height: calc(var(--ac-sys-size-row) * 12); }
+.ac-play-specimen[data-example="fe.resizable-split"] { min-height: calc(var(--ac-sys-size-row) * 3); }
+.ac-play-scroll .ac-play-specimen { min-inline-size: var(--ac-comp-showcase-mobileWidth); }
+.ac-play-specimen textarea:not([class]) { font-family: inherit; max-width: 100%; }

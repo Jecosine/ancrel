@@ -8,4 +8,5 @@
  * therefore not import the package directly; it imports these instead, and the table
  * still renders on the server through the client boundary.
  */
-export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@ancrel/ui'
+export { ShowcaseStage } from '@ancrel/workspace/showcase'
+export { CodeBlock, Steps, Step, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@ancrel/ui'

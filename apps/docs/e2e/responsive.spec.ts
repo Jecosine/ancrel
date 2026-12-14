@@ -1,11 +1,12 @@
+import { resolveReleaseVersion } from '../../../tooling/catalog/release.mjs'
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 import type { ReleaseModel } from '@ancrel/catalog'
 import { openPanel } from './panel'
 
-const release = process.env.ANCREL_RELEASE || '0.4.4'
-const { items }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
+const release = resolveReleaseVersion()
+const { items, nav }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
 const components = items.filter(item => item.layer === 'frontend').map(item => item.id.slice(3))
 const viewports = [{ width: 320, height: 900 }, { width: 390, height: 844 },
   { width: 1280, height: 800 }, { width: 1440, height: 900 }]
@@ -24,28 +25,76 @@ async function audit(page: Page, route: string) {
   expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), route).toBe(0)
 }
 
+// Exercise keyboard modality before focusing each route's primary actions.
+// Compare all four painted edges against the viewport and every clipping ancestor.
+async function checkArticleFocus(page: Page, route: string) {
+  await page.keyboard.press('Tab')
+  const issues = await page.evaluate(() => {
+    const errors: string[] = []
+    const controls = document.querySelectorAll<HTMLElement>(
+      '.ac-docs-copy button, .ac-docs-play-link, .ac-docs-catalog tbody tr:first-child a, ' +
+      '.ac-play-fields > label:first-child select, .ac-docs-home > ul > li:first-child a',
+    )
+    for (const control of controls) {
+      control.focus({ preventScroll: true })
+      control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+      const style = getComputedStyle(control)
+      const halo = style.boxShadow.match(/0px 0px 0px ([\d.]+)px/)
+      const spread = Math.max(0, Number(halo?.[1] ?? 0), parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset))
+      if (!control.matches(':focus-visible') || (!spread && style.boxShadow === 'none' && style.outlineStyle === 'none')) {
+        errors.push('Missing focus on ' + control.outerHTML.slice(0, 100))
+      }
+      const bounds = control.getBoundingClientRect()
+      const clip = { left: 0, top: 0, right: innerWidth, bottom: innerHeight }
+      for (let node = control.parentElement; node; node = node.parentElement) {
+        const css = getComputedStyle(node)
+        const rect = node.getBoundingClientRect()
+        if (css.overflowX !== 'visible') {
+          clip.left = Math.max(clip.left, rect.left + node.clientLeft)
+          clip.right = Math.min(clip.right, rect.left + node.clientLeft + node.clientWidth)
+        }
+        if (css.overflowY !== 'visible') {
+          clip.top = Math.max(clip.top, rect.top + node.clientTop)
+          clip.bottom = Math.min(clip.bottom, rect.top + node.clientTop + node.clientHeight)
+        }
+      }
+      const edges = [bounds.left - clip.left, bounds.top - clip.top, clip.right - bounds.right, clip.bottom - bounds.bottom]
+      if (edges.some(space => space + 0.5 < spread)) errors.push([control.tagName, control.textContent, spread, edges].join(' '))
+    }
+    if (!controls.length) errors.push('No article action found')
+    return errors
+  })
+  expect.soft(issues, route + ' keyboard focus').toEqual([])
+}
+
 for (const viewport of viewports) for (const theme of ['dark', 'light'] as const) {
   const { width } = viewport
   test.describe('responsive ' + width + ' ' + theme, () => {
     test.use({ viewport, colorScheme: theme, contextOptions: { reducedMotion: 'reduce' } })
-    test('fits all frontend canvases and gallery cells', async ({ page }) => {
+    const pages = [...components.map(slug => 'docs/frontend/' + slug + '/'),
+      ...nav.filter(p => p.slug.startsWith('start/')).map(p => 'docs/' + p.slug + '/'),
+      './', 'docs/catalog/', 'playground/', ...components.map(slug => 'playground/fe.' + slug + '/')]
+    const batchSize = 12
+    for (let start = 0; start < pages.length; start += batchSize) test('fits and audits pages from ' + start, async ({ page }) => {
       test.setTimeout(180000)
-      expect(components).toHaveLength(36)
+      expect(components).toHaveLength(43)
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
-      for (const slug of components) {
-        await page.goto('docs/frontend/' + slug + '/')
+      for (const slug of pages.slice(start, start + batchSize)) {
+        const isComponent = slug.startsWith('docs/frontend/')
+        await page.goto(slug.startsWith('playground/fe.') ? slug + '?theme=' + theme : slug)
         await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
         await expect(page.locator('h1')).toHaveCount(1)
-        await settle(page)
-        const issues = await page.evaluate(() => {
+        await audit(page, slug)
+        await checkArticleFocus(page, slug)
+        const issues = await page.evaluate(isComponent => {
           const problems: string[] = []
-          const canvases = document.querySelectorAll<HTMLElement>('.ac-Stage-canvas')
-          if (!canvases.length || document.documentElement.scrollWidth > innerWidth) problems.push('Page or canvas')
+          const canvases = document.querySelectorAll<HTMLElement>('.ac-ShowcaseStage-canvas')
+          if ((isComponent && !canvases.length) || document.documentElement.scrollWidth > innerWidth) problems.push('Page or canvas')
           for (const element of [document.querySelector('main')!, ...canvases,
-            ...document.querySelectorAll<HTMLElement>('.ac-Stage-cell, .ac-Stage-cellBody, .ac-Stage-toolbar')]) {
+            ...document.querySelectorAll<HTMLElement>('.ac-Stage-cell, .ac-Stage-cellBody, .ac-ShowcaseStage-toolbar')]) {
             element.scrollLeft = 10000
             if (element.scrollWidth > element.clientWidth || element.scrollLeft !== 0) {
               problems.push([element.closest<HTMLElement>('[data-stage]')?.dataset.stage, element.className,
@@ -53,12 +102,19 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
             }
             element.scrollLeft = 0
           }
+          for (const toolbar of document.querySelectorAll('.ac-ShowcaseStage-toolbar')) {
+            const centers = Array.from(toolbar.children, control => {
+              const rect = control.getBoundingClientRect()
+              return rect.y + rect.height / 2
+            })
+            if (Math.max(...centers) - Math.min(...centers) > 1) problems.push('Wrapped toolbar')
+          }
           for (const gallery of document.querySelectorAll('.ac-Stage-gallery')) {
             const cells = Array.from(gallery.querySelectorAll<HTMLElement>(':scope > .ac-Stage-cell'))
             for (const [index, cell] of cells.entries()) {
               cell.scrollIntoView({ block: 'center', inline: 'nearest' })
               const rect = cell.getBoundingClientRect()
-              const name = gallery.closest<HTMLElement>('[data-stage]')!.dataset.stage + ' cell ' + index
+              const name = gallery.closest<HTMLElement>('[data-stage]')?.dataset.stage + ' cell ' + index
               if (!cell.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) {
                 problems.push(name + ' center')
               }
@@ -71,15 +127,16 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
             }
           }
           return problems
-        })
+        }, isComponent)
         expect.soft(issues, slug).toEqual([])
+        if (!isComponent) continue
         // The emulated container must also collapse gallery columns on a wide desktop.
-        await page.locator('.ac-Stage-size input[value="mobile"]').evaluateAll(inputs =>
+        await page.locator('.ac-ShowcaseSwitch input[value="mobile"]').evaluateAll(inputs =>
           inputs.forEach(input => (input as HTMLInputElement).click()))
         await settle(page)
-        const mobileIssues = await page.locator('.ac-Stage[data-viewport="mobile"]').evaluateAll(stages =>
-          stages.flatMap(stage => Array.from(stage.querySelectorAll('.ac-Stage-canvas, .ac-Stage-cell, .ac-Stage-cellBody'))
-            .filter(node => node.scrollWidth > node.clientWidth || (node.matches('.ac-Stage-canvas') && node.clientWidth !== 390))
+        const mobileIssues = await page.locator('.ac-ShowcaseStage-frame[data-viewport="mobile"]').evaluateAll(stages =>
+          stages.flatMap(stage => [stage, ...stage.querySelectorAll('.ac-Stage-cell, .ac-Stage-cellBody')]
+            .filter(node => node.scrollWidth > node.clientWidth || (node === stage && node.clientWidth > 390))
             .map(node => [stage.getAttribute('data-stage'), node.className, node.clientWidth, node.scrollWidth])))
         expect.soft(mobileIssues, slug + ' mobile preview').toEqual([])
       }
@@ -89,7 +146,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
     test('keeps all four edges of the resize handle focus ring visible', async ({ page }) => {
       await page.goto('docs/frontend/resizable-split/')
       await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
-      const split = page.locator('.ac-Stage-canvas .ac-SplitExample')
+      const split = page.locator('.ac-ShowcaseStage-canvas .ac-SplitExample')
       await split.getByRole('separator', { name: 'Resize notes' }).focus()
       await page.keyboard.press('Shift+Tab')
       const diff = split.locator('.ac-SplitExample-diff')
@@ -138,11 +195,11 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
         await page.goto('docs/frontend/' + slug + '/')
         await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
         await audit(page, slug)
-        const demo = page.locator('[data-stage="fe.' + slug + '"] .ac-Stage-canvas')
+        const demo = page.locator('[data-stage="fe.' + slug + '"] .ac-ShowcaseStage-canvas')
         if (slug === 'workspace-shell') {
           for (const layout of ['workbench', 'studio', 'editorial']) {
             const stage = page.locator('[data-stage="fe.workspace-shell.' + layout + '"]')
-            await stage.getByRole('radio', { name: 'Mobile (390px)' }).check()
+            await stage.getByRole('radio', { name: 'Mobile' }).check()
             const review = await openPanel(page, 'Review', stage)
             await audit(page, layout + ' review')
             await review.close('Escape')
@@ -150,19 +207,14 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
           if (width < 768) {
             const contents = await openPanel(page, 'Contents')
             await audit(page, 'Contents')
-            const rail = page.getByRole('navigation', { name: 'Workspace' })
-            const docs = rail.getByRole('link', { name: 'Docs' })
-            expect(await docs.evaluate(node => {
-              const bar = getComputedStyle(node, '::before')
-              return parseFloat(bar.width) > parseFloat(bar.height) && parseFloat(bar.bottom) < 0
-            })).toBe(true)
-            await docs.press('ArrowRight')
-            await expect(rail.getByRole('link', { name: 'Catalog' })).toBeFocused()
-            await page.keyboard.press('ArrowLeft')
-            await expect(docs).toBeFocused()
+            await expect(contents.dialog.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
             await contents.close('Back to page')
+            const metadata = await openPanel(page, 'Package details')
+            await expect(metadata.dialog.locator('[data-ac="MetadataStrip"]')).toContainText('@ancrel/workspace')
+            await audit(page, 'Package details')
+            await metadata.close('Escape')
             const { dialog: sheet } = await openPanel(page, 'Details')
-            await settle(page)
+            await audit(page, 'Details')
             const dock = page.locator('.ac-docs-shell > .ac-WorkspaceShell-dock')
             const bottom = await sheet.evaluate(node => node.getBoundingClientRect().bottom)
             expect(bottom).toBeLessThanOrEqual(await dock.evaluate(node => node.getBoundingClientRect().top))
@@ -170,7 +222,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
           }
         } else if (slug === 'filter-bar') {
           const stage = page.locator('[data-stage="fe.filter-bar.composed"]')
-          await stage.getByRole('radio', { name: 'Mobile (390px)' }).check()
+          await stage.getByRole('radio', { name: 'Mobile' }).check()
           await stage.getByRole('button', { name: /Filters \(/ }).click()
         } else if (slug === 'chat-composer') {
           await page.locator('[data-stage="fe.chat-composer.review"]').getByRole('button', { name: 'Review #4821' }).click()
@@ -203,7 +255,8 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
         if (width < 768) {
           const name = log ? 'Changed files' : 'Details'
           await page.getByRole('button', { name, exact: true }).click()
-          await expect(page.getByLabel(log ? 'Unified diff' : 'Live source', { exact: true })).toBeVisible()
+          if (log) await expect(page.getByLabel('Unified diff')).toBeVisible()
+          else await expect(page.getByRole('dialog').getByRole('link', { name: 'Live source' })).toBeVisible()
         } else if (log) await page.locator('.ac-build-tree button').last().click()
         else await page.locator('.ac-play-specimen').first().getByRole('button', { name: 'Review #4821' }).click()
         await audit(page, task + ' expanded')
@@ -243,10 +296,10 @@ for (const density of ['compact', 'comfortable']) for (const theme of ['light', 
 
 for (const [layout, path] of [
   ['editorial', 'docs/frontend/workspace-shell/'],
-  ['studio', 'playground/fe.chat-composer/?narrowLayout=studio'],
+  ['editorial', 'playground/fe.chat-composer/'],
   ['workbench', 'showcase/build-log/'],
 ]) {
-  test('retains reading position across both breakpoint round trips in ' + layout, async ({ page }) => {
+  test('retains reading position across both breakpoint round trips in ' + layout + ' ' + path, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(path)
     const shell = page.locator(layout === 'workbench' ? '.ac-build-shell' : '.ac-docs-shell')
@@ -262,8 +315,7 @@ for (const [layout, path] of [
     await main!.evaluate((node, top) => { node.scrollTop = top }, offset)
     for (const width of [1280, 390, 1280]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 800 })
-      if (width === 390) await expect(shell).toHaveAttribute('data-layout', layout)
-      else await expect(shell).not.toHaveAttribute('data-layout')
+      await expect(shell).toHaveAttribute('data-layout', layout)
       await settle(page)
       expect(await main!.evaluate(node => [node === document.querySelector('main'), node.scrollTop])).toEqual([true, offset])
     }

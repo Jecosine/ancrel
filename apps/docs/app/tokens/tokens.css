@@ -8,7 +8,7 @@
 .ac-token-consumers, .ac-token-pairs { list-style: none; padding: 0; }
 .ac-token-pairs li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ac-sys-space-gap);
   padding-block: var(--ac-sys-space-snug); border-block-end: var(--ac-sys-space-hair) solid var(--ac-sys-border-subtle); }
-.ac-token-type { font: var(--ac-sys-type-heading-2-weight) var(--ac-sys-type-heading-2-size)/var(--ac-sys-type-heading-2-lineHeight) var(--ac-sys-type-family-sans); }
+.ac-token-type { font-weight: var(--ac-sys-type-heading-2-weight); font-size: var(--ac-sys-type-heading-2-size); line-height: var(--ac-sys-type-heading-2-lineHeight); font-family: var(--ac-sys-type-family-sans); }
 .ac-token-specimen pre code { font-family: var(--ac-sys-type-family-mono); }
 .ac-token-rulers > div, .ac-token-motion > div { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--ac-sys-space-inset); margin-block: var(--ac-sys-space-snug); }

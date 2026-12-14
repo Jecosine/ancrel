@@ -89,10 +89,10 @@ export function Workbench({ projects }: { projects: Project[] }) {
   return <div className="ac-build-page">
     <header className="ac-build-header"><a href={releaseHref()}>Ancrel docs</a>
       <h1>Build Log &amp; Diff Workbench</h1><Badge variant="outline">Synthetic CI</Badge></header>
-    <WorkspaceShell narrowLayout="workbench" className="ac-build-shell" theme={theme} density={density}
+    <WorkspaceShell preset="workbench" className="ac-build-shell" theme={theme} density={density}
       narrowBreakpoint={920} narrowPane={pane} onNarrowPaneChange={setPane}
       labels={{ showSidebar: 'Projects', showInspector: 'Changed files', backToMain: 'Back to log' }}
-      split={{ leftConfig: { defaultWidth: 354, minWidth: 250, maxWidth: 500 },
+      split={{ persistKey: 'ac-build:split', leftConfig: { defaultWidth: 354, minWidth: 250, maxWidth: 500 },
         rightConfig: { defaultWidth: 308, minWidth: 220, maxWidth: 480 }, minCenterWidth: 280 }}
       titleBar={<div role="region" aria-label="Run controls" className="ac-build-toolbar"><strong>Run #{project.run}</strong>
         <label>Theme <Select size="sm" value={theme} onChange={e => setTheme(e.target.value as Theme)}

@@ -5,6 +5,13 @@ import type { ComponentType } from 'react'
 
 // Explicit chunks let each page load only the fixture it demonstrates.
 const demos: Record<string, ComponentType> = {
+  'fe.code-block': dynamic(() => import('../../../../examples/fe.code-block/App')),
+  'fe.split-button': dynamic(() => import('../../../../examples/fe.split-button/App')),
+  'fe.steps': dynamic(() => import('../../../../examples/fe.steps/App')),
+  'fe.domain-bar': dynamic(() => import('../../../../examples/fe.domain-bar/App')),
+  'fe.page-outline': dynamic(() => import('../../../../examples/fe.page-outline/App')),
+  'fe.metadata-strip': dynamic(() => import('../../../../examples/fe.metadata-strip/App')),
+  'fe.showcase-stage': dynamic(() => import('../../../../examples/fe.showcase-stage/App')),
   'fe.activity-rail': dynamic(() => import('../../../../examples/fe.activity-rail/App')),
   'fe.badge': dynamic(() => import('../../../../examples/fe.badge/App')),
   'fe.button': dynamic(() => import('../../../../examples/fe.button/App')),
@@ -40,7 +47,10 @@ const demos: Record<string, ComponentType> = {
   'fe.tooltip': dynamic(() => import('../../../../examples/fe.tooltip/App')),
   'fe.transcript': dynamic(() => import('../../../../examples/fe.transcript/App')),
   'fe.unified-diff-block': dynamic(() => import('../../../../examples/fe.unified-diff-block/App')),
-  'fe.workspace-shell': dynamic(() => import('../../../../examples/fe.workspace-shell/App')),
+  'fe.workspace-shell': dynamic(async () => {
+    const { default: Workspace } = await import('../../../../examples/fe.workspace-shell/App')
+    return function EmbeddedWorkspace() { return <Workspace embedded /> }
+  }),
 }
 
 /**

@@ -40,7 +40,7 @@ export const getNavigation = cache(() => {
     if (item && item.layer === 'frontend') folder = 'frontend/' + item.package.name.replace(/^@ancrel\//, '')
     else if (item && item.layer === 'backend') folder = item.id === 'be.task-runtime' ? 'backend/runtime' : 'backend/rsi'
     else if (folder === 'guides' && concepts.includes(slugs[1])) folder = 'start'
-    else if (folder === 'adr' || folder === 'rfc') folder = 'archive/' + folder
+    else if (page.status === 'archived') folder = 'archive/' + folder
     // Virtual file paths organize the sidebar. Explicit slugs retain the published URLs.
     files.push({ type: 'page', path: folder + '/' + slugs.at(-1) + '.mdx', slugs,
       data: { title: item ? itemName(item) : getDocument(page).title } })

@@ -30,12 +30,22 @@ export interface DomainBarProps {
 export const DomainBar = React.forwardRef<HTMLElement, DomainBarProps>(function DomainBar(
   { brand, meta, items, activeId, renderItemLink, search, actions, 'aria-label': label }, ref,
 ) {
+  const links = React.useRef<HTMLElement>(null)
+  React.useEffect(() => {
+    const nav = links.current!
+    const active = nav.querySelector<HTMLElement>('[aria-current]')
+    if (!active) return
+    const bounds = nav.getBoundingClientRect()
+    const item = active.getBoundingClientRect()
+    if (item.left < bounds.left) nav.scrollLeft += item.left - bounds.left
+    else if (item.right > bounds.right) nav.scrollLeft += item.right - bounds.right
+  }, [activeId, items])
   return <header className="ac-DomainBar" data-ac="DomainBar" ref={ref}>
     <div className="ac-DomainBar-row">
       <div className="ac-DomainBar-start">
         {brand}
         {meta != null && <span className="ac-DomainBar-meta">{meta}</span>}
-        <nav className="ac-DomainBar-nav" aria-label={label}>
+        <nav ref={links} className="ac-DomainBar-nav" aria-label={label}>
           {items.map(item => {
             const props = {
               className: 'ac-DomainBar-item',

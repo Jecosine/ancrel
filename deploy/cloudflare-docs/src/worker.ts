@@ -100,10 +100,12 @@ export default {
     const prefix = /^\/v\/[a-z0-9][a-z0-9.+_-]*(?=\/|$)/i.exec(path)?.[0] ?? ''
     const local = path.slice(prefix.length).replace(/\/index\.html$/, '/').replace(/\/?$/, '/')
     const model = local === '/' || local.startsWith('/docs/') ? await getModel(ASSETS, site, origin, prefix) : undefined
-    const raw = model?.pages.get(local)
+    const canonical = local === '/docs/' ? '/' : local.replace(/^\/docs\/components\//, '/docs/frontend/')
+    const raw = model?.pages.get(canonical)
     const rawPath = raw && prefix + '/' + raw
     const markdown = rawPath && prefersMarkdown(request.headers.get('Accept') ?? '')
-    const resource = rawPath ? (markdown ? rawPath : prefix + local) : path
+    const resource = path === '/releases.json' ? '/api/v1/catalog/releases.json'
+      : rawPath ? (markdown ? rawPath : prefix + local) : path
     const assetRequest = resource === path ? request : new Request(origin + resource + search, request)
     const response = await ASSETS.fetch(assetRequest)
     if (response.status >= 400) return response

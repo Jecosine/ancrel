@@ -105,6 +105,12 @@ it('keeps the specimen mounted, scopes mobile preferences and supports controlle
   expect(screen.getByText('raw')).toBeTruthy()
 })
 
+it('omits the source switch for preview-only galleries', () => {
+  render(<ShowcaseStage>Live specimens</ShowcaseStage>)
+  expect(screen.queryByRole('radiogroup', { name: 'View' })).toBeNull()
+  expect(screen.getByRole('radiogroup', { name: 'Viewport' })).toBeTruthy()
+})
+
 it('renders both views on the server and updates uncontrolled radio state', () => {
   const tree = <ShowcaseGallery><ShowcaseMatrix>
     <ShowcaseStage code="source">Example</ShowcaseStage>

@@ -103,7 +103,7 @@
     resize: vertical;
   }
 
-  .ac-BatchC-textarea:is(:focus-visible, [data-state="focus"]) {
+  .ac-BatchC-textarea:focus-visible, .ac-BatchC-textarea[data-state="focus"] {
     border-color: var(--ac-sys-action-focus);
     box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
     outline: none;

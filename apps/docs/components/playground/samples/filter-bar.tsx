@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Button, Select } from '@ancrel/ui'
-import { FilterBar, type ResponsiveFilterBarProps } from '@ancrel/workspace'
+import { FilterBar, type FilterBarProps } from '@ancrel/workspace'
 
-export function Sample({ placeholder, narrowMode }: Pick<ResponsiveFilterBarProps, 'placeholder' | 'narrowMode'>) {
+export function Sample({ placeholder, narrowMode }: Pick<FilterBarProps, 'placeholder' | 'narrowMode'>) {
   const [query, setQuery] = useState('')
   const [type, setType] = useState('.ts')
   const files = ['index.ts', 'notes.md', 'theme.css'].filter(name => name.includes(query) && name.endsWith(type))

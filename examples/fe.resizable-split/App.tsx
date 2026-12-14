@@ -25,18 +25,19 @@ export default function App() {
   return (
     <ResizableSplit
       className="ac-SplitExample"
-      left={<nav aria-label="Contents" className="ac-SplitExample-pane">
+      left={<nav tabIndex={0} aria-label="Contents" className="ac-SplitExample-pane">
         <h2>Contents</h2>
         <ul>{files.map(file => <li key={file.path}><span>{file.path}</span><span className="ac-SplitExample-meta">{file.delta}</span></li>)}</ul>
       </nav>}
-      leftConfig={{ defaultWidth: 240, minWidth: 180, maxWidth: 360 }}
-      right={<aside aria-label="Notes" className="ac-SplitExample-pane">
+      leftConfig={{ defaultWidth: 240, minWidth: 48, maxWidth: 360 }}
+      right={<section tabIndex={0} aria-label="Notes" className="ac-SplitExample-pane">
         <h2>Notes</h2>
         <p>Keep the configured widths until the container reports one, then re-measure on the next frame.</p>
         <p>The test covers a container that has not been measured yet.</p>
-      </aside>}
-      rightConfig={{ defaultWidth: 280, minWidth: 200, maxWidth: 480 }}
+      </section>}
+      rightConfig={{ defaultWidth: 280, minWidth: 48, maxWidth: 480 }}
       labels={{ leftHandle: 'Resize contents', rightHandle: 'Resize notes' }}
+      minCenterWidth={156}
       persistKey="code-review"
     >
       <article className="ac-SplitExample-pane">

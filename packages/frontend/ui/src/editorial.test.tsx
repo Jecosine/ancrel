@@ -70,8 +70,10 @@ it.each(['busy', 'disabled'])('locks both split actions and closes an open popov
 it('uses an ordered list and places step prose before the corresponding aside', () => {
   render(<Steps layout="split">
     <Step title={<span>Start</span>} aside={<code>example</code>}>First</Step>
-    <Step step="B" title="End">Second</Step>
+    <Step headingLevel={2} titleId="end" step="B" title="End">Second</Step>
   </Steps>)
+  expect(screen.getByRole('heading', { level: 2 }).id).toBe('end')
+  expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Start')
   expect(screen.getByRole('list').tagName).toBe('OL')
   expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(['StartFirstexample', 'BEndSecond'])
 })

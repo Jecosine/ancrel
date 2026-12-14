@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { CodeBlock } from '@/components/content/DocsTable'
 import { DocsLayout } from '@/components/shell/DocsLayout'
 import { LiveSource, PlaygroundProvider, Preview } from '@/components/playground/Playground'
 import { getExample, getInclude, getItem, getReleaseModel, itemName } from '@/lib/release'
@@ -18,11 +19,12 @@ export default async function Page({ params }: Props) {
   const example = getExample(id)
   const editable = page.editableProps ?? []
   const source = getInclude('apps/docs/components/playground/samples/' + id.slice(3) + '.tsx')
-  return <PlaygroundProvider id={id} editable={editable}><DocsLayout section="Playground" inspector={<LiveSource source={source} />}>
+  return <PlaygroundProvider id={id} editable={editable}><DocsLayout section="Playground">
     <article className="ac-docs-prose ac-play-page"><div className="ac-docs-breadcrumb"><a href={releaseHref('playground/')}>Playground</a> / {id}</div>
       <h1>{itemName(item)} playground</h1><p>{item.summary}</p><Preview hasEditable={editable.length > 0} />
+      <LiveSource source={source} />
       <section><h2>Published example</h2><a href={docHref(page.slug)}>API reference</a>
-        <pre tabIndex={0} aria-label="Published source"><code>{example.code}</code></pre></section>
+        <CodeBlock filename="App.tsx" language="tsx" code={example.code} /></section>
     </article>
   </DocsLayout></PlaygroundProvider>
 }

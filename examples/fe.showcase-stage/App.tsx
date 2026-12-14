@@ -10,8 +10,8 @@ import '@ancrel/workspace/styles.css'
 export default function App() {
   const [queued, setQueued] = useState(false)
   return <ShowcaseStage filename="Build.tsx" language="tsx" showThemeControl showDensityControl
-    code={'<Button disabled={queued} onClick={() => setQueued(true)}>\n  {queued ? "Queued" : "Run checks"}\n</Button>'}
-    toolbarActions={<Button size="sm" onClick={() => setQueued(false)}>Reset preview</Button>}>
+    code={'<Button disabled={queued} onClick={() => setQueued(true)}>\n  {queued ? "Queued" : "Run checks"}\n</Button>'}>
     <Button disabled={queued} onClick={() => setQueued(true)}>{queued ? 'Queued' : 'Run checks'}</Button>
+    <Button size="sm" variant="ghost" onClick={() => setQueued(false)}>Reset preview</Button>
   </ShowcaseStage>
 }

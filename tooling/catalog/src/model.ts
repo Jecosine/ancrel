@@ -33,6 +33,8 @@ export interface ReleaseModel {
   items: RegistryItem[]
   unlistedItems: RegistryItem[]
   tokens: readonly CatalogToken[]
+  contexts: string[]
+  states: Record<string, string[]>
   nav: NavPage[]
 }
 
@@ -105,6 +107,8 @@ export async function buildReleaseModel(options: BuildOptions): Promise<ReleaseM
   const unlistedItems: RegistryItem[] = []
   const nav = await documentPages(root, descriptors)
   const ids = new Set<string>()
+  const contexts = ['dark/compact', 'dark/comfortable', 'light/compact', 'light/comfortable']
+  const states: Record<string, string[]> = {}
   for (const descriptor of descriptors) {
     if (ids.has(descriptor.id)) throw new Error(`Duplicate catalog id: ${descriptor.id}`)
     ids.add(descriptor.id)
@@ -142,6 +146,8 @@ export async function buildReleaseModel(options: BuildOptions): Promise<ReleaseM
         // tsc preserves component directories in dist. The recipe lives beside the corresponding source module.
         const subdir = relative(join(dir, 'dist'), dirname(declaration))
         const css = await readFile(join(dir, 'src', subdir, basename(subdir) + '.css'), 'utf8')
+        states[id] = ['default', ...['hover', 'focus-visible', 'active'].filter(s => css.includes(':' + s)),
+          ...['disabled', 'loading'].filter(s => api.props.some(p => p.name === s) || css.includes(':' + s) || css.includes('data-' + s))]
         graph ??= await readTokenGraph(tokenDir)
         const { closure } = extractTokenDependencies(css, tokens, graph)
         item = { ...common, ...identity, kind: descriptor.kind, api, tokenDependencies: closure, package: { ...pkg, version } }
@@ -154,5 +160,5 @@ export async function buildReleaseModel(options: BuildOptions): Promise<ReleaseM
     if (item.unlisted) unlistedItems.push(item)
     else items.push(item)
   }
-  return { release, baseUrl: `${origin.origin}/v/${release}/`, items, unlistedItems, tokens, nav }
+  return { release, baseUrl: `${origin.origin}/v/${release}/`, items, unlistedItems, tokens, contexts, states, nav }
 }

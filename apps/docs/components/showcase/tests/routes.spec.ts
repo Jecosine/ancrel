@@ -1,8 +1,9 @@
+import { resolveReleaseVersion } from '../../../../../tooling/catalog/release.mjs'
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 
-const release = process.env.ANCREL_RELEASE || '0.4.4'
+const release = resolveReleaseVersion()
 const { items }: { items: { id: string; layer: string }[] } = JSON.parse(readFileSync('../../.release/' + release + '/registry.json', 'utf8'))
 const playgrounds = items.filter(item => item.layer === 'frontend').map(item => 'playground/' + item.id + '/')
 
@@ -176,7 +177,7 @@ for (const theme of ['dark', 'light']) test.describe('showcase accessibility in 
           await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished))
         })
         const { violations } = await new AxeBuilder({ page }).analyze()
-        for (const issue of violations.filter(v => v.impact === 'serious' || v.impact === 'critical')) {
+        for (const issue of violations) {
           failures.push([path, issue.id, issue.nodes.map(node => node.target)])
         }
       }

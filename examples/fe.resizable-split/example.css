@@ -6,6 +6,9 @@
 .ac-SplitExample .ac-SplitExample-pane {
   display: grid;
   align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: auto;
+  padding: var(--ac-sys-space-snug);
   gap: var(--ac-sys-space-snug);
   min-inline-size: 0;
 }

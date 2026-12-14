@@ -8,7 +8,7 @@ export type ShowcaseViewport = 'desktop' | 'mobile'
 
 export interface ShowcaseStageProps {
   children: React.ReactNode
-  code: string
+  code?: string
   filename?: string
   language?: string
   view?: ShowcaseView
@@ -66,11 +66,11 @@ function Switch<T extends string>({ label, options, value, onChange }: {
   onChange(next: T): void
 }) {
   const name = React.useId()
-  return <div className="ac-ShowcaseSwitch" role="radiogroup" aria-label={label}>
+  return <div className="ac-ShowcaseSwitch" data-switch={label} role="radiogroup" aria-label={label}>
     {options.map(option => <label key={option} className="ac-ShowcaseSwitch-option">
-      <input className="ac-ShowcaseSwitch-input" name={name} type="radio" value={option}
+      <input className="ac-ShowcaseSwitch-input" name={name} aria-label={option[0].toUpperCase() + option.slice(1)} type="radio" value={option}
         checked={value === option} onChange={() => onChange(option)} />
-      {option[0].toUpperCase() + option.slice(1)}
+      <span className="ac-ShowcaseSwitch-label">{option[0].toUpperCase() + option.slice(1)}</span>
     </label>)}
   </div>
 }
@@ -89,19 +89,19 @@ export function ShowcaseStage({
   const frame = React.useRef<HTMLDivElement>(null)
   return <div className="ac-ShowcaseStage" data-ac="ShowcaseStage">
     <div className="ac-ShowcaseStage-toolbar">
-      <Switch label="View" options={['preview', 'code']} value={current} onChange={change} />
+      {code != null && <Switch label="View" options={['preview', 'code']} value={current} onChange={change} />}
       <Switch label="Viewport" options={['desktop', 'mobile']} value={device} onChange={next => {
         if (viewport === undefined) save({ viewport: next })
         onViewportChange?.(next)
       }} />
-      {showThemeControl && <Button size="sm" variant="ghost" onClick={() => {
+      {showThemeControl && <Button aria-label="Theme" title="Theme" className="ac-ShowcaseStage-theme" size="sm" variant="ghost" onClick={() => {
         const inherited = frame.current?.closest('[data-theme]')?.getAttribute('data-theme')
         save({ theme: inherited === 'light' ? 'dark' : 'light' })
-      }}>Theme</Button>}
-      {showDensityControl && <Button size="sm" variant="ghost" onClick={() => {
+      }}><span className="ac-ShowcaseStage-text">Theme</span></Button>}
+      {showDensityControl && <Button aria-label="Density" title="Density" className="ac-ShowcaseStage-density" size="sm" variant="ghost" onClick={() => {
         const inherited = frame.current?.closest('[data-density]')?.getAttribute('data-density')
         save({ density: inherited === 'compact' ? 'comfortable' : 'compact' })
-      }}>Density</Button>}
+      }}><span className="ac-ShowcaseStage-text">Density</span></Button>}
       {toolbarActions}
       {playgroundLink}
     </div>
@@ -112,9 +112,9 @@ export function ShowcaseStage({
         {children}
       </div>
     </div>
-    <div className="ac-ShowcaseStage-code">
+    {code != null && <div className="ac-ShowcaseStage-code">
       <CodeBlock code={code} filename={filename} language={language} />
-    </div>
+    </div>}
   </div>
 }
 
