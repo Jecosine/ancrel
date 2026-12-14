@@ -1,14 +1,51 @@
 name: CI
 on: [push, pull_request]
 
-env:
-  ANCREL_RELEASE: '0.4.4'
-
 permissions:
   contents: read
   pull-requests: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    outputs:
+      release: ${{ steps.resolve.outputs.ANCREL_RELEASE }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.0
+          cache: pnpm
+      - name: Resolve ANCREL_RELEASE from tooling/catalog/release.json or the repository override
+        id: resolve
+        env:
+          ANCREL_RELEASE: ${{ vars.ANCREL_RELEASE }}
+        run: |
+          set -o pipefail
+          node --input-type=module -e '
+            import { DEFAULT_RELEASE, resolveReleaseVersion } from "./tooling/catalog/release.mjs"
+            const release = resolveReleaseVersion(process.env.ANCREL_RELEASE ? process.env : {})
+            if (process.env.GITHUB_REF_TYPE === "tag" && process.env.GITHUB_REF_NAME.startsWith("v") &&
+                (process.env.GITHUB_REF_NAME !== "v" + release || release !== DEFAULT_RELEASE)) {
+              throw new Error("Release tag must match tooling/catalog/release.json and ANCREL_RELEASE")
+            }
+            console.log("ANCREL_RELEASE=" + release)
+          ' | tee -a "$GITHUB_OUTPUT" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - name: Check worker ownership
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'w1a/')
+        env:
+          WORKER_BRANCH: ${{ github.head_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: pnpm check:ownership "${WORKER_BRANCH#w1a/}" --base "$BASE"
+      - name: Generate the public CSS token allowlist for Stylelint
+        run: pnpm --filter @ancrel/tokens build
+      - name: Lint source, tracked CSS and machine paths
+        run: pnpm lint
+
   backend-python:
     runs-on: ubuntu-24.04
     defaults:
@@ -59,9 +96,10 @@ jobs:
             packages/backend/python/*/dist/*.whl
 
   frontend-and-release:
-    needs: backend-python
+    needs: [lint, backend-python]
     runs-on: ubuntu-24.04
     env:
+      ANCREL_RELEASE: ${{ needs.lint.outputs.release }}
       ANCREL_ORIGIN: http://127.0.0.1:4173
     steps:
       - uses: actions/checkout@v4
@@ -74,18 +112,9 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version: 22.22.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Check worker ownership
-        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'w1a/')
-        env:
-          WORKER_BRANCH: ${{ github.head_ref }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: pnpm check:ownership "${WORKER_BRANCH#w1a/}" --base "$BASE"
-      - name: Generate the public CSS token allowlist for Stylelint
-        run: pnpm --filter @ancrel/tokens build
-      - run: pnpm lint
       - run: pnpm build
       # Keep the uncached docs build from competing with catalog tests on the runner.
       - run: pnpm run test --concurrency=1
@@ -101,16 +130,37 @@ jobs:
           pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile esm-only --entrypoints .
           pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile node16 --entrypoints ./tailwind-v3
           pnpm exec attw .release/tarballs/ancrel-ui-*.tgz --profile esm-only --entrypoints .
-          pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard ./markdown ./markdown/math ./diff ./transcript
+          pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard ./markdown ./markdown/math ./diff ./transcript ./showcase
           pnpm exec attw .release/tarballs/ancrel-client-core-*.tgz --profile esm-only --entrypoints .
           pnpm exec attw .release/tarballs/ancrel-math-*.tgz --profile esm-only --entrypoints .
       - run: pnpm registry:build --force
       - run: pnpm docs:build
+      - name: Restore immutable docs archives
+        uses: actions/cache@v4
+        with:
+          path: .release/archive
+          key: docs-archives-${{ hashFiles('scripts/hydrate-prior-releases.mjs') }}
+      - name: Hydrate pinned releases and probe Worker HTML, Markdown, registry and CLI
+        run: pnpm docs:hydrate
       - run: pnpm verify:release
       - run: node tooling/catalog/dist/verify/determinism.js --full-clean
       - name: Scan assembled release and packed outputs for source leaks
         run: node tooling/lint/leak/scan.mjs
       - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test:consumers
+      - name: Test isolated packed consumers
+        run: pnpm test:consumers
       - run: pnpm test:e2e
       - run: pnpm test:agent-replay
+      - name: Smoke-test the documented console installers in the clean checkout
+        run: |
+          for console in examples/be.rsi-studio-template/console examples/be.rsi-solver-starter/console; do
+            (
+              cd "$console"
+              test ! -e node_modules
+              test ! -e .packages
+              test ! -e dist
+              ./install.sh
+              pnpm exec vite build
+              test -s dist/index.html
+            )
+          done

@@ -1,0 +1,39 @@
+---
+title: 元信息栏 · MetadataStrip
+description: 把包名、版本、状态和可复制的导入语句放在标题附近或详情栏。
+---
+
+# 元信息栏 · MetadataStrip
+
+读者要复用一个组件时，通常先确认装哪个包、从哪里导入。`@ancrel/workspace` 的 `MetadataStrip` 用名称和值配对展示这些信息。把可复制的那一行交给 `importSnippet`，完整的多行示例交给 [CodeBlock](/docs/frontend/code-block/)。
+
+<Demo id="fe.metadata-strip" />
+
+<Gallery item="fe.metadata-strip" />
+
+## 让版本和入口一眼可查
+
+```tsx
+import { MetadataStrip } from '@ancrel/workspace'
+
+export function PackageInfo() {
+  return <MetadataStrip items={[
+    { id: 'package', label: '包名', value: '@ancrel/ui' },
+    { id: 'version', label: '版本', value: '0.3.0' },
+    { id: 'check', label: '构建', value: '通过', tone: 'success' },
+  ]} importSnippet="import { Button } from '@ancrel/ui'"
+    links={[{ id: 'api', label: '查看参数', href: '#api' }]} />
+}
+```
+
+每项提供稳定的 `id`、名称 `label` 和内容 `value`。给单项设置 `href` 可让值本身成为链接。与整组信息相关的入口放进 `links`。`tone` 会将值显示为 [Badge](/docs/frontend/badge/)，状态含义仍要用文字写明。
+
+## 在标题和检查器之间选择
+
+默认的 `variant="inline"` 适合标题下方，空间不足时换行。窄侧栏中用 `variant="inspector"` 纵向排列。长导入语句聚焦后会换行展开，复制始终取完整文本。
+
+在 [WorkspaceShell](/docs/frontend/workspace-shell/) 里，可把摘要传给 `inlineProperties`，让外壳按布局安排位置。需要让用户编辑这些值时，用 [Field](/docs/frontend/field/) 配合表单控件。
+
+<Props item="fe.metadata-strip" />
+
+<StateMatrix item="fe.metadata-strip" />

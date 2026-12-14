@@ -1,0 +1,41 @@
+---
+title: 交互示例 · ShowcaseStage
+description: 在同一处试用组件、切换预览宽度、核对并复制源码。
+---
+
+# 交互示例 · ShowcaseStage
+
+组件手册常需要回答两个问题，窄屏上怎么用，代码怎么写。用 `@ancrel/workspace/showcase` 的 `ShowcaseStage` 把可操作的 `children` 和对应的 `code` 放在一起。示例组件和源码字符串由应用分别提供，修改一方时也要核对另一方。
+
+<Demo id="fe.showcase-stage" />
+
+<Gallery item="fe.showcase-stage" />
+
+## 放入可操作的示例
+
+```tsx
+import { Checkbox } from '@ancrel/ui'
+import { ShowcaseStage } from '@ancrel/workspace/showcase'
+
+export function PreferenceDemo() {
+  return <ShowcaseStage filename="Preferences.tsx" language="tsx"
+    code={'<Checkbox label="只看未读" />'}
+    showThemeControl showDensityControl storageKey="manual:preferences">
+    <Checkbox label="只看未读" />
+  </ShowcaseStage>
+}
+```
+
+勾选“只看未读”，切到源码再切回，选中状态仍在。`preview` 与 `code` 只切换可见内容。`desktop` 预览使用可用宽度，`mobile` 按 <TokenRef path="comp.showcase.mobileWidth" /> 限宽并启用触控样式。检查虚拟键盘和浏览器手势还需要真机。
+
+## 管理预览偏好
+
+默认从 `preview` 和 `desktop` 开始。用 `defaultView` 和 `defaultViewport` 改初值。要与页面地址联动，分别传入 `view` 与 `onViewChange`、`viewport` 与 `onViewportChange`。
+
+`theme` 和 `density` 作用于预览区。设置 `storageKey` 后，会在本地记录用户选择的主题、密度和非受控的预览宽度。`storage={null}` 可关闭持久化。额外操作放入 `toolbarActions`，跳到在线编辑器的链接放入 `playgroundLink`。
+
+`ShowcaseStage`、`ShowcaseGallery` 和 `ShowcaseMatrix` 都从 `@ancrel/workspace/showcase` 导入。入口样式按令牌、UI、工作台的顺序加载。只展示静态源码时用 [CodeBlock](/docs/frontend/code-block/)，分步解释代码时用 [Steps](/docs/frontend/steps/)。
+
+<Props item="fe.showcase-stage" />
+
+<StateMatrix item="fe.showcase-stage" />

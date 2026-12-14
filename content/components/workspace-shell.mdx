@@ -1,40 +1,35 @@
 ---
-title: 工作台外壳 WorkspaceShell
-description: 把标题栏、导航栏、侧栏、主区、检查器和状态栏组装成一个可独立滚动的三栏工作台。
+title: 工作台外壳 · WorkspaceShell
+description: 按查阅、编辑或阅读任务安排整屏布局，在调整宽度和打开浮层时保留正文。
 ---
 
-# 工作台外壳 WorkspaceShell
+# 工作台外壳 · WorkspaceShell
 
-`WorkspaceShell` 适合评审、控制台这类需要同时看到导航、内容和详情的工作台。它占满父元素，所以父元素必须有确定的高度。只需要一个可调宽度的分栏、不需要标题栏和状态栏时，直接用 [ResizableSplit](/docs/frontend/resizable-split/)。
+从 `@ancrel/workspace` 导入 `WorkspaceShell`，给父容器设置确定的高度，例如整屏应用用 `100dvh`。正文放在 `children`，跨栏目的 [DomainBar](/docs/frontend/domain-bar/) 放在 `domainBar`，当前栏目的 [NavTree](/docs/frontend/nav-tree/) 放在 `sidebar`。只需要可调宽度的分栏时用 [ResizableSplit](/docs/frontend/resizable-split/)。
 
 <Demo id="fe.workspace-shell" />
 
 <Gallery item="fe.workspace-shell" />
 
-## 桌面三栏
+## 按任务选择整屏布局
 
-页面内容放进 `children`，侧栏放进 `sidebar`，检查器放进 `inspector`，导航放进 `rail`。可选标题栏的高度取自 <TokenRef path="sys.size.titleBar" />，状态栏固定在窗格区域下方。
+`WorkspaceShellProps` 是唯一的属性签名。`preset?: 'workbench' | 'studio' | 'editorial'` 同时决定桌面与移动布局，默认值为 `'workbench'`。外壳按自身宽度判断，低于 `narrowBreakpoint`（默认 768px）时进入窄布局。
 
-容器宽度达到 `narrowBreakpoint`（默认 768px）时，外壳把各窗格和 `split` 选项交给 ResizableSplit，每个窗格独立滚动。每个窗格都能用 Tab 键进入，因此即使内部没有可聚焦元素，键盘用户也能滚动阅读。
+| 预设 | 桌面 | 窄容器 |
+| --- | --- | --- |
+| `workbench`，查日志、对照差异 | `rail` 在左，`sidebar` 和 `inspector` 分列正文两侧，可调宽度 | 导航轨移到底部，侧栏从左侧打开，检查器以非模态半屏面板打开，仍可滚动正文 |
+| `studio`，写草稿、做审批 | 左侧用 `rail` 切换任务，右侧检查器可收起 | 导航轨与侧栏放入左侧抽屉，检查器以模态面板打开 |
+| `editorial`，读长文、查资料 | 目录和正文采用固定栏宽，无拖柄。容器达到 `outlineBreakpoint`（默认 1160px）时显示右栏 | 目录收进左侧抽屉，底栏放详情入口和 `companionBar`，详情面板允许对照正文 |
 
-把外壳嵌在已有的 `main` 地标里时，传入 `mainAs="div"`，同时侧栏和检查器会变成普通容器，页面里不会出现重复的主地标和补充地标。作为整个应用的顶层外壳时保留默认的 `main`。主题和密度只作用于这个外壳及其后代，嵌套的预览可以各自设置。
+阅读布局的右栏优先用 `outline`，未提供时才用 `inspector`。将 `mainRef` 传给 [PageOutline](/docs/frontend/page-outline/) 的 `scrollRoot`，让页内目录跟随正文。`inlineProperties` 适合放 [MetadataStrip](/docs/frontend/metadata-strip/) 摘要，在阅读布局下从桌面正文上方移到窄屏详情面板。工作台仅在窄屏正文上方显示摘要，编辑布局则始终放在正文上方。
 
-## 窄容器
+## 保留草稿和阅读位置
 
-用 `narrowLayout` 指定容器宽度低于断点时的布局。示例沿用默认行为。要比较预设，在上方画廊切到 Mobile (390px)。阅读原始 Markdown 时，可打开[同版网页](/docs/frontend/workspace-shell/index.html)查看画廊。
+在主区的编辑器中输入文字，缩窄容器，打开并关闭侧栏，再拉宽容器。三种预设都保留同一个 `<main>` 节点，主区不会因跨越断点或浮层开关而卸载。侧层内容可能重新挂载，需要保留的选择和编辑状态应放在外壳上层。嵌入已有主地标时，使用 `mainAs="div"`。
 
-- `legacy` 是默认值。只挂载当前窗格，适合依赖切换时卸载的已有应用。顶层外壳切到侧栏或检查器时保留补充地标（`complementary`），正文的 `main` 和一级标题随主区一起卸载，返回后重新挂载。需要持续保留主地标和页面标题时，选择下列三种布局之一。本文档地址末尾加 `?narrowLayout=legacy` 可体验旧版导航。
-- `workbench` 适合边查日志边看差异。导航移到底部，`inlineProperties` 放摘要，详情以非模态半屏面板展开。
-- `studio` 适合编写和审批。会话列表收进左侧抽屉，把 [ChatComposer](/docs/frontend/chat-composer/) 放入 `statusBar`，审阅时打开模态检查器。
-- `editorial` 适合阅读。目录收进左侧抽屉，底栏保留详情入口和可选的 `companionBar`，可同时滚动正文和资料。
+用 `defaultNarrowPane` 设初值，或通过 `narrowPane` 和 `onNarrowPaneChange` 控制 `main`、`sidebar`、`inspector` 之间的切换。用 `labels.showSidebar`、`labels.showInspector` 和 `labels.backToMain` 定制入口和返回名称。编辑布局下，桌面检查器另用 `inspectorCollapsed` 和 `onInspectorCollapsedChange` 控制。
 
-后三种布局在打开侧层和跨越断点时保留主区节点、草稿与阅读位置。侧层会卸载，请将需要保留的选择放在外层。用 `labels.showSidebar`、`labels.showInspector` 和 `labels.backToMain` 设置入口和返回名称。封装时可使用 `NarrowLayout` 与 `ResponsiveWorkspaceShellProps`。
-
-本地状态用 `defaultNarrowPane` 指定初始窗格。需要受控导航时，传入 `narrowPane`，并在 `onNarrowPaneChange` 里更新它。
-
-## 样式
-
-在应用入口引入 `@ancrel/tokens/css`、`@ancrel/ui/styles.css` 和 `@ancrel/workspace/styles.css`。
+`titleBar` 放当前任务标题，`statusBar` 可放 [ChatComposer](/docs/frontend/chat-composer/)。可拖动布局通过 `split` 设置宽度和持久化选项。`theme`、`density` 只影响外壳及后代。应用入口依次引入 `@ancrel/tokens/css`、`@ancrel/ui/styles.css` 和 `@ancrel/workspace/styles.css`。
 
 <Props item="fe.workspace-shell" />
 

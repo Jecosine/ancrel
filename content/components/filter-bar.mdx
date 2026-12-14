@@ -15,7 +15,7 @@ description: 受控搜索、组合筛选条件与本地化的重置操作。
 
 默认的 `narrowMode="wrap"` 让条件换行。启用 `narrowMode="sheet"` 后，只要筛选栏容器窄于 768px，或所在的 `WorkspaceShell` 已进入窄布局，筛选栏就会折合。搜索框留在原位，有 `filters` 时显示打开底部面板的 Filters 按钮。按钮不会自动计数。需要显示条件数时，由应用计算并传入 `filterButtonLabel`，例如 `Filters (2)`。
 
-折合时，搜索文字非空就会在搜索框旁显示内建的 Clear 按钮。它调用 `onValueChange('')`，只清空搜索文字。`actions` 仍显示在面板入口旁，无法替换这个 Clear 按钮。可用 `activeChips` 展示可移除的条件，方便在面板关闭后逐项清除。封装时使用 `ResponsiveFilterBarProps`。
+折合时，搜索文字非空就会在搜索框旁显示内建的 Clear 按钮。它调用 `onValueChange('')`，只清空搜索文字。`actions` 仍显示在面板入口旁，无法替换这个 Clear 按钮。可用 `activeChips` 展示可移除的条件，方便在面板关闭后逐项清除。这些属性都在 `FilterBarProps` 中。显式指定 `narrowBreakpoint` 后，是否折合只取决于筛选栏自身的宽度。
 
 ## 组合筛选条件
 

@@ -21,7 +21,7 @@ description: 发送受控草稿，并用键盘中断正在进行的回复。
 
 为文本框提供可访问的 `label`。需要本地化文案时，传入 `sendLabel`、`interruptLabel` 和 `placeholder`。用 `leading` 和 `trailing` 在页脚放置附属控件。`compact` 布局从一行开始，长草稿在文本框内部滚动，宽屏可以纵向拖动调整高度。窄屏隐藏快捷键提示并关闭拖高。ref 指向文本框。
 
-要让用户边写边审阅，可用 `ResponsiveChatComposerProps` 的 `modelSelector` 放入模型选择器，用 `aboveComposer` 在输入框上方放待审变更。应用负责打开审阅面板、记录审批和调用模型。
+要让用户边写边审阅，可用 `ChatComposerProps` 的 `modelSelector` 放入模型选择器，用 `aboveComposer` 在输入框上方放待审变更。同一份属性也包含草稿、快捷键和忙碌状态。应用负责打开审阅面板、记录审批和调用模型。[边读边问的完整接法](/docs/recipes/anchored-side-chat/)
 
 在应用入口引入令牌、UI 和工作台样式表。
 

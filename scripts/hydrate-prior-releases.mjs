@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { cp, lstat, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { parseArgs } from 'node:util'
 import worker from '../deploy/cloudflare-docs/src/worker.ts'
 import { assemble } from '../tooling/catalog/dist/assemble.js'
 import { digest, fileHashes, json, releaseVersion, replaceTree } from '../tooling/catalog/dist/publish/files.js'
@@ -16,11 +17,20 @@ const history = [{
   origin: 'https://ancrel.prts.dev',
   manifest: '8c82ea5f376f6f357b1ea8336a253c266dd0b01a7855a863993c108d44c30da3',
   tree: '2130eced824bb656ab60d221fa8822c7f148f56f16a05e44658cf6f80b34bcbc',
+}, {
+  version: '0.4.4',
+  commit: '90b530f5b5beea49c3a69678f68f49893d3e5964',
+  origin: 'https://ancrel.prts.dev',
+  manifest: 'b5b137ba342fe136bd74ef07d3a8af7dd172cd833de89b18345b6922820c0586',
+  tree: '391385933731f06f6e8a84211784b3b48c511cb75065880c1e656a0a94afbfab',
 }]
+const { values } = parseArgs({ options: { deployed: { type: 'string' } } })
 const current = releaseVersion()
+assert(!history.some(pin => pin.version === current), 'Current release conflicts with an immutable archive')
 const output = join(repoRoot, '.release')
 
 async function verifySnapshot(directory, version, pin) {
+  assert((await lstat(directory)).isDirectory(), version + ' snapshot must be a directory')
   const hashes = await fileHashes(directory)
   const manifest = JSON.parse(await readFile(join(directory, 'release.json'), 'utf8'))
   assert.equal(manifest.release, version)
@@ -28,8 +38,7 @@ async function verifySnapshot(directory, version, pin) {
     assert.equal(manifest.sourceSha, pin.commit)
     assert.equal(hashes.get('release.json'), pin.manifest, version + ' published manifest changed')
     assert.equal(digest(JSON.stringify([...hashes])), pin.tree, version + ' static export changed')
-  }
-  if (version === current) {
+  } else {
     const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim()
     assert.equal(manifest.sourceSha, head, 'Stale release model. Run pnpm registry:build --force')
     assert.equal(hashes.get('release.json'), digest(await readFile(join(output, current, 'release.json'))))
@@ -42,8 +51,12 @@ async function verifySnapshot(directory, version, pin) {
 
 async function rebuild(pin, archive) {
   const tag = 'refs/tags/v' + pin.version
-  const commit = execFileSync('git', ['rev-parse', tag + '^{commit}'], { cwd: repoRoot, encoding: 'utf8' }).trim()
-  assert.equal(commit, pin.commit, tag + ' has moved')
+  // An offline checkout may have the pinned commit without the optional tag.
+  const git = (...args) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' }).trim()
+  if (git('tag', '--list', 'v' + pin.version)) {
+    assert.equal(git('rev-parse', tag + '^{commit}'), pin.commit, tag + ' has moved')
+  }
+  git('cat-file', '-e', pin.commit + '^{commit}')
   const checkout = await mkdtemp(join(tmpdir(), 'ancrel-archive-'))
   try {
     // An isolated clone keeps the current index, dependencies and build caches untouched.
@@ -53,7 +66,7 @@ async function rebuild(pin, archive) {
     })
     run('git', 'clone', '--local', '--no-checkout', repoRoot, '.')
     run('git', 'checkout', '--detach', pin.commit)
-    run('pnpm', 'install', '--frozen-lockfile')
+    run('pnpm', 'install', '--offline', '--frozen-lockfile')
     run('pnpm', 'registry:build', '--force')
     run('pnpm', '--filter', '@ancrel/docs', 'docs:build')
     await replaceTree(archive, async stage => {
@@ -65,34 +78,41 @@ async function rebuild(pin, archive) {
   }
 }
 
-const missing = []
-for (const pin of history) {
-  const published = join(siteRoot, 'v', pin.version)
-  const archive = join(output, 'archive', pin.version)
-  if (existsSync(published)) {
-    await verifySnapshot(published, pin.version, pin)
-    continue
+async function hydrate() {
+  await verifySnapshot(join(output, current), current)
+  const missing = []
+  for (const pin of history) {
+    const published = join(siteRoot, 'v', pin.version)
+    const archive = join(output, 'archive', pin.version)
+    if (existsSync(published)) {
+      await verifySnapshot(published, pin.version, pin)
+      continue
+    }
+    // A bad cache entry fails closed. Never refresh a pin from a local build.
+    if (existsSync(archive)) await verifySnapshot(archive, pin.version, pin)
+    else await rebuild(pin, archive)
+    missing.push(pin.version)
   }
-  if (existsSync(archive)) await verifySnapshot(archive, pin.version, pin)
-  else await rebuild(pin, archive)
-  missing.push(pin.version)
+  await assemble(repoRoot, output, missing)
 }
-await assemble(repoRoot, output, missing)
 
-// Exercise the deployed Worker with the assembled directory as its ASSETS binding.
-const server = await serve()
-try {
-  const env = { ASSETS: { fetch: request => fetch(request, { redirect: 'manual' }) } }
+async function verifyWorker(origin, dispatch, remote) {
   async function probe(path, expected, accept = 'application/json') {
-    const request = new Request(server.baseUrl + path, { headers: { Accept: accept } })
-    const response = await worker.fetch(request, env)
+    const request = new Request(origin + path, {
+      headers: { Accept: accept }, redirect: 'error', signal: AbortSignal.timeout(30000),
+    })
+    const response = await dispatch(request)
     assert.equal(response.status, 200, path)
     assert.equal(response.headers.get('Content-Type')?.split(';')[0], accept, path)
     assert.equal(response.headers.get('Cache-Control'), 'public, max-age=300', path)
+    if (accept !== 'application/json') assert.match(response.headers.get('Vary') ?? '', /\bAccept\b/i, path)
     const bytes = Buffer.from(await response.arrayBuffer())
     assert.equal(digest(bytes), expected, path + ' (' + accept + ')')
     return bytes
   }
+  const home = await probe('/', digest(await readFile(join(siteRoot, 'index.html'))), 'text/html')
+  assert(home.toString().includes('/v/' + current + '/'), 'Root does not point to ' + current)
+  await probe('/', digest(await readFile(join(output, current, 'raw/index.md'))), 'text/markdown')
   const releases = {}
   for (const pin of [...history, { version: current }]) {
     const { version } = pin
@@ -109,11 +129,27 @@ try {
     releases[version] = hashes.get(cli + 'manifest.json')
     const manifest = JSON.parse(await probe('/' + cli + 'manifest.json', releases[version]))
     assert.equal(manifest.release, version)
-    for (const [path, sha] of Object.entries(manifest.files)) await probe('/' + cli + path, sha)
+    // Exercise every CLI file locally. Keep live probes to the manifest and discovery index.
+    if (!remote) {
+      for (const [path, sha] of Object.entries(manifest.files)) await probe('/' + cli + path, sha)
+    }
     console.log('Verified Worker HTML, Markdown, registry and CLI for ' + version)
   }
   await probe('/api/v1/catalog/releases.json', digest(json({ latest: current, releases })))
   console.log('Verified merged discovery index with latest ' + current)
-} finally {
-  await server.close()
+}
+
+if (values.deployed !== undefined) {
+  const url = new URL(values.deployed)
+  assert.equal(url.protocol, 'https:')
+  await verifyWorker(url.origin, fetch, true)
+} else {
+  await hydrate()
+  const server = await serve()
+  try {
+    const env = { ASSETS: { fetch: request => fetch(request, { redirect: 'manual' }) } }
+    await verifyWorker(server.baseUrl, request => worker.fetch(request, env), false)
+  } finally {
+    await server.close()
+  }
 }

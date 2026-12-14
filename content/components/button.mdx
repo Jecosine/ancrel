@@ -5,7 +5,7 @@ description: 触发一个操作，支持主要、危险、等待与分组用法�
 
 # Button · 操作按钮
 
-在同一组操作中，用 `primary` 表示主要操作，`danger` 表示破坏性操作。表单中的普通按钮默认不会提交。需要提交表单时显式传入 `type="submit"`。一组互斥的视图用 `ac-ButtonGroup` 包住按钮，并用 `aria-pressed` 标出当前项。
+在同一组操作中，用 `primary` 表示主要操作，`danger` 表示破坏性操作。表单中的普通按钮默认不会提交。需要提交表单时显式传入 `type="submit"`。有一个默认动作和几个备选动作时，用 [SplitButton](/docs/frontend/split-button/)。先填写选项再执行时，可用按钮触发 [Popover](/docs/frontend/popover/)。
 
 <Demo id="fe.button" />
 

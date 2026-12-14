@@ -5,13 +5,13 @@ description: 用 React 18.3.1 和原有的 .dark 开关运行双主题工作台�
 
 # Vite 6 与 Tailwind v3
 
-以下命令从空目录建立一个 React 18.3.1 应用。使用 Node 22.22.0、pnpm 9.15.0，并将 `@ancrel` 指向组织 npm 包源。此指南对应 0.4.4 目录快照，令牌、UI 和工作台使用 0.2.1，客户端核心包使用 0.2.0。
+以下命令从空目录建立一个 React 18.3.1 应用。使用 Node 22.22.0、pnpm 9.15.0，并将 `@ancrel` 指向组织 npm 包源。此指南对应 v0.5.0 目录快照，令牌、UI 和工作台统一使用 `0.3.0`。
 
 ```sh
 mkdir ac-vite && cd ac-vite
 pnpm init
 pnpm add -E react@18.3.1 react-dom@18.3.1
-pnpm add -E @ancrel/tokens@0.2.1 @ancrel/ui@0.2.1 @ancrel/workspace@0.2.1 @ancrel/client-core@0.2.0
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.3.0
 pnpm add -D vite@6.4.6 tailwindcss@3.4.19 postcss@8.5.6 autoprefixer@10.4.27
 mkdir src
 ```
@@ -56,7 +56,9 @@ import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 
-createRoot(document.getElementById('root')).render(<App />)
+const root = document.getElementById('root')
+if (!root) throw new Error('找不到应用挂载点 #root')
+createRoot(root).render(<App />)
 ```
 
 在 `src/index.css` 展开应用自己的 Tailwind 样式。
@@ -65,6 +67,8 @@ createRoot(document.getElementById('root')).render(<App />)
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+html, body, #root { height: 100%; margin: 0; }
 ```
 
 ## 运行工作台
@@ -80,7 +84,7 @@ export default function App() {
   const rail = <ActivityRail aria-label="工作区" selectedId="build"
     items={[{ id: 'build', label: '构建', icon: '◇', href: '#build' }]} />
   return (
-    <WorkspaceShell rail={rail} titleBar="构建工作台">
+    <WorkspaceShell preset="workbench" rail={rail} titleBar="构建工作台">
       <div id="build" className="bg-ac-panel p-ac-inset text-ac-ink-primary">
         <Table caption="最近构建">
           <tbody><tr><th scope="row">文档</th><td><StatusBadge status="success" label="通过" /></td></tr></tbody>
@@ -104,7 +108,7 @@ pnpm exec vite preview
 
 ## 检查文件变更
 
-在构建结果旁显示服务器返回的统一差异。组件样式来自前面引入的 workspace 样式表。HTTP 或 SSE 数据可由宿主通过 `@ancrel/client-core` 取得。
+在构建结果旁显示服务器返回的统一差异。组件样式来自前面引入的 workspace 样式表。需要从 HTTP 或 SSE 读取数据时，再按[客户端指南](/docs/frontend/client-core/)安装 `@ancrel/client-core`。
 
 ```jsx
 import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
@@ -115,6 +119,8 @@ export function ChangedFile({ patch }) {
 ```
 
 ## 验收
+
+- [ ] 缩窄容器到 768px 以下，确认 `workbench` 的导航轨移到底部，仍可用键盘跳到“构建”。
 
 - [ ] 切换主题，外层按钮计算后的背景色随 `--ac-sys-action-accent` 改变，内层预览始终取浅色值。
 - [ ] `bg-ac-panel` 容器与 `Table` 的背景一致。开启 preflight 后主按钮仍有底色，`mt-4` 的上边距生效。
