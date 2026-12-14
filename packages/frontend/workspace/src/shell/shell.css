@@ -158,18 +158,22 @@
   pointer-events: none;
 }
 
+/* Keep a gutter outside the scrollport, even when more content follows. */
+.ac-WorkspaceShell-comparison:not([data-detent="peek"]) > .ac-FocusScope {
+  margin-block-end: var(--ac-sys-space-snug);
+}
+
 .ac-WorkspaceShell-navigation.ac-Drawer[data-side="left"] {
   max-inline-size: min(var(--ac-comp-drawer-maxWidth), 84%);
 }
 
 .ac-WorkspaceShell-menu {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   min-inline-size: 0;
 }
 
 .ac-WorkspaceShell-menu > :not(.ac-ActivityRail) {
-  flex: 1;
   min-inline-size: 0;
 }
 

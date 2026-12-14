@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 export const NarrowShell = React.createContext(false)
-export const BottomRail = React.createContext(false)
+export const RailPlacement = React.createContext<'top' | 'bottom' | undefined>(undefined)
 
 export function useNarrow<T extends HTMLElement>(ref: React.ForwardedRef<T>, enabled: boolean) {
   const node = React.useRef<T>(null)

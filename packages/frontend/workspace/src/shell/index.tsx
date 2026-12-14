@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { BottomSheet, Drawer } from '@ancrel/ui'
-import { BottomRail, NarrowShell } from '../narrow.js'
+import { NarrowShell, RailPlacement } from '../narrow.js'
 import { useSheetDock } from './dock.js'
 import { useNavigationSwipe } from './swipe.js'
 import { SplitLayout } from '../split/index.js'
@@ -157,7 +157,7 @@ export const WorkspaceShell:
     </div>
     {status}
     {folded && <div className="ac-WorkspaceShell-dock" ref={dock}>
-      {workbench && <BottomRail.Provider value={true}>{rail}</BottomRail.Provider>}
+      {workbench && <RailPlacement.Provider value="bottom">{rail}</RailPlacement.Provider>}
       {editorial && (details || companionBar != null) && <div className="ac-WorkspaceShell-companion">
         {details}{companionBar}
       </div>}
@@ -165,7 +165,10 @@ export const WorkspaceShell:
     </div>}
     {folded && pane === 'sidebar' && <Drawer open side="left" title={navigationLabel} data-ac-close-label={labels?.backToMain}
       className={workbench ? undefined : 'ac-WorkspaceShell-navigation'} onOpenChange={() => show('main')}>
-      {workbench ? sidebar : <div className="ac-WorkspaceShell-menu">{rail}{sidebar}</div>}
+      {workbench ? sidebar : <div className="ac-WorkspaceShell-menu">
+        <RailPlacement.Provider value="top">{rail}</RailPlacement.Provider>
+        {sidebar}
+      </div>}
     </Drawer>}
     {folded && pane === 'inspector' && <BottomSheet open ref={setSheet} modal={studio}
       className={studio ? undefined : 'ac-WorkspaceShell-comparison'}

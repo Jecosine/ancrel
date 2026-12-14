@@ -150,8 +150,24 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
           if (width < 768) {
             await page.getByRole('button', { name: 'Contents', exact: true }).click()
             await audit(page, 'Contents')
+            const rail = page.getByRole('navigation', { name: 'Workspace' })
+            const docs = rail.getByRole('link', { name: 'Docs' })
+            expect(await docs.evaluate(node => {
+              const bar = getComputedStyle(node, '::before')
+              return parseFloat(bar.width) > parseFloat(bar.height) && parseFloat(bar.bottom) < 0
+            })).toBe(true)
+            await docs.press('ArrowRight')
+            await expect(rail.getByRole('link', { name: 'Catalog' })).toBeFocused()
+            await page.keyboard.press('ArrowLeft')
+            await expect(docs).toBeFocused()
             await page.getByRole('button', { name: 'Back to page' }).click()
             await page.getByRole('button', { name: 'Details', exact: true }).click()
+            await settle(page)
+            const sheet = page.getByRole('dialog', { name: 'Details' })
+            const dock = page.locator('.ac-docs-shell > .ac-WorkspaceShell-dock')
+            const bottom = await sheet.evaluate(node => node.getBoundingClientRect().bottom)
+            expect(bottom).toBeLessThanOrEqual(await dock.evaluate(node => node.getBoundingClientRect().top))
+            expect(await sheet.locator('.ac-ModalBody').evaluate(node => node.getBoundingClientRect().bottom)).toBeLessThan(bottom)
           }
         } else if (slug === 'filter-bar') {
           const stage = page.locator('[data-stage="fe.filter-bar.composed"]')
@@ -180,6 +196,11 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
         const value = log ? 'compiled' : 'Review build #4821 before merging.'
         await input.fill(value)
         await audit(page, task)
+        if (!log) {
+          const specimen = page.locator('.ac-play-specimen').first()
+          await expect(specimen.getByRole('button', { name: 'Approve change' })).toBeInViewport({ ratio: 1 })
+          expect(await specimen.locator('.ac-ChipBar-track').evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0)
+        }
         if (width < 768) {
           const name = log ? 'Changed files' : 'Details'
           await page.getByRole('button', { name, exact: true }).click()

@@ -1,7 +1,7 @@
 import { createRef } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { BottomRail } from '../narrow.js'
+import { RailPlacement } from '../narrow.js'
 import { ActivityRail } from './index.js'
 import type { ActivityRailItem, ActivityRailProps } from './types.js'
 
@@ -70,10 +70,10 @@ it('preserves names without visible labels and recomputes the tab stop when item
 
 it('shows a single visible label at the bottom and roves horizontally across disabled links', () => {
   const onSelect = vi.fn()
-  render(<BottomRail.Provider value={true}>
+  render(<RailPlacement.Provider value="bottom">
     <ActivityRail items={items.map(item => ({ ...item, href: '#' + item.id }))} aria-label="Sections"
       renderLink={props => <a {...props} data-route="" />} selectedId="home" showLabels={false} onSelect={onSelect} />
-  </BottomRail.Provider>)
+  </RailPlacement.Provider>)
   const first = screen.getByRole('link', { name: 'Home' })
   const next = screen.getByRole('link', { name: 'Inbox (117)' })
   expect(next.querySelectorAll('.ac-ActivityRail-name')).toHaveLength(1)

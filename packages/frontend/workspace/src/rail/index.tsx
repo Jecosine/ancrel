@@ -1,12 +1,13 @@
 import * as React from 'react'
-import { BottomRail } from '../narrow.js'
+import { RailPlacement } from '../narrow.js'
 import type { ActivityRailProps } from './types.js'
 
 export const ActivityRail = React.forwardRef<HTMLElement, ActivityRailProps>(function ActivityRail(
   { 'aria-label': ariaLabel, items, selectedId, onSelect, footer, showLabels = true, renderLink, formatBadgeLabel },
   ref,
 ) {
-  const horizontal = React.useContext(BottomRail)
+  const placement = React.useContext(RailPlacement)
+  const horizontal = placement !== undefined
   const list = React.useRef<HTMLDivElement>(null)
   const [focusedId, setFocusedId] = React.useState<string>()
   const enabled = items.filter(item => !item.disabled)
@@ -40,7 +41,8 @@ export const ActivityRail = React.forwardRef<HTMLElement, ActivityRailProps>(fun
   }
 
   return (
-    <nav ref={ref} data-ac="ActivityRail" data-horizontal={horizontal || undefined} className="ac-ActivityRail" aria-label={ariaLabel}>
+    <nav ref={ref} data-ac="ActivityRail" data-horizontal={horizontal || undefined} data-placement={placement}
+      className="ac-ActivityRail" aria-label={ariaLabel}>
       <div className="ac-ActivityRail-list" ref={list}>
         {items.map(item => {
           const { badge, label } = item

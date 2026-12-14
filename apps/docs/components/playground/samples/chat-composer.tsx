@@ -18,8 +18,8 @@ export function Sample({ compact }: { compact: boolean }) {
       </Select>}
       aboveComposer={<ChipBar aria-label="Build approval">
         <Button size="sm" aria-haspopup="dialog" onClick={() => setReview(true)}>Review #4821</Button>
-        <Button size="sm" variant="ghost" disabled={approved} onClick={() => setReview(true)}>
-          {approved ? 'Approved' : 'Approve…'}
+        <Button size="sm" variant="ghost" aria-haspopup="dialog" disabled={approved} onClick={() => setReview(true)}>
+          {approved ? 'Approved' : 'Approve change'}
         </Button>
       </ChipBar>}
       onSend={value => { setSent(model + ' · ' + value); setDraft('') }} />

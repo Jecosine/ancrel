@@ -175,7 +175,7 @@
   inline-size: 100%;
   min-inline-size: 0;
   flex-direction: row;
-  padding-block: var(--ac-sys-space-tight);
+  padding-block: var(--ac-sys-space-snug) var(--ac-sys-space-tight);
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
 }
@@ -192,12 +192,29 @@
 }
 
 .ac-ActivityRail[data-horizontal] .ac-ActivityRail-item[aria-current="page"]::before {
-  inset-inline-start: 50%;
+  inset-inline: 0;
+  margin-inline: auto;
   inset-block-start: calc(var(--ac-sys-space-tight) * -1);
-  transform: translateX(-50%);
+  transform: none;
   inline-size: var(--ac-sys-size-icon);
   block-size: var(--ac-sys-space-hair);
   border-radius: var(--ac-sys-radius-pill);
+}
+
+.ac-ActivityRail[data-placement="top"] {
+  padding-block-end: var(--ac-sys-space-snug);
+}
+
+.ac-ActivityRail[data-placement="top"] .ac-ActivityRail-list {
+  display: flex;
+}
+
+.ac-ActivityRail[data-placement="top"] .ac-ActivityRail-item {
+  padding-inline: var(--ac-sys-space-hair);
+}
+
+.ac-ActivityRail[data-placement="top"] .ac-ActivityRail-item[aria-current="page"]::before {
+  inset-block: auto calc(var(--ac-sys-space-tight) * -1);
 }
 
 [data-ac-touch="auto"] .ac-ActivityRail-item { min-inline-size: var(--ac-sys-size-hitTarget); }

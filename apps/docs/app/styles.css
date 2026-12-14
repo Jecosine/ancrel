@@ -411,9 +411,6 @@
   .ac-docs-shell[data-layout] .ac-docs-brand { min-block-size: 44px; min-inline-size: 44px; justify-content: center; }
   .ac-docs-copy { display: flex; gap: var(--ac-sys-space-snug); flex-wrap: wrap; align-items: center; }
   .ac-docs-copy textarea { width: 100%; color: inherit; background: var(--ac-sys-surface-canvas); font: inherit; }
-  .ac-WorkspaceShell-navigation:has([aria-label="Page tree"]) .ac-WorkspaceShell-menu { flex-direction: column; }
-  .ac-WorkspaceShell-navigation:has([aria-label="Page tree"]) .ac-ActivityRail { width: 100%; overflow-x: auto; }
-  .ac-WorkspaceShell-navigation:has([aria-label="Page tree"]) .ac-ActivityRail-list { display: flex; flex-direction: row; }
   .ac-WorkspaceShell-navigation [aria-label="Page tree"] { width: 100%; }
   @media (max-width: 480px) {
     .ac-docs-shell .ac-docs-search-trigger [data-slot="content"] > span:not([data-slot]) { display: none; }
@@ -486,11 +483,12 @@
     border: 0;
     padding: 0;
   }
-  .ac-BottomSheet .ac-docs-release-files h3 { margin: 0; }
+  .ac-BottomSheet .ac-docs-inspector section h3 { margin: 0; }
+  .ac-BottomSheet .ac-docs-import { margin-block: var(--ac-sys-space-snug); }
   .ac-BottomSheet .ac-docs-release-files ul {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--ac-sys-space-inset);
+    gap: var(--ac-sys-space-snug) var(--ac-sys-space-inset);
   }
   .ac-BottomSheet .ac-docs-release-files li { margin: 0; }
   .ac-BottomSheet .ac-docs-release-files a {
@@ -505,6 +503,6 @@
     margin: 0;
   }
   .ac-BottomSheet .ac-docs-inspector dd { margin: 0; }
-  .ac-BottomSheet .ac-docs-inspector > h3 { margin: 0; }
+  .ac-BottomSheet .ac-docs-inspector > h3 { margin: 0; line-height: var(--ac-sys-type-meta-lineHeight); }
   .ac-BottomSheet .ac-docs-inspector > pre { margin: 0; }
 }
