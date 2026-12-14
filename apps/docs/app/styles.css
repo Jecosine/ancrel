@@ -331,6 +331,9 @@
 
 .ac-docs-shell { block-size: 100dvh; }
 .ac-docs-search-trigger {
+  /* The shortcut becomes available on hydration. Keep its foreground and
+     surface in the same contrast state as soon as the control is enabled. */
+  transition-property: border-color, box-shadow;
   border-radius: var(--ac-sys-radius-pill);
   min-inline-size: min(20vw, var(--ac-comp-editorial-navigationWidth));
 }
