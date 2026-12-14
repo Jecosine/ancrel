@@ -20,10 +20,19 @@ export function StageCanvas({ children, canvas, layout, align, minHeight }: {
   align?: StageAlign
   minHeight: StageMinHeight
 }) {
-  const { theme, density } = useStage()
+  const { theme, density, mobile } = useStage()
   return (
     <div className="ac-Stage-canvas ac-docs-demo" data-canvas={canvas} data-layout={layout}
-      data-align={align} data-min-height={minHeight} data-theme={theme} data-density={density}>
+      onFocus={event => {
+        // Tabbing back from the right separator can leave half the diff offscreen.
+        const target = event.target
+        if (!target.matches('.ac-SplitExample-diff, .ac-BatchD-log')) return
+        const split = target.closest('.ac-SplitExample, .ac-BatchD-split')
+        if (split && split.scrollWidth > split.clientWidth) {
+          target.scrollIntoView({ block: 'nearest', inline: 'center' })
+        }
+      }}
+      data-ac-touch={mobile ? 'auto' : undefined} data-align={align} data-min-height={minHeight} data-theme={theme} data-density={density}>
       {children}
     </div>
   )

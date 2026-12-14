@@ -41,7 +41,7 @@ export function DocsLayout({ children, inspector, section = 'Docs', slug, sideba
     isCatalog={section === 'Catalog'}
     activeHref={slug && slug !== 'index' ? docHref(slug) : undefined}
     entries={serializeTree(getNavigation().children)} />}
-    inspector={<div className="ac-docs-inspector"><h2 className="ac-docs-label">Inspector</h2>{inspector ?? <>
+    inspector={<div className="ac-docs-inspector"><h2 className="ac-docs-label">{section === 'Playground' ? 'Playground reference' : 'Inspector'}</h2>{inspector ?? <>
       <dl><dt>Release</dt><dd>{release}</dd></dl><a href={releaseHref('registry.json')}>Registry JSON</a></>}</div>}>
     {children}
   </Shell>

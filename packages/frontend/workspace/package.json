@@ -1,6 +1,6 @@
 {
   "name": "@ancrel/workspace",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -44,7 +44,7 @@
     "pack:all": "pnpm pack --pack-destination ../../../.release/tarballs"
   },
   "peerDependencies": {
-    "@ancrel/tokens": "~0.2.0",
+    "@ancrel/tokens": "~0.2.1",
     "react": "^18.3.0 || ^19.0.0",
     "react-dom": "^18.3.0 || ^19.0.0"
   },

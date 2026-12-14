@@ -1,0 +1,222 @@
+import { expect, test, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { readFileSync } from 'node:fs'
+import type { ReleaseModel } from '@ancrel/catalog'
+
+const release = process.env.ANCREL_RELEASE || '0.4.4'
+const { items }: ReleaseModel = JSON.parse(readFileSync('../../.release/' + release + '/model.json', 'utf8'))
+const components = items.filter(item => item.layer === 'frontend').map(item => item.id.slice(3))
+const viewports = [{ width: 320, height: 900 }, { width: 390, height: 844 },
+  { width: 1280, height: 800 }, { width: 1440, height: 900 }]
+
+async function settle(page: Page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+  })
+}
+
+async function audit(page: Page, route: string) {
+  await settle(page)
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect.soft(violations.map(v => [v.id, v.nodes.map(node => node.target)]), route).toEqual([])
+  expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), route).toBe(0)
+}
+
+for (const viewport of viewports) for (const theme of ['dark', 'light'] as const) {
+  const { width } = viewport
+  test.describe('responsive ' + width + ' ' + theme, () => {
+    test.use({ viewport, colorScheme: theme, contextOptions: { reducedMotion: 'reduce' } })
+    test('fits all frontend canvases and gallery cells', async ({ page }) => {
+      test.setTimeout(180000)
+      expect(components).toHaveLength(36)
+      const errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+      for (const slug of components) {
+        await page.goto('docs/frontend/' + slug + '/')
+        await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+        await expect(page.locator('h1')).toHaveCount(1)
+        await settle(page)
+        const issues = await page.evaluate(() => {
+          const problems: string[] = []
+          const canvases = document.querySelectorAll<HTMLElement>('.ac-Stage-canvas')
+          if (!canvases.length || document.documentElement.scrollWidth > innerWidth) problems.push('Page or canvas')
+          for (const element of [document.querySelector('main')!, ...canvases,
+            ...document.querySelectorAll<HTMLElement>('.ac-Stage-cell, .ac-Stage-cellBody, .ac-Stage-toolbar')]) {
+            element.scrollLeft = 10000
+            if (element.scrollWidth > element.clientWidth || element.scrollLeft !== 0) {
+              problems.push([element.closest<HTMLElement>('[data-stage]')?.dataset.stage, element.className,
+                element.clientWidth, element.scrollWidth, element.scrollLeft].join(' '))
+            }
+            element.scrollLeft = 0
+          }
+          for (const gallery of document.querySelectorAll('.ac-Stage-gallery')) {
+            const cells = Array.from(gallery.querySelectorAll<HTMLElement>(':scope > .ac-Stage-cell'))
+            for (const [index, cell] of cells.entries()) {
+              cell.scrollIntoView({ block: 'center', inline: 'nearest' })
+              const rect = cell.getBoundingClientRect()
+              const name = gallery.closest<HTMLElement>('[data-stage]')!.dataset.stage + ' cell ' + index
+              if (!cell.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) {
+                problems.push(name + ' center')
+              }
+              for (const other of cells.slice(index + 1)) {
+                const b = other.getBoundingClientRect()
+                if (rect.left < b.right && rect.right > b.left && rect.top < b.bottom && rect.bottom > b.top) {
+                  problems.push(name + ' overlap')
+                }
+              }
+            }
+          }
+          return problems
+        })
+        expect.soft(issues, slug).toEqual([])
+        // The emulated container must also collapse gallery columns on a wide desktop.
+        await page.locator('.ac-Stage-size input[value="mobile"]').evaluateAll(inputs =>
+          inputs.forEach(input => (input as HTMLInputElement).click()))
+        await settle(page)
+        const mobileIssues = await page.locator('.ac-Stage[data-viewport="mobile"]').evaluateAll(stages =>
+          stages.flatMap(stage => Array.from(stage.querySelectorAll('.ac-Stage-canvas, .ac-Stage-cell, .ac-Stage-cellBody'))
+            .filter(node => node.scrollWidth > node.clientWidth || (node.matches('.ac-Stage-canvas') && node.clientWidth !== 390))
+            .map(node => [stage.getAttribute('data-stage'), node.className, node.clientWidth, node.scrollWidth])))
+        expect.soft(mobileIssues, slug + ' mobile preview').toEqual([])
+      }
+      expect(errors).toEqual([])
+    })
+
+    test('keeps all four edges of the resize handle focus ring visible', async ({ page }) => {
+      await page.goto('docs/frontend/resizable-split/')
+      await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+      const split = page.locator('.ac-Stage-canvas .ac-SplitExample')
+      await split.getByRole('separator', { name: 'Resize notes' }).focus()
+      await page.keyboard.press('Shift+Tab')
+      const diff = split.locator('.ac-SplitExample-diff')
+      await expect(diff).toBeFocused()
+      await expect(diff).toBeInViewport({ ratio: 0.99 })
+      await expect(diff).toHaveCSS('outline-style', 'solid')
+      expect(await diff.evaluate(node => node.clientWidth)).toBeGreaterThan(100)
+      const handles = page.locator('[data-stage="fe.resizable-split.handle"] .ac-ResizeHandle')
+      await handles.nth(1).focus()
+      await page.keyboard.press('Shift+Tab')
+      const handle = handles.first()
+      await expect(handle).toBeFocused()
+      await handle.evaluate(node => node.scrollIntoView({ block: 'center' }))
+      await settle(page)
+      const shot = (await page.screenshot()).toString('base64')
+      const result = await handle.evaluate(async (node, shot) => {
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + shot
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = image.width
+        canvas.height = image.height
+        const context = canvas.getContext('2d')!
+        context.drawImage(image, 0, 0)
+        const rect = node.getBoundingClientRect()
+        const x = Math.round(rect.x)
+        const y = Math.round(rect.y)
+        const w = Math.round(rect.width)
+        const h = Math.round(rect.height)
+        const pixels = [[x, y + h / 2], [x + w - 1, y + h / 2], [x + 5, y], [x + 5, y + h - 1]]
+          .map(([left, top]) => Array.from(context.getImageData(left, top, 1, 1).data))
+        context.fillStyle = getComputedStyle(node).getPropertyValue('--ac-sys-action-focus').trim()
+        context.fillRect(0, 0, 1, 1)
+        const focus = Array.from(context.getImageData(0, 0, 1, 1).data)
+        return { pixels, focus, keyboard: node.matches(':focus-visible'),
+          hit: node.contains(document.elementFromPoint(x + w / 2, y + h / 2)) }
+      }, shot)
+      expect(result.keyboard && result.hit).toBeTruthy()
+      expect(result.pixels).toEqual(Array(4).fill(result.focus))
+    })
+
+    test('audits changed pages and expanded examples without severity filters', async ({ page }) => {
+      test.setTimeout(240000)
+      const routes = ['bottom-sheet', 'chip-bar', 'drawer', 'filter-bar', 'unified-diff-block', 'chat-composer', 'workspace-shell']
+      for (const slug of routes) {
+        await page.goto('docs/frontend/' + slug + '/')
+        await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+        await audit(page, slug)
+        const demo = page.locator('[data-stage="fe.' + slug + '"] .ac-Stage-canvas')
+        if (slug === 'workspace-shell') {
+          for (const layout of ['workbench', 'studio', 'editorial']) {
+            const stage = page.locator('[data-stage="fe.workspace-shell.' + layout + '"]')
+            await stage.getByRole('radio', { name: 'Mobile (390px)' }).check()
+            await stage.getByRole('button', { name: 'Review', exact: true }).click()
+            await expect(page.getByRole('dialog', { name: 'Review' })).toBeVisible()
+            await audit(page, layout + ' review')
+            await page.keyboard.press('Escape')
+          }
+          if (width < 768) {
+            await page.getByRole('button', { name: 'Contents', exact: true }).click()
+            await audit(page, 'Contents')
+            await page.getByRole('button', { name: 'Back to page' }).click()
+            await page.getByRole('button', { name: 'Details', exact: true }).click()
+          }
+        } else if (slug === 'filter-bar') {
+          const stage = page.locator('[data-stage="fe.filter-bar.composed"]')
+          await stage.getByRole('radio', { name: 'Mobile (390px)' }).check()
+          await stage.getByRole('button', { name: /Filters \(/ }).click()
+        } else if (slug === 'chat-composer') {
+          await page.locator('[data-stage="fe.chat-composer.review"]').getByRole('button', { name: 'Review #4821' }).click()
+        } else if (slug === 'unified-diff-block') {
+          await page.locator('[data-stage="fe.unified-diff-block-hunks"] .ac-Diff-header').first().click()
+        } else {
+          await demo.getByRole('button').first().click()
+        }
+        await audit(page, slug + ' expanded')
+      }
+    })
+
+    test('retains build log and studio drafts under the inspector', async ({ page }) => {
+      test.setTimeout(90000)
+      for (const task of ['showcase/build-log/', 'playground/fe.chat-composer/']) {
+        const log = task.startsWith('showcase')
+        await page.goto(task + '?theme=' + theme)
+        if (log) await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(theme)
+        else await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+        const main = await page.locator('main').elementHandle()
+        const input = log ? page.getByRole('searchbox') : page.locator('.ac-play-specimen textarea').first()
+        const value = log ? 'compiled' : 'Review build #4821 before merging.'
+        await input.fill(value)
+        await audit(page, task)
+        if (width < 768) {
+          const name = log ? 'Changed files' : 'Details'
+          await page.getByRole('button', { name, exact: true }).click()
+          await expect(page.getByLabel(log ? 'Unified diff' : 'Live source', { exact: true })).toBeVisible()
+        } else if (log) await page.locator('.ac-build-tree button').last().click()
+        else await page.locator('.ac-play-specimen').first().getByRole('button', { name: 'Review #4821' }).click()
+        await audit(page, task + ' expanded')
+        expect(await main!.evaluate(node => node.isConnected)).toBeTruthy()
+        await expect(input).toHaveValue(value)
+      }
+    })
+  })
+}
+
+for (const density of ['compact', 'comfortable']) for (const theme of ['light', 'dark'] as const) {
+  test('preserves narrow navigation and draft at the breakpoint in ' + theme + ' ' + density, async ({ page }) => {
+    await page.addInitScript(({ theme, density }) => {
+      localStorage.setItem('ac-docs:theme', theme)
+      localStorage.setItem('ac-docs:density', density)
+    }, { theme, density })
+    await page.setViewportSize({ width: 769, height: 812 })
+    await page.goto('docs/frontend/chat-composer/')
+    await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+    const main = await page.locator('main').elementHandle()
+    const input = page.locator('[data-stage="fe.chat-composer"] textarea')
+    await input.fill('Unsent at the breakpoint')
+    for (const width of [768, 767, 390, 768, 769]) {
+      await page.setViewportSize({ width, height: 812 })
+      const contents = page.getByRole('button', { name: 'Contents', exact: true })
+      await expect(contents).toHaveCount(width < 768 ? 1 : 0)
+      await expect(input).toHaveValue('Unsent at the breakpoint')
+      expect(await main!.evaluate(node => node.isConnected && node === document.querySelector('main'))).toBe(true)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      if (width < 768) {
+        await expect(input).toHaveCSS('font-size', '16px')
+        expect((await contents.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      }
+    }
+  })
+}

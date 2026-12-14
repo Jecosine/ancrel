@@ -535,12 +535,12 @@ export function DialogGallery() {
 
 /* ------------------------------------------------------------------ Drawer */
 
-function EdgeDrawer({ side }: { side: 'left' | 'right' }) {
+function EdgeDrawer({ side }: { side: 'left' | 'right' | 'bottom' }) {
   const [open, setOpen] = useState(false)
   return <>
     <Button onClick={() => setOpen(true)}>Review from the {side}</Button>
     <Drawer open={open} side={side} onOpenChange={setOpen} title="Review changed files"
-      description="The sheet takes the drawer maximum width on wide screens."
+      description="Inspect file changes before approving this release."
       footer={<>
         <Button variant="ghost" onClick={() => setOpen(false)}>Request changes</Button>
         <Button variant="primary" onClick={() => setOpen(false)}>Approve release</Button>
@@ -594,7 +594,7 @@ function DrawerWithDialog() {
 export function DrawerGallery() {
   return <>
     <ShowcaseSection title="Edge and width"
-      description="The physical edge is a prop, and the sheet never grows past the drawer maximum.">
+      description="Side drawers have a width limit. The bottom drawer spans the available width.">
       <ShowcaseStage id="fe.drawer-gallery-edge" title="Drawer edges" playground={false}
         layout="wide" align="start" canvas="plain" minHeight="sm">
         <ComponentGallery columns={2}>
@@ -603,6 +603,9 @@ export function DrawerGallery() {
           </GalleryCell>
           <GalleryCell label='side="left"' hint="The mirrored edge.">
             <EdgeDrawer side="left" />
+          </GalleryCell>
+          <GalleryCell label='side="bottom"' hint="Full width, single height.">
+            <EdgeDrawer side="bottom" />
           </GalleryCell>
         </ComponentGallery>
       </ShowcaseStage>

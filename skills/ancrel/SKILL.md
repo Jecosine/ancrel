@@ -5,7 +5,7 @@ description: 为应用选择与锁文件版本一致的 Ancrel 组件、设计�
 
 ## 选择条目
 
-0.4.3 目录有 39 个公开条目，包括 34 项前端功能（`fe.*`）和 5 个 Python 后端包（`be.*`）。如果页面需要显示公式，可选用 `fe.math`。从 `@ancrel/math` 导入 `MathExpr` 和 `validateLatex`，并加载 `@ancrel/math/styles.css`。字体随包提供。
+0.4.4 目录有 41 个公开条目，包括 36 项前端功能（`fe.*`）和 5 个 Python 后端包（`be.*`）。如果页面需要显示公式，可选用 `fe.math`。从 `@ancrel/math` 导入 `MathExpr` 和 `validateLatex`，并加载 `@ancrel/math/styles.css`。字体随包提供。
 
 1. 从应用的 `.ancrel.json` 读取 `origin`（或 `catalogBase`）和 `release`。从 `pnpm-lock.yaml` 读取当前项目实际使用的 npm 版本，或从 `uv.lock` 读取当前环境的 Python 包版本。核对配置指定的版本。同一目录可以收录不同版本的包，保留项目指定的版本。
 2. 获取 `<catalogBase>/v/<release>/registry.json`，核对索引中的 `release` 和 `baseUrl`。按功能、所在层、包名和稳定性选择条目。机器查询使用索引和条目接口，概览见同一版本的 `llms.txt`。
@@ -37,6 +37,16 @@ ancrel check --project . --json
 ```
 
 读取 `ancrel.cli.v1` 返回结果中的诊断信息。退出码 0 表示成功，1 表示用法、查询或合规检查有误，2 表示配置、版本、可用性或完整性有问题。断网时可通过 `--release-dir` 指定本地目录，也可在联网时先用 `show` 获取条目，再用 `--offline` 读取。记录核验过的版本和诊断代码。
+
+## 维护前端界面时
+
+普通安装和离线查询无需访问 Mobbin。调整界面结构时，先写清用户的操作和中断位置，再按以下步骤核对。
+
+1. 先查同版目录。筛选记录并对照差异用 `workbench`，边写草稿边审阅用 `studio`，阅读正文并查目录或资料用 `editorial`。已有应用省略 `narrowLayout` 时沿用 `legacy`。
+2. 按登记的名称和 ID 查 Mobbin 的壳层导航、数据与差异、对话与审批、文档与示例四组基准，分别查看 Web 和 iOS 原屏。缺少产品、平台或关键状态时分端补搜，记录查询和取舍。
+3. 逐项列出改动前后的入口（Anchor Roll Call）。每项在 Web 和 iOS 各引用至少两款不同产品的原屏，写明产品、界面、平台和原屏链接。同一产品多帧只计一次。证据不足时记录缺口，手势和状态保留另做交互测试。
+4. 列出保留清单（Preserve List）。保留任务、数据、文案、公开接口、焦点路径、双主题和两种密度。沿用 `--ac-*` 令牌，包括 `--ac-sys-action-focusRing` 和 `--ac-sys-size-hitTarget`。触控目标至少 44 × 44 CSS px，输入字号至少 16 CSS px。
+5. 固定数据、密度、滚动位置和操作步骤，在 1280×800 和 390×844、DPR 2 下实拍明暗两套默认与展开状态。随机排列匿名 A/B 图，请独立评审记录入口、选中项、上下文和遮挡。揭盲后附上前后对照图、结论与复测结果。
 
 ## 报告无法接入的原因
 

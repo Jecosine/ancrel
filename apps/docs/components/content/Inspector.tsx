@@ -28,7 +28,7 @@ export function Inspector({ page }: { page: NavPage }) {
       <CopyImport label="Copy commands" code={['uv sync --locked --project packages/backend/python',
         item.kind === 'service-template' ? 'uv run --project packages/backend/python ancrel-prompt-studio serve' : item.examples[0].command].join('\n')} /></section>}
     {code && <section><h3>Public import</h3><CopyImport code={code} /></section>}
-    <section><h3>Release files</h3><ul>
+    <section className="ac-docs-release-files"><h3>Release files</h3><ul>
       <li><a href={releaseHref(page.raw)}>Raw Markdown ↗</a></li>
       <li><a href={releaseHref(item ? 'registry/' + item.id + '.json' : 'registry.json')}>Registry JSON ↗</a></li>
       {api && <li><a href={releaseHref(api.typeRef)}>Type declaration ↗</a></li>}

@@ -17,6 +17,7 @@ export interface WorkspaceShellProps {
     ResizableSplitProps,
     'leftConfig' | 'rightConfig' | 'minCenterWidth' | 'persistKey' | 'storage' | 'labels' | 'onWidthsChange'
   >
+  /** @default 768 */
   narrowBreakpoint?: number
   narrowPane?: ShellPane
   defaultNarrowPane?: ShellPane
@@ -29,6 +30,7 @@ export interface WorkspaceShellProps {
 export type NarrowLayout = 'legacy' | 'workbench' | 'studio' | 'editorial'
 
 export interface ResponsiveWorkspaceShellProps extends WorkspaceShellProps {
+  /** @default legacy */
   narrowLayout?: NarrowLayout
   inlineProperties?: ReactNode
   companionBar?: ReactNode

@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "Controlled search with composable filter controls, active counts and reset actions.",
+  "summary": "Controlled search with optional narrow-screen filter sheet and active chips.",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",

@@ -18,6 +18,7 @@ import {
   type EventGroup, type EventRecord, type TranscriptMessage,
 } from '@ancrel/workspace/transcript'
 import { ComponentGallery, GalleryCell, ShowcaseSection, ShowcaseStage } from '../stage'
+import { Presets, ReviewComposer } from './responsive'
 import './batch-d.css'
 
 const svg = {
@@ -95,7 +96,12 @@ function DeploymentExplorer({ compact = false }: { compact?: boolean }) {
   const active = Number(query !== '') + Number(scope === 'pinned') + Number(environment !== '')
   const rows = deployments.filter(row => matchesDeployment(row, query, scope, environment))
   return <div className="ac-BatchD-stack">
-    <FilterBar label={compact ? 'Find a compact deployment' : 'Find a deployment'} placeholder="Project or commit" value={query} onValueChange={setQuery}
+    <FilterBar narrowMode="sheet" filterButtonLabel={'Filters (' + active + ')'}
+      activeChips={scope === 'pinned' || environment ? <>
+        {scope === 'pinned' && <Button onClick={() => setScope('all')}>Pinned ×</Button>}
+        {environment && <Button onClick={() => setEnvironment('')}>{environment} ×</Button>}
+      </> : null}
+      label={compact ? 'Find a compact deployment' : 'Find a deployment'} placeholder="Project or commit" value={query} onValueChange={setQuery}
       filters={<>
         <div className="ac-ButtonGroup" role="group" aria-label="Deployment scope">
           <Button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>All</Button>
@@ -547,6 +553,7 @@ function ReviewWorkspace({ label, pane }: { label: string; pane?: ShellPane }) {
 
 export function WorkspaceShellGallery() {
   return <>
+    <Presets />
     <ShowcaseSection title="桌面三栏工作台" description="容器宽度达到断点时，侧栏、主栏与检查器交给 ResizableSplit，各自独立滚动；标题栏与状态栏固定在上下。">
       <ShowcaseStage id="fe.workspace-shell.desktop" title="atlas-api · review workspace" layout="flush" canvas="plain" playground={false}>
         <div className="ac-BatchD-shell"><ReviewWorkspace label="Desktop" /></div>
@@ -557,7 +564,7 @@ export function WorkspaceShellGallery() {
         <div className="ac-BatchD-shell"><ReviewWorkspace label="Compact" /></div>
       </ShowcaseStage>
     </ShowcaseSection>
-    <ShowcaseSection title="窄容器：折叠为单栏" description="容器宽度低于 narrowBreakpoint 时只挂载当前面板，标题栏提供切换按钮；返回主栏时焦点回到对应的标题栏按钮。">
+    <ShowcaseSection title="legacy：折叠为单栏" description="容器宽度低于 narrowBreakpoint 时只挂载当前面板，标题栏提供切换按钮；返回主栏时焦点回到对应的标题栏按钮。">
       <ShowcaseStage id="fe.workspace-shell.narrow" title="WorkspaceShell · narrow container" layout="wide" canvas="plain" playground={false}>
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="defaultNarrowPane=sidebar" hint="文件树占据整个内容区">
@@ -604,6 +611,7 @@ function ComposerSpecimen({ label, initial = '', busy = false, disabled = false,
 
 export function ChatComposerGallery() {
   return <>
+    <ReviewComposer />
     <ShowcaseSection title="空草稿、多行输入与附件" description="空白草稿不能发送。回调拿到的是原始空格与换行。leading 与 trailing 槽位放附件与快捷键提示；compact 从一行起步。">
       <ShowcaseStage id="fe.chat-composer.drafts" title="ChatComposer · draft states" layout="wide" playground={false}>
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
@@ -829,7 +837,7 @@ const docsTreeNodes: readonly NavTreeNode[] = [
   {
     id: 'frontend',
     label: 'Frontend',
-    count: 34,
+    count: 36,
     defaultOpen: true,
     children: [
       {

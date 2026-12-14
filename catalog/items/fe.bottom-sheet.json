@@ -1,0 +1,43 @@
+{
+  "id": "fe.bottom-sheet",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A bottom panel with adjustable heights for modal tasks or side-by-side review.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "BottomSheet"
+  },
+  "editableProps": [
+    "open",
+    "modal",
+    "defaultDetent",
+    "title"
+  ],
+  "constraints": [
+    "Supply a title and control visibility with open and onOpenChange.",
+    "Use modal=false when the reader should keep interacting with the page."
+  ],
+  "antiPatterns": [
+    "Relying on a drag gesture as the only way to close the sheet."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.bottom-sheet/App.tsx",
+      "fixture": "examples/fe.bottom-sheet/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/bottom-sheet.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

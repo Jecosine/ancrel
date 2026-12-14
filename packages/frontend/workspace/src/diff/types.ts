@@ -16,5 +16,6 @@ export interface ClientFileDiff {
 }
 
 export interface ResponsiveUnifiedDiffBlockProps extends UnifiedDiffBlockProps {
+  /** @default plain */
   narrowMode?: 'plain' | 'files'
 }

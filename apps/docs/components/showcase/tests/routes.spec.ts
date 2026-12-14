@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 
-const release = process.env.ANCREL_RELEASE || '0.4.3'
+const release = process.env.ANCREL_RELEASE || '0.4.4'
 const { items }: { items: { id: string; layer: string }[] } = JSON.parse(readFileSync('../../.release/' + release + '/registry.json', 'utf8'))
 const playgrounds = items.filter(item => item.layer === 'frontend').map(item => 'playground/' + item.id + '/')
 
@@ -114,7 +114,7 @@ test('streams records, filters severity, selects files and isolates workbench pr
   await expect(logs.getByRole('listitem')).toHaveCount(7)
   await page.getByLabel('Level').selectOption('warn')
   await expect(logs.getByRole('listitem')).toHaveCount(1)
-  await page.getByLabel('Filter log').fill('absent')
+  await page.getByRole('searchbox', { name: 'Filter log' }).fill('absent')
   await expect(page.getByText('No matching records')).toBeVisible()
   await page.getByRole('button', { name: 'build.config.json' }).click()
   const diff = page.locator('.ac-UnifiedDiffBlock')

@@ -19,7 +19,7 @@ export function StageToolbar({ title, titleLevel, code, view, playground }: {
   view: 'preview' | 'code'
   playground: StagePlaygroundLink | null
 }) {
-  const { id, effectiveTheme, effectiveDensity, toggleTheme, toggleDensity } = useStage()
+  const { id, viewport, setViewport, effectiveTheme, effectiveDensity, toggleTheme, toggleDensity } = useStage()
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     if (!copied) return
@@ -57,6 +57,14 @@ export function StageToolbar({ title, titleLevel, code, view, playground }: {
         </label>
       </div>}
       {title != null && <Title className="ac-Stage-title">{title}</Title>}
+      <div className="ac-ButtonGroup ac-Stage-view ac-Stage-size" role="group" aria-label="Stage viewport">
+        {(['desktop', 'mobile'] as const).map(size =>
+          <label key={size} className="ac-Button" data-variant="ghost" data-size="sm">
+            <input type="radio" name={'ac-stage-viewport-' + id} value={size}
+              checked={viewport === size} onChange={() => setViewport(size)} />
+            {size === 'desktop' ? 'Desktop' : 'Mobile (390px)'}
+          </label>)}
+      </div>
       <div className="ac-Stage-actions" role="group" aria-label="Stage controls">
         <IconButton size="sm" icon={<Icon name="Theme" />} aria-label={themeLabel} title={themeLabel}
           pressed={effectiveTheme === 'light'} onClick={toggleTheme} />

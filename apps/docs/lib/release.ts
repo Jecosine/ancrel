@@ -45,6 +45,8 @@ export const getExample = cache((id: string) => {
 })
 
 const displayNames: Record<string, string> = {
+  'fe.bottom-sheet': 'Bottom Sheet',
+  'fe.chip-bar': 'Chip Bar',
   'fe.overlay': 'Overlay',
   'fe.toast': 'Toast',
   'fe.ime': 'IME',
@@ -58,8 +60,8 @@ const displayNames: Record<string, string> = {
 }
 
 export function itemName(item: RegistryItem) {
-  if (item.kind === 'react-component') return item.api.symbol
   if (displayNames[item.id]) return displayNames[item.id]
+  if (item.kind === 'react-component') return item.api.symbol
   return item.id.slice(3).split('-').map(part =>
     /^(?:ime|rsi|sse|http|cli|ui|api)$/i.test(part) ? part.toUpperCase() : part[0]!.toUpperCase() + part.slice(1),
   ).join(' ')

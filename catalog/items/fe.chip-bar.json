@@ -1,0 +1,39 @@
+{
+  "id": "fe.chip-bar",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "A named, horizontally scrollable group for filters and actions with keyboard focus tracking.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "ChipBar"
+  },
+  "editableProps": [
+    "aria-label"
+  ],
+  "constraints": [
+    "Give the group an accessible name and supply operable controls as children."
+  ],
+  "antiPatterns": [
+    "Using tab roles for independent filter buttons."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.chip-bar/App.tsx",
+      "fixture": "examples/fe.chip-bar/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/chip-bar.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

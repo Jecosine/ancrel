@@ -10,6 +10,7 @@ import './fonts.css'
 import './styles.css'
 import '../components/stage/stage.css'
 
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' } as const
 export const metadata: Metadata = { icons: { icon: releaseHref('mark.svg') }, title: { default: 'Ancrel documentation', template: '%s · Ancrel' } }
 const preferences = `(() => {
   const root = document.documentElement;

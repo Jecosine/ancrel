@@ -1,0 +1,22 @@
+---
+title: 单行筛选条 · Chip Bar
+description: 让一组可独立选择的条件留在同一行，空间不足时在条内横向滚动。
+---
+
+# 单行筛选条 · Chip Bar
+
+用 `@ancrel/ui` 的 `ChipBar` 把常用条件排成一行。下方示例允许同时选择多项检查。缩窄预览后，试着用 Tab 和 Shift+Tab 依次访问两端的按钮，焦点所在的按钮会滚入视野。
+
+<Demo id="fe.chip-bar" />
+
+<Gallery item="fe.chip-bar" />
+
+## 按选择的结果决定用哪个组件
+
+同时启用多个条件或排列快捷操作，用 ChipBar。每次只显示一个对应的内容面板，用 [Tabs](/docs/frontend/tabs/)。需要结合搜索、重置和复杂条件时，用 [FilterBar](/docs/frontend/filter-bar/)，将可以单独移除的条件传给 `activeChips`。
+
+用 `aria-label` 命名整组，例如“构建检查”。把真实的按钮放入 `children`，由应用保存选中项。可切换的按钮用 `aria-pressed` 表达当前状态，清空按钮直接执行操作。组件保留子控件原有的键盘行为，普通按钮仍用 Enter 或空格激活。
+
+<Props item="fe.chip-bar" />
+
+<StateMatrix item="fe.chip-bar" />

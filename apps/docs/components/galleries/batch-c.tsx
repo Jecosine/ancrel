@@ -910,7 +910,7 @@ function DiffHunks() {
           <Checkbox checked={compact} onCheckedChange={next => setCompact(next)} label="Compact" />
           <Checkbox checked={context} onCheckedChange={next => setContext(next)} label="Show context" />
         </div>
-        <UnifiedDiffBlock label="Server diff" diff={diff}
+        <UnifiedDiffBlock narrowMode="files" label="Review by file" diff={diff}
           className={compact ? 'ac-BatchC-diffCompact' : undefined} />
       </div>
     </ShowcaseStage>

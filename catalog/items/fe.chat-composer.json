@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "Compose a controlled message with an IME-safe send shortcut and a focused Escape interrupt.",
+  "summary": "Compose an IME-safe message with optional model and review controls.",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",

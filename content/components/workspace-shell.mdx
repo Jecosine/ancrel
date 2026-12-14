@@ -1,13 +1,11 @@
 ---
-title: 工作台外壳 · WorkspaceShell
+title: 工作台外壳 WorkspaceShell
 description: 把标题栏、导航栏、侧栏、主区、检查器和状态栏组装成一个可独立滚动的三栏工作台。
 ---
 
-# 工作台外壳 · WorkspaceShell
+# 工作台外壳 WorkspaceShell
 
 `WorkspaceShell` 适合评审、控制台这类需要同时看到导航、内容和详情的工作台。它占满父元素，所以父元素必须有确定的高度。只需要一个可调宽度的分栏、不需要标题栏和状态栏时，直接用 [ResizableSplit](/docs/frontend/resizable-split/)。
-
-页面内容放进 `children`，侧栏放进 `sidebar`，检查器放进 `inspector`，导航放进 `rail`。可选标题栏的高度取自 <TokenRef path="sys.size.titleBar" />，状态栏固定在窗格区域下方。
 
 <Demo id="fe.workspace-shell" />
 
@@ -15,19 +13,28 @@ description: 把标题栏、导航栏、侧栏、主区、检查器和状态栏�
 
 ## 桌面三栏
 
+页面内容放进 `children`，侧栏放进 `sidebar`，检查器放进 `inspector`，导航放进 `rail`。可选标题栏的高度取自 <TokenRef path="sys.size.titleBar" />，状态栏固定在窗格区域下方。
+
 容器宽度达到 `narrowBreakpoint`（默认 768px）时，外壳把各窗格和 `split` 选项交给 ResizableSplit，每个窗格独立滚动。每个窗格都能用 Tab 键进入，因此即使内部没有可聚焦元素，键盘用户也能滚动阅读。
 
 把外壳嵌在已有的 `main` 地标里时，传入 `mainAs="div"`，同时侧栏和检查器会变成普通容器，页面里不会出现重复的主地标和补充地标。作为整个应用的顶层外壳时保留默认的 `main`。主题和密度只作用于这个外壳及其后代，嵌套的预览可以各自设置。
 
 ## 窄容器
 
-容器宽度低于 `narrowBreakpoint` 时，只挂载当前窗格，标题栏提供打开侧栏和检查器的按钮。打开窗格后，焦点移到它的第一个可用控件，没有控件就落在窗格本身。回到主区时，焦点回到对应的标题栏按钮。通过 `labels` 翻译这些按钮的文字。
+用 `narrowLayout` 指定容器宽度低于断点时的布局。示例沿用默认行为。要比较预设，在下方画廊切到 Mobile (390px)。
+
+- `legacy` 是默认值。只挂载当前窗格，适合依赖切换时卸载的已有应用。本文档地址末尾加 `?narrowLayout=legacy` 可体验旧版导航。
+- `workbench` 适合边查日志边看差异。导航移到底部，`inlineProperties` 放摘要，详情以非模态半屏面板展开。
+- `studio` 适合编写和审批。会话列表收进左侧抽屉，把 [ChatComposer](/docs/frontend/chat-composer/) 放入 `statusBar`，审阅时打开模态检查器。
+- `editorial` 适合阅读。目录收进左侧抽屉，底栏保留详情入口和可选的 `companionBar`，可同时滚动正文和资料。
+
+后三种布局在打开侧层和跨越断点时保留主区节点、草稿与阅读位置。侧层会卸载，请将需要保留的选择放在外层。用 `labels.showSidebar`、`labels.showInspector` 和 `labels.backToMain` 设置入口和返回名称。封装时可使用 `NarrowLayout` 与 `ResponsiveWorkspaceShellProps`。
 
 本地状态用 `defaultNarrowPane` 指定初始窗格。需要受控导航时，传入 `narrowPane`，并在 `onNarrowPaneChange` 里更新它。
 
 ## 样式
 
-在应用入口引入 `@ancrel/tokens/css` 和 `@ancrel/workspace/styles.css`。
+在应用入口引入 `@ancrel/tokens/css`、`@ancrel/ui/styles.css` 和 `@ancrel/workspace/styles.css`。
 
 <Props item="fe.workspace-shell" />
 

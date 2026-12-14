@@ -1,0 +1,1 @@
+Select **Tests** and **Preview** to combine the filters. Toggle either one off or choose **Clear** to return to all checks. In a narrow column, Tab and Shift+Tab reveal each focused button without moving the page sideways.

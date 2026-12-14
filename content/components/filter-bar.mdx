@@ -11,6 +11,10 @@ description: 受控搜索、组合筛选条件与本地化的重置操作。
 
 <Gallery item="fe.filter-bar" />
 
+## 在手机上筛选
+
+默认的 `wrap` 让条件换行。启用 `narrowMode="sheet"` 后，容器窄于 768px 时搜索框留在原位，`filters` 放入底部面板。用 `filterButtonLabel` 标明条件数，将可移除的条件按钮传给 `activeChips`。应用保存选择，关闭面板后仍可清除条件。封装时使用 `ResponsiveFilterBarProps`。
+
 ## 组合筛选条件
 
 用 `filters` 放置分段按钮、下拉框等控件，为每个控件提供名称。只有搜索条件时，非空查询会显示默认的英文计数和 Clear 按钮；要显示本地化文字，请通过下文的 `actions` 自己渲染计数和重置按钮。清除操作调用 `onValueChange('')`。
