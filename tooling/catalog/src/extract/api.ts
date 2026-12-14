@@ -41,6 +41,26 @@ function readModule(entry: string, directory: string, dist: string) {
   return { checker, symbols }
 }
 
+/** Split only top-level unions. Pipes in callbacks, type arguments and strings belong to the member. */
+function mergeOverloadTypes(types: Set<string>): string {
+  const members = new Map<string, string>()
+  for (const text of types) {
+    const source = ts.createSourceFile('prop.ts', 'type Prop = ' + text, ts.ScriptTarget.Latest)
+    const alias = source.statements[0] as ts.TypeAliasDeclaration
+    function collect(node: ts.TypeNode) {
+      if (ts.isParenthesizedTypeNode(node)) return collect(node.type)
+      if (ts.isUnionTypeNode(node)) return node.types.forEach(collect)
+      const value = node.getText(source)
+      const key = ts.isLiteralTypeNode(node) && ts.isStringLiteral(node.literal)
+        ? JSON.stringify(node.literal.text) : value
+      const wrap = ts.isFunctionTypeNode(node) || ts.isConstructorTypeNode(node) || ts.isConditionalTypeNode(node)
+      if (!members.has(key)) members.set(key, wrap ? '(' + value + ')' : value)
+    }
+    collect(alias.type)
+  }
+  return [...members.values()].join(' | ')
+}
+
 function propsOf(checker: ts.TypeChecker, symbol: ts.Symbol, decl: ts.Declaration, dist: string): RegistryProp[] {
   const signatures = checker.getTypeOfSymbolAtLocation(symbol, decl).getCallSignatures()
   if (!signatures.length) throw new Error(`${symbol.name} has no component call signature`)
@@ -69,7 +89,10 @@ function propsOf(checker: ts.TypeChecker, symbol: ts.Symbol, decl: ts.Declaratio
   }
   return Array.from(props.keys()).sort().map(name => {
     const prop = props.get(name)!
-    return { name, type: [...prop.types].join(' | '), required: prop.requiredIn === variants.length,
+    // Keep single-signature declarations and identical overloads verbatim.
+    const type = signatures.length > 1 && prop.types.size > 1
+      ? mergeOverloadTypes(prop.types) : [...prop.types].join(' | ')
+    return { name, type, required: prop.requiredIn === variants.length,
       ...(prop.default !== undefined ? { default: prop.default } : {}) }
   })
 }

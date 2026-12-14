@@ -7,7 +7,7 @@ import { snapshotContractPath } from '../adapters/backend.js'
 import { loadDescriptors } from '../descriptor.js'
 import { digest, files, isMain, mime, releaseVersion } from '../publish/files.js'
 import { schemaNames, validateSchema } from '../schemas.js'
-import type { RegistryItem } from '../types.js'
+import type { Descriptor, RegistryItem } from '../types.js'
 import { markdownLinks, parseHtml } from './markup.js'
 import { repoRoot, serve, siteRoot } from './serve.js'
 
@@ -25,6 +25,48 @@ interface IndexEntry {
   version: string
 }
 interface Context { theme: string; density: string; file: string }
+
+export function checkCatalogMinimums(version: string, descriptors: readonly Pick<Descriptor, 'id' | 'layer'>[]) {
+  const ids = new Set(descriptors.map(d => d.id))
+  const frontend = descriptors.filter(d => d.layer === 'frontend').length
+  const backend = descriptors.filter(d => d.layer === 'backend').length
+  const [major, minor, patch] = version.split(/[-+]/, 1)[0].split('.').map(Number)
+  const prerelease = version.split('+', 1)[0].includes('-')
+  function atLeast(targetMajor: number, targetMinor: number, targetPatch: number, includePrerelease = false) {
+    const order = major - targetMajor || minor - targetMinor || patch - targetPatch
+    return order > 0 || (order === 0 && (includePrerelease || !prerelease))
+  }
+  assert(frontend >= 32, 'Missing Wave 1b frontend descriptors')
+  if (atLeast(0, 3, 0, true)) {
+    for (const id of ['be.task-runtime', 'be.rsi-kernel', 'be.rsi-studio-template']) {
+      assert(ids.has(id), 'Missing Wave 2 backend descriptor: ' + id)
+    }
+  }
+  if (atLeast(0, 4, 0)) {
+    assert(backend >= 5, 'Expected at least five public backend items')
+    assert(ids.size >= 37, 'Expected at least 37 public items')
+    for (const id of ['be.rsi-evolution', 'be.rsi-solver-starter']) {
+      assert(ids.has(id), 'Missing published backend descriptor: ' + id)
+    }
+  }
+  if (atLeast(0, 4, 1)) {
+    assert(frontend >= 33, 'Expected at least 33 public frontend items')
+    assert(ids.size >= 38, 'Expected at least 38 public items')
+    assert(ids.has('fe.math'), 'Missing published frontend descriptor: fe.math')
+  }
+  if (atLeast(0, 4, 3, true)) {
+    assert(frontend >= 34, 'Expected at least 34 public frontend items')
+    assert(ids.size >= 39, 'Expected at least 39 public items')
+    assert(ids.has('fe.nav-tree'), 'Missing published frontend descriptor: fe.nav-tree')
+  }
+  if (atLeast(0, 4, 4)) {
+    assert(frontend >= 36, 'Expected at least 36 public frontend items')
+    assert(ids.size >= 41, 'Expected at least 41 public items')
+    for (const id of ['fe.bottom-sheet', 'fe.chip-bar']) {
+      assert(ids.has(id), 'Missing published frontend descriptor: ' + id)
+    }
+  }
+}
 
 export async function checks(site = siteRoot, root = repoRoot, allowMachineOnly = false) {
   const server = await serve(site)
@@ -78,32 +120,8 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   const items: IndexEntry[] = index.items
   const descriptors = (await loadDescriptors(root)).filter(d => !d.unlisted)
   const ids = descriptors.map(d => d.id).sort()
-  assert(descriptors.filter(d => d.layer === 'frontend').length >= 32, 'Missing Wave 1b frontend descriptors')
-  const [major, minor, patch] = version.split(/[-+]/, 1)[0].split('.').map(Number)
-  if (major > 0 || minor >= 3) {
-    for (const id of ['be.task-runtime', 'be.rsi-kernel', 'be.rsi-studio-template']) {
-      assert(ids.includes(id), 'Missing Wave 2 backend descriptor: ' + id)
-    }
-  }
-  const prerelease = version.split('+', 1)[0].includes('-')
-  if (major > 0 || minor > 4 || (minor === 4 && (patch > 0 || !prerelease))) {
-    assert(descriptors.filter(d => d.layer === 'backend').length >= 5, 'Expected at least five public backend items')
-    assert(items.length >= 37, 'Expected at least 37 public items')
-    for (const id of ['be.rsi-evolution', 'be.rsi-solver-starter']) {
-      assert(ids.includes(id), 'Missing published backend descriptor: ' + id)
-    }
-  }
   assert.deepEqual(items.map(i => i.id), ids, 'Registry IDs differ from the published catalog')
-  if (major > 0 || minor > 4 || (minor === 4 && (patch > 1 || (patch === 1 && !prerelease)))) {
-    assert(descriptors.filter(d => d.layer === 'frontend').length >= 33, 'Expected at least 33 public frontend items')
-    assert(items.length >= 38, 'Expected at least 38 public items')
-    assert(ids.includes('fe.math'), 'Missing published frontend descriptor: fe.math')
-  }
-  if (major > 0 || minor > 4 || (minor === 4 && patch >= 3)) {
-    assert(descriptors.filter(d => d.layer === 'frontend').length >= 34, 'Expected at least 34 public frontend items')
-    assert(items.length >= 39, 'Expected at least 39 public items')
-    assert(ids.includes('fe.nav-tree'), 'Missing published frontend descriptor: fe.nav-tree')
-  }
+  checkCatalogMinimums(version, descriptors)
   assert.deepEqual(paths.filter(p => p.startsWith('registry/')), ids.map(id => 'registry/' + id + '.json'))
   const itemDocs: string[] = []
   const pageLinks = new Map<string, string[]>()
