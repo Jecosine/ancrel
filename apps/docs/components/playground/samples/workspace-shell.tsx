@@ -9,7 +9,7 @@ export function Sample({ inspector, preset }: { inspector: boolean; preset: Shel
   const [section, setSection] = useState('Build')
   return <WorkspaceShell mainAs="div" preset={preset} narrowPane={pane} onNarrowPaneChange={setPane}
     labels={{ showSidebar: 'Browse', showInspector: 'Review', backToMain: 'Return' }}
-    rail={<ActivityRail aria-label="Report sections" selectedId={section} onSelect={setSection}
+    rail={<ActivityRail aria-label={'Report sections · ' + preset} selectedId={section} onSelect={setSection}
       items={['Build', 'Tests'].map(label => ({ id: label, label, icon: label[0] }))} />}
     sidebar="Release notes" inlineProperties="core-gateway · #4821" companionBar="Revision 2"
     inspector={inspector ? 'Revision 2 · 24 checks passed' : undefined}
