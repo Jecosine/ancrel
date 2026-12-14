@@ -93,7 +93,15 @@ export default {
     }
     const path = safePath(request.url)
     if (!path) return new Response(null, { status: 404 })
-    const { origin, search } = new URL(request.url)
+    const { origin, pathname, search } = new URL(request.url)
+    // The frozen template READMEs link to a report outside their packaged files.
+    const report = '/research/experiments/prompt-studio-l2-blind-test.md'
+    if (pathname === '/v/0.4.3' + report || pathname === '/v/0.4.4' + report) {
+      return new Response(null, { status: 302, headers: {
+        Location: 'https://github.com/Jecosine/ancrel/blob/v' + pathname.slice(3),
+        'Cache-Control': 'public, max-age=300',
+      } })
+    }
     const site: Site = sites.get(ASSETS) ?? { models: new Map() }
     sites.set(ASSETS, site)
 

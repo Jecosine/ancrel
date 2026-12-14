@@ -168,8 +168,12 @@
   max-inline-size: min(var(--ac-comp-drawer-maxWidth), 84%);
 }
 
-/* Without a measurement the desktop rail would take space from the reading pane. */
-@media (width < 768px) {
+/* An embedded shell can be much narrower than the viewport before hydration. */
+.ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body {
+  container: ac-shell / inline-size;
+}
+
+@container ac-shell (inline-size < 768px) {
   .ac-WorkspaceShell:not([data-measured]) > .ac-WorkspaceShell-body > :not(.ac-WorkspaceShell-content) {
     display: none;
   }

@@ -156,6 +156,41 @@ it('uses the same localized return action in the drawer and inspector', () => {
   }
 })
 
+it('protects the last reading offset from focus reveal before and after measurement', () => {
+  const frame = animationFrames()
+  const resize = observeSize(frame)
+  const ref = createRef<HTMLDivElement>()
+  render(<WorkspaceShell ref={ref} narrowBreakpoint={920}><input defaultValue="e" /></WorkspaceShell>)
+  const main = screen.getByRole('main')
+  const draft = screen.getByRole('textbox')
+  resize(ref.current!, 1280)
+  draft.focus()
+  main.scrollTop = 186
+  fireEvent.scroll(main)
+  // The script's scroll event is still queued when the viewport changes.
+  main.scrollTop = 60
+  fireEvent(window, new Event('resize'))
+  main.scrollTop = 424
+  fireEvent.scroll(main)
+  resize(ref.current!, 390)
+  frame()
+  main.scrollTop = 78
+  fireEvent.scroll(main)
+  frame()
+  expect(main.scrollTop).toBe(60)
+  expect(document.activeElement).toBe(draft)
+
+  main.scrollTop = 105
+  fireEvent.scroll(main)
+  // A container-only resize can reveal the editor before the observer fires.
+  main.scrollTop = 424
+  resize(ref.current!, 1280)
+  main.scrollTop = 0
+  frame()
+  frame()
+  expect(main.scrollTop).toBe(105)
+})
+
 it('restores delayed editor scroll after folding only while the original field keeps focus', () => {
   const frame = animationFrames()
   const resize = observeSize(frame)

@@ -30,6 +30,24 @@ function get(path: string, accept = '*/*', method = 'GET', userAgent = 'test') {
   return worker.fetch(new Request(origin + path, { method, headers }), env)
 }
 
+test('redirects only the two archived template reports to their matching tags', async () => {
+  const report = '/research/experiments/prompt-studio-l2-blind-test.md'
+  for (const tag of ['0.4.3', '0.4.4']) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await get('/v/' + tag + report, 'text/markdown', method)
+      assert.equal(response.status, 302)
+      assert.equal(response.headers.get('Location'), 'https://github.com/Jecosine/ancrel/blob/v' + tag + report)
+      assert.equal(response.headers.get('Cache-Control'), latest)
+      assert.equal(response.body, null)
+    }
+  }
+  for (const path of [report, version + report, '/v/0.4.2' + report, '/v/0.4.4' + report + '/']) {
+    const response = await get(path)
+    assert.equal(response.headers.has('Location'), false, path)
+    await response.body?.cancel()
+  }
+})
+
 test('honors UTF-8 parameters and valid weights on matching media ranges', () => {
   for (const header of ['text/markdown;q=0',
     'text/html;q=0.9, text/markdown;q=0.5', 'text/markdown;q=1.001', 'text/markdown;q=0.9999',

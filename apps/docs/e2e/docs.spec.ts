@@ -627,6 +627,21 @@ test('uses the 390px viewport with blocked storage and emits touch-sized control
 
 test.describe('static stage navigation', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 900 } })
+  test('reserves a readable main pane before shell measurement', async ({ page }) => {
+    for (const path of ['showcase/build-log/', 'docs/frontend/workspace-shell/']) {
+      await page.goto(path)
+      for (const width of [320, 390, 767, 768, 844, 919, 920, 1024, 1280, 1440]) {
+        await page.setViewportSize({ width, height: 844 })
+        const [reading, overflow, pageOverflow] = await page.locator('main').evaluate(main => [
+          main.getBoundingClientRect().width, main.scrollWidth - main.clientWidth,
+          document.documentElement.scrollWidth - innerWidth,
+        ])
+        expect(reading, path + width).toBeGreaterThanOrEqual(320)
+        expect([overflow, pageOverflow], path + width).toEqual([0, 0])
+      }
+    }
+  })
+
   test('keeps Preview and Code, the page tree and release files readable', async ({ page }) => {
     await page.goto('docs/frontend/bottom-sheet/')
     const stage = page.locator('[data-stage="fe.bottom-sheet"]')
