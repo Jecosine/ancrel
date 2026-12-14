@@ -17,7 +17,7 @@ function clamped(node: Element, top: number) {
 // WebKit can overshoot the field when the layout folds. Keep the snapshot
 // if the field is visible or above the pane, even after the commit.
 function protectFocus(main: HTMLElement, focus: Element | null) {
-  if (!focus || !main.contains(focus)) return false
+  if (!focus || focus !== main.ownerDocument.activeElement || !main.contains(focus)) return false
   const field = focus.getBoundingClientRect()
   return !field.height || field.top < main.getBoundingClientRect().bottom
 }
@@ -40,19 +40,30 @@ export function useReadingPosition(root: React.RefObject<HTMLDivElement | null>,
     const shell = root.current!
     const view = shell.ownerDocument.defaultView!
     function remember(event: Event) {
-      if (measuring.current || pending.current) return
+      if (pending.current) return
       const node = event.target
-      if (node instanceof view.Element && active.current?.contains(node)) {
+      const main = active.current
+      if (node instanceof view.Element && main?.contains(node)) {
+        if (measuring.current && (node !== main || main.scrollTop <= 0 ||
+          protectFocus(main, main.ownerDocument.activeElement))) return
         if (!clamped(node, stable.current.get(node) ?? 0)) stable.current.set(node, node.scrollTop)
         scroller.current = node
       }
     }
     // Real input supersedes a pending reveal or clamp correction.
-    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin']
+    function onKeyDown(event: KeyboardEvent) {
+      if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) return
+      const target = event.target
+      if (target instanceof view.HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return
+      stop()
+    }
+    const inputs = ['wheel', 'touchstart', 'pointerdown']
     for (const type of inputs) shell.addEventListener(type, stop, { capture: true, passive: true })
+    shell.addEventListener('keydown', onKeyDown, true)
     shell.addEventListener('scroll', remember, true)
     return () => {
       for (const type of inputs) shell.removeEventListener(type, stop, true)
+      shell.removeEventListener('keydown', onKeyDown, true)
       shell.removeEventListener('scroll', remember, true)
       stop()
     }
@@ -62,7 +73,10 @@ export function useReadingPosition(root: React.RefObject<HTMLDivElement | null>,
     // after the observer queued a measurement but before the scroll event.
     const main = active.current
     if (measuring.current === 'viewport') return
-    if (viewport && main && !pending.current && !clamped(main, stable.current.get(main) ?? 0)) {
+    // An observer can see the last positive offset before reflow resets it
+    // to zero. Only the viewport snapshot precedes a focused field's reveal.
+    if (main && !pending.current && main.scrollTop > 0 && !clamped(main, stable.current.get(main) ?? 0) &&
+      (viewport || !protectFocus(main, main.ownerDocument.activeElement))) {
       stable.current.set(main, main.scrollTop)
     }
     measuring.current = viewport ? 'viewport' : 'container'
@@ -93,7 +107,7 @@ export function useReadingPosition(root: React.RefObject<HTMLDivElement | null>,
   }
   function restore(position: Restoration) {
     const main = active.current
-    if (!main?.isConnected || main.ownerDocument.activeElement !== position.focus) {
+    if (!main?.isConnected) {
       stop()
       return
     }

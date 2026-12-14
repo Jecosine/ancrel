@@ -321,6 +321,12 @@ for (const [layout, path] of [
     await page.goto(path)
     const shell = page.locator(layout === 'workbench' ? '.ac-build-shell' : '.ac-docs-shell')
     await expect(shell).toHaveAttribute('data-layout', layout)
+    await expect(shell).toHaveAttribute('data-measured', '')
+    await expect(shell).toHaveAttribute('data-ac-touch', 'auto')
+    if (path === 'docs/frontend/workspace-shell/') {
+      const demo = page.locator('main [data-stage="fe.workspace-shell"] [data-ac="WorkspaceShell"]')
+      await expect(demo).toHaveAttribute('data-measured', '')
+    }
     if (layout === 'workbench') {
       // At normal type sizes the whole log fits on desktop.
       await page.addStyleTag({ content: 'html { font-size: 32px !important }' })
@@ -332,7 +338,8 @@ for (const [layout, path] of [
     await main!.evaluate((node, top) => { node.scrollTop = top }, offset)
     for (const width of [1280, 390, 1280]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 800 })
-      await expect(shell).toHaveAttribute('data-layout', layout)
+      if (width < (layout === 'workbench' ? 920 : 768)) await expect(shell).toHaveAttribute('data-ac-touch', 'auto')
+      else await expect(shell).not.toHaveAttribute('data-ac-touch')
       await settle(page)
       expect(await main!.evaluate(node => [node === document.querySelector('main'), node.scrollTop])).toEqual([true, offset])
     }

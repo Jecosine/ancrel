@@ -295,7 +295,55 @@ it('protects the last reading offset from focus reveal before and after measurem
   expect(main.scrollTop).toBe(105)
 })
 
-it('restores delayed editor scroll after folding only while the original field keeps focus', () => {
+it('keeps restoring the article through focus changes and editing until a scroll key is pressed', () => {
+  const frame = animationFrames()
+  const resize = observeSize(frame)
+  const ref = createRef<HTMLDivElement>()
+  render(<WorkspaceShell ref={ref} preset="editorial"><input /></WorkspaceShell>)
+  const main = screen.getByRole('main')
+  const field = screen.getByRole('textbox')
+  resize(ref.current!, 390)
+  main.scrollTop = 160
+  fireEvent.scroll(main)
+  resize(ref.current!, 1280)
+  field.focus()
+  fireEvent.keyDown(field, { key: 'Home' })
+  fireEvent.keyDown(field, { key: 'a' })
+  main.scrollTop = 0
+  frame()
+  expect(main.scrollTop).toBe(160)
+  expect(document.activeElement).toBe(field)
+  field.blur()
+  fireEvent.keyDown(main, { key: 'Home' })
+  main.scrollTop = 0
+  frame()
+  expect(main.scrollTop).toBe(0)
+})
+
+it.each(['before', 'during'])('captures a scroll %s container measurement ahead of viewport resize', timing => {
+  const frame = animationFrames()
+  const root = createRef<HTMLDivElement>()
+  const active = createRef<HTMLElement>()
+  render(<div ref={root}><main ref={active} /></div>)
+  const { result } = renderHook(() => useReadingPosition(root, active, 768))
+  const main = active.current!
+  if (timing === 'before') main.scrollTop = 160
+  result.current.start(false)
+  if (timing === 'during') {
+    main.scrollTop = 160
+    fireEvent.scroll(main)
+  }
+  main.scrollTop = 0
+  fireEvent.scroll(main)
+  result.current.start(true)
+  result.current.measure(1280, 390)
+  result.current.commit(1280)
+  frame()
+  frame()
+  expect(main.scrollTop).toBe(160)
+})
+
+it('accepts a new positive reading offset after the original field loses focus', () => {
   const frame = animationFrames()
   const resize = observeSize(frame)
   const ref = createRef<HTMLDivElement>()
