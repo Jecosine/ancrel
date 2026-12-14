@@ -21,7 +21,7 @@ description: 根据最近的主题和密度作用域解析设计令牌，保留�
 
 ## 触控与密度
 
-`Density` 的可选值为 `compact` 和 `comfortable`。触控下限独立于密度。以 [IconButton](/docs/frontend/icon-button/) 的 `sm` 为例，细指针桌面下两种密度的尺寸分别为 24×24px 和 28×28px。在 `[data-ac-touch="auto"]` 作用域内、`(pointer: coarse)` 匹配或视口窄于 768px 时，点击区域自动扩大到至少 44×44px。字号和间距仍沿用所选密度。
+`Density` 的可选值为 `compact` 和 `comfortable`。触控下限独立于密度。以 [IconButton](/docs/frontend/icon-button/) 的 `sm` 为例，细指针桌面上，两种密度下的最小边长分别为 `1.5rem` 和 `1.75rem`（按默认 `16px` 根字号换算为 `24px` 和 `28px`）。在 `[data-ac-touch="auto"]` 作用域内、`(pointer: coarse)` 匹配或视口窄于 768px 时，点击区域至少为 44×44px，最小边长为 `max(2.75rem, 44px)`。这些条件下，`IconButton` 的字号和内边距继续随密度变化，`TextInput` 和 `Select` 的输入字号至少为 `16px`。
 
 ## 接入已有主题开关
 
