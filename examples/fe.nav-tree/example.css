@@ -11,11 +11,11 @@
   color: var(--ac-sys-ink-primary);
 }
 
-.ac-NavTreeExample-tree {
+.ac-NavTreeExample .ac-NavTreeExample-tree {
   border-inline-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
 }
 
-.ac-NavTreeExample-detail {
+.ac-NavTreeExample .ac-NavTreeExample-detail {
   display: grid;
   align-content: start;
   gap: var(--ac-sys-space-snug);
@@ -23,21 +23,21 @@
   padding: var(--ac-sys-space-inset);
 }
 
-.ac-NavTreeExample-detail h2 {
+.ac-NavTreeExample .ac-NavTreeExample-detail h2 {
   margin: 0;
   font-size: var(--ac-sys-type-heading-3-size);
   font-weight: var(--ac-sys-type-heading-3-weight);
   line-height: var(--ac-sys-type-heading-3-lineHeight);
 }
 
-.ac-NavTreeExample-detail p {
+.ac-NavTreeExample .ac-NavTreeExample-detail p {
   margin: 0;
   color: var(--ac-sys-ink-secondary);
   font-size: var(--ac-sys-type-ui-size);
   line-height: var(--ac-sys-type-ui-lineHeight);
 }
 
-.ac-NavTreeExample-path {
+.ac-NavTreeExample .ac-NavTreeExample-path {
   font-family: var(--ac-sys-type-family-mono);
   font-size: var(--ac-sys-type-meta-size);
   color: var(--ac-sys-ink-muted);
@@ -48,7 +48,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ac-NavTreeExample-tree {
+  .ac-NavTreeExample .ac-NavTreeExample-tree {
     border-inline-end: 0;
     border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
   }

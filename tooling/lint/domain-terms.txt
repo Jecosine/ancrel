@@ -12,3 +12,12 @@ credential
 writeback
 brand
 rewind
+rule-studio
+rulestudio
+rule-set
+ruleset
+infringement
+counterfeit
+trademark
+claimant
+cluster

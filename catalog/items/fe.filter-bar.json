@@ -15,6 +15,7 @@
     "symbol": "FilterBar"
   },
   "constraints": [
+    "Use narrowMode=sheet with activeChips to keep applied criteria visible.",
     "Keep the query and criteria in application state.",
     "When supplying filters, use actions to report their active count and reset them together."
   ],

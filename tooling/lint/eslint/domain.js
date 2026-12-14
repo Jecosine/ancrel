@@ -16,6 +16,10 @@ export function domainTerms(report, context) {
   function check(node, name = node?.name ?? node?.value) {
     if (typeof name !== 'string' || seen.has(node)) return
     seen.add(node)
+    // Only the exact UI slot keys are generic. Keep checking their types,
+    // values and compound names such as BrandBadge and PresetView.
+    if (node.parent?.type === 'TSPropertySignature' && node.parent.key === node &&
+        (name === 'brand' || name === 'preset')) return
     const term = domainTerm(name)
     if (term) report(node, 'Public identifier "' + name + '" contains domain term "' + term + '"')
   }

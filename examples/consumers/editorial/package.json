@@ -1,0 +1,22 @@
+{
+  "name": "editorial",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@ancrel/tokens": "0.3.0",
+    "@ancrel/ui": "0.3.0",
+    "@ancrel/workspace": "0.3.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.27",
+    "@types/react-dom": "18.3.7",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  }
+}

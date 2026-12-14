@@ -20,7 +20,8 @@ async function implement(directory) {
   }
   await cp(join(fixture, 'replay/task/App.tsx.template'), join(source, 'App.tsx'))
   const main = join(source, 'main.tsx')
-  const styles = ['@ancrel/tokens/css', '@ancrel/tokens/css/compat-dark-class.css', '@ancrel/ui/styles.unlayered.css']
+  const styles = ['@ancrel/tokens/css', '@ancrel/tokens/css/compat-dark-class.css', '@ancrel/ui/styles.unlayered.css',
+    '@ancrel/workspace/styles.unlayered.css']
   await writeFile(main, styles.map(path => "import '" + path + "'\n").join('') + await readFile(main, 'utf8'))
   await mkdir(join(directory, 'tests'))
   await cp(join(fixture, 'replay/task/App.test.tsx.template'), join(directory, 'tests/App.test.tsx'))
@@ -84,8 +85,8 @@ async function run() {
       assert.equal(JSON.parse(alias).baseUrl, server.baseUrl + '/v/' + version + '/')
       const index = JSON.parse(alias)
       assert.equal(index.release, version)
-      assert.equal(index.items.filter(item => item.layer === 'frontend').length, 36)
-      for (const id of ['fe.bottom-sheet', 'fe.chip-bar']) assert.ok(index.items.some(item => item.id === id))
+      assert.equal(index.items.filter(item => item.layer === 'frontend').length, 43)
+      for (const id of ['fe.bottom-sheet', 'fe.chip-bar', 'fe.showcase-stage', 'fe.domain-bar']) assert.ok(index.items.some(item => item.id === id))
       assert.equal(index.items.filter(item => item.layer === 'backend').length, 5)
       assert.deepEqual(new Set(index.items.map(item => item.package)), new Set([
         '@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace', '@ancrel/client-core', '@ancrel/math',

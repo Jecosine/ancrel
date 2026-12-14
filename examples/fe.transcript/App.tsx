@@ -25,7 +25,7 @@ export default function App() {
       {phase === 'empty' ? 'Start review' : 'Finish review'}
     </Button>
     {phase === 'empty' ? <EmptyState title="Start a review to see the conversation" description="The assistant reads the build log and the changed files before it answers." /> :
-      <Transcript label="Review conversation" messages={messages} renderMessage={message =>
+      <Transcript className="ac-TranscriptExample-content" label="Review conversation" messages={messages} renderMessage={message =>
         typeof message.content === 'string'
           ? <SimpleMarkdown source={message.content} streaming={phase === 'streaming' && message.id === 'reply'} />
           : message.content} />}

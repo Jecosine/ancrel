@@ -15,6 +15,7 @@
     "symbol": "UnifiedDiffBlock"
   },
   "constraints": [
+    "Provide files for collapsible previews or set plain for a single continuous patch.",
     "Use authoritative unified diff text for saved or reviewed patches."
   ],
   "antiPatterns": [

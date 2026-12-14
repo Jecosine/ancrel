@@ -1,0 +1,36 @@
+{
+  "id": "fe.showcase-stage",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Compare an interactive preview with its source and try local viewport, theme and density settings.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/showcase",
+    "symbol": "ShowcaseStage"
+  },
+  "constraints": [
+    "Import from @ancrel/workspace/showcase and use a distinct storageKey for each saved preference set."
+  ],
+  "antiPatterns": [
+    "Changing document-wide theme attributes to style a preview."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.showcase-stage/App.tsx",
+      "fixture": "examples/fe.showcase-stage/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/showcase-stage.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

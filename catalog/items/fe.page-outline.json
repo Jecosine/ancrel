@@ -1,0 +1,36 @@
+{
+  "id": "fe.page-outline",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Navigate article headings and follow the current section within a scroll container.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "PageOutline"
+  },
+  "constraints": [
+    "Match each item id to a heading in the same scroll root."
+  ],
+  "antiPatterns": [
+    "Observing the document when only the article pane scrolls."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.page-outline/App.tsx",
+      "fixture": "examples/fe.page-outline/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/page-outline.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

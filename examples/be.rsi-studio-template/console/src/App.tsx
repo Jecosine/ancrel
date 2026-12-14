@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { createHttpClient, subscribe } from '@ancrel/client-core'
-import { Button } from '@ancrel/ui'
+import { createHttpClient } from '@ancrel/client-core'
+import { Button, ErrorCard, Field, StatusBadge, TextInput } from '@ancrel/ui'
+import { useExperiment, useTaskStream } from '../.packages/console-stream'
 import { ChatComposer, DataTable, WorkspaceShell } from '@ancrel/workspace'
 import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
-import { EventList, Transcript, type EventRecord, type TranscriptMessage } from '@ancrel/workspace/transcript'
+import { EventList, Transcript, type TranscriptMessage } from '@ancrel/workspace/transcript'
 
 const http = createHttpClient({ baseUrl: location.origin + '/api/v1/' })
 type Bundle = Record<string, unknown>
@@ -49,30 +50,19 @@ type Comparison = {
 }
 
 function EvolutionPanel() {
-  const [experiment, setExperiment] = useState<Experiment>()
-  const [archive, setArchive] = useState<Archive>()
   const [comparison, setComparison] = useState<Comparison>()
   const [pending, setPending] = useState('')
   const [error, setError] = useState('')
 
-  async function refresh(id: string) {
-    const path = 'experiments/' + encodeURIComponent(id)
-    const [status, candidates] = await Promise.all([http.json<Experiment>(path), http.json<Archive>(path + '/archive')])
-    setExperiment(status)
-    setArchive(candidates)
-  }
+  const { experiment, archive, start, refresh } = useExperiment<Experiment, Archive>(http, setError)
 
-  async function perform(action: 'run' | 'refresh' | 'compare') {
+  async function perform(action: 'run' | 'compare') {
     setError('')
     setPending(action)
     try {
       if (action === 'run') {
-        const result = await write<Experiment>('experiments', { wait: false })
-        setArchive(undefined)
-        setExperiment(result)
-        await refresh(result.experiment_id)
-      } else if (action === 'refresh' && experiment) {
-        await refresh(experiment.experiment_id)
+        start(await write<Experiment>('experiments', { wait: false }))
+        setComparison(undefined)
       } else if (action === 'compare') {
         setComparison(undefined)
         setComparison(await write<Comparison>('experiments/compare', experiment
@@ -94,12 +84,12 @@ function EvolutionPanel() {
     <h2 id="evolution-title">Evolution</h2>
     <div className="actions">
       <Button disabled={!!pending} onClick={() => perform('run')}>Run experiment</Button>
-      {experiment && <Button disabled={!!pending} onClick={() => perform('refresh')}>Refresh status and archive</Button>}
+      {experiment && <Button disabled={!!pending} onClick={refresh}>Refresh status and archive</Button>}
       <Button disabled={!!pending} onClick={() => perform('compare')}>Compare four strategies</Button>
     </div>
     {pending && <p role="status">{pending === 'compare' ? 'Running blind comparison…' : 'Loading experiment…'}</p>}
-    {error && <p role="alert" className="error">{error}</p>}
-    {experiment && <p>Experiment {experiment.experiment_id} · {experiment.status} · Evaluations {experiment.budget_usage.consumed_evaluations} / {experiment.budget_limits.max_evaluations}</p>}
+    {error && <ErrorCard title="Unable to complete request" detail={error} />}
+    {experiment && <p>Experiment {experiment.experiment_id} · <StatusBadge status="info" label={experiment.status} /> · Evaluations {experiment.budget_usage.consumed_evaluations} / {experiment.budget_limits.max_evaluations}</p>}
     {archive && <DataTable label="Candidate archive" rows={archive.nodes} rowKey={node => node.candidate_id}
       columns={[{ id: 'candidate', header: 'Candidate', cell: node => node.candidate_id },
         { id: 'parents', header: 'Parents', cell: node => node.parent_ids.join(', ') || '—' },
@@ -120,6 +110,33 @@ function EvolutionPanel() {
   </section>
 }
 
+function Evidence({ evaluation, canPreview, busy, inspect }: {
+  evaluation: Evaluation; canPreview: boolean; busy: boolean; inspect(): void
+}) {
+  return <section>
+    <h2>Evidence · {evaluation.verdict}</h2>
+    <DataTable label="Support-summary evidence" rowKey={row => row.case_id} rows={evaluation.outcomes}
+      columns={[
+        { id: 'case', header: 'Case', cell: row => row.case_id },
+        { id: 'result', header: 'Verdict', cell: row => row.verdict },
+        { id: 'issues', header: 'Violations', cell: row => row.violations.join(', ') || '—' },
+      ]} />
+    {canPreview && <Button disabled={busy} onClick={inspect}>Preview release</Button>}
+  </section>
+}
+
+function Approval({ preview, busy, reason, setReason, approve }: {
+  preview: Preview; busy: boolean; reason: string; setReason(value: string): void; approve(): void
+}) {
+  return <section>
+    <h2>Publish to {preview.target_uri}</h2>
+    <Field label="Approval reason" required>
+      <TextInput value={reason} disabled={busy} onChange={event => setReason(event.target.value)} />
+    </Field>
+    <Button disabled={busy || !reason.trim()} onClick={approve}>Approve and publish</Button>
+  </section>
+}
+
 export default function App() {
   const [profile, setProfile] = useState('Connecting…')
   const [draft, setDraft] = useState<Draft>()
@@ -128,7 +145,6 @@ export default function App() {
   const [question, setQuestion] = useState<Question>()
   const [answer, setAnswer] = useState('')
   const [task, setTask] = useState('')
-  const [events, setEvents] = useState<EventRecord[]>([])
   const [messages, setMessages] = useState<TranscriptMessage[]>([])
   const [preview, setPreview] = useState<Preview>()
   const [reason, setReason] = useState('')
@@ -140,23 +156,8 @@ export default function App() {
     void http.json<{profile: string}>('health').then(h => setProfile(h.profile + ' host'))
       .catch(() => setProfile('Host offline'))
   }, [])
-  useEffect(() => {
-    if (!task) return
-    const abort = new AbortController()
-    setEvents([])
-    void (async () => {
-      for await (const frame of subscribe({ url: location.origin + '/api/v1/tasks/' + task + '/events',
-        signal: abort.signal, commitCursor: 'on-dispatch', isTerminal: f => f.event === 'terminal',
-        onUnexpectedEof: 'reconnect' })) {
-        if (frame.event === 'heartbeat') continue
-        const e = JSON.parse(frame.data)
-        const record = { seq: e.seq, kind: e.type, runId: e.run_id,
-          text: e.payload.prompt || e.payload.verdict || e.payload.status || e.payload.response }
-        setEvents(old => old.some(item => item.seq === record.seq) ? old : [...old, record])
-      }
-    })().catch(e => { if (!abort.signal.aborted) setError(String(e)) })
-    return () => abort.abort()
-  }, [task])
+  const { events } = useTaskStream(task, setError)
+
   async function act(action: () => Promise<void>) {
     setBusy(true)
     setError('')
@@ -165,7 +166,7 @@ export default function App() {
   async function open() {
     const opened = await write<Draft>('drafts', {})
     setDraft(opened); setQuestion(undefined); setPatch(undefined); setPreview(undefined)
-    setTask(''); setEvents([]); setMessages([]); setEvaluation(undefined); setRelease(''); setReason('')
+    setTask(''); setAnswer(''); setMessages([]); setEvaluation(undefined); setRelease(''); setReason('')
   }
   async function synthesize() {
     if (!draft) return
@@ -204,30 +205,26 @@ export default function App() {
     setRelease(r.release_id); setPreview(undefined)
   }
   const locked = busy || !!question || !!release
-  return <WorkspaceShell titleBar={<header>Prompt Studio <small>{profile}</small></header>}>
+  return <WorkspaceShell preset="studio" titleBar={<div className="identity">
+    <strong>Prompt Studio</strong><StatusBadge status={profile === 'Host offline' ? 'danger' : 'info'} label={profile} />
+  </div>}>
     <article><h1>Support summary</h1>
       <div className="actions">
         <Button disabled={busy || !!question} onClick={() => act(open)}>{draft ? 'Open new draft' : 'Open draft'}</Button>
         {draft && <><Button disabled={locked} onClick={() => act(synthesize)}>Synthesize candidate</Button>
           <Button variant="primary" disabled={locked} onClick={() => act(evaluate)}>Evaluate draft</Button></>}
       </div>
-      {draft && <small>Draft revision {draft.draft_revision}</small>}
-      {error && <p role="alert" className="error">{error}</p>}
+      {draft && <StatusBadge status="neutral" label={'Draft revision ' + draft.draft_revision} />}
+      {error && <ErrorCard title="Unable to complete request" detail={error} />}
       {patch && <section><UnifiedDiffBlock {...patch}/></section>}
       {task && <section><h2>Task events</h2><EventList events={events} label="Evaluation events"/></section>}
       {!!messages.length && <section><h2>Review conversation</h2><Transcript messages={messages}/>
         {question && <ChatComposer label="Reviewer answer" value={answer} onValueChange={setAnswer}
           onSend={value => act(() => respond(value))} disabled={busy} placeholder="continue"/>}</section>}
-      {evaluation && <section><h2>Evidence · {evaluation.verdict}</h2>
-        <DataTable label="Support-summary evidence" rowKey={row => row.case_id} rows={evaluation.outcomes}
-          columns={[{id:'case',header:'Case',cell:r => r.case_id},{id:'result',header:'Verdict',cell:r => r.verdict},
-            {id:'issues',header:'Violations',cell:r => r.violations.join(', ') || '—'}]}/>
-        {!preview && !release && <div className="actions"><Button disabled={busy} onClick={() => act(inspect)}>Preview release</Button></div>}
-      </section>}
-      {preview && <section><h2>Publish to {preview.target_uri}</h2><label>Approval reason
-        <input value={reason} onChange={e => setReason(e.target.value)}/></label>
-        <div className="actions"><Button disabled={busy || !reason.trim()} onClick={() => act(publish)}>Approve and publish</Button></div>
-      </section>}
+      {evaluation && <Evidence evaluation={evaluation} canPreview={!preview && !release}
+        busy={busy} inspect={() => act(inspect)} />}
+      {preview && <Approval preview={preview} busy={busy} reason={reason} setReason={setReason}
+        approve={() => act(publish)} />}
       {release && <output>Published {release}</output>}
       <EvolutionPanel />
     </article></WorkspaceShell>

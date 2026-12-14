@@ -5,7 +5,7 @@
   min-inline-size: min(100%, calc(var(--ac-sys-size-row) * 16));
 }
 
-.ac-TranscriptExample > .ac-Transcript {
+.ac-TranscriptExample > .ac-TranscriptExample-content {
   inline-size: 100%;
   max-block-size: calc(var(--ac-sys-size-row) * 11);
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);

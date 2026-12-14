@@ -61,7 +61,7 @@ export default function App() {
             {checks.map(check => (
               <TableRow key={check.name}>
                 <TableHead scope="row">{check.name}</TableHead>
-                <TableCell><StatusBadge status={check.status} label={check.label} /></TableCell>
+                <TableCell><StatusBadge className="ac-StatusBadgeExample-content" status={check.status} label={check.label} /></TableCell>
                 <TableCell numeric mono>{check.duration}</TableCell>
               </TableRow>
             ))}

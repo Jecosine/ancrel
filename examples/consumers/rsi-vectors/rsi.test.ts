@@ -3,25 +3,31 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { decodeSse, subscribe } from '@ancrel/client-core'
 import { expect, it } from 'vitest'
-import { compileSchemas, type SchemaName } from '../../../tooling/catalog/src/schemas'
+import { compileSchemas, schemaNames } from '../../../tooling/catalog/src/schemas'
 
 const directory = fileURLToPath(new URL('../../../schemas/golden-vectors/rsi-v1/', import.meta.url))
 const files = readdirSync(directory).filter(name => name.endsWith('.json')).sort()
-const schemas = ['cli-envelope', 'cli-envelope', 'rsi-ontology', 'rsi-task', 'rsi-task',
-  'rsi-eval', 'rsi-release', 'rsi-release',
-  'rsi-evolution', 'rsi-evolution', 'rsi-evolution', 'rsi-evolution'] satisfies SchemaName[]
+const manifest: { version: number; vectors: { file: string; $schema: string; recordKinds: string[] }[] } =
+  JSON.parse(readFileSync(new URL('../../../tooling/catalog/rsi-vectors-manifest.json', import.meta.url), 'utf8'))
 const validate = compileSchemas()
 const readVector = (name: string) => JSON.parse(readFileSync(join(directory, name), 'utf8'))
 
-it('covers the twelve shared Draft 2020-12 vectors', () => {
-  expect(files.map(name => Number(name.slice(0, 2)))).toEqual(Array.from({ length: 12 }, (_, i) => i + 1))
+it('covers the complete manifest exactly once', () => {
+  expect(manifest.version).toBe(1)
+  expect(manifest.vectors.map(vector => vector.file).sort()).toEqual(files)
 })
-it.each(files)('validates all wire records in %s', name => {
-  const { schema, records } = readVector(name)
-  const target = schemas[files.indexOf(name)]
-  expect(schema).toBe(target + '.v1.json')
-  expect(records.length).toBeGreaterThan(0)
-  for (const record of records) validate(target, record, name)
+it.each(manifest.vectors)('validates wire records in $file against $schema', ({ file, $schema, recordKinds }) => {
+  const { schema, records } = readVector(file)
+  expect(schema).toBe($schema)
+  const target = schemaNames.find(name => name + '.v1.json' === $schema)
+  if (!target) throw new Error('Unknown schema ' + $schema)
+  expect(recordKinds.length).toBeGreaterThan(0)
+  expect(records).toHaveLength(recordKinds.length)
+  recordKinds.forEach((kind, index) => {
+    // Unlike RSI unions, the CLI schema defines its envelope at the root.
+    if (target === 'cli-envelope') expect(kind).toBe('CliEnvelope')
+    validate(target, records[index], file, target === 'cli-envelope' ? undefined : kind)
+  })
 })
 
 type Connection = { after_seq: number; headers: Record<string, string>; frames: string[]; close: string }
