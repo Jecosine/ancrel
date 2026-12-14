@@ -159,6 +159,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
     test('keeps all four edges of the resize handle focus ring visible', async ({ page }) => {
       await page.goto('docs/frontend/resizable-split/')
       await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+      await expect(page.locator('[data-stage="fe.resizable-split"]')).toHaveAttribute('data-demo-ready', '')
       const split = page.locator('.ac-ShowcaseStage-canvas .ac-SplitExample')
       await split.getByRole('separator', { name: 'Resize notes' }).focus()
       await page.keyboard.press('Shift+Tab')
@@ -207,6 +208,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
       for (const slug of routes) {
         await page.goto('docs/frontend/' + slug + '/')
         await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+        await expect(page.locator('[data-stage="fe.' + slug + '"]')).toHaveAttribute('data-demo-ready', '')
         await audit(page, slug)
         const demo = page.locator('[data-stage="fe.' + slug + '"] .ac-ShowcaseStage-canvas')
         if (slug === 'workspace-shell') {
@@ -257,8 +259,10 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
       for (const task of ['showcase/build-log/', 'playground/fe.chat-composer/']) {
         const log = task.startsWith('showcase')
         await page.goto(task + '?theme=' + theme)
-        if (log) await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(theme)
-        else await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+        if (log) {
+          await expect(page.locator('.ac-build-shell')).toHaveAttribute('data-measured', '')
+          await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(theme)
+        } else await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
         const main = await page.locator('main').elementHandle()
         const input = log ? page.getByRole('searchbox') : page.locator('.ac-play-specimen textarea').first()
         const value = log ? 'compiled' : 'Review build #4821 before merging.'
@@ -293,6 +297,7 @@ for (const density of ['compact', 'comfortable']) for (const theme of ['light', 
     await page.setViewportSize({ width: 769, height: 812 })
     await page.goto('docs/frontend/chat-composer/')
     await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+    await expect(page.locator('[data-stage="fe.chat-composer"]')).toHaveAttribute('data-demo-ready', '')
     const main = await page.locator('main').elementHandle()
     const input = page.locator('[data-stage="fe.chat-composer"] textarea')
     await input.fill('Unsent at the breakpoint')

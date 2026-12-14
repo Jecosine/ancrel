@@ -48,6 +48,7 @@ test('groups release pages by concept and package while retaining their publishe
 
 test('all three RSI diagrams render and repaint when the reader switches theme', async ({ page }) => {
   await page.goto('docs/guides/rsi-architecture/')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   const diagrams = page.locator('article').getByRole('img')
   await expect(diagrams).toHaveCount(3)
   const toggle = page.getByRole('button', { name: 'Switch to light theme' })
@@ -91,12 +92,14 @@ for (const theme of ['light', 'dark'] as const) test('diagram labels fit in ' + 
 
 test('wide workspace supports keyboard resizing and retains the committed width', async ({ page }) => {
   await page.goto('showcase/build-log/')
+  await expect(page.locator('.ac-build-shell')).toHaveAttribute('data-measured', '')
   await expect(page.locator('.ac-build-shell')).toHaveAttribute('data-layout', 'workbench')
   const separator = page.getByRole('separator', { name: 'Resize left panel' })
   const initial = Number(await separator.getAttribute('aria-valuenow'))
   await separator.press('ArrowRight')
   await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 16))
   await page.reload()
+  await expect(page.locator('.ac-build-shell')).toHaveAttribute('data-measured', '')
   await expect(separator).toHaveAttribute('aria-valuenow', String(initial + 16))
   for (const [side, landmark] of [['left', 'Projects'], ['right', 'Changed files']]) {
     const panel = page.getByRole('complementary', { name: landmark, exact: true })
@@ -124,6 +127,7 @@ test('wide workspace supports keyboard resizing and retains the committed width'
 test('editorial navigation, scroll spy and container breakpoints', async ({ page }) => {
   await page.goto('docs/frontend/steps/?narrowLayout=legacy')
   const shell = page.locator('.ac-docs-shell')
+  await expect(shell).toHaveAttribute('data-measured', '')
   await expect(shell).toHaveAttribute('data-layout', 'editorial')
   const bar = page.getByRole('navigation', { name: 'Workspace', exact: true })
   await expect(bar.getByRole('link')).toHaveText(['Docs', 'Components', 'Backend', 'Catalog', 'Playground', 'Tokens'])
@@ -193,6 +197,7 @@ test('finds a component in either language, navigates by keyboard and restores f
     await expect(dialog).toBeHidden()
     await expect(trigger).toBeFocused()
   }
+  await expect(trigger).toBeEnabled()
   await trigger.click()
   await dismissSearch()
   await page.keyboard.press('Control+k')
@@ -228,6 +233,7 @@ test('indexes every published item and the bilingual release guides', async ({ b
 
 test('filters the catalog by URL and updates the query in place', async ({ page }) => {
   await page.goto('docs/catalog/?owner=frontend-infra&q=ResizableSplit')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await expect(page.getByRole('status').first()).toHaveText('1 of ' + items.length + ' items')
   await expect(page.getByRole('table').getByRole('link')).toHaveText('ResizableSplit')
   await page.getByRole('button', { name: 'Clear filters' }).click()
@@ -297,6 +303,8 @@ test.describe('without JavaScript', () => {
       await stage.getByRole('radio', { name: 'Preview', exact: true }).check()
       await expect(stage.locator('.ac-ShowcaseStage-canvas')).toBeVisible()
       await expect(page.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
+      await page.goto('docs/frontend/client-core/')
+      await expect(page.getByRole('button', { name: 'Resume example feed' })).toBeDisabled()
     })
   }
   for (const item of items) {
@@ -355,7 +363,10 @@ for (const theme of ['dark', 'light']) test.describe('accessibility in ' + theme
         await page.goto(path)
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
         await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
-        if (path.startsWith('docs/frontend/')) await expect(page.locator('.ac-ShowcaseStage-canvas').first()).toBeVisible()
+        if (path.startsWith('docs/frontend/')) {
+          await expect(page.locator('.ac-docs-example[data-stage]')).toHaveAttribute('data-demo-ready', '')
+          await expect(page.locator('.ac-ShowcaseStage-canvas').first()).toBeVisible()
+        }
         const { violations } = await new AxeBuilder({ page }).analyze()
         const issues = violations
         expect.soft(issues.map(issue => [issue.id, issue.nodes.map(node => node.target)]), path).toEqual([])
@@ -366,6 +377,7 @@ for (const theme of ['dark', 'light']) test.describe('accessibility in ' + theme
 
 test('runs the released button example alongside its static source', async ({ page }) => {
   await page.goto('docs/frontend/button/')
+  await expect(page.locator('[data-stage="fe.button"]')).toHaveAttribute('data-demo-ready', '')
   await page.getByRole('button', { name: 'Save draft' }).click()
   await expect(page.getByText('Draft saved', { exact: true })).toBeVisible()
   await expect(page.locator('.ac-docs-example pre code')).toContainText("from '@ancrel/ui'")
@@ -405,6 +417,7 @@ for (const theme of ['light', 'dark'] as const) for (const width of [320, 1440])
         expect(await response.text()).toContain('# 边读边问，回到原文审核变更')
       } else {
         if (path.startsWith('docs/')) {
+          await expect(page.locator('[data-stage="fe.math"]')).toHaveAttribute('data-demo-ready', '')
           await page.getByRole('button', { name: 'Finish expression' }).click()
           await expect(page.locator('.ac-docs-example .ac-ShowcaseStage-frame output')).toHaveText('Valid expression')
         } else {
@@ -436,18 +449,35 @@ for (const theme of ['light', 'dark'] as const) for (const width of [320, 1440])
 }
 
 test('resumes the client-core example from a snapshot', async ({ page }) => {
-  await page.goto('docs/frontend/client-core/')
-  const demo = page.locator('.ac-docs-example')
-  await demo.getByRole('button', { name: 'Resume example feed' }).click()
+  // Hold scripts until the exported button has been inspected, even on a fast host.
+  let releaseScripts!: () => void
+  const pending = new Promise<void>(resolve => { releaseScripts = resolve })
+  await page.route('**/*.js', async route => {
+    await pending
+    await route.continue()
+  })
+  const demo = page.locator('[data-stage="fe.client-core"]')
+  const resume = demo.getByRole('button', { name: 'Resume example feed' })
+  try {
+    await page.goto('docs/frontend/client-core/', { waitUntil: 'commit' })
+    await expect(resume).toBeDisabled()
+    await expect(demo).not.toHaveAttribute('data-demo-ready', '')
+  } finally {
+    releaseScripts()
+  }
+  await expect(demo).toHaveAttribute('data-demo-ready', '')
+  await resume.click()
   await expect(demo.getByRole('status')).toHaveText('Before → After')
   await expect(demo.getByRole('link', { name: 'Open playground' })).toHaveAttribute('href', '/v/' + release + '/playground/fe.client-core/')
 })
 
 test('theme and density survive a reload', async ({ page }) => {
   await page.goto('./')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await page.getByRole('button', { name: 'Switch to light theme' }).click()
   await page.getByRole('button', { name: 'Compact density' }).click()
   await page.reload()
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await expect(page.locator('html')).toHaveAttribute('data-density', 'compact')
   await expect(page.getByRole('button', { name: 'Switch to dark theme' })).not.toHaveAttribute('aria-pressed')
@@ -472,6 +502,7 @@ for (const width of [375, 390, 767]) test('editorial keeps the original article,
   await page.goto('docs/frontend/chat-composer/')
   await expect(page.locator('.ac-docs-shell')).toHaveAttribute('data-measured', '')
   await expect(page.locator('.ac-docs-shell')).toHaveAttribute('data-layout', 'editorial')
+  await expect(page.locator('[data-stage="fe.chat-composer"]')).toHaveAttribute('data-demo-ready', '')
   const input = page.locator('[data-stage="fe.chat-composer"] textarea')
   await input.fill('Keep this unsent')
   const original = await page.evaluateHandle(() => {
@@ -529,6 +560,7 @@ test('pastes native page copies over a CodeBlock sentinel, during and after pref
   })
   await page.goto(route)
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+  await expect(page.locator('[data-stage="fe.code-block"]')).toHaveAttribute('data-demo-ready', '')
   await expect.poll(() => requests).toBe(1)
   const copy = (label: string) => page.getByRole('button', { name: label, exact: true }).click()
   async function paste(expected: string) {
@@ -594,6 +626,7 @@ test('persists the 390px viewport per stage while preserving page preferences', 
   const stage = page.locator('[data-stage="fe.workspace-shell"]')
   const canvas = stage.locator('.ac-ShowcaseStage-frame')
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+  await expect(stage).toHaveAttribute('data-demo-ready', '')
   await stage.getByRole('radio', { name: 'Mobile' }).check()
   await expect(canvas).toHaveAttribute('data-ac-touch', 'auto')
   await expect(canvas.locator('.ac-WorkspaceShell')).toHaveCSS('width', '390px')
@@ -602,6 +635,7 @@ test('persists the 390px viewport per stage while preserving page preferences', 
   expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('ac-docs:stage:'))))
     .toEqual(['ac-docs:stage:fe.workspace-shell'])
   await page.reload()
+  await expect(stage).toHaveAttribute('data-demo-ready', '')
   await expect(canvas).toHaveAttribute('data-viewport', 'mobile')
   await page.setViewportSize({ width: 320, height: 900 })
   await expect(page.locator('.ac-docs-shell')).toHaveAttribute('data-layout', 'editorial')

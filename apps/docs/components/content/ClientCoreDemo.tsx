@@ -1,11 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@ancrel/ui'
 import readUpdates from '../../../../examples/fe.client-core/App'
 
 export default function ClientCoreDemo() {
+  const [ready, setReady] = useState(false)
   const [messages, setMessages] = useState<string[]>([])
+  useEffect(() => { setReady(true) }, [])
+
   async function resume() {
     const result = await readUpdates({
       baseUrl: 'https://example.test/',
@@ -15,5 +18,5 @@ export default function ClientCoreDemo() {
     })
     setMessages(result)
   }
-  return <><Button onClick={resume}>Resume example feed</Button><output>{messages.join(' → ')}</output></>
+  return <><Button disabled={!ready} onClick={resume}>Resume example feed</Button><output>{messages.join(' → ')}</output></>
 }

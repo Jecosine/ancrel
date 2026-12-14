@@ -9,6 +9,7 @@ const playgrounds = items.filter(item => item.layer === 'frontend').map(item => 
 
 test('edits live props, restores a shared URL, and exercises native states', async ({ page }) => {
   await page.goto('playground/fe.button/?variant=primary&theme=light&density=compact')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   const sample = page.locator('.ac-play-specimen').first()
   const button = sample.getByRole('button')
   await expect(button).toHaveAttribute('data-variant', 'primary')
@@ -46,6 +47,8 @@ test('edits live props, restores a shared URL, and exercises native states', asy
 
 test('inherits the playground scope in a dialog and switches diff sources', async ({ page }) => {
   await page.goto('playground/fe.dialog/?theme=light&density=compact')
+  await expect(page.locator('.ac-play-specimen').first()).toHaveAttribute('data-theme', 'light')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   const trigger = page.locator('.ac-play-specimen').first().getByRole('button', { name: 'Review build' })
   await trigger.focus()
   await trigger.press('Enter')
@@ -54,6 +57,7 @@ test('inherits the playground scope in a dialog and switches diff sources', asyn
   await dialog.press('Escape')
   await expect(trigger).toBeFocused()
   await page.goto('playground/fe.unified-diff-block/')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   const preview = page.locator('.ac-play-specimen').first()
   await expect(preview.getByRole('region', { name: 'Published patch' })).toContainText('+Published')
   await page.getByRole('checkbox', { name: 'localPreview' }).check()
@@ -62,6 +66,7 @@ test('inherits the playground scope in a dialog and switches diff sources', asyn
 
 test('exercises the token, keyboard and rail examples', async ({ page }) => {
   await page.goto('playground/fe.tokens/?token=sys.status.success.fg')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   const sample = page.locator('.ac-play-specimen').first()
   // URL settings are applied by the playground's hydration effect.
   await expect(sample).toContainText('--ac-sys-status-success-fg')
@@ -88,6 +93,7 @@ test('exercises the token, keyboard and rail examples', async ({ page }) => {
 
 test('follows a token deep link, shows the release ratios, and respects reduced motion', async ({ page }) => {
   await page.goto('tokens/?token=comp.split.handle.size')
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   const selector = page.getByRole('combobox', { name: 'Token', exact: true })
   await expect(selector).toHaveValue('comp.split.handle.size')
   await expect(page.getByRole('table', { name: 'Resolved token values' })).toContainText('sys.space.hair')
@@ -108,6 +114,7 @@ test('follows a token deep link, shows the release ratios, and respects reduced 
 
 test('streams records, filters severity, selects files and isolates workbench preferences', async ({ page }) => {
   await page.goto('showcase/build-log/')
+  await expect(page.locator('.ac-build-shell')).toHaveAttribute('data-measured', '')
   const logs = page.getByRole('list', { name: 'Log records' })
   await page.getByRole('button', { name: 'Pause stream' }).click()
   await expect(logs.getByRole('listitem')).toHaveCount(4)
@@ -168,7 +175,10 @@ for (const theme of ['dark', 'light']) test.describe('showcase accessibility in 
       for (const path of paths) {
         const isPlayground = playgrounds.includes(path)
         await page.goto(isPlayground ? path + '?theme=' + theme : path)
-        if (path === 'showcase/build-log/') await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(theme)
+        if (path === 'showcase/build-log/') {
+          await expect(page.locator('.ac-build-shell')).toHaveAttribute('data-measured', '')
+          await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption(theme)
+        }
         if (isPlayground) await expect(page.locator('.ac-play-specimen').first()).toHaveAttribute('data-theme', theme)
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
         // Audit the selected palette after the native color transitions have finished.
