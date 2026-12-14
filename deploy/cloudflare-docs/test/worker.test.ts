@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { runInNewContext } from 'node:vm'
+import { resolveReleaseVersion } from '../../../tooling/catalog/release.mjs'
 import { serve, siteRoot } from '../../../tooling/catalog/dist/verify/serve.js'
 import worker, { prefersMarkdown } from '../src/worker.ts'
 
-const version = '/v/' + (process.env.ANCREL_RELEASE || '0.4.4')
+const version = '/v/' + resolveReleaseVersion()
 const immutable = 'public, max-age=31536000, immutable'
 const latest = 'public, max-age=300'
 const origin = 'https://docs.example.test'
