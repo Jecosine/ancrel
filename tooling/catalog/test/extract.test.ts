@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -24,6 +24,60 @@ describe('declaration exports', () => {
     expect(extract(workspace, { importPath: '@ancrel/workspace', symbol: 'ResizableSplit' }).api.props.length).toBeGreaterThan(0)
     expect(() => extract(workspace, { ...ime.api, symbols: [...ime.api.symbols, 'Missing'] })).toThrow(/does not export Missing/)
     expect(() => extract(ui, { ...status.api, symbol: 'Absent' })).toThrow(/does not export Absent/)
+  })
+  it('merges every forwardRef overload without changing a legacy signature or nesting', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'ancrel-overloads-'))
+    try {
+      await symlink(join(ui, 'node_modules'), join(directory, 'node_modules'), 'junction')
+      await mkdir(join(directory, 'dist'))
+      await writeFile(join(directory, 'package.json'),
+        JSON.stringify({ name: 'test', version: '1', exports: { '.': './dist/index.d.ts' } }))
+      await writeFile(join(directory, 'dist/index.d.ts'), `
+        import type { ForwardRefExoticComponent, ReactNode, RefAttributes } from 'react'
+        type F<P> = ForwardRefExoticComponent<P & RefAttributes<HTMLDivElement>>
+        interface Base {
+          open: boolean
+          /** @default 'right' */
+          side?: 'right' | 'left'
+          mode: 'legacy'
+          render?: (id: 'a' | 'b') => string | number
+        }
+        interface Responsive {
+          open: boolean
+          side?: 'left' | "right" | 'bottom'
+          /** @default 'legacy' */
+          mode?: 'legacy' | 'studio'
+          aboveComposer?: ReactNode
+          render?: (id: 'a' | 'b') => string | number
+        }
+        export declare const Drawer: F<Responsive> & F<Base>
+        export declare const Legacy: F<Base>
+        export declare function Choice(props: { option: 'a | b' | 'c', a: string }): unknown
+        export declare function Choice(props: { option: 'c' | 'd', b: number }): unknown
+        export declare function Choice(props: { option: 'e', c: boolean }): unknown
+      `)
+      const props = (symbol: string) => extract(directory, { importPath: 'test', symbol }).api.props
+      const legacy = props('Legacy')
+      expect(legacy.find(p => p.name === 'side')).toEqual({
+        name: 'side', type: "'right' | 'left'", required: false, default: "'right'",
+      })
+      const drawer = props('Drawer')
+      expect(drawer.map(p => p.name)).toEqual(['aboveComposer', 'key', 'mode', 'open', 'ref', 'render', 'side'])
+      expect(drawer).toEqual(expect.arrayContaining([
+        { name: 'open', type: 'boolean', required: true },
+        { name: 'side', type: `'left' | "right" | 'bottom'`, required: false, default: "'right'" },
+        { name: 'mode', type: "'legacy' | 'studio'", required: false, default: "'legacy'" },
+        { name: 'aboveComposer', type: 'ReactNode', required: false },
+        { name: 'render', type: "(id: 'a' | 'b') => string | number", required: false },
+      ]))
+      expect(drawer.find(p => p.name === 'ref')).toEqual(legacy.find(p => p.name === 'ref'))
+      expect(props('Choice')).toEqual([
+        { name: 'a', type: 'string', required: false },
+        { name: 'b', type: 'number', required: false },
+        { name: 'c', type: 'boolean', required: false },
+        { name: 'option', type: "'a | b' | 'c' | 'd' | 'e'", required: true },
+      ])
+    } finally { await rm(directory, { recursive: true, force: true }) }
   })
   it('uses only dist declarations and preserves raw types and JSDoc defaults', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'ancrel-api-'))
