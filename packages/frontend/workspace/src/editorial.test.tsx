@@ -97,6 +97,7 @@ it('keeps the specimen mounted, scopes mobile preferences and supports controlle
   expect((screen.getByLabelText('Preview') as HTMLInputElement).checked).toBe(true)
   view.rerender(<ShowcaseStage {...props} view="code" />)
   expect((screen.getByLabelText('Code') as HTMLInputElement).checked).toBe(true)
+  expect(screen.getByTitle('Mobile (390px)').contains(screen.getByLabelText('Mobile'))).toBe(true)
   fireEvent.click(screen.getByLabelText('Mobile'))
   expect(specimen.closest('[data-density]')?.getAttribute('data-density')).toBe('touch')
   fireEvent.click(screen.getByText('Theme'))

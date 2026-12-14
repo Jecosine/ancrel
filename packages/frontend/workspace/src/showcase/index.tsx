@@ -67,7 +67,7 @@ function Switch<T extends string>({ label, options, value, onChange }: {
 }) {
   const name = React.useId()
   return <div className="ac-ShowcaseSwitch" data-switch={label} role="radiogroup" aria-label={label}>
-    {options.map(option => <label key={option} className="ac-ShowcaseSwitch-option">
+    {options.map(option => <label key={option} className="ac-ShowcaseSwitch-option" title={option === 'mobile' ? 'Mobile (390px)' : undefined}>
       <input className="ac-ShowcaseSwitch-input" name={name} aria-label={option[0].toUpperCase() + option.slice(1)} type="radio" value={option}
         checked={value === option} onChange={() => onChange(option)} />
       <span className="ac-ShowcaseSwitch-label">{option[0].toUpperCase() + option.slice(1)}</span>

@@ -8,12 +8,12 @@ import '@ancrel/ui/styles.css'
 export default function App() {
   const [split, setSplit] = useState(true)
   return <>
-    <Button aria-pressed={split} onClick={() => setSplit(!split)}>Side-by-side commands</Button>
+    <p><Button aria-pressed={split} onClick={() => setSplit(!split)}>Side-by-side commands</Button></p>
     <Steps layout={split ? 'split' : 'stack'}>
-      <Step title="Install dependencies" aside={<CodeBlock code="pnpm install --frozen-lockfile" />}>
+      <Step title="Install dependencies" aside={<CodeBlock language="sh" tone="contrast" code="pnpm install --frozen-lockfile" />}>
         Use the versions pinned by the repository.
       </Step>
-      <Step title="Start the server" aside={<CodeBlock code="pnpm dev" />}>
+      <Step title="Start the server" aside={<CodeBlock language="sh" tone="contrast" code="pnpm dev" />}>
         Open the local address printed in your terminal.
       </Step>
     </Steps>

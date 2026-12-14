@@ -39,4 +39,4 @@
   outline-offset: calc(var(--ac-sys-space-hair) * -1);
 }
 
-.ac-CodeBlock-pre { margin: 0; font: inherit; }
+.ac-CodeBlock-pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }

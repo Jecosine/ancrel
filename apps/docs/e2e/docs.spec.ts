@@ -146,7 +146,11 @@ test('editorial navigation, scroll spy and container breakpoints', async ({ page
 })
 
 test('quickstart step headings retain anchors and pair with source', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText(text: string) { sessionStorage.setItem('command', text) } },
+  }))
   await page.goto(quickStart)
+  await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   const step = page.locator('[data-ac="Steps"][data-layout="split"] > li').first()
   const title = step.getByRole('heading', { level: 2 })
   await expect(title).toHaveAttribute('id', /.+/)
@@ -155,6 +159,12 @@ test('quickstart step headings retain anchors and pair with source', async ({ pa
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.getByRole('button', { name: 'Contents', exact: true })).toBeVisible()
   expect((await code.boundingBox())!.y).toBeGreaterThan((await title.boundingBox())!.y)
+  const command = page.locator('article [data-ac="CodeBlock"]').first()
+  const source = await command.locator('pre').textContent()
+  expect(source).toContain('pnpm add -E @ancrel/tokens')
+  expect(await command.locator('pre').evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0)
+  await command.getByRole('button', { name: 'Copy', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('command'))).toBe(source)
 })
 
 test('archives retain links and notices without appearing in search', async ({ page, baseURL }) => {
