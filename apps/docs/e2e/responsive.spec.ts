@@ -1,5 +1,6 @@
 import { resolveReleaseVersion } from '../../../tooling/catalog/release.mjs'
 import { expect, test, type Page } from '@playwright/test'
+import { fullAxe, runAxe } from './axe-tier'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 import type { ReleaseModel } from '@ancrel/catalog'
@@ -18,10 +19,12 @@ async function settle(page: Page) {
   })
 }
 
-async function audit(page: Page, route: string) {
+async function audit(page: Page, route: string, shouldRunAxe: boolean) {
   await settle(page)
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  expect.soft(violations.map(v => [v.id, v.nodes.map(node => node.target)]), route).toEqual([])
+  if (shouldRunAxe) {
+    const { violations } = await new AxeBuilder({ page }).analyze()
+    expect.soft(violations.map(v => [v.id, v.nodes.map(node => node.target)]), route).toEqual([])
+  }
   expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), route).toBe(0)
 }
 
@@ -87,7 +90,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
         await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
         await expect(page.locator('h1')).toHaveCount(1)
-        await audit(page, slug)
+        await audit(page, slug, fullAxe)
         await checkArticleFocus(page, slug)
         const issues = await page.evaluate(isComponent => {
           const problems: string[] = []
@@ -209,27 +212,27 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
         await page.goto('docs/frontend/' + slug + '/')
         await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
         await expect(page.locator('[data-stage="fe.' + slug + '"]')).toHaveAttribute('data-demo-ready', '')
-        await audit(page, slug)
+        await audit(page, slug, fullAxe)
         const demo = page.locator('[data-stage="fe.' + slug + '"] .ac-ShowcaseStage-canvas')
         if (slug === 'workspace-shell') {
           for (const layout of ['workbench', 'studio', 'editorial']) {
             const stage = page.locator('[data-stage="fe.workspace-shell.' + layout + '"]')
             await stage.getByRole('radio', { name: 'Mobile' }).check()
             const review = await openPanel(page, 'Review', stage)
-            await audit(page, layout + ' review')
+            await audit(page, layout + ' review', runAxe(width))
             await review.close('Escape')
           }
           if (width < 768) {
             const contents = await openPanel(page, 'Contents')
-            await audit(page, 'Contents')
+            await audit(page, 'Contents', runAxe(width))
             await expect(contents.dialog.getByRole('navigation', { name: 'Page tree' })).toBeVisible()
             await contents.close('Back to page')
             const metadata = await openPanel(page, 'Package details')
             await expect(metadata.dialog.locator('[data-ac="MetadataStrip"]')).toContainText('@ancrel/workspace')
-            await audit(page, 'Package details')
+            await audit(page, 'Package details', runAxe(width))
             await metadata.close('Escape')
             const { dialog: sheet } = await openPanel(page, 'Details')
-            await audit(page, 'Details')
+            await audit(page, 'Details', runAxe(width))
             const dock = page.locator('.ac-docs-shell > .ac-WorkspaceShell-dock')
             const bottom = await sheet.evaluate(node => node.getBoundingClientRect().bottom)
             expect(bottom).toBeLessThanOrEqual(await dock.evaluate(node => node.getBoundingClientRect().top))
@@ -250,7 +253,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
         } else {
           await demo.getByRole('button').first().click()
         }
-        await audit(page, slug + ' expanded')
+        await audit(page, slug + ' expanded', runAxe(width))
       }
     })
 
@@ -267,7 +270,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
         const input = log ? page.getByRole('searchbox') : page.locator('.ac-play-specimen textarea').first()
         const value = log ? 'compiled' : 'Review build #4821 before merging.'
         await input.fill(value)
-        await audit(page, task)
+        await audit(page, task, runAxe(width))
         if (!log) {
           const specimen = page.locator('.ac-play-specimen').first()
           await expect(specimen.getByRole('button', { name: 'Approve change' })).toBeInViewport({ ratio: 1 })
@@ -280,7 +283,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
           else await expect(page.getByRole('dialog').getByRole('link', { name: 'Live source' })).toBeVisible()
         } else if (log) await page.locator('.ac-build-tree button').last().click()
         else await page.locator('.ac-play-specimen').first().getByRole('button', { name: 'Review #4821' }).click()
-        await audit(page, task + ' expanded')
+        await audit(page, task + ' expanded', runAxe(width))
         expect(await main!.evaluate(node => node.isConnected)).toBeTruthy()
         await expect(input).toHaveValue(value)
       }

@@ -6,6 +6,7 @@
     },
     "test:e2e": {
       "dependsOn": ["docs:build"],
+      "env": ["ANCREL_AXE_TIER"],
       "cache": false
     }
   }

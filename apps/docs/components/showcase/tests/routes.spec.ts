@@ -1,5 +1,6 @@
 import { resolveReleaseVersion } from '../../../../../tooling/catalog/release.mjs'
 import { expect, test } from '@playwright/test'
+import { runAxe } from '../../../e2e/axe-tier'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
 
@@ -186,9 +187,11 @@ for (const theme of ['dark', 'light']) test.describe('showcase accessibility in 
           await new Promise(resolve => requestAnimationFrame(resolve))
           await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished))
         })
-        const { violations } = await new AxeBuilder({ page }).analyze()
-        for (const issue of violations) {
-          failures.push([path, issue.id, issue.nodes.map(node => node.target)])
+        if (runAxe()) {
+          const { violations } = await new AxeBuilder({ page }).analyze()
+          for (const issue of violations) {
+            failures.push([path, issue.id, issue.nodes.map(node => node.target)])
+          }
         }
       }
       expect(failures).toEqual([])
