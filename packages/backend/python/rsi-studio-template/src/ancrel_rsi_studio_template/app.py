@@ -238,7 +238,7 @@ def create_app(
         if durable and isinstance(durable.experiments, LiveExperiments)
         else Registry()
     )
-    app.include_router(registry.router())
+    app.include_router(registry.router(model_provider))
 
     @app.exception_handler(TaskRuntimeError)
     async def runtime_error(request: Request, exc: TaskRuntimeError) -> JSONResponse:

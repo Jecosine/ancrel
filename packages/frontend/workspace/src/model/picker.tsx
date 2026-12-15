@@ -51,7 +51,7 @@ export function Picker({
   onOpen,
 }: ModelPickerProps & { catalog: ReturnType<typeof useCatalog>; onOpen?(): void }) {
   const [open, setOpen] = React.useState(false)
-  const [full, expand] = React.useState(false)
+  const [detent, setDetent] = React.useState<'half' | 'full'>('half')
   const [query, search] = React.useState('')
   const [active, move] = React.useState('')
   const [filters, filter] = React.useState<Capability[]>([])
@@ -60,7 +60,6 @@ export function Picker({
   const [custom, target] = React.useState('')
 
   const mobile = useMobile()
-  const searchBox = React.useRef<HTMLInputElement>(null)
   const composing = React.useRef(false)
   const id = React.useId()
   const { models, entries, refresh } = catalog
@@ -106,9 +105,22 @@ export function Picker({
   )
   const focused = rows[index]
   const rowId = id + '-' + index
-  React.useEffect(() => {
-    if (open && (!mobile || full)) searchBox.current?.focus()
-  }, [open, mobile, full])
+  // A portal may mount after the parent effect. Restore the previous control
+  // after the new focus scope sets its default.
+  const lastControl = React.useRef<number | null>(null)
+  const controls = (node: HTMLElement) => Array.from(node.querySelectorAll<HTMLElement>('input,button,select'))
+  const panel = React.useCallback((node: HTMLDivElement | null) => {
+    if (!node) {
+      composing.current = false
+      return
+    }
+    const previous = lastControl.current
+    if (previous !== null) {
+      requestAnimationFrame(() => {
+        if (node.isConnected) controls(node)[previous]?.focus()
+      })
+    }
+  }, [])
   React.useEffect(() => {
     if (open && active) document.getElementById(rowId)?.scrollIntoView?.({ block: 'nearest' })
   }, [active, open, rowId, mobile])
@@ -121,7 +133,8 @@ export function Picker({
       search('')
       filter([])
       onlyStarred(false)
-      expand(false)
+      setDetent('half')
+      lastControl.current = null
       move('')
       target('')
     }
@@ -164,21 +177,32 @@ export function Picker({
   )
   return (
     <span className={'ac-ModelPicker ac-ModelPicker-' + trigger} data-ac-touch="auto">
-      <ModelOverlay title="Choose model" mobile={mobile} trigger={button} open={open} change={change} full={full}>
+      <ModelOverlay
+        title="Choose model"
+        mobile={mobile}
+        trigger={button}
+        open={open}
+        change={change}
+        detent={detent}
+        setDetent={setDetent}
+      >
         <div
           className="ac-Models"
           data-ac-touch="auto"
+          ref={panel}
+          onFocusCapture={(e) => {
+            lastControl.current = controls(e.currentTarget).indexOf(e.target)
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.stopPropagation()
           }}
         >
           <div className="ac-ModelLine">
             <TextInput
-              ref={searchBox}
               aria-label="Search models"
               placeholder="Search models"
               value={query}
-              onFocus={() => expand(true)}
+              onFocus={() => setDetent('full')}
               onChange={(e) => {
                 search(e.target.value)
                 move('')
@@ -219,7 +243,7 @@ export function Picker({
             />
             <IconButton aria-label="Refresh models" icon="↻" onClick={refresh} />
           </div>
-          <ChipBar aria-label="Filter models">
+          <ChipBar aria-label="Filter models" className="ac-ModelFilters">
             <Button
               size="sm"
               className="ac-ModelChip"

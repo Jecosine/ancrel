@@ -213,15 +213,19 @@ function checkWorkspaceSize(directory) {
     const compressed = execFileSync('gzip', ['-9', '-nc'], { input: bundle })
     console.log(route, bundle.length, 'bytes raw', compressed.length, 'bytes gzip')
     if (baseline) {
-      assert.deepEqual([bundle.length, compressed.length], baseline, route + ' bundle drift')
+      // Apple and GNU gzip produce different streams for identical input.
+      assert.equal(bundle.length, baseline, route + ' bundle drift')
+      if (route === 'markdown') {
+        assert.ok(bundle.length <= 7679 && compressed.length <= 3299, 'Markdown budget exceeded')
+      }
       assert.doesNotMatch(bundle.toString(), /ac-ModelPicker|ac-ModelOverlay|ac-ModelTrigger/)
     }
     return bundle
   }
-  measure('root', 'export * from "@ancrel/workspace"', [69244, 22973])
+  measure('root', 'export * from "@ancrel/workspace"', 69244)
   measure('markdown', 'import { SimpleMarkdown } from "@ancrel/workspace/markdown"; ' +
-    'export function Article({text}) { return <SimpleMarkdown source={text}/> }', [7548, 3284])
-  measure('styles.css', '@import "@ancrel/workspace/styles.css";', [43225, 6333])
+    'export function Article({text}) { return <SimpleMarkdown source={text}/> }', 7548)
+  measure('styles.css', '@import "@ancrel/workspace/styles.css";', 43225)
   const model = measure('model', 'export * from "@ancrel/workspace/model"')
   const picker = measure('picker', 'export {ModelPicker} from "@ancrel/workspace/model"')
   assert.ok(picker.length < model.length)

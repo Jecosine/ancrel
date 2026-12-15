@@ -24,6 +24,9 @@ const history = [{
   manifest: 'b5b137ba342fe136bd74ef07d3a8af7dd172cd833de89b18345b6922820c0586',
   tree: '391385933731f06f6e8a84211784b3b48c511cb75065880c1e656a0a94afbfab',
 }, {
+  // Rebuild from v0.5.0 (50fd16b). Compared with the published e4cbaa0 build,
+  // only release.json's sourceSha changes in the 2,346-file tree. Immutable
+  // assets and the CLI manifest (a89715e4c954…) match. Pin the tag's digests.
   version: '0.5.0',
   commit: '50fd16b807f26c81280991d1ea136091ade79f8c',
   origin: 'https://ancrel.prts.dev',

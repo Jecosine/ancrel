@@ -24,6 +24,13 @@ interface Snapshot {
   failed?: boolean
 }
 
+function authenticationFailed(cause: unknown) {
+  if (!cause || typeof cause !== 'object') return false
+  if ('status' in cause && (cause.status === 401 || cause.status === 403)) return true
+  const error = 'error' in cause && cause.error
+  return error && typeof error === 'object' && 'code' in error && error.code === 'auth'
+}
+
 function controller(transport: ModelProviderTransport) {
   return createStaleSafeLoader((config: ProviderConfig, signal) => transport.listModels(config, signal), {
     debounceMs: 0,
@@ -66,7 +73,7 @@ export function useCatalog({ providers, transport, draftVersion, models = [] }: 
           update({
             failed: true,
             loading: false,
-            ...(error?.error?.code === 'auth' ? { catalog: undefined } : {}),
+            ...(authenticationFailed(error) ? { catalog: undefined } : {}),
           }),
         )
     }

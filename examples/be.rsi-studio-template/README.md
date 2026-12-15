@@ -65,6 +65,11 @@ The evaluator runs a fixed Python renderer with a pinned artifact, a 20-second d
 
 ### Configure a model
 
+GET `/api/v1/providers/strategy` returns the host lock and runnable choices. When
+`create_app(model_provider=...)` fixes the strategy, the console displays that
+provider and model and omits `bindings` from both run and compare. In configurable
+mode, a model can appear in a catalog without permission to run it.
+
 The local console uses an offline strategy by default. Open **Manage providers** to inspect
 the binding or replace the gateway key. The server keeps keys only in process memory.
 Restarting clears the key and invalidates queued gateway work. Run this demonstration on

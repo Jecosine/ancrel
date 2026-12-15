@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import * as tester from './tester.js'
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   ModelPicker,
@@ -231,7 +232,82 @@ it('offers only Set key when no key exists and formats probe time', async () => 
   expect(screen.queryByRole('button', { name: 'Replace' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
   click('Test connection')
-  const time = await screen.findByText(/ UTC$/)
+  const time = await screen.findByText('Just now')
   expect(time.getAttribute('title')).toMatch(/\.\d{3}Z$/)
-  expect(time.textContent).toMatch(/^\d{2}:\d{2}:\d{2} UTC$/)
+  expect(time.getAttribute('datetime')).toBe(time.getAttribute('title'))
 })
+
+it('rejects pasted credentials before rendering children and expires pending reads', () => {
+  const child = vi.spyOn(tester, 'ProviderConnectionTester')
+  const logs = [vi.spyOn(console, 'log'), vi.spyOn(console, 'error'), vi.spyOn(console, 'warn')]
+  const writeText = vi.fn()
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  const { calls, load } = pending<FinalProbe>()
+  let read: (() => string) | undefined
+  render(
+    <ProviderConfigForm
+      config={config}
+      transport={transport}
+      bindDraft={({ key }) => {
+        if (key.action === 'replace') read = key.read
+        return { ...transport, probeProvider: load }
+      }}
+    />,
+  )
+  click('Replace')
+  fill(/New key/, 'sentinel_private')
+  click('Test connection')
+  for (const url of [
+    'https://sentinel_url_user:sentinel_url_pass@gateway.example/v1?api_key=sentinel_q#sentinel_f',
+    'https://sentinel_user@gateway.example/v1',
+    'https://gateway.example/v1?sentinel_query',
+    'https://gateway.example/v1#sentinel_fragment',
+  ]) {
+    fill(/Base URL/, url)
+    expect(screen.getByText(/Remove credentials/)).toBeTruthy()
+    expect(screen.getByLabelText<HTMLInputElement>(/Base URL/).value).toBe('')
+    for (const name of ['Test connection', 'Save provider'])
+      expect(screen.getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(true)
+    expect(child.mock.calls.length).toBeGreaterThan(0)
+    expect(
+      JSON.stringify([
+        child.mock.calls,
+        document.body.outerHTML,
+        localStorage,
+        sessionStorage,
+        writeText.mock.calls,
+        ...logs.map((l) => l.mock.calls),
+      ]),
+    ).not.toContain('sentinel_')
+    fill(/Base URL/, config.baseUrl!)
+  }
+  expect(calls[0].signal.aborted).toBe(true)
+  expect(read).toThrow('Edit expired')
+})
+
+it.each([{ error: { code: 'auth' } }, { status: 401 }, { status: 403 }, new Error('network')])(
+  'evicts unauthorized results, keeps transient snapshots and recovers (%j)',
+  async (failure) => {
+    const catalog = (id: string): ModelCatalog => ({
+      providerId: 'cloud',
+      discovery: 'complete',
+      models: [{ providerId: 'cloud', id, label: id, source: 'remote', capabilities: {} }],
+    })
+    const listModels = vi
+      .fn()
+      .mockResolvedValueOnce(catalog('First'))
+      .mockRejectedValueOnce(failure)
+      .mockResolvedValueOnce(catalog('Recovered'))
+    render(<ModelPicker providers={[config]} transport={{ ...transport, listModels }} onChange={() => {}} />)
+    click(/Choose model/)
+    await screen.findByText('First')
+    click('Refresh models')
+    await screen.findByText(/Refresh failed/)
+    expect(!!screen.queryByText(/Last results/)).toBe(failure instanceof Error)
+    expect(!!screen.queryByText('First')).toBe(failure instanceof Error)
+    click('Refresh models')
+    await screen.findByText('Recovered')
+    expect(screen.queryByText(/Refresh failed/)).toBeNull()
+    expect(screen.queryByText('First')).toBeNull()
+  },
+)

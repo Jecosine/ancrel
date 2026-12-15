@@ -44,6 +44,7 @@ export function InferenceParamsPopover({
 }: InferenceParamsPopoverProps) {
   const mobile = useMobile()
   const [open, set] = React.useState(false)
+  const [detent, setDetent] = React.useState<'half' | 'full'>('half')
   const [temp, temperature] = React.useState('')
   const [limit, tokens] = React.useState('')
   const [effort, reason] = React.useState<InferenceParams['reasoningEffort']>()
@@ -65,6 +66,7 @@ export function InferenceParamsPopover({
   function change(v: boolean) {
     set(v)
     if (v) {
+      setDetent('half')
       temperature(value.temperature?.toString() ?? '')
       tokens(value.maxOutputTokens?.toString() ?? '')
       reason(value.reasoningEffort)
@@ -74,7 +76,8 @@ export function InferenceParamsPopover({
     <ModelOverlay
       title={label}
       mobile={mobile}
-      full
+      detent={detent}
+      setDetent={setDetent}
       open={open}
       change={change}
       trigger={
@@ -101,7 +104,12 @@ export function InferenceParamsPopover({
               />
             </Field>
             {effort && (
-              <Button size="sm" variant="ghost" aria-label="Reset reasoning effort" onClick={() => reason(undefined)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label="Reset reasoning effort"
+                onClick={() => reason(undefined)}
+              >
                 Reset
               </Button>
             )}

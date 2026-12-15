@@ -24,7 +24,3 @@ export function contextLabel(tokens?: number) {
   if (tokens >= 1_000_000) return +(tokens / 1_000_000).toFixed(1) + 'M'
   return tokens >= 1000 ? Math.round(tokens / 1000) + 'k' : String(tokens)
 }
-export function utcTime(iso: string) {
-  const d = new Date(iso)
-  return Number.isNaN(+d) ? iso : d.toISOString().slice(11, 19) + ' UTC'
-}

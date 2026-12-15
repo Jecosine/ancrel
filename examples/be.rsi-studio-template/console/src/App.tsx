@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ProviderSettings, initialBindings } from './providers'
+import { ProviderSettings, useStrategy } from './providers'
 import type { ModelSelection } from '@ancrel/workspace/model'
 import { createHttpClient } from '@ancrel/client-core'
 import { Button, ErrorCard, Field, StatusBadge, TextInput } from '@ancrel/ui'
@@ -57,7 +57,8 @@ function Effective({selection}: {selection: ModelSelection}) {
 }
 
 function EvolutionPanel() {
-  const [bindings, assign] = useState(initialBindings)
+  const settings = useStrategy()
+  const { bindings, runnable, locked } = settings
   const [runModel, snapshot] = useState<ModelSelection>()
   const [comparisonModel, snapshotComparison] = useState<ModelSelection>()
   const [comparison, setComparison] = useState<Comparison>()
@@ -68,16 +69,18 @@ function EvolutionPanel() {
 
   async function perform(action: 'run' | 'compare') {
     setError('')
+    if (!bindings || !runnable) return
+    const overrides = locked ? {} : { bindings }
     setPending(action)
     try {
       if (action === 'run') {
-        start(await write<Experiment>('experiments', { wait: false, bindings }))
+        start(await write<Experiment>('experiments', { wait: false, ...overrides }))
         snapshot(bindings.roles.strategy)
         setComparison(undefined)
       } else if (action === 'compare') {
         setComparison(undefined)
         setComparison(await write<Comparison>('experiments/compare', experiment
-          ? { base_revision: experiment.base_revision, seed: experiment.seed, ...experiment.budget_limits, bindings } : { bindings }))
+          ? { base_revision: experiment.base_revision, seed: experiment.seed, ...experiment.budget_limits, ...overrides } : overrides))
         snapshotComparison(bindings.roles.strategy)
       }
     } catch (cause) {
@@ -94,11 +97,11 @@ function EvolutionPanel() {
 
   return <section aria-labelledby="evolution-title">
     <h2 id="evolution-title">Evolution</h2>
-    <ProviderSettings bindings={bindings} assign={assign} />
+    <ProviderSettings settings={settings} />
     <div className="actions">
-      <Button disabled={!!pending} onClick={() => perform('run')}>Run experiment</Button>
+      <Button disabled={!!pending || !runnable} onClick={() => perform('run')}>Run experiment</Button>
       {experiment && <Button disabled={!!pending} onClick={refresh}>Refresh status and archive</Button>}
-      <Button disabled={!!pending} onClick={() => perform('compare')}>Compare four strategies</Button>
+      <Button disabled={!!pending || !runnable} onClick={() => perform('compare')}>Compare four strategies</Button>
     </div>
     {pending && <p role="status">{pending === 'compare' ? 'Running blind comparison…' : 'Loading experiment…'}</p>}
     {error && <ErrorCard title="Unable to complete request" detail={error} />}

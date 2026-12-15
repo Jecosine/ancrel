@@ -19,7 +19,8 @@ export function ModelOverlay({
   title,
   trigger,
   children,
-  full,
+  detent,
+  setDetent,
   mobile,
 }: {
   open: boolean
@@ -27,15 +28,14 @@ export function ModelOverlay({
   title: string
   trigger: React.ReactElement<ButtonProps>
   children: React.ReactNode
-  full: boolean
+  detent: 'half' | 'full'
+  setDetent(value: 'half' | 'full'): void
   mobile: boolean
 }) {
   const host = React.useRef<HTMLSpanElement>(null)
-  const [expanded, expand] = React.useState(false)
   const wasOpen = React.useRef(false)
   React.useEffect(() => {
     if (!open) {
-      expand(false)
       if (wasOpen.current) host.current?.querySelector('button')?.focus()
     }
     wasOpen.current = open
@@ -54,8 +54,8 @@ export function ModelOverlay({
             open={open}
             onOpenChange={change}
             detents={['half', 'full']}
-            detent={expanded || full ? 'full' : 'half'}
-            onDetentChange={(v) => expand(v === 'full')}
+            detent={detent}
+            onDetentChange={(v) => setDetent(v === 'full' ? 'full' : 'half')}
           >
             {children}
           </BottomSheet>

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Button, CopyButton, Dialog, ErrorCard, StatusBadge } from '@ancrel/ui'
-import { normalizeProviderEndpoint } from './endpoint.js'
-import { modeLabel, utcTime } from './labels.js'
+import { normalizeProviderEndpoint, publicEndpoint } from './endpoint.js'
+import { modeLabel } from './labels.js'
 import type {
   ConnectionProbeResult,
   FinalProbe,
@@ -10,6 +10,20 @@ import type {
   ProbeError,
   ProviderConfig,
 } from './contract.js'
+
+function CheckedAt({ iso }: { iso: string }) {
+  const [now, setNow] = React.useState(Date.now)
+  React.useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 60_000)
+    return () => clearInterval(interval)
+  }, [])
+  const minutes = Math.floor((now - Date.parse(iso)) / 60_000)
+  return (
+    <time dateTime={iso} title={iso}>
+      {minutes < 1 ? 'Just now' : minutes < 60 ? minutes + ' min ago' : Math.floor(minutes / 60) + ' h ago'}
+    </time>
+  )
+}
 
 const errors = {
   malformed_url: ['Invalid endpoint', 'Check the base URL and remove operation paths.'],
@@ -67,7 +81,10 @@ export function ProviderConnectionTester({
   const [result, set] = React.useState<ConnectionProbeResult>({ status: 'idle' })
   const [confirm, ask] = React.useState(false)
   const pending = React.useRef<AbortController | null>(null)
-  const scope = JSON.stringify([config, draftVersion, smoke])
+  const safeConfig = publicEndpoint(config)
+  const endpoint = normalizeProviderEndpoint(safeConfig)
+  disabled = disabled || (config.baseUrl !== undefined && (!endpoint.baseUrl || !!endpoint.correction))
+  const scope = JSON.stringify([safeConfig, draftVersion, smoke])
   React.useEffect(() => {
     set({ status: 'idle' })
     ask(false)
@@ -78,6 +95,7 @@ export function ProviderConnectionTester({
     set({ status: 'idle' })
   }
   async function probe(inference = false) {
+    if (disabled) return
     ask(false)
     pending.current?.abort()
     const controller = new AbortController()
@@ -122,9 +140,7 @@ export function ProviderConnectionTester({
       <strong>
         {config.label} · {modeLabel(config.mode)}
       </strong>
-      <span className="ac-ModelMeta">
-        {config.bindingId ?? normalizeProviderEndpoint(config).baseUrl ?? 'Invalid endpoint'}
-      </span>
+      <span className="ac-ModelMeta">{config.bindingId ?? endpoint.baseUrl ?? 'Invalid endpoint'}</span>
       <div className="ac-ModelActions" role="status">
         <ProbeBadge result={result} />
         {'latencyMs' in result && (
@@ -133,10 +149,7 @@ export function ProviderConnectionTester({
             {result.checkedAt && (
               <>
                 {' '}
-                ·{' '}
-                <time dateTime={result.checkedAt} title={result.checkedAt}>
-                  {utcTime(result.checkedAt)}
-                </time>
+                · <CheckedAt iso={result.checkedAt} />
               </>
             )}
           </span>
@@ -145,7 +158,6 @@ export function ProviderConnectionTester({
       {failure && (
         <ErrorCard
           title={failure.message}
-          code={failure.code}
           detail={failure.hint}
           actions={
             <>

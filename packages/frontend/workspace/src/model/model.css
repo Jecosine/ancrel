@@ -57,7 +57,10 @@
 .ac-ModelGrid,
 .ac-ModelManager[data-detail='true'] {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-space-section) * 6)), 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(calc(50% - var(--ac-sys-space-gap) / 2), calc(var(--ac-sys-space-section) * 6))), 1fr)
+  );
   gap: var(--ac-sys-space-gap);
 }
 .ac-ModelManager[data-detail='true'] {
@@ -68,7 +71,12 @@
   max-inline-size: min(100%, calc(var(--ac-sys-space-section) * 16));
   max-block-size: min(75%, calc(var(--ac-sys-size-row) * 11));
   overflow: auto;
-  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  block-size: fit-content;
+  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --ac-model-center;
+}
+@position-try --ac-model-center {
+  inset: 0;
+  margin: auto;
 }
 @supports not (top: anchor(bottom)) {
   .ac-ModelOverlay.ac-Popover[data-placement] {
@@ -188,6 +196,10 @@
   background: var(--ac-sys-action-selected);
   color: var(--ac-sys-ink-primary);
 }
+.ac-ModelFilters .ac-ChipBar-items {
+  inline-size: auto;
+  flex-wrap: wrap;
+}
 .ac-Models .ac-ChipBar-items {
   padding-inline: var(--ac-sys-space-snug);
 }
@@ -213,9 +225,13 @@
   min-inline-size: 0;
 }
 .ac-ModelUrl {
+  min-inline-size: 0;
   overflow-wrap: anywhere;
 }
 .ac-ModelMethod {
+  flex: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
   padding-inline: var(--ac-sys-space-snug);
   border-radius: var(--ac-sys-radius-sm);
   background: var(--ac-sys-surface-raised);

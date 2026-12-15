@@ -8,7 +8,7 @@ import type {
   ProviderKind,
   SecretEdit,
 } from './contract.js'
-import { normalizeProviderEndpoint, validModelId } from './endpoint.js'
+import { normalizeProviderEndpoint, publicEndpoint, unsafeEndpoint, validModelId } from './endpoint.js'
 import { ProviderConnectionTester } from './tester.js'
 import { kindLabel, modeLabel, secretLabel } from './labels.js'
 
@@ -51,7 +51,8 @@ export interface ProviderConfigFormProps {
 }
 
 export function ProviderConfigForm(props: ProviderConfigFormProps) {
-  return <Form key={JSON.stringify(props.config)} {...props} />
+  const config = publicEndpoint(props.config)
+  return <Form key={JSON.stringify(config)} {...props} config={config} rejected={config !== props.config} />
 }
 type Edit = SecretEdit['action']
 function edit(action: Edit, node: HTMLInputElement | null, valid: () => boolean): SecretEdit {
@@ -69,6 +70,7 @@ function edit(action: Edit, node: HTMLInputElement | null, valid: () => boolean)
 
 function Form({
   config,
+  rejected,
   transport,
   bindDraft,
   headerAllowlist = [],
@@ -77,13 +79,14 @@ function Form({
   fixedApi,
   kinds = Object.keys(templates) as ProviderKind[],
   modes,
-}: ProviderConfigFormProps) {
+}: ProviderConfigFormProps & { rejected: boolean }) {
+  const [unsafe, reject] = React.useState(rejected)
   const [initial, saved] = React.useState(config)
   const [draft, set] = React.useState(config)
   const [action, choose] = React.useState<Edit>('keep')
   const [warning, ask] = React.useState(false)
   const [busy, loading] = React.useState(false)
-  const [message, notify] = React.useState('')
+  const [outcome, notify] = React.useState<'saved' | 'failed'>()
   const [version, bump] = React.useState(0)
   const [reset, clear] = React.useState(0)
   const [filled, mark] = React.useState(false)
@@ -128,6 +131,7 @@ function Form({
   const needsKey = changedTarget && initial.secretState !== 'unconfigured'
   const unset = draft.secretState === 'unconfigured' && !needsKey
   const invalid =
+    unsafe ||
     !validModelId(draft.label) ||
     !allowed.includes(draft.mode) ||
     (http ? !preview.baseUrl || !!preview.correction : !/^[\da-z][\w.-]{0,127}$/i.test(draft.bindingId ?? '')) ||
@@ -139,7 +143,7 @@ function Form({
     pending.current?.abort()
     loading(false)
     bump((v) => v + 1)
-    notify('')
+    notify(undefined)
   }
   React.useEffect(
     () => () => {
@@ -157,6 +161,7 @@ function Form({
   function changeTarget(next: ProviderConfig) {
     touch()
     resetSecrets()
+    reject(false)
     const safe = { ...next, secretHint: undefined, secretState: 'unconfigured' as const }
     delete safe.headerNames
     delete safe.secretHint
@@ -179,14 +184,15 @@ function Form({
     try {
       const result = await adapter(work.signal).saveProvider!(draft, work.signal)
       if (work.signal.aborted) return
+      if (publicEndpoint(result) !== result) throw Error('Invalid provider response')
       touch()
       resetSecrets()
       saved(result)
       set(result)
-      notify('Saved')
+      notify('saved')
       onSaved?.(result)
     } catch {
-      if (!work.signal.aborted) notify('Unable to save. Check settings.')
+      if (!work.signal.aborted) notify('failed')
     } finally {
       if (!work.signal.aborted) {
         work.abort()
@@ -243,12 +249,27 @@ function Form({
         )}
       </div>
       {draft.baseUrl !== undefined ? (
-        <Field label="Base URL" required>
+        <Field
+          label="Base URL"
+          required
+          error={unsafe ? 'Remove credentials, query parameters, or fragments from Base URL' : undefined}
+        >
           <TextInput
             ref={endpoint}
             readOnly={readonly}
             value={draft.baseUrl}
-            onChange={(e) => changeTarget({ ...draft, baseUrl: e.target.value } as ProviderConfig)}
+            autoComplete="off"
+            onPaste={(e) => {
+              if (readonly || !unsafeEndpoint(e.clipboardData.getData('text/plain'))) return
+              e.preventDefault()
+              changeTarget({ ...draft, baseUrl: '' })
+              reject(true)
+            }}
+            onChange={(e) => {
+              const blocked = unsafeEndpoint(e.currentTarget.value)
+              changeTarget({ ...draft, baseUrl: blocked ? '' : e.currentTarget.value })
+              reject(blocked)
+            }}
           />
         </Field>
       ) : (
@@ -388,9 +409,11 @@ function Form({
       {!readonly && (
         <div className="ac-ModelActions">
           <Button variant="primary" loading={busy} loadingLabel="Saving…" disabled={invalid} onClick={save}>
-            Save provider
+            {outcome === 'failed' ? 'Retry save' : 'Save provider'}
           </Button>
-          <span role="status">{message}</span>
+          <span role="status">
+            {outcome === 'failed' ? 'Unable to save. Check settings.' : outcome && 'Saved'}
+          </span>
         </div>
       )}
       <Dialog

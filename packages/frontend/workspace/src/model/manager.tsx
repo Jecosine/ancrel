@@ -35,12 +35,14 @@ export function ProviderManager({
   const [active, edit] = React.useState<string>()
   const [draft, create] = React.useState<ProviderConfig>()
   const [filter, select] = React.useState('All')
+  const [attempt, retry] = React.useState(0)
   const [failed, fail] = React.useState(false)
   const [results, record] = React.useState(new Map<string, FinalProbe>())
   const [impact, guard] = React.useState<{ config: ProviderConfig; action: 'Remove' | 'Disable' }>()
   const mobile = useMobile()
   React.useEffect(() => {
     if (providers || !transport.listProviders) return
+    fail(false)
     const work = new AbortController()
     transport
       .listProviders(work.signal)
@@ -51,7 +53,7 @@ export function ProviderManager({
         if (!work.signal.aborted) fail(true)
       })
     return () => work.abort()
-  }, [providers, transport])
+  }, [providers, transport, attempt])
   const list = providers ?? items ?? []
   const current = draft ?? list.find((p) => p.id === active)
   const roles = Object.entries(bindings?.roles ?? {})
@@ -98,7 +100,12 @@ export function ProviderManager({
           {!providers && !items && transport.listProviders && !failed ? (
             <LoadingState label="Loading providers" />
           ) : (
-            !visible.length && <EmptyState title={failed ? 'Unable to load providers' : 'No providers'} />
+            !visible.length && (
+              <>
+                <EmptyState title={failed ? 'Unable to load providers' : 'No providers'} />
+                {failed && <Button onClick={() => retry((n) => n + 1)}>Retry</Button>}
+              </>
+            )
           )}
           {visible.map((p) => (
             <div key={p.id} className="ac-Models ac-ModelPanel" data-selected={current?.id === p.id}>
@@ -185,18 +192,18 @@ export function ProviderManager({
           <div className="ac-ModelFooter">
             <Button onClick={() => guard(undefined)}>Cancel</Button>
             <Button
-            variant="danger"
-            onClick={() => {
-              if (impact?.action === 'Disable') onEnabledChange?.(impact.config.id, false)
-              if (impact?.action === 'Remove') {
-                onRemove?.(impact.config.id)
-                if (!providers) set(list.filter((p) => p.id !== impact.config.id))
-              }
-              guard(undefined)
-            }}
-          >
-            {impact?.action} provider
-          </Button>
+              variant="danger"
+              onClick={() => {
+                if (impact?.action === 'Disable') onEnabledChange?.(impact.config.id, false)
+                if (impact?.action === 'Remove') {
+                  onRemove?.(impact.config.id)
+                  if (!providers) set(list.filter((p) => p.id !== impact.config.id))
+                }
+                guard(undefined)
+              }}
+            >
+              {impact?.action} provider
+            </Button>
           </div>
         }
       >

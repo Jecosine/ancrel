@@ -36,7 +36,9 @@ async function inspectConsole(name, directory) {
             if (studio) {
               await page.route(/\/api\/v1\/providers(?:\/|$)/, route => {
                 const url = route.request().url()
-                const json = url.endsWith('/models') ? {
+                const json = url.endsWith('/strategy') ? {
+                  locked:false,choices:[{providerId:'offline',modelId:'prompt-summary-offline-v1'}],
+                } : url.endsWith('/models') ? {
                   providerId:'offline',discovery:'complete',models:[{providerId:'offline',id:'prompt-summary-offline-v1',
                     label:'Offline summary',source:'remote',capabilities:{}}],
                 } : url.endsWith('/probe') ? {status:'error',error:{code:'auth',message:'Rejected'}} : [
@@ -83,11 +85,17 @@ async function inspectConsole(name, directory) {
               await page.getByRole('button',{name:'Manage providers'}).click()
               await page.getByRole('button',{name:'Edit Model gateway'}).click()
               const probe=page.getByRole('button',{name:'Test connection'})
-              await probe.scrollIntoViewIfNeeded()
+              await probe.evaluate(el => el.scrollIntoView({block:'center'}))
+              if (viewport.width < 768) {
+                const methods = page.locator('.ac-ModelMethod')
+                await expect(methods).toHaveText(['GET','POST'])
+                assert.ok(await methods.evaluateAll(nodes=>nodes.every(el =>
+                  el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))))
+              }
               await inspect('providers')
               await probe.click()
               await expect(page.getByRole('alert')).toContainText('401')
-              await page.getByRole('alert').scrollIntoViewIfNeeded()
+              await page.getByRole('alert').evaluate(el => el.scrollIntoView({block:'center'}))
               await inspect('diagnostic')
             }
             assert.deepEqual(errors, [], label)

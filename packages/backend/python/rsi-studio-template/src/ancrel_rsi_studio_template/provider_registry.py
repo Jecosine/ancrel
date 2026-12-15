@@ -16,6 +16,7 @@ import httpx
 from ancrel_rsi_evolution.model_provider import (
     ConnectionProbeResult,
     ModelCatalog,
+    ModelSelection,
     ProviderConfig,
     RoleBindings,
     normalize_provider_endpoint,
@@ -75,6 +76,8 @@ class PinnedGateway(httpx.AsyncHTTPTransport):
 class Registry:
     def __init__(self) -> None:
         base = os.getenv("PROMPT_STUDIO_GATEWAY_URL", "").rstrip("/")
+        if base and not base.startswith("https://"):
+            raise ValueError("Studio gateways require HTTPS")
         self.allowed = frozenset({normalize_provider_endpoint(base)}) if base else frozenset()
         self.model = os.getenv("PROMPT_STUDIO_GATEWAY_MODEL")
         self.prices = tuple(
@@ -144,35 +147,43 @@ class Registry:
             key = None
         elif key and base != old.config.base_url:
             raise HTTPException(409, "Replace or clear the previous key", headers=NO_STORE)
+        # Check both sides of a rotation or clear, including short credentials.
+        for secret in (old.key, key):
+            if secret and secret.get_secret_value() in config.label:
+                raise HTTPException(422, "Key cannot appear in the public label", headers=NO_STORE)
         public = config.round_trip()
         public.pop("secretHint", None)
         public.update(baseUrl=base, secretState="unconfigured")
         if key:
             raw = key.get_secret_value()
-            if len(raw) >= 8 and raw in config.label:
-                raise HTTPException(422, "Key cannot appear in the public label", headers=NO_STORE)
             suffix = (
                 raw[-4:] if len(raw) >= 12 and re.fullmatch("[a-zA-Z0-9]{4}", raw[-4:]) else "xxxx"
             )
             public.update(secretState="configured-masked", secretHint="..." + suffix)
         return Account(ProviderConfig.model_validate(public), key, uuid4().hex)
 
+    def runnable(self) -> dict[str, str]:
+        models = {"offline": OFFLINE}
+        gateway = self.accounts["gateway"]
+        if (
+            self.model
+            and gateway.key
+            and gateway.config.base_url in self.allowed
+            and all(math.isfinite(n) and n >= 0 for n in self.prices)
+            and gateway.key.get_secret_value() not in self.model
+        ):
+            models["gateway"] = self.model
+        return models
+
     def selection(self, bindings: RoleBindings) -> Account:
         if set(bindings.roles) != {"strategy"}:
             raise ValueError("Expected a strategy binding")
         model = bindings.roles["strategy"]
         account = self.get(model.provider_id)
-        if account.config.id == "offline":
-            if model.model_id != OFFLINE or model.params:
-                raise ValueError("Unsupported offline model or overrides")
-        elif (
-            not account.key
-            or account.config.base_url not in self.allowed
-            or model.model_id != self.model
-            or not all(math.isfinite(n) and n >= 0 for n in self.prices)
-            or (model.params and model.params.reasoning_effort)
-        ):
-            raise ValueError("Gateway model not authorized for experiments")
+        if model.model_id != self.runnable().get(model.provider_id):
+            raise ValueError("Model not authorized for experiments")
+        if model.params and (model.provider_id == "offline" or model.params.reasoning_effort):
+            raise ValueError("Unsupported model overrides")
         return account
 
     def provider(self, bindings: RoleBindings, seed: int, root: Path) -> ModelProvider:
@@ -289,7 +300,7 @@ class Registry:
             headers=NO_STORE,
         )
 
-    def router(self) -> APIRouter:
+    def router(self, fixed: ModelProvider | None = None) -> APIRouter:
         api = APIRouter(prefix="/api/v1/providers")
 
         def validate(request: Request) -> None:
@@ -309,6 +320,20 @@ class Registry:
             validate(request)
             return JSONResponse(
                 [a.config.round_trip() for a in self.accounts.values()], headers=NO_STORE
+            )
+
+        @api.get("/strategy")
+        async def strategy(request: Request) -> JSONResponse:
+            validate(request)
+            models = (
+                {fixed.provider_id: fixed.model_name} if fixed is not None else self.runnable()
+            )
+            choices = [
+                ModelSelection.model_validate({"providerId": pid, "modelId": mid}).round_trip()
+                for pid, mid in models.items()
+            ]
+            return JSONResponse(
+                {"locked": fixed is not None, "choices": choices}, headers=NO_STORE
             )
 
         @api.put("/{name}")

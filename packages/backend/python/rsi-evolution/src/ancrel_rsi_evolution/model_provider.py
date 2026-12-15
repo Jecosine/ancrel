@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
 ProviderKind = Literal[
@@ -18,10 +18,20 @@ ExecutionMode = Literal["backend-proxy", "local-daemon", "browser-direct"]
 Id = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")]
 Text = Annotated[
     str,
-    Field(max_length=512, pattern=r"^[^\s\x00-\x1f\x7f](?:[^\x00-\x1f\x7f]*[^\s\x00-\x1f\x7f])?$"),
+    Field(
+        max_length=512,
+        pattern=r"^[^\s\x00-\x1f\x7f-\x9f\ufeff](?:[^\x00-\x1f\x7f-\x9f\ufeff]*[^\s\x00-\x1f\x7f-\x9f\ufeff])?$",
+    ),
 ]
-Count = Annotated[int, Field(ge=0, le=9007199254740991)]
-Positive = Annotated[int, Field(gt=0, le=9007199254740991)]
+
+
+def _json_integer(value: object) -> object:
+    """JSON Schema integers include integral JSON numbers such as 1.0."""
+    return int(value) if isinstance(value, float) and value.is_integer() else value
+
+
+Count = Annotated[int, BeforeValidator(_json_integer), Field(ge=0, le=9007199254740991)]
+Positive = Annotated[int, BeforeValidator(_json_integer), Field(gt=0, le=9007199254740991)]
 Header = Annotated[str, Field(pattern=r"^[a-z][a-z0-9-]{0,63}$")]
 _RESERVED = {
     "authorization",
@@ -34,21 +44,27 @@ _RESERVED = {
 }
 
 
+_LOCAL = r"(?:localhost|127\.0\.0\.1|\[::1\])"
+_DNS = r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z][A-Za-z0-9-]{0,61}[A-Za-z0-9]"
+_OCTET = r"(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])"
+_IPV4 = rf"(?:{_OCTET}\.){{3}}{_OCTET}"
+_PATH = r"(?:/(?:[A-Za-z0-9._~:!$&'()*+,;=/-]|%[0-9A-Fa-f]{2})*)?"
+_ENDPOINT = re.compile(
+    rf"(?:https?://{_LOCAL}|https://(?:{_DNS}|{_IPV4}))(?::[1-9][0-9]{{0,4}})?{_PATH}"
+)
+
+
 def normalize_provider_endpoint(url: str) -> str:
-    """Normalize a validated API base. Never silently correct a pasted operation path."""
-    if (
-        len(url) > 2048
-        or not re.fullmatch(r"https?://[^/?#@\\\s]+(?:/[^?#\\\s]*)?", url)
-        or re.search(r"%(?![0-9a-fA-F]{2})|[^A-Za-z0-9._~:/\[\]!$&'()*+,;=%@-]", url)
-    ):
-        raise ValueError("Expected an HTTP API base")
+    """Inspect raw segments before a URL parser can remove them."""
+    if len(url) > 2048 or not _ENDPOINT.fullmatch(url):
+        raise ValueError("Expected HTTPS or a local HTTP API base")
     parts = urlsplit(url)
     if (
-        not parts.hostname
-        or parts.port == 0
-        or re.search(r"/(?:chat/completions|responses|messages|models)/?$", parts.path)
+        parts.port == 0  # Accessing port also checks the upper bound.
+        or re.search(r"/(?:\.|%2[eE]){1,2}(?:/|$)", parts.path)
+        or re.search(r"/(?:chat/completions|responses|messages|models)/*$", parts.path)
     ):
-        raise ValueError("Expected an API base, without operation suffix")
+        raise ValueError("Expected an API base, without dot segments or operation suffix")
     return url.rstrip("/")
 
 
@@ -200,10 +216,12 @@ class ConnectionProbeResult(PublicRecord):
     @classmethod
     def timestamp(cls, value: str) -> str:
         if not re.fullmatch(
-            r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)", value, re.I
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+            r"(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+            value,
         ):
             raise ValueError("Expected RFC 3339 timestamp")
-        datetime.fromisoformat(value.upper())
+        datetime.fromisoformat(value)
         return value
 
     @model_validator(mode="after")
