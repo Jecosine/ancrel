@@ -20,4 +20,4 @@ The registry compiler produces Markdown, JSON and discovery files from the same 
 | React (development) | 19.1.1 |
 | ESLint / Stylelint / dependency-cruiser | 9.39.1 / 16.25.0 / 17.3.1 |
 
-The root manifest pins direct tooling, and the shared pnpm lockfile records resolved dependencies. W3a pins the site dependencies when implementing the app. See [RFC-0001 §4.1](../../docs/rfcs/0001-ob-foundry-ecosystem.md).
+The root manifest pins direct tooling, and the shared pnpm lockfile records resolved dependencies. W3a pins the site dependencies when implementing the app. See [Ancrel system architecture §4.1](../../docs/rfcs/0001-ob-foundry-ecosystem.md).

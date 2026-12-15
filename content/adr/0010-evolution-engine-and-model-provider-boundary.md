@@ -4,7 +4,7 @@ status: archived
 
 # ADR 0010 · Evolution engine and model provider boundary
 
-**Accepted under RFC-0003 D1, D4 and D5.** The standalone `be.rsi-evolution` library depends directly on `be.rsi-kernel` and uses the fenced task runtime through that dependency. Prompt Studio consumes the evolution library. The engine can create drafts, evaluate candidates and checkpoint a budget ledger. The kernel retains authority over frozen previews, human approval and writeback.
+**Accepted under the v0.4 RSI and solver platform design, D1, D4 and D5.** The standalone `be.rsi-evolution` library depends directly on `be.rsi-kernel` and uses the fenced task runtime through that dependency. Prompt Studio consumes the evolution library. The engine can create drafts, evaluate candidates and checkpoint a budget ledger. The kernel retains authority over frozen previews, human approval and writeback.
 
 The Draft 2020-12 contract in `schemas/rsi-evolution.v1.json` freezes the six budget dimensions, candidate lineage, directional objectives, archive snapshots, experiments and four-arm comparisons. Each arm has the same ceilings and freezes one development winner. The sealed evaluator returns aggregate objectives and paired 95% intervals against identified reference digests. Vectors 09 and 12 bind these records to both the offline catalog validator and the strict Python models.
 

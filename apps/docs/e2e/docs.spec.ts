@@ -331,8 +331,8 @@ test.describe('without JavaScript', () => {
       await expect(article.getByRole('link', { name: path, exact: true })).toHaveAttribute('href', '/v/' + release + path)
     }
     await page.goto('docs/adr/0001-docs-stack/')
-    await expect(article.locator('code').filter({ hasText: 'RFC-0001 §4.1' })).toBeVisible()
-    await expect(article.getByRole('link', { name: 'RFC-0001 §4.1' })).toHaveCount(0)
+    await expect(article.locator('code').filter({ hasText: 'Ancrel system architecture §4.1' })).toBeVisible()
+    await expect(article.getByRole('link', { name: 'Ancrel system architecture §4.1' })).toHaveCount(0)
   })
 
   for (const path of [reference, quickStart]) test('renders readable static docs at ' + path, async ({ page, request }) => {
