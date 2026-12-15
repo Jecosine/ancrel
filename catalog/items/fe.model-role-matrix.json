@@ -1,0 +1,36 @@
+{
+  "id": "fe.model-role-matrix",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Bind each role to a model and review only its explicit inference overrides.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/model",
+    "symbol": "ModelRoleMatrix"
+  },
+  "constraints": [
+    "Load @ancrel/workspace/model/styles.css after workspace styles. Inject a host transport."
+  ],
+  "antiPatterns": [
+    "Persisting keys or header values in a public configuration."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.model-role-matrix/App.tsx",
+      "fixture": "examples/fe.model-role-matrix/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/model-role-matrix.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "fe.provider-connection-tester",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Test a provider and distinguish catalog reachability from verified access.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/model",
+    "symbol": "ProviderConnectionTester"
+  },
+  "constraints": [
+    "Load @ancrel/workspace/model/styles.css after workspace styles. Inject a host transport."
+  ],
+  "antiPatterns": [
+    "Persisting keys or header values in a public configuration."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.provider-connection-tester/App.tsx",
+      "fixture": "examples/fe.provider-connection-tester/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/provider-connection-tester.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

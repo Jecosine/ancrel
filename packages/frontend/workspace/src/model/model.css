@@ -1,0 +1,184 @@
+.ac-Models,
+.ac-ModelText,
+.ac-ModelPreview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ac-sys-space-gap);
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-body-lineHeight);
+  color: var(--ac-sys-ink-primary);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.ac-Models :is(.ac-Field, .ac-Button, .ac-Select, .ac-TextInput, .ac-StatusBadge, .ac-Disclosure, .ac-ErrorCard) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.ac-ModelPanel,
+.ac-ModelPreview {
+  box-sizing: border-box;
+  padding: var(--ac-sys-space-inset);
+  background: var(--ac-sys-surface-panel);
+  border-radius: var(--ac-sys-radius-md);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+}
+.ac-ModelPreview {
+  gap: var(--ac-sys-space-hair);
+  background: var(--ac-sys-surface-sunken);
+  font-size: var(--ac-sys-type-code-size);
+}
+.ac-ModelMeta,
+.ac-ModelSection {
+  font-size: var(--ac-sys-type-label-size);
+  color: var(--ac-sys-ink-secondary);
+}
+.ac-ModelActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+}
+.ac-ModelActions > :first-child {
+  margin-inline-end: auto;
+}
+.ac-ModelLine,
+.ac-ModelRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ac-sys-space-snug);
+  align-items: center;
+}
+.ac-ModelLine {
+  align-items: end;
+}
+.ac-ModelGrid,
+.ac-ModelManager[data-detail='true'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-space-section) * 6)), 1fr));
+  gap: var(--ac-sys-space-gap);
+}
+.ac-ModelManager[data-detail='true'] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-space-section) * 10)), 1fr));
+}
+.ac-ModelOverlay.ac-Popover {
+  inline-size: calc(var(--ac-sys-space-section) * 14);
+  max-inline-size: min(100%, calc(var(--ac-sys-space-section) * 16));
+  max-block-size: 75%;
+  overflow: auto;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+}
+@supports not (top: anchor(bottom)) {
+  .ac-ModelOverlay.ac-Popover[data-placement] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    block-size: fit-content;
+  }
+}
+.ac-ModelList {
+  max-block-size: calc(var(--ac-sys-size-row) * 9);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--ac-sys-space-tight);
+}
+.ac-ModelSection {
+  display: block;
+  padding: var(--ac-sys-space-snug);
+}
+.ac-ModelText {
+  gap: var(--ac-sys-space-hair);
+  text-align: start;
+}
+.ac-ModelRow,
+.ac-ModelPanel {
+  position: relative;
+}
+.ac-ModelRow {
+  padding-inline-start: var(--ac-sys-space-tight);
+}
+.ac-ModelRow[data-active='true'] {
+  background: var(--ac-sys-surface-sunken);
+}
+:is(.ac-ModelRow, .ac-ModelPanel)[data-selected='true']::before {
+  position: absolute;
+  inset-block: var(--ac-sys-space-snug);
+  inset-inline-start: 0;
+  inline-size: var(--ac-sys-space-hair);
+  background: var(--ac-sys-action-accent);
+  content: '';
+}
+.ac-ModelRow .ac-Button:first-child {
+  min-inline-size: 0;
+  padding-inline: var(--ac-sys-space-snug);
+  justify-items: start;
+}
+.ac-ModelRow .ac-Button[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.ac-ModelRow .ac-Button > [data-slot='content'],
+.ac-ModelTrigger > [data-slot='content'],
+.ac-ModelMatrix .ac-Button > [data-slot='content'] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  inline-size: 100%;
+  justify-content: space-between;
+}
+.ac-ModelPicker,
+.ac-ModelAnchor,
+.ac-ModelAnchor .ac-Anchor,
+.ac-ModelAnchor .ac-Button {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.ac-ModelPicker,
+.ac-ModelAnchor {
+  display: inline-flex;
+}
+.ac-ModelPicker-field,
+.ac-ModelPicker-field :is(.ac-ModelAnchor, .ac-Anchor, .ac-ModelTrigger) {
+  inline-size: 100%;
+}
+.ac-ModelTrigger-pill {
+  border-radius: var(--ac-sys-radius-pill);
+}
+.ac-ModelName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-ModelMatrix {
+  container: ac-roles / inline-size;
+}
+.ac-ModelMatrix .ac-Table {
+  table-layout: fixed;
+}
+.ac-ModelMatrix .ac-TableHead:first-child {
+  inline-size: 22%;
+}
+.ac-ModelMatrix .ac-TableHead:last-child {
+  inline-size: 32%;
+}
+.ac-ModelMatrix .ac-TableCell {
+  overflow-wrap: anywhere;
+  padding: var(--ac-sys-space-snug);
+}
+@container ac-roles (width < 550px) {
+  .ac-ModelMatrix :is(.ac-Table, .ac-TableBody, .ac-TableRow, .ac-TableCell) {
+    display: block;
+    block-size: auto;
+    border: 0;
+  }
+  .ac-ModelMatrix .ac-TableHeader {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .ac-ModelMatrix .ac-TableBody .ac-TableRow {
+    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+    border-radius: var(--ac-sys-radius-md);
+    margin-block-end: var(--ac-sys-space-snug);
+  }
+}

@@ -30,7 +30,7 @@ dev = [
 
 [[package]]
 name = "ancrel-rsi-evolution"
-version = "0.4.0"
+version = "0.5.0"
 source = { editable = "rsi-evolution" }
 dependencies = [
     { name = "ancrel-rsi-kernel" },

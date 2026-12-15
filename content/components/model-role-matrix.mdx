@@ -1,0 +1,27 @@
+---
+title: 角色模型分配 · ModelRoleMatrix
+description: 为每个角色指定模型。需要工具的角色只能选择已确认支持工具的模型。
+---
+
+# 角色模型分配 · ModelRoleMatrix
+
+为每个角色指定模型。需要工具的角色只能选择已确认支持工具的模型。
+
+<Demo id="fe.model-role-matrix" />
+
+## 试一试
+
+只有模型支持的参数才会显示。指定的模型不可用时，原绑定会保留并提示重新选择。
+
+| 选项 | 行为 |
+| --- | --- |
+| 必选 / 锁定 | required 标出缺少绑定的角色。locked 保持当前值。模型失效时需要显式重新选择。 |
+| Desktop / Mobile | 在桌面窗口（1280px）或手机预览（390px）中试用。使用 Theme 和 Density 切换明暗与间距。 |
+
+## 接入
+
+从 `@ancrel/workspace/model` 导入 `ModelRoleMatrix`。在令牌、UI 和工作台样式之后加载 `@ancrel/workspace/model/styles.css`。将示例中的本地数据替换为应用的 `ModelProviderTransport`。服务端校验目标地址和权限，公开记录只包含密钥状态。
+
+<Props item="fe.model-role-matrix" />
+
+<StateMatrix item="fe.model-role-matrix" />

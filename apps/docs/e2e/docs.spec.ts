@@ -269,7 +269,7 @@ test('lists frontend playgrounds and backend contracts at the public playground 
   await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(items.filter(item => item.layer === 'frontend').length)
   const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
   const links = section.getByRole('link')
-  expect(items).toHaveLength(48)
+  expect(items).toHaveLength(53)
   await expect(links).toHaveCount(items.filter(item => item.layer === 'backend').length)
   for (const [id, name] of [
     ['task-runtime', 'Task Runtime'],
@@ -622,7 +622,7 @@ test('offers selectable and linked recovery paths and copies non-item metadata',
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect.poll(read).toContain('Registry: ' + baseURL + 'registry.json\n\n')
-  await expect.poll(read).toMatch(/43 项前端组件与原语和 5 项后端运行时与演化模块，共 48 项/)
+  await expect.poll(read).toMatch(/48 项前端组件与原语和 5 项后端运行时与演化模块，共 53 项/)
 })
 
 test('persists the 390px viewport per stage while preserving page preferences', async ({ page }) => {

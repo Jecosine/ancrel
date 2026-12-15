@@ -1,0 +1,36 @@
+{
+  "id": "fe.provider-manager",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Review configured providers and check role impact before disabling access.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/model",
+    "symbol": "ProviderManager"
+  },
+  "constraints": [
+    "Load @ancrel/workspace/model/styles.css after workspace styles. Inject a host transport."
+  ],
+  "antiPatterns": [
+    "Persisting keys or header values in a public configuration."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.provider-manager/App.tsx",
+      "fixture": "examples/fe.provider-manager/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/provider-manager.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

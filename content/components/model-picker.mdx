@@ -1,0 +1,27 @@
+---
+title: 模型选择 · ModelPicker
+description: 从输入栏选择下一条消息使用的模型。搜索支持模型名称、原始 ID、分组和服务商名称。
+---
+
+# 模型选择 · ModelPicker
+
+从输入栏选择下一条消息使用的模型。搜索支持模型名称、原始 ID、分组和服务商名称。
+
+<Demo id="fe.model-picker" />
+
+## 试一试
+
+服务商返回的模型 ID 按原样保留。即使两个服务商的模型同名，它们也可以分别收藏。
+
+| 选项 | 行为 |
+| --- | --- |
+| pill / field | 输入栏使用紧凑按钮，设置页使用整行按钮。方向键移动，回车确认，Esc 取消。 |
+| Desktop / Mobile | 在桌面窗口（1280px）或手机预览（390px）中试用。使用 Theme 和 Density 切换明暗与间距。 |
+
+## 接入
+
+从 `@ancrel/workspace/model` 导入 `ModelPicker`。在令牌、UI 和工作台样式之后加载 `@ancrel/workspace/model/styles.css`。将示例中的本地数据替换为应用的 `ModelProviderTransport`。服务端校验目标地址和权限，公开记录只包含密钥状态。
+
+<Props item="fe.model-picker" />
+
+<StateMatrix item="fe.model-picker" />

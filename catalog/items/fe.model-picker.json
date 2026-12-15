@@ -1,0 +1,36 @@
+{
+  "id": "fe.model-picker",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Search by provider, group or model ID and pin frequently used models.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/model",
+    "symbol": "ModelPicker"
+  },
+  "constraints": [
+    "Load @ancrel/workspace/model/styles.css after workspace styles. Inject a host transport."
+  ],
+  "antiPatterns": [
+    "Persisting keys or header values in a public configuration."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.model-picker/App.tsx",
+      "fixture": "examples/fe.model-picker/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/model-picker.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

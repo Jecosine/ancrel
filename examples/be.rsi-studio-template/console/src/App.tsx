@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { ProviderSettings, initialBindings } from './providers'
+import type { ModelSelection } from '@ancrel/workspace/model'
 import { createHttpClient } from '@ancrel/client-core'
 import { Button, ErrorCard, Field, StatusBadge, TextInput } from '@ancrel/ui'
 import { useExperiment, useTaskStream } from '../.packages/console-stream'
@@ -49,7 +51,15 @@ type Comparison = {
   }[]
 }
 
+function Effective({selection}: {selection: ModelSelection}) {
+  return <p>Strategy · {selection.providerId} / {selection.modelId}
+    {selection.params && ' · ' + JSON.stringify(selection.params)}</p>
+}
+
 function EvolutionPanel() {
+  const [bindings, assign] = useState(initialBindings)
+  const [runModel, snapshot] = useState<ModelSelection>()
+  const [comparisonModel, snapshotComparison] = useState<ModelSelection>()
   const [comparison, setComparison] = useState<Comparison>()
   const [pending, setPending] = useState('')
   const [error, setError] = useState('')
@@ -61,12 +71,14 @@ function EvolutionPanel() {
     setPending(action)
     try {
       if (action === 'run') {
-        start(await write<Experiment>('experiments', { wait: false }))
+        start(await write<Experiment>('experiments', { wait: false, bindings }))
+        snapshot(bindings.roles.strategy)
         setComparison(undefined)
       } else if (action === 'compare') {
         setComparison(undefined)
         setComparison(await write<Comparison>('experiments/compare', experiment
-          ? { base_revision: experiment.base_revision, seed: experiment.seed, ...experiment.budget_limits } : {}))
+          ? { base_revision: experiment.base_revision, seed: experiment.seed, ...experiment.budget_limits, bindings } : { bindings }))
+        snapshotComparison(bindings.roles.strategy)
       }
     } catch (cause) {
       setError(String(cause))
@@ -82,6 +94,7 @@ function EvolutionPanel() {
 
   return <section aria-labelledby="evolution-title">
     <h2 id="evolution-title">Evolution</h2>
+    <ProviderSettings bindings={bindings} assign={assign} />
     <div className="actions">
       <Button disabled={!!pending} onClick={() => perform('run')}>Run experiment</Button>
       {experiment && <Button disabled={!!pending} onClick={refresh}>Refresh status and archive</Button>}
@@ -89,6 +102,7 @@ function EvolutionPanel() {
     </div>
     {pending && <p role="status">{pending === 'compare' ? 'Running blind comparison…' : 'Loading experiment…'}</p>}
     {error && <ErrorCard title="Unable to complete request" detail={error} />}
+    {experiment && runModel && <Effective selection={runModel}/>}
     {experiment && <p>Experiment {experiment.experiment_id} · <StatusBadge status="info" label={experiment.status} /> · Evaluations {experiment.budget_usage.consumed_evaluations} / {experiment.budget_limits.max_evaluations}</p>}
     {archive && <DataTable label="Candidate archive" rows={archive.nodes} rowKey={node => node.candidate_id}
       columns={[{ id: 'candidate', header: 'Candidate', cell: node => node.candidate_id },
@@ -96,6 +110,7 @@ function EvolutionPanel() {
         { id: 'verdict', header: 'Result', cell: node => node.verdict },
         { id: 'frontier', header: 'On frontier', cell: node => archive.archive_snapshot?.frontier_ids.includes(node.candidate_id) ? 'Yes' : 'No' }]} />}
     {comparison && <section><h3>Four-strategy blind comparison</h3>
+      {comparisonModel && <Effective selection={comparisonModel}/>}
       <p>{comparison.model} · Seed {comparison.reproducibility_seed} · {comparison.recommendation.replaceAll('_', ' ')}</p>
       <DataTable label="Sealed results by strategy" rows={comparison.arms} rowKey={arm => arm.arm_id}
         columns={[{ id: 'arm', header: 'Strategy', cell: arm => arm.arm_id.replaceAll('_', ' ') },

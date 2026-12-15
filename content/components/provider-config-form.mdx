@@ -1,0 +1,27 @@
+---
+title: 服务商配置 · ProviderConfigForm
+description: 先选择协议，再核对请求路径。粘贴完整操作地址后，确认修正才会更改基础地址。
+---
+
+# 服务商配置 · ProviderConfigForm
+
+先选择协议，再核对请求路径。粘贴完整操作地址后，确认修正才会更改基础地址。
+
+<Demo id="fe.provider-config-form" />
+
+## 试一试
+
+协议模板会创建新的配置。更换主机、协议或路径时，原有密钥和请求头不会随请求发送。
+
+| 选项 | 行为 |
+| --- | --- |
+| Keep / Replace / Clear | 保留、替换和清除是三种独立操作。保存前可以撤销清除。 |
+| Desktop / Mobile | 在桌面窗口（1280px）或手机预览（390px）中试用。使用 Theme 和 Density 切换明暗与间距。 |
+
+## 接入
+
+从 `@ancrel/workspace/model` 导入 `ProviderConfigForm`。在令牌、UI 和工作台样式之后加载 `@ancrel/workspace/model/styles.css`。将示例中的本地数据替换为应用的 `ModelProviderTransport`。服务端校验目标地址和权限，公开记录只包含密钥状态。
+
+<Props item="fe.provider-config-form" />
+
+<StateMatrix item="fe.provider-config-form" />

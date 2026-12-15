@@ -3,14 +3,31 @@
 import json
 from random import Random
 
+from ancrel_rsi_evolution.model_provider import InferenceParams
 from ancrel_rsi_evolution.models import BudgetUsage, CandidateNode, ModelRequest, MutationContext
 from ancrel_rsi_evolution.mutators import ReflectiveDiffMutator
+from ancrel_rsi_evolution.ports import ModelProvider
 from ancrel_task_runtime.models import JsonObject
 
 from .adapters.ontology import OBJECT, VARIABLE
 
 
 class PromptMutator(ReflectiveDiffMutator):
+    def __init__(
+        self,
+        provider: ModelProvider,
+        *,
+        params: InferenceParams | None = None,
+        max_tokens: int = 512,
+    ) -> None:
+        super().__init__(
+            provider,
+            max_tokens=params.max_output_tokens
+            if params and params.max_output_tokens
+            else max_tokens,
+        )
+        self.params = params
+
     def prepare_request(
         self, ctx: MutationContext, ceiling: BudgetUsage | None = None
     ) -> ModelRequest:
@@ -30,7 +47,7 @@ class PromptMutator(ReflectiveDiffMutator):
             )
 
         parent = development_only(ctx.parent)
-        return super().prepare_request(
+        request = super().prepare_request(
             ctx.model_copy(
                 update={
                     "parent": parent,
@@ -40,6 +57,9 @@ class PromptMutator(ReflectiveDiffMutator):
             ),
             ceiling,
         )
+        if self.params and self.params.temperature is not None:
+            return request.model_copy(update={"temperature": self.params.temperature})
+        return request
 
 
 def offline_edit(request: ModelRequest, rng: Random) -> JsonObject:

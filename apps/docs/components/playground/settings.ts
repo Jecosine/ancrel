@@ -45,6 +45,11 @@ const controls: Record<string, Control[]> = {
 
 // These fixtures exercise library calls and workspace slots whose descriptors have no editableProps.
 const fixtures: Record<string, Control[]> = {
+  'fe.model-role-matrix': [choice('scenario','Cloud',['Cloud', 'ACP', 'Custom ID'])],
+  'fe.provider-manager': [choice('scenario','Connected',['Connected', '401', 'CORS', 'HTML 200', 'Unverified', 'ACP'])],
+  'fe.provider-config-form': [choice('scenario','Connected',['Connected', '401', 'CORS', 'HTML 200', 'Unverified', 'ACP'])],
+  'fe.provider-connection-tester': [choice('scenario','Connected',['Connected', '401', 'CORS', 'HTML 200', 'Unverified', 'ACP'])],
+  'fe.model-picker': [choice('scenario','Cloud',['Cloud', 'ACP', 'Custom ID'])],
   'fe.code-block': [choice('tone', 'contrast', ['contrast', 'surface']), text('code', 'pnpm install')],
   'fe.split-button': [toggle('busy'), disabled, size],
   'fe.steps': [choice('layout', 'split', ['split', 'stack'])],

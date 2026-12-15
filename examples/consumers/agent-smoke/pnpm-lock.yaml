@@ -9,7 +9,7 @@ overrides:
   '@ancrel/ui@0.3.0': file:artifacts/ancrel-ui-0.3.0.tgz
   '@ancrel/eslint-plugin@0.2.0': file:artifacts/ancrel-eslint-plugin-0.2.0.tgz
   '@ancrel/ui>@ancrel/tokens': ~0.3.0
-  '@ancrel/workspace@0.3.0': file:artifacts/ancrel-workspace-0.3.0.tgz
+  '@ancrel/workspace@0.4.0': file:artifacts/ancrel-workspace-0.4.0.tgz
   '@ancrel/workspace>@ancrel/ui': file:artifacts/ancrel-ui-0.3.0.tgz
   '@ancrel/workspace>@ancrel/tokens': ~0.3.0
 
@@ -24,8 +24,8 @@ importers:
         specifier: file:artifacts/ancrel-ui-0.3.0.tgz
         version: file:artifacts/ancrel-ui-0.3.0.tgz(@ancrel/tokens@file:artifacts/ancrel-tokens-0.3.0.tgz)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@ancrel/workspace':
-        specifier: file:artifacts/ancrel-workspace-0.3.0.tgz
-        version: file:artifacts/ancrel-workspace-0.3.0.tgz(@ancrel/tokens@file:artifacts/ancrel-tokens-0.3.0.tgz)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: file:artifacts/ancrel-workspace-0.4.0.tgz
+        version: file:artifacts/ancrel-workspace-0.4.0.tgz(@ancrel/tokens@file:artifacts/ancrel-tokens-0.3.0.tgz)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react:
         specifier: 18.3.1
         version: 18.3.1
@@ -83,7 +83,7 @@ packages:
     engines: {node: '>=10'}
 
   '@ancrel/eslint-plugin@file:artifacts/ancrel-eslint-plugin-0.2.0.tgz':
-    resolution: {integrity: sha512-KhlxYyx4daI0Nfl9Hz13za1UAiUHu8GscHcioN+rI+PRYC/wBmMpNPUvWeSrBToGXLuiQhzlk8vHo0AYJyXkew==, tarball: file:artifacts/ancrel-eslint-plugin-0.2.0.tgz}
+    resolution: {integrity: sha512-vJfijg8yNKTTMfMAPt4nm7L/WBFEcK4/k/9oI8bOikUGMoaEefj7dIy/iRdaWrTH6JVrONvaiwmOReHPex4NAA==, tarball: file:artifacts/ancrel-eslint-plugin-0.2.0.tgz}
     version: 0.2.0
 
   '@ancrel/tokens@file:artifacts/ancrel-tokens-0.3.0.tgz':
@@ -98,9 +98,9 @@ packages:
       react: ^18.3.0 || ^19.0.0
       react-dom: ^18.3.0 || ^19.0.0
 
-  '@ancrel/workspace@file:artifacts/ancrel-workspace-0.3.0.tgz':
-    resolution: {integrity: sha512-m81enfIeHSc6ZnmWUTdfejCGP5SfeTFcmbIMH7VVNuE9Zx3+HrxNv+ZGlRa4se6Ipa/RdkFxWUJiWW/PSTB/EA==, tarball: file:artifacts/ancrel-workspace-0.3.0.tgz}
-    version: 0.3.0
+  '@ancrel/workspace@file:artifacts/ancrel-workspace-0.4.0.tgz':
+    resolution: {integrity: sha512-LXM3eOsWV2tclLWZccfUPszXgHmSAN+cYPoOBw6LwDM5mwNe1PCZ4/NI1lNgIWDfjwdizzT0v11zAjoBYs8RIA==, tarball: file:artifacts/ancrel-workspace-0.4.0.tgz}
+    version: 0.4.0
     peerDependencies:
       '@ancrel/tokens': ~0.3.0
       react: ^18.3.0 || ^19.0.0
@@ -1575,7 +1575,7 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@ancrel/workspace@file:artifacts/ancrel-workspace-0.3.0.tgz(@ancrel/tokens@file:artifacts/ancrel-tokens-0.3.0.tgz)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@ancrel/workspace@file:artifacts/ancrel-workspace-0.4.0.tgz(@ancrel/tokens@file:artifacts/ancrel-tokens-0.3.0.tgz)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@ancrel/tokens': file:artifacts/ancrel-tokens-0.3.0.tgz
       '@ancrel/ui': file:artifacts/ancrel-ui-0.3.0.tgz(@ancrel/tokens@file:artifacts/ancrel-tokens-0.3.0.tgz)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)

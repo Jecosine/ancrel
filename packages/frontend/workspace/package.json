@@ -1,9 +1,9 @@
 {
   "name": "@ancrel/workspace",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "sideEffects": [
-    "*.css"
+    "**/*.css"
   ],
   "files": [
     "dist"
@@ -38,10 +38,16 @@
     "./showcase": {
       "types": "./dist/showcase/index.d.ts",
       "import": "./dist/showcase/index.js"
-    }
+    },
+    "./model": {
+      "types": "./dist/model/index.d.ts",
+      "import": "./dist/model/index.js"
+    },
+    "./model/styles.css": "./dist/model/styles.css",
+    "./model/styles.unlayered.css": "./dist/model/styles.unlayered.css"
   },
   "scripts": {
-    "build": "tsup && tsc --emitDeclarationOnly && node ../../../scripts/build-styles.mjs",
+    "build": "tsup && tsc --emitDeclarationOnly && node ../../../scripts/build-styles.mjs --model",
     "typecheck": "tsc --noEmit",
     "test:negative": "tsc --noEmit -p test/tsconfig.json",
     "test": "vitest run --passWithNoTests",
@@ -57,7 +63,9 @@
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "@types/react": "19.1.16",
-    "@types/react-dom": "19.1.9"
+    "@types/react-dom": "19.1.9",
+    "ajv": "8.18.0",
+    "ajv-formats": "3.0.1"
   },
   "dependencies": {
     "@ancrel/ui": "workspace:*"

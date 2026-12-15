@@ -1,0 +1,328 @@
+import * as React from 'react'
+import { Badge, Button, ChipBar, IconButton, LoadingState, Select, TextInput } from '@ancrel/ui'
+import type { ModelCapabilities, ModelDescriptor, ModelSelection } from './contract.js'
+import { pair, useCatalog, type CatalogProps } from './catalog.js'
+import { ModelOverlay, useMobile } from './overlay.js'
+import { validModelId } from './endpoint.js'
+
+const labels = {
+  reasoning: 'Reasoning',
+  tools: 'Tools',
+  vision: 'Vision',
+  streaming: 'Streaming',
+  jsonOutput: 'JSON',
+  embedding: 'Embedding',
+}
+type Capability = keyof ModelCapabilities
+const capabilities = Object.keys(labels) as Capability[]
+export interface ModelPickerProps extends CatalogProps {
+  value?: ModelSelection
+  onChange(next: ModelSelection, model: ModelDescriptor): void
+  trigger?: 'pill' | 'field'
+  label?: string
+  disabled?: boolean
+  requiredCapabilities?: readonly Capability[]
+  pinned?: readonly ModelSelection[]
+  recent?: readonly ModelSelection[]
+  onPinnedChange?(next: readonly ModelSelection[]): void
+  unavailable?(model: ModelDescriptor): string | undefined
+}
+
+export function ModelPicker(props: ModelPickerProps) {
+  const [opened, set] = React.useState(false)
+  const catalog = useCatalog(props, opened)
+  return <Picker {...props} catalog={catalog} onOpen={() => set(true)} />
+}
+
+export function Picker({
+  value,
+  onChange,
+  trigger = 'field',
+  label = 'Model',
+  disabled,
+  providers,
+  requiredCapabilities = [],
+  pinned,
+  recent = [],
+  onPinnedChange,
+  unavailable,
+  catalog,
+  onOpen,
+}: ModelPickerProps & { catalog: ReturnType<typeof useCatalog>; onOpen?(): void }) {
+  const [open, setOpen] = React.useState(false)
+  const [full, expand] = React.useState(false)
+  const [query, search] = React.useState('')
+  const [active, move] = React.useState('')
+  const [filters, filter] = React.useState<Capability[]>([])
+  const [stars, star] = React.useState<readonly ModelSelection[]>([])
+  const [custom, target] = React.useState('')
+
+  const mobile = useMobile()
+  const searchBox = React.useRef<HTMLInputElement>(null)
+  const composing = React.useRef(false)
+  const id = React.useId()
+  const { models, entries, refresh } = catalog
+  const choices = models
+  const selected = value && choices.find((m) => pair(m) === pair(value))
+  const name = (key: string) => providers.find((p) => p.id === key)?.label ?? key
+  const favorites = pinned ?? stars
+  const matches = choices.filter(
+    (m) =>
+      [m.id, m.label, m.group, m.providerId, name(m.providerId)].some((v) =>
+        v?.toLowerCase().includes(query.trim().toLowerCase()),
+      ) && filters.every((k) => m.capabilities[k]),
+  )
+  const byKey = new Map(matches.map((m) => [pair(m), m]))
+  const sections = new Map<string, ModelDescriptor[]>()
+  const seen = new Set<string>()
+  function section(title: string, list: readonly (ModelDescriptor | ModelSelection)[]) {
+    for (const entry of list) {
+      const key = pair(entry)
+      if (seen.has(key)) continue
+      const model = byKey.get(key)
+      if (!model) continue
+      seen.add(key)
+      const section = sections.get(title) ?? []
+      section.push(model)
+      sections.set(title, section)
+    }
+  }
+  section('Starred', favorites)
+  section('Recent', recent)
+  for (const p of providers)
+    section(
+      p.label,
+      matches.filter((m) => m.providerId === p.id),
+    )
+  const rows = [...sections.values()].flat()
+  const positions = new Map(rows.map((row, index) => [row, index]))
+  const index = Math.max(
+    0,
+    rows.findIndex((m) => pair(m) === active),
+  )
+  const focused = rows[index]
+  const rowId = id + '-' + index
+  React.useEffect(() => {
+    if (open && (!mobile || full)) searchBox.current?.focus()
+  }, [open, mobile, full])
+  React.useEffect(() => {
+    if (open && active) document.getElementById(rowId)?.scrollIntoView?.({ block: 'nearest' })
+  }, [active, open, rowId, mobile])
+  function change(next: boolean) {
+    setOpen(next)
+    if (next) {
+      onOpen?.()
+      if (value) move(pair(value))
+    } else {
+      search('')
+      filter([])
+      expand(false)
+      move('')
+      target('')
+    }
+  }
+  function reason(m: ModelDescriptor) {
+    const missing = requiredCapabilities.filter((k) => !m.capabilities[k])
+    return m.deprecated
+      ? 'No longer available'
+      : missing.length
+      ? 'Requires ' + missing.map((k) => labels[k]).join(', ')
+      : unavailable?.(m)
+  }
+  function choose(m: ModelDescriptor) {
+    if (reason(m)) return
+    if (m.source === 'custom') catalog.add(m)
+    onChange({ providerId: m.providerId, modelId: m.id }, m)
+    change(false)
+  }
+  const busy = [...entries.values()].some((e) => e.loading)
+  const providerId = providers.find((p) => p.id === custom)?.id ?? providers[0]?.id
+  const candidate: ModelDescriptor = { providerId, id: query, label: query, source: 'custom', capabilities: {} }
+  const duplicate = choices.some((m) => pair(m) === pair(candidate))
+  const manualReason = !validModelId(query)
+    ? 'Enter a model ID in search'
+    : duplicate
+    ? 'Already listed'
+    : reason(candidate)
+  const summary = selected?.label ?? value?.modelId ?? 'Choose model'
+  const button = (
+    <Button
+      disabled={disabled}
+      className={'ac-ModelTrigger ac-ModelTrigger-' + trigger}
+      variant={trigger === 'pill' ? 'ghost' : 'secondary'}
+      aria-label={label + ' · ' + (value ? name(value.providerId) + ' · ' : '') + summary}
+      trailingIcon={<span aria-hidden>⌄</span>}
+    >
+      <span className="ac-ModelName">{summary}</span>
+      {value?.params?.reasoningEffort && <Badge>{value.params.reasoningEffort}</Badge>}
+    </Button>
+  )
+  return (
+    <span className={'ac-ModelPicker ac-ModelPicker-' + trigger} data-ac-touch="auto">
+      <ModelOverlay title="Choose model" mobile={mobile} trigger={button} open={open} change={change} full={full}>
+        <div
+          className="ac-Models"
+          data-ac-touch="auto"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.stopPropagation()
+          }}
+        >
+          <div className="ac-ModelLine">
+            <TextInput
+              ref={searchBox}
+              aria-label="Search models"
+              placeholder="Search models"
+              value={query}
+              onFocus={() => expand(true)}
+              onChange={(e) => {
+                search(e.target.value)
+                move('')
+              }}
+              onCompositionStart={() => {
+                composing.current = true
+              }}
+              onCompositionEnd={() => {
+                composing.current = false
+              }}
+              onKeyDown={(e) => {
+                if (composing.current || e.nativeEvent.isComposing || e.keyCode === 229) return
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  if (focused) choose(focused)
+                  return
+                }
+                if (!focused) return
+                const next =
+                  e.key === 'ArrowDown'
+                    ? active && rows[index] && pair(rows[index]) === active
+                      ? index + 1
+                      : 0
+                    : e.key === 'ArrowUp'
+                    ? active
+                      ? index - 1
+                      : rows.length - 1
+                    : active && e.key === 'Home'
+                    ? 0
+                    : active && e.key === 'End'
+                    ? rows.length - 1
+                    : null
+                if (next !== null) {
+                  e.preventDefault()
+                  move(pair(rows[(next + rows.length) % rows.length]))
+                }
+              }}
+            />
+            <IconButton aria-label="Refresh models" icon="↻" onClick={refresh} />
+          </div>
+          {mobile && !full ? (
+            <Button onClick={() => expand(true)}>All models</Button>
+          ) : (
+            <ChipBar aria-label="Filter capabilities">
+              {capabilities.map((k) => (
+                <Button
+                  key={k}
+                  size="sm"
+                  variant={filters.includes(k) ? 'primary' : 'ghost'}
+                  aria-pressed={filters.includes(k)}
+                  onClick={() => filter(filters.includes(k) ? filters.filter((v) => v !== k) : [...filters, k])}
+                >
+                  {labels[k]}
+                </Button>
+              ))}
+            </ChipBar>
+          )}
+          <div role="status" className="ac-ModelMeta">
+            {busy ? <LoadingState inline label="Refreshing models" /> : rows.length + ' matches'}
+            {active && focused ? ' · ' + focused.label + ' ' + (reason(focused) ?? '') : ''}
+          </div>
+          {providers.map((p) => {
+            const entry = entries.get(p.id)
+            return entry?.failed ? (
+              <span key={p.id}>
+                {p.label} · Refresh failed{entry.catalog ? ' · Last results' : ''}
+              </span>
+            ) : entry?.catalog?.discovery === 'unsupported' ? (
+              <span key={p.id}>{p.label} · No catalog</span>
+            ) : null
+          })}
+          {value && !busy && !selected && <span>Selected model unavailable · {value.modelId}</span>}
+          <div className="ac-ModelList">
+            {[...sections].map(([title, items]) => (
+              <div role="group" aria-label={title} key={title}>
+                <strong className="ac-ModelSection">{title}</strong>
+                {items.map((m) => {
+                  const key = pair(m),
+                    isSelected = value && pair(value) === key,
+                    pinned = favorites.some((v) => pair(v) === key)
+                  return (
+                    <div
+                      className="ac-ModelRow"
+                      key={key}
+                      data-selected={!!isSelected}
+                      data-active={focused === m}
+                    >
+                      <Button
+                        id={id + '-' + positions.get(m)}
+                        variant="ghost"
+                        aria-pressed={!!isSelected}
+                        aria-disabled={!!reason(m)}
+                        onClick={() => choose(m)}
+                      >
+                        <span className="ac-ModelText">
+                          <strong>
+                            {m.label}
+                            {isSelected ? ' ✓' : ''}
+                          </strong>
+                          <span className="ac-ModelMeta">
+                            {reason(m) ??
+                              [
+                                name(m.providerId),
+                                m.id !== m.label ? m.id : null,
+                                m.group,
+                                m.contextWindow ? m.contextWindow + ' context' : null,
+                                ...capabilities.filter((k) => m.capabilities[k]).map((k) => labels[k]),
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                          </span>
+                        </span>
+                      </Button>
+                      <IconButton
+                        aria-label={(pinned ? 'Unpin ' : 'Pin ') + m.label}
+                        pressed={pinned}
+                        icon={pinned ? '★' : '☆'}
+                        onClick={() => {
+                          const next = pinned
+                            ? favorites.filter((v) => pair(v) !== key)
+                            : [...favorites, { providerId: m.providerId, modelId: m.id }]
+                          star(next)
+                          onPinnedChange?.(next)
+                        }}
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+            ))}
+            {!!providerId &&
+              (!rows.length || [...entries.values()].some((e) => e.catalog?.discovery === 'unsupported')) &&
+              !busy && (
+                <div className="ac-Models">
+                  <Select
+                    aria-label="Custom model provider"
+                    options={providers.map((p) => ({ label: p.label, value: p.id }))}
+                    value={providerId}
+                    onChange={(e) => target(e.target.value)}
+                  />
+                  <Button disabled={!!manualReason} onClick={() => choose(candidate)}>
+                    Add custom model ID
+                  </Button>
+                  <span className="ac-ModelMeta">{manualReason ?? 'Capabilities unknown'}</span>
+                </div>
+              )}
+          </div>
+        </div>
+      </ModelOverlay>
+    </span>
+  )
+}

@@ -5,6 +5,7 @@ ancrel_rsi_evolution.archive, ancrel_rsi_evolution.mutators, ancrel_rsi_evolutio
 ancrel_rsi_evolution.loop and ancrel_rsi_evolution.harness as they land in Milestone 3A.
 """
 
+from . import model_provider
 from .errors import (
     BudgetExhaustedError,
     EvolutionError,
@@ -74,9 +75,10 @@ from .ports import (
     StatefulScenario,
 )
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
+    "model_provider",
     "ArchiveKind",
     "ArchiveSnapshot",
     "ArmId",

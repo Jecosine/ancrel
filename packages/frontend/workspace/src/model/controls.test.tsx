@@ -1,0 +1,218 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
+import {
+  ModelPicker,
+  ProviderConfigForm,
+  ProviderConnectionTester,
+  ModelRoleMatrix,
+  type FinalProbe,
+  type ModelCatalog,
+  type ModelProviderTransport,
+  type ProviderConfig,
+} from './index.js'
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+const config: ProviderConfig = {
+  id: 'cloud',
+  label: 'Cloud',
+  kind: 'openai-compatible',
+  mode: 'backend-proxy',
+  api: 'chat-completions',
+  baseUrl: 'https://gateway.example/v1',
+  secretState: 'configured-masked',
+  secretHint: 'sk-...9f2a',
+}
+const transport: ModelProviderTransport = {
+  async listModels(p) {
+    return { providerId: p.id, discovery: 'complete', models: [] }
+  },
+  async probeProvider() {
+    return { status: 'ok', auth: 'verified' }
+  },
+  async saveProvider(p) {
+    return p
+  },
+}
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const fill = (name: string | RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(name), { target: { value } })
+function pending<T>() {
+  const calls: { signal: AbortSignal; resolve(value: T): void }[] = []
+  return {
+    calls,
+    load: (_: ProviderConfig, signal: AbortSignal) => new Promise<T>((resolve) => calls.push({ signal, resolve })),
+  }
+}
+it('cancels A → B → A probes by generation even when an adapter ignores abort', async () => {
+  const { calls, load } = pending<FinalProbe>()
+  const result = vi.fn()
+  const probe = (v: string) => (
+    <ProviderConnectionTester
+      config={config}
+      transport={{ ...transport, probeProvider: load }}
+      draftVersion={v}
+      onResult={result}
+    />
+  )
+  const { rerender, unmount } = render(probe('A'))
+  click('Test connection')
+  rerender(probe('B'))
+  click('Test connection')
+  await act(async () => calls[1].resolve({ status: 'ok', scope: 'catalog', modelCount: 7, auth: 'unverified' }))
+  await act(async () => calls[0].resolve({ status: 'ok', auth: 'verified' }))
+  expect(screen.getByText(/key unverified/)).toBeTruthy()
+  expect(screen.getByText(/7 models/)).toBeTruthy()
+  rerender(probe('A'))
+  expect(screen.queryByText(/7 models/)).toBeNull()
+  click('Test connection')
+  click('Cancel')
+  await act(async () => calls[2].resolve({ status: 'ok', auth: 'verified' }))
+  click('Test connection')
+  unmount()
+  expect(result).toHaveBeenCalledTimes(1)
+  expect(calls.every((c) => c.signal.aborted)).toBe(true)
+})
+it('rejects stale catalogs and cancels independent refreshes on unmount', async () => {
+  const { calls, load } = pending<ModelCatalog>()
+  const adapter = { ...transport, listModels: load }
+  const picker = (draftVersion: string) => (
+    <ModelPicker draftVersion={draftVersion} providers={[config]} transport={adapter} onChange={() => {}} />
+  )
+  const { rerender, unmount } = render(picker('a'))
+  click(/Choose model/)
+  await waitFor(() => expect(calls).toHaveLength(1))
+  rerender(picker('b'))
+  await waitFor(() => expect(calls).toHaveLength(2))
+  rerender(picker('a'))
+  await waitFor(() => expect(calls).toHaveLength(3))
+  for (const [i, id] of [
+    [2, 'Current'],
+    [1, 'Old B'],
+    [0, 'Old A'],
+  ] as const) {
+    await act(async () =>
+      calls[i].resolve({
+        providerId: 'cloud',
+        discovery: 'complete',
+        models: [{ providerId: 'cloud', source: 'remote', label: id, id, capabilities: {} }],
+      }),
+    )
+  }
+  expect(screen.queryByText(/Old/)).toBeNull()
+  expect(screen.getByText('Current')).toBeTruthy()
+  click('Refresh models')
+  await waitFor(() => expect(calls).toHaveLength(4))
+  unmount()
+  expect([0, 1, 3].every((i) => calls[i].signal.aborted)).toBe(true)
+})
+it('keeps replacement values out of public state, errors, logs, storage and clipboard', async () => {
+  const sentinel = 'SENTINEL-ABCD1234'
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  const logs = [vi.spyOn(console, 'log'), vi.spyOn(console, 'warn'), vi.spyOn(console, 'error')]
+  const reads: string[] = []
+  const { container } = render(
+    <ProviderConfigForm
+      config={config}
+      transport={transport}
+      headerAllowlist={['authorization', 'x-project']}
+      bindDraft={({ key, headers }) => ({
+        ...transport,
+        async probeProvider(p) {
+          for (const edit of [key, headers.get('x-project')]) {
+            if (edit?.action === 'replace') {
+              reads.push(edit.read())
+              expect(edit.read).toThrow()
+            }
+          }
+          reads.push(JSON.stringify(p))
+          return { status: 'error', error: { code: 'protocol', message: '<html>' + sentinel, hint: sentinel } }
+        },
+      })}
+    />,
+  )
+  click('Replace')
+  expect(screen.getByLabelText<HTMLInputElement>(/New key/).value).toBe('')
+  fill(/New key/, sentinel)
+  click('Custom headers')
+  expect(screen.queryByLabelText('authorization')).toBeNull()
+  fill('x-project', sentinel)
+  click('Test connection')
+  await screen.findByText('Unexpected response')
+  click('Copy diagnostic')
+  await screen.findByText('Copied')
+  expect(reads).toEqual([sentinel, sentinel, JSON.stringify(config)])
+  expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^protocol · Expected/))
+  expect(
+    JSON.stringify([
+      container.outerHTML,
+      writeText.mock.calls,
+      localStorage,
+      sessionStorage,
+      ...logs.map((l) => l.mock.calls),
+    ]),
+  ).not.toContain(sentinel)
+  click('Cancel')
+  expect(screen.queryByLabelText(/New key/)).toBeNull()
+  fill(/Base URL/, 'https://elsewhere.example/v1')
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save provider' }).disabled).toBe(true)
+  expect(screen.queryByText(config.secretHint!)).toBeNull()
+  click('Clear')
+  click('Confirm clear')
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save provider' }).disabled).toBe(false)
+  click('Undo')
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Test connection' }).disabled).toBe(true)
+})
+it('requires confirmation for inference and omits model counts for handshake', async () => {
+  const probeProvider = vi.fn(
+    async () => ({ status: 'ok', scope: 'handshake', auth: 'not-required', modelCount: 2 } as const),
+  )
+  render(
+    <ProviderConnectionTester
+      config={config}
+      transport={{ ...transport, probeProvider }}
+      smoke={{ providerId: 'cloud', modelId: 'x' }}
+    />,
+  )
+  click('Test inference')
+  expect(probeProvider).not.toHaveBeenCalled()
+  click('Confirm inference')
+  await screen.findByText('No key required')
+  expect(screen.queryByText(/2 models/)).toBeNull()
+})
+it('enforces role capabilities, validates bounds and commits explicit zero', async () => {
+  const assign = vi.fn()
+  const model = {
+    id: 'Atlas',
+    label: 'Atlas',
+    source: 'custom' as const,
+    providerId: 'cloud',
+    capabilities: { tools: true },
+  }
+  render(
+    <ModelRoleMatrix
+      roles={[{ id: 'writer', label: 'Writer', requiredCapabilities: ['tools'] }]}
+      value={{ roles: { writer: { providerId: 'cloud', modelId: 'Atlas' } } }}
+      onChange={assign}
+      transport={transport}
+      providers={[config]}
+      models={[model, { ...model, id: 'other', label: 'Other', capabilities: {} }]}
+      parameters={() => ({ temperature: { min: 0, max: 1 } })}
+    />,
+  )
+  click(/Writer model/)
+  click(/^Other/)
+  expect(assign).not.toHaveBeenCalled()
+  fireEvent.keyDown(document, { key: 'Escape' })
+  click(/Writer parameters/)
+  expect(screen.queryByLabelText('Reasoning effort')).toBeNull()
+  fill('Temperature', '1.2')
+  click('Apply')
+  expect(assign).not.toHaveBeenCalled()
+  fill('Temperature', '0')
+  click('Apply')
+  expect(assign.mock.calls[0][0].roles.writer.params).toEqual({ temperature: 0 })
+})

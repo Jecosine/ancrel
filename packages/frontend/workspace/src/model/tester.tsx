@@ -1,0 +1,173 @@
+import * as React from 'react'
+import { Button, CopyButton, Dialog, ErrorCard, StatusBadge } from '@ancrel/ui'
+import { normalizeProviderEndpoint } from './endpoint.js'
+import type {
+  ConnectionProbeResult,
+  FinalProbe,
+  ModelProviderTransport,
+  ModelSelection,
+  ProbeError,
+  ProviderConfig,
+} from './contract.js'
+
+const errors = {
+  malformed_url: ['Invalid endpoint', 'Check the base URL and remove operation paths.'],
+  auth: ['Key rejected (401 or 403)', 'Replace the key and check access.'],
+  not_found: ['Path not found (404)', 'Check the API version and catalog path.'],
+  protocol: ['Unexpected response', 'Expected a JSON catalog. Check for an HTML login page.'],
+  cors: ['Browser access blocked', 'Use a backend proxy or allow this origin.'],
+  rate_limit: ['Rate limited (429)', 'Wait for the rate limit to reset before retrying.'],
+  timeout: ['Timed out', 'Check service health and retry.'],
+  network: ['Network unavailable', 'Check connectivity and retry.'],
+} satisfies Record<ProbeError['code'], string[]>
+
+export interface ProviderConnectionTesterProps {
+  config: ProviderConfig
+  transport: ModelProviderTransport
+  draftVersion?: number | string
+  disabled?: boolean
+  smoke?: ModelSelection
+  onResult?(result: FinalProbe): void
+  onRecover?(code: ProbeError['code']): void
+}
+export function ProbeBadge({ result }: { result?: ConnectionProbeResult }) {
+  if (result?.status === 'ok') {
+    const unverified = !result.auth || result.auth === 'unverified'
+    return (
+      <StatusBadge
+        status={unverified ? 'warning' : 'success'}
+        label={
+          unverified
+            ? result.scope === 'catalog'
+              ? 'Catalog reachable · key unverified'
+              : 'Reachable · key unverified'
+            : result.auth === 'not-required'
+            ? 'No key required'
+            : 'Connected'
+        }
+      />
+    )
+  }
+  return result?.status === 'error' ? (
+    <StatusBadge status="danger" label="Failed" />
+  ) : (
+    <StatusBadge status="neutral" label={result?.status === 'testing' ? 'Testing' : 'Not tested'} />
+  )
+}
+export function ProviderConnectionTester({
+  config,
+  transport,
+  draftVersion,
+  disabled,
+  smoke,
+  onResult,
+  onRecover,
+}: ProviderConnectionTesterProps) {
+  const [result, set] = React.useState<ConnectionProbeResult>({ status: 'idle' })
+  const [confirm, ask] = React.useState(false)
+  const pending = React.useRef<AbortController | null>(null)
+  const scope = JSON.stringify([config, draftVersion, smoke])
+  React.useEffect(() => {
+    set({ status: 'idle' })
+    ask(false)
+    return () => pending.current?.abort()
+  }, [scope])
+  function cancel() {
+    pending.current?.abort()
+    set({ status: 'idle' })
+  }
+  async function probe(inference = false) {
+    ask(false)
+    pending.current?.abort()
+    const controller = new AbortController()
+    pending.current = controller
+    set({ status: 'testing' })
+    const then = performance.now()
+    let outcome: FinalProbe
+    try {
+      outcome = await transport.probeProvider(config, controller.signal, inference ? { smoke } : undefined)
+    } catch {
+      outcome = { status: 'error', error: { code: 'network', message: 'Check connectivity' } }
+    }
+    if (controller.signal.aborted) return
+    controller.abort() // Expire any unread draft access when the operation settles.
+    const measured = { latencyMs: Math.round(performance.now() - then), checkedAt: new Date().toISOString() }
+    const code =
+      outcome.status === 'error' && Object.hasOwn(errors, outcome.error.code) ? outcome.error.code : 'network'
+    const safe: FinalProbe =
+      outcome.status === 'ok'
+        ? {
+            ...measured,
+            status: 'ok',
+            auth: outcome.auth,
+            scope: outcome.scope,
+            ...(outcome.scope === 'catalog' && Number.isSafeInteger(outcome.modelCount) && outcome.modelCount! >= 0
+              ? { modelCount: outcome.modelCount }
+              : {}),
+          }
+        : {
+            ...measured,
+            status: 'error',
+            scope: outcome.scope,
+            error: { code, message: errors[code][0], hint: errors[code][1] },
+          }
+    set(safe)
+    onResult?.(safe)
+  }
+  const busy = result.status === 'testing'
+  const failure = result.status === 'error' ? result.error : undefined
+  return (
+    <div className="ac-Models ac-ModelPanel" data-ac-touch="auto">
+      <strong>
+        {config.label} · {config.mode}
+      </strong>
+      <span className="ac-ModelMeta">
+        {config.bindingId ?? normalizeProviderEndpoint(config).baseUrl ?? 'Invalid endpoint'}
+      </span>
+      <div className="ac-ModelActions" role="status">
+        <ProbeBadge result={result} />
+        {'latencyMs' in result && (
+          <span className="ac-ModelMeta">
+            {result.latencyMs} ms {result.modelCount !== undefined ? ' · ' + result.modelCount + ' models' : ''} ·{' '}
+            <time dateTime={result.checkedAt}>{result.checkedAt}</time>
+          </span>
+        )}
+      </div>
+      {failure && (
+        <ErrorCard
+          title={failure.message}
+          code={failure.code}
+          detail={failure.hint}
+          actions={
+            <>
+              {onRecover && <Button onClick={() => onRecover(failure.code)}>Review settings</Button>}
+              <CopyButton text={failure.code + ' · ' + failure.hint} copyLabel="Copy diagnostic" />
+            </>
+          }
+        />
+      )}
+      <div className="ac-ModelActions">
+        <Button disabled={disabled} loading={busy} loadingLabel="Testing…" onClick={() => probe()}>
+          {failure ? 'Retry' : 'Test connection'}
+        </Button>
+        {busy ? (
+          <Button onClick={cancel}>Cancel</Button>
+        ) : (
+          smoke && (
+            <Button disabled={disabled} onClick={() => ask(true)}>
+              Test inference
+            </Button>
+          )
+        )}
+      </div>
+      <Dialog
+        title="Run billable test?"
+        open={confirm}
+        onOpenChange={ask}
+        footer={<Button onClick={() => probe(true)}>Confirm inference</Button>}
+      >
+        This sends a paid request to {smoke?.modelId}.
+      </Dialog>
+    </div>
+  )
+}

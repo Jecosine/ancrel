@@ -1,0 +1,36 @@
+{
+  "id": "fe.provider-config-form",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Preview API paths and replace or clear a key without exposing its value.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/model",
+    "symbol": "ProviderConfigForm"
+  },
+  "constraints": [
+    "Load @ancrel/workspace/model/styles.css after workspace styles. Inject a host transport."
+  ],
+  "antiPatterns": [
+    "Persisting keys or header values in a public configuration."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.provider-config-form/App.tsx",
+      "fixture": "examples/fe.provider-config-form/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/provider-config-form.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}
