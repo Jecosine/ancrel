@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Field, Select } from '@ancrel/ui'
+import { Button, ChipBar } from '@ancrel/ui'
 import {
   ModelPicker,
   type ProviderConfig,
@@ -44,6 +44,7 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
             source: 'remote',
             group: 'General',
             maxOutputTokens: 4096,
+            contextWindow: [200_000, 128_000, 1_000_000][index],
             capabilities: { tools: index === 0, reasoning: index === 0, vision: index === 2, streaming: true },
           })),
         }
@@ -57,13 +58,23 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
   const [value, choose] = useState<ModelSelection>({ providerId: 'cloud', modelId: 'Atlas' })
   return (
     <div className="ac-Models">
-      <Field label="Example">
-        <Select
-          value={state}
-          options={['Cloud', 'ACP', 'Custom ID'].map((value) => ({ value, label: value }))}
-          onChange={(e) => set(e.target.value)}
-        />
-      </Field>
+      <div className="ac-ModelScenario">
+        <span className="ac-ModelScenarioLabel">Scenario</span>
+        <ChipBar aria-label="Scenario">
+          {['Cloud', 'ACP', 'Custom ID'].map((value) => (
+            <Button
+              key={value}
+              size="sm"
+              variant="ghost"
+              className="ac-ModelChip"
+              aria-pressed={state === value}
+              onClick={() => set(value)}
+            >
+              {value}
+            </Button>
+          ))}
+        </ChipBar>
+      </div>
       <ModelPicker
         trigger="pill"
         providers={state === 'ACP' ? [agent] : [cloud]}

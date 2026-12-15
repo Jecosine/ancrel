@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Field, Select } from '@ancrel/ui'
+import { Button, ChipBar } from '@ancrel/ui'
 import {
   ProviderConfigForm,
   type ProviderConfig,
@@ -66,16 +66,23 @@ export default function App({ scenario = 'Connected' }: { scenario?: string } = 
   })
   return (
     <div className="ac-Models">
-      <Field label="Example">
-        <Select
-          value={state}
-          options={['Connected', '401', 'CORS', 'HTML 200', 'Unverified', 'ACP'].map((value) => ({
-            value,
-            label: value,
-          }))}
-          onChange={(e) => set(e.target.value)}
-        />
-      </Field>
+      <div className="ac-ModelScenario">
+        <span className="ac-ModelScenarioLabel">Scenario</span>
+        <ChipBar aria-label="Scenario">
+          {['Connected', '401', 'CORS', 'HTML 200', 'Unverified', 'ACP'].map((value) => (
+            <Button
+              key={value}
+              size="sm"
+              variant="ghost"
+              className="ac-ModelChip"
+              aria-pressed={state === value}
+              onClick={() => set(value)}
+            >
+              {value}
+            </Button>
+          ))}
+        </ChipBar>
+      </div>
       <ProviderConfigForm
         key={state}
         config={state === 'ACP' ? agent : cloud}

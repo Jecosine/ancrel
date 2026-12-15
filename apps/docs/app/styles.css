@@ -132,6 +132,8 @@
     font-size: var(--ac-sys-type-heading-1-size);
     line-height: var(--ac-sys-type-heading-1-lineHeight);
     text-wrap: balance;
+    overflow-wrap: anywhere;
+    scroll-margin-block-start: calc(var(--ac-sys-space-section) * 3);
   }
   .ac-docs-prose > h2, .ac-docs-prose > section > h2 {
     margin: var(--ac-sys-space-section) 0 var(--ac-sys-space-inset);
@@ -322,7 +324,7 @@
     .ac-docs-play-link { min-inline-size: var(--ac-sys-size-controlSm); }
   }
   @container article (inline-size < 55ch) {
-    .ac-docs-heading h1 { font-size: var(--ac-sys-type-heading-2-size); text-wrap: pretty; }
+    .ac-docs-heading h1 { font-size: var(--ac-sys-type-heading-2-size); text-wrap: pretty; padding-block-start: var(--ac-sys-space-tight); }
     .ac-docs-breadcrumb { font-size: var(--ac-sys-type-meta-size); }
   }
   @media (width < 90ch) {

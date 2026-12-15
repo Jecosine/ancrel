@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Field, Select } from '@ancrel/ui'
+import { Button, ChipBar } from '@ancrel/ui'
 import {
   ModelRoleMatrix,
   type ProviderConfig,
@@ -62,13 +62,23 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
   })
   return (
     <div className="ac-Models">
-      <Field label="Example">
-        <Select
-          value={state}
-          options={['Cloud', 'ACP', 'Custom ID'].map((value) => ({ value, label: value }))}
-          onChange={(e) => set(e.target.value)}
-        />
-      </Field>
+      <div className="ac-ModelScenario">
+        <span className="ac-ModelScenarioLabel">Scenario</span>
+        <ChipBar aria-label="Scenario">
+          {['Cloud', 'ACP', 'Custom ID'].map((value) => (
+            <Button
+              key={value}
+              size="sm"
+              variant="ghost"
+              className="ac-ModelChip"
+              aria-pressed={state === value}
+              onClick={() => set(value)}
+            >
+              {value}
+            </Button>
+          ))}
+        </ChipBar>
+      </div>
       <ModelRoleMatrix
         providers={state === 'ACP' ? [agent] : [cloud, agent]}
         transport={transport}

@@ -4,6 +4,7 @@ import type { FinalProbe, ProviderConfig, RoleBindings } from './contract.js'
 import { ProviderConfigForm, newProvider, type ProviderConfigFormProps } from './form.js'
 import { useMobile } from './overlay.js'
 import { ProbeBadge } from './tester.js'
+import { kindLabel, modeLabel, secretLabel } from './labels.js'
 
 export interface ProviderManagerProps extends Omit<ProviderConfigFormProps, 'config' | 'onProbe'> {
   providers?: readonly ProviderConfig[]
@@ -14,6 +15,7 @@ export interface ProviderManagerProps extends Omit<ProviderConfigFormProps, 'con
   fixedProfile?: boolean
   allowAdd?: boolean
   readOnlyIds?: readonly string[]
+  roleLabels?: Readonly<Record<string, string>>
 }
 export function ProviderManager({
   providers,
@@ -25,6 +27,7 @@ export function ProviderManager({
   fixedProfile = false,
   allowAdd = true,
   readOnlyIds = [],
+  roleLabels,
   ...form
 }: ProviderManagerProps) {
   const { transport } = form
@@ -81,7 +84,9 @@ export function ProviderManager({
               {['All', 'Enabled', 'Disabled'].map((v) => (
                 <Button
                   key={v}
-                  variant={filter === v ? 'secondary' : 'ghost'}
+                  size="sm"
+                  className="ac-ModelChip"
+                  variant="ghost"
                   aria-pressed={filter === v}
                   onClick={() => select(v)}
                 >
@@ -102,7 +107,7 @@ export function ProviderManager({
                 <ProbeBadge result={results.get(JSON.stringify(p))} />
               </div>
               <span className="ac-ModelMeta">
-                {p.kind} · {p.mode} · {p.secretHint ?? p.secretState}
+                {kindLabel(p.kind)} · {modeLabel(p.mode)} · {secretLabel(p)}
               </span>
               <div className="ac-ModelActions">
                 <Checkbox
@@ -115,6 +120,7 @@ export function ProviderManager({
                   }
                 />
                 <Button
+                  size="sm"
                   onClick={() => {
                     create(undefined)
                     edit(p.id)
@@ -124,7 +130,11 @@ export function ProviderManager({
                   {locked(p) ? 'View' : 'Edit'}
                 </Button>
                 {onRemove && !locked(p) && (
-                  <Button variant="ghost" onClick={() => guard({ config: p, action: 'Remove' })}>
+                  <Button
+                    size="sm"
+                    className="ac-ModelRemove"
+                    onClick={() => guard({ config: p, action: 'Remove' })}
+                  >
                     Remove
                   </Button>
                 )}
@@ -136,15 +146,17 @@ export function ProviderManager({
       {current && (
         <div className="ac-Models ac-ModelPanel">
           <div className="ac-ModelActions">
-            <Button
-              variant="ghost"
-              onClick={() => {
-                edit(undefined)
-                create(undefined)
-              }}
-            >
-              Back
-            </Button>
+            {mobile && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  edit(undefined)
+                  create(undefined)
+                }}
+              >
+                ← Providers
+              </Button>
+            )}
             <strong>{draft ? 'New provider' : current.label}</strong>
           </div>
           <ProviderConfigForm
@@ -170,7 +182,9 @@ export function ProviderManager({
         title={impact?.action + ' ' + impact?.config.label + '?'}
         onOpenChange={() => guard(undefined)}
         footer={
-          <Button
+          <div className="ac-ModelFooter">
+            <Button onClick={() => guard(undefined)}>Cancel</Button>
+            <Button
             variant="danger"
             onClick={() => {
               if (impact?.action === 'Disable') onEnabledChange?.(impact.config.id, false)
@@ -181,15 +195,16 @@ export function ProviderManager({
               guard(undefined)
             }}
           >
-            Confirm {impact?.action}
+            {impact?.action} provider
           </Button>
+          </div>
         }
       >
-        {roles.length ? 'These roles will need a replacement model.' : 'No dependent roles.'}
+        {roles.length ? 'These roles will need a replacement model:' : 'No roles use this provider.'}
         {!!roles.length && (
           <ul>
             {roles.map((r) => (
-              <li key={r}>{r}</li>
+              <li key={r}>{roleLabels?.[r] ?? r}</li>
             ))}
           </ul>
         )}

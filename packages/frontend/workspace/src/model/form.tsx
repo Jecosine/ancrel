@@ -10,6 +10,7 @@ import type {
 } from './contract.js'
 import { normalizeProviderEndpoint, validModelId } from './endpoint.js'
 import { ProviderConnectionTester } from './tester.js'
+import { kindLabel, modeLabel, secretLabel } from './labels.js'
 
 const templates = {
   'openai-compatible': 'OpenAI compatible',
@@ -125,6 +126,7 @@ function Form({
       draft.mode !== initial.mode ||
       draft.api !== initial.api)
   const needsKey = changedTarget && initial.secretState !== 'unconfigured'
+  const unset = draft.secretState === 'unconfigured' && !needsKey
   const invalid =
     !validModelId(draft.label) ||
     !allowed.includes(draft.mode) ||
@@ -199,7 +201,7 @@ function Form({
           <Select
             disabled={readonly || kinds.length < 2}
             value={draft.kind}
-            options={kinds.map((k) => ({ value: k, label: templates[k] }))}
+            options={kinds.map((k) => ({ value: k, label: kindLabel(k) }))}
             onChange={(e) => {
               const next = newProvider(e.target.value as ProviderKind, crypto.randomUUID())
               if (modes && !modes.includes(next.mode) && modes.includes('backend-proxy'))
@@ -222,7 +224,7 @@ function Form({
           <Select
             disabled={readonly || allowed.length < 2}
             value={draft.mode}
-            options={allowed.map((value) => ({ value, label: value }))}
+            options={allowed.map((value) => ({ value, label: modeLabel(value as ProviderConfig['mode']) }))}
             onChange={(e) => changeTarget({ ...draft, mode: e.target.value } as ProviderConfig)}
           />
         </Field>
@@ -260,8 +262,17 @@ function Form({
         </Field>
       )}
       <div className="ac-ModelPreview">
-        <code>{preview.discovery}</code>
-        <code>{preview.inference}</code>
+        {[preview.discovery, preview.inference].map((line) => {
+          const [method, ...url] = (line ?? '').split(' ')
+          return /^(GET|POST)$/.test(method) && url.length ? (
+            <div className="ac-ModelEndpoint" key={line}>
+              <span className="ac-ModelMethod">{method}</span>
+              <code className="ac-ModelUrl">{url.join(' ')}</code>
+            </div>
+          ) : (
+            <code key={line}>{line}</code>
+          )
+        })}
       </div>
       {preview.correction && (
         <div className="ac-Models">
@@ -282,7 +293,7 @@ function Form({
           <span>Target changed. Replace or clear the key.</span>
         ) : (
           <span className="ac-ModelMeta">
-            {action === 'clear' ? 'Will clear on save' : draft.secretHint ?? draft.secretState}
+            {action === 'clear' ? 'Will clear on save' : secretLabel(needsKey ? initial : draft)}
           </span>
         )}
         {bindDraft && !readonly && (
@@ -296,11 +307,13 @@ function Form({
                     choose('replace')
                   }}
                 >
-                  Replace
+                  {unset ? 'Set key' : 'Replace'}
                 </Button>
-                <Button size="sm" onClick={() => ask(true)}>
-                  Clear
-                </Button>
+                {!unset && (
+                  <Button size="sm" onClick={() => ask(true)}>
+                    Clear
+                  </Button>
+                )}
               </>
             ) : (
               <Button
@@ -385,16 +398,19 @@ function Form({
         title="Clear API key?"
         onOpenChange={ask}
         footer={
-          <Button
-            variant="danger"
-            onClick={() => {
-              touch()
-              choose('clear')
-              ask(false)
-            }}
-          >
-            Confirm clear
-          </Button>
+          <div className="ac-ModelFooter">
+            <Button onClick={() => ask(false)}>Cancel</Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                touch()
+                choose('clear')
+                ask(false)
+              }}
+            >
+              Clear key
+            </Button>
+          </div>
         }
       >
         Saving this change may interrupt requests.

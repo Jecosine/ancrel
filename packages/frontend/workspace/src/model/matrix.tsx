@@ -100,9 +100,11 @@ export function InferenceParamsPopover({
                 ]}
               />
             </Field>
-            <Button aria-label="Reset reasoning effort" onClick={() => reason(undefined)}>
-              Reset
-            </Button>
+            {effort && (
+              <Button size="sm" variant="ghost" aria-label="Reset reasoning effort" onClick={() => reason(undefined)}>
+                Reset
+              </Button>
+            )}
           </div>
         )}
         {range && (
@@ -115,9 +117,11 @@ export function InferenceParamsPopover({
                 onChange={(e) => temperature(e.target.value)}
               />
             </Field>
-            <Button aria-label="Reset temperature" onClick={() => temperature('')}>
-              Reset
-            </Button>
+            {temp !== '' && (
+              <Button size="sm" variant="ghost" aria-label="Reset temperature" onClick={() => temperature('')}>
+                Reset
+              </Button>
+            )}
           </div>
         )}
         {!!support.maxOutputTokens && (
@@ -133,28 +137,50 @@ export function InferenceParamsPopover({
                 onChange={(e) => tokens(e.target.value)}
               />
             </Field>
-            <Button aria-label="Reset max output tokens" onClick={() => tokens('')}>
-              Reset
-            </Button>
+            {limit !== '' && (
+              <Button size="sm" variant="ghost" aria-label="Reset max output tokens" onClick={() => tokens('')}>
+                Reset
+              </Button>
+            )}
           </div>
         )}
-        <Button
-          variant="primary"
-          disabled={badTemp || badLimit}
-          onClick={() => {
-            onChange({
-              ...(effort ? { reasoningEffort: effort } : {}),
-              ...(temp !== '' ? { temperature: +temp } : {}),
-              ...(limit !== '' ? { maxOutputTokens: +limit } : {}),
-            })
-            set(false)
-          }}
-        >
-          Apply
-        </Button>
+        <div className="ac-ModelFooter">
+          <Button onClick={() => set(false)}>Cancel</Button>
+          <Button
+            variant="primary"
+            disabled={badTemp || badLimit}
+            onClick={() => {
+              onChange({
+                ...(effort ? { reasoningEffort: effort } : {}),
+                ...(temp !== '' ? { temperature: +temp } : {}),
+                ...(limit !== '' ? { maxOutputTokens: +limit } : {}),
+              })
+              set(false)
+            }}
+          >
+            Apply
+          </Button>
+        </div>
       </div>
     </ModelOverlay>
   )
+}
+function hints(role: RoleSpec) {
+  return [
+    role.requiredCapabilities?.length
+      ? 'Requires ' + role.requiredCapabilities.map((k) => capabilityLabels[k]).join(', ')
+      : null,
+    role.distinctFrom ? 'Independent provider' : null,
+    role.locked ? 'Locked' : null,
+  ].filter((v): v is string => !!v)
+}
+const capabilityLabels: Record<keyof ModelCapabilities, string> = {
+  reasoning: 'Reasoning',
+  tools: 'Tools',
+  vision: 'Vision',
+  streaming: 'Streaming',
+  jsonOutput: 'JSON',
+  embedding: 'Embedding',
 }
 export interface RoleSpec {
   id: string
@@ -216,10 +242,10 @@ export function ModelRoleMatrix(props: ModelRoleMatrixProps) {
             id: 'role',
             header: 'Role',
             cell: ({ role }) => (
-              <strong>
-                {role.label}
-                {role.locked ? ' · Locked' : ''}
-              </strong>
+              <div className="ac-ModelText">
+                <strong>{role.label}</strong>
+                {hints(role).length > 0 && <span className="ac-ModelMeta">{hints(role).join(' · ')}</span>}
+              </div>
             ),
           },
           {

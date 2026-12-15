@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Button, CopyButton, Dialog, ErrorCard, StatusBadge } from '@ancrel/ui'
 import { normalizeProviderEndpoint } from './endpoint.js'
+import { modeLabel, utcTime } from './labels.js'
 import type {
   ConnectionProbeResult,
   FinalProbe,
@@ -119,7 +120,7 @@ export function ProviderConnectionTester({
   return (
     <div className="ac-Models ac-ModelPanel" data-ac-touch="auto">
       <strong>
-        {config.label} · {config.mode}
+        {config.label} · {modeLabel(config.mode)}
       </strong>
       <span className="ac-ModelMeta">
         {config.bindingId ?? normalizeProviderEndpoint(config).baseUrl ?? 'Invalid endpoint'}
@@ -128,8 +129,16 @@ export function ProviderConnectionTester({
         <ProbeBadge result={result} />
         {'latencyMs' in result && (
           <span className="ac-ModelMeta">
-            {result.latencyMs} ms {result.modelCount !== undefined ? ' · ' + result.modelCount + ' models' : ''} ·{' '}
-            <time dateTime={result.checkedAt}>{result.checkedAt}</time>
+            {result.latencyMs} ms {result.modelCount !== undefined ? ' · ' + result.modelCount + ' models' : ''}
+            {result.checkedAt && (
+              <>
+                {' '}
+                ·{' '}
+                <time dateTime={result.checkedAt} title={result.checkedAt}>
+                  {utcTime(result.checkedAt)}
+                </time>
+              </>
+            )}
           </span>
         )}
       </div>
@@ -140,8 +149,14 @@ export function ProviderConnectionTester({
           detail={failure.hint}
           actions={
             <>
-              {onRecover && <Button onClick={() => onRecover(failure.code)}>Review settings</Button>}
-              <CopyButton text={failure.code + ' · ' + failure.hint} copyLabel="Copy diagnostic" />
+              {onRecover && (
+                <Button size="sm" onClick={() => onRecover(failure.code)}>
+                  Review settings
+                </Button>
+              )}
+              <span className="ac-ModelCopy">
+                <CopyButton text={failure.code + ' · ' + failure.hint} copyLabel="Copy diagnostic" />
+              </span>
             </>
           }
         />
@@ -164,7 +179,14 @@ export function ProviderConnectionTester({
         title="Run billable test?"
         open={confirm}
         onOpenChange={ask}
-        footer={<Button onClick={() => probe(true)}>Confirm inference</Button>}
+        footer={
+          <div className="ac-ModelFooter">
+            <Button onClick={() => ask(false)}>Cancel</Button>
+            <Button variant="primary" onClick={() => probe(true)}>
+              Confirm inference
+            </Button>
+          </div>
+        }
       >
         This sends a paid request to {smoke?.modelId}.
       </Dialog>

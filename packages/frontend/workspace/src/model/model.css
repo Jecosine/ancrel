@@ -66,9 +66,9 @@
 .ac-ModelOverlay.ac-Popover {
   inline-size: calc(var(--ac-sys-space-section) * 14);
   max-inline-size: min(100%, calc(var(--ac-sys-space-section) * 16));
-  max-block-size: 75%;
+  max-block-size: min(75%, calc(var(--ac-sys-size-row) * 11));
   overflow: auto;
-  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
 }
 @supports not (top: anchor(bottom)) {
   .ac-ModelOverlay.ac-Popover[data-placement] {
@@ -79,7 +79,7 @@
   }
 }
 .ac-ModelList {
-  max-block-size: calc(var(--ac-sys-size-row) * 9);
+  max-block-size: calc(var(--ac-sys-size-row) * 6.5);
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--ac-sys-space-tight);
@@ -97,12 +97,40 @@
   position: relative;
 }
 .ac-ModelRow {
-  padding-inline-start: var(--ac-sys-space-tight);
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0;
+  margin-block-end: var(--ac-sys-space-hair);
+  padding-inline-end: var(--ac-sys-space-tight);
+  border: calc(var(--ac-sys-space-hair) / 2) solid transparent;
+  border-radius: var(--ac-sys-radius-md);
 }
+.ac-ModelRow:hover,
 .ac-ModelRow[data-active='true'] {
   background: var(--ac-sys-surface-sunken);
 }
-:is(.ac-ModelRow, .ac-ModelPanel)[data-selected='true']::before {
+.ac-ModelRow[data-selected='true'] {
+  background: var(--ac-sys-action-selected);
+  border-color: var(--ac-sys-action-accent);
+}
+.ac-ModelRow:has(:focus-visible) {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focusRing);
+  outline-offset: calc(var(--ac-sys-space-hair) / -1);
+}
+.ac-ModelRow > .ac-Button:is(.ac-Button, [aria-pressed], :hover, :active, :focus-visible) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.ac-ModelRow .ac-Button:first-child {
+  min-inline-size: 0;
+  block-size: auto;
+  padding-block: var(--ac-sys-space-snug);
+  padding-inline: var(--ac-sys-space-snug);
+  justify-items: start;
+}
+:is(.ac-ModelPanel)[data-selected='true']::before {
   position: absolute;
   inset-block: var(--ac-sys-space-snug);
   inset-inline-start: 0;
@@ -110,10 +138,106 @@
   background: var(--ac-sys-action-accent);
   content: '';
 }
-.ac-ModelRow .ac-Button:first-child {
+.ac-ModelHead,
+.ac-ModelTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
   min-inline-size: 0;
+}
+.ac-ModelHead > .ac-ModelContext {
+  margin-inline-start: auto;
+}
+.ac-ModelId {
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-code-size);
+  color: var(--ac-sys-ink-secondary);
+  overflow-wrap: anywhere;
+}
+.ac-ModelPill {
+  display: inline-block;
   padding-inline: var(--ac-sys-space-snug);
-  justify-items: start;
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-pill);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  color: var(--ac-sys-ink-secondary);
+  background: var(--ac-sys-surface-raised);
+}
+.ac-ModelContext {
+  font-family: var(--ac-sys-type-family-mono);
+}
+.ac-ModelCheck {
+  color: var(--ac-sys-action-accent);
+  font-weight: 600;
+}
+.ac-ModelChip.ac-Button {
+  flex: none;
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-pill);
+  background: var(--ac-sys-surface-raised);
+  color: var(--ac-sys-ink-secondary);
+}
+.ac-ModelChip.ac-Button:hover {
+  background: var(--ac-sys-action-hover);
+  color: var(--ac-sys-ink-primary);
+}
+.ac-ModelChip.ac-Button[aria-pressed='true'] {
+  border-color: var(--ac-sys-action-accent);
+  background: var(--ac-sys-action-selected);
+  color: var(--ac-sys-ink-primary);
+}
+.ac-Models .ac-ChipBar-items {
+  padding-inline: var(--ac-sys-space-snug);
+}
+.ac-ModelFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ac-sys-space-snug);
+  inline-size: 100%;
+}
+.ac-ModelRemove.ac-Button:hover {
+  border-color: var(--ac-sys-status-danger-border);
+  background: var(--ac-sys-status-danger-bg);
+  color: var(--ac-sys-status-danger-fg);
+}
+.ac-ModelCopy .ac-Button {
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+}
+.ac-ModelEndpoint {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ac-sys-space-snug);
+  min-inline-size: 0;
+}
+.ac-ModelUrl {
+  overflow-wrap: anywhere;
+}
+.ac-ModelMethod {
+  padding-inline: var(--ac-sys-space-snug);
+  border-radius: var(--ac-sys-radius-sm);
+  background: var(--ac-sys-surface-raised);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  font-family: var(--ac-sys-type-family-mono);
+  font-weight: 600;
+  color: var(--ac-sys-ink-secondary);
+}
+.ac-ModelScenario {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+  padding-block-end: var(--ac-sys-space-snug);
+  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  color: var(--ac-sys-ink-secondary);
+  font-size: var(--ac-sys-type-label-size);
+}
+.ac-ModelScenarioLabel {
+  flex: none;
+}
+.ac-ModelScenario .ac-ChipBar {
+  flex: 1;
 }
 .ac-ModelRow .ac-Button[aria-disabled='true'] {
   cursor: not-allowed;
@@ -165,6 +289,7 @@
 .ac-ModelMatrix .ac-TableCell {
   overflow-wrap: anywhere;
   padding: var(--ac-sys-space-snug);
+  vertical-align: top;
 }
 @container ac-roles (width < 550px) {
   .ac-ModelMatrix :is(.ac-Table, .ac-TableBody, .ac-TableRow, .ac-TableCell) {

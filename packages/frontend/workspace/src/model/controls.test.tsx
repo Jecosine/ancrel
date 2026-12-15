@@ -161,7 +161,7 @@ it('keeps replacement values out of public state, errors, logs, storage and clip
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save provider' }).disabled).toBe(true)
   expect(screen.queryByText(config.secretHint!)).toBeNull()
   click('Clear')
-  click('Confirm clear')
+  click('Clear key')
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save provider' }).disabled).toBe(false)
   click('Undo')
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Test connection' }).disabled).toBe(true)
@@ -215,4 +215,23 @@ it('enforces role capabilities, validates bounds and commits explicit zero', asy
   fill('Temperature', '0')
   click('Apply')
   expect(assign.mock.calls[0][0].roles.writer.params).toEqual({ temperature: 0 })
+})
+it('offers only Set key when no key exists and formats probe time', async () => {
+  const bare = { ...config, secretState: 'unconfigured' } as ProviderConfig
+  delete (bare as { secretHint?: string }).secretHint
+  render(
+    <ProviderConfigForm
+      config={bare}
+      transport={{ ...transport, probeProvider: async () => ({ status: 'ok', auth: 'verified' }) }}
+      bindDraft={(access) => ({ ...transport, probeProvider: async () => (access, { status: 'ok' as const }) })}
+    />,
+  )
+  expect(screen.getByText('No key set')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Set key' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Replace' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+  click('Test connection')
+  const time = await screen.findByText(/ UTC$/)
+  expect(time.getAttribute('title')).toMatch(/\.\d{3}Z$/)
+  expect(time.textContent).toMatch(/^\d{2}:\d{2}:\d{2} UTC$/)
 })

@@ -4,6 +4,7 @@ import type { ModelCapabilities, ModelDescriptor, ModelSelection } from './contr
 import { pair, useCatalog, type CatalogProps } from './catalog.js'
 import { ModelOverlay, useMobile } from './overlay.js'
 import { validModelId } from './endpoint.js'
+import { contextLabel } from './labels.js'
 
 const labels = {
   reasoning: 'Reasoning',
@@ -54,6 +55,7 @@ export function Picker({
   const [query, search] = React.useState('')
   const [active, move] = React.useState('')
   const [filters, filter] = React.useState<Capability[]>([])
+  const [starred, onlyStarred] = React.useState(false)
   const [stars, star] = React.useState<readonly ModelSelection[]>([])
   const [custom, target] = React.useState('')
 
@@ -70,7 +72,9 @@ export function Picker({
     (m) =>
       [m.id, m.label, m.group, m.providerId, name(m.providerId)].some((v) =>
         v?.toLowerCase().includes(query.trim().toLowerCase()),
-      ) && filters.every((k) => m.capabilities[k]),
+      ) &&
+      filters.every((k) => m.capabilities[k]) &&
+      (!starred || favorites.some((v) => pair(v) === pair(m))),
   )
   const byKey = new Map(matches.map((m) => [pair(m), m]))
   const sections = new Map<string, ModelDescriptor[]>()
@@ -116,6 +120,7 @@ export function Picker({
     } else {
       search('')
       filter([])
+      onlyStarred(false)
       expand(false)
       move('')
       target('')
@@ -214,23 +219,41 @@ export function Picker({
             />
             <IconButton aria-label="Refresh models" icon="↻" onClick={refresh} />
           </div>
-          {mobile && !full ? (
-            <Button onClick={() => expand(true)}>All models</Button>
-          ) : (
-            <ChipBar aria-label="Filter capabilities">
-              {capabilities.map((k) => (
-                <Button
-                  key={k}
-                  size="sm"
-                  variant={filters.includes(k) ? 'primary' : 'ghost'}
-                  aria-pressed={filters.includes(k)}
-                  onClick={() => filter(filters.includes(k) ? filters.filter((v) => v !== k) : [...filters, k])}
-                >
-                  {labels[k]}
-                </Button>
-              ))}
-            </ChipBar>
-          )}
+          <ChipBar aria-label="Filter models">
+            <Button
+              size="sm"
+              className="ac-ModelChip"
+              variant="ghost"
+              aria-pressed={!starred && !filters.length}
+              onClick={() => {
+                onlyStarred(false)
+                filter([])
+              }}
+            >
+              All
+            </Button>
+            <Button
+              size="sm"
+              className="ac-ModelChip"
+              variant="ghost"
+              aria-pressed={starred}
+              onClick={() => onlyStarred(!starred)}
+            >
+              Starred
+            </Button>
+            {capabilities.map((k) => (
+              <Button
+                key={k}
+                size="sm"
+                className="ac-ModelChip"
+                variant="ghost"
+                aria-pressed={filters.includes(k)}
+                onClick={() => filter(filters.includes(k) ? filters.filter((v) => v !== k) : [...filters, k])}
+              >
+                {labels[k]}
+              </Button>
+            ))}
+          </ChipBar>
           <div role="status" className="ac-ModelMeta">
             {busy ? <LoadingState inline label="Refreshing models" /> : rows.length + ' matches'}
             {active && focused ? ' · ' + focused.label + ' ' + (reason(focused) ?? '') : ''}
@@ -269,22 +292,38 @@ export function Picker({
                         onClick={() => choose(m)}
                       >
                         <span className="ac-ModelText">
-                          <strong>
-                            {m.label}
-                            {isSelected ? ' ✓' : ''}
-                          </strong>
-                          <span className="ac-ModelMeta">
-                            {reason(m) ??
-                              [
-                                name(m.providerId),
-                                m.id !== m.label ? m.id : null,
-                                m.group,
-                                m.contextWindow ? m.contextWindow + ' context' : null,
-                                ...capabilities.filter((k) => m.capabilities[k]).map((k) => labels[k]),
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
+                          <span className="ac-ModelHead">
+                            <strong className="ac-ModelName">{m.label}</strong>
+                            {m.id !== m.label && <code className="ac-ModelId">{m.id}</code>}
+                            {contextLabel(m.contextWindow) && (
+                              <span className="ac-ModelPill ac-ModelContext" title="Context window">
+                                {contextLabel(m.contextWindow)}
+                              </span>
+                            )}
+                            {isSelected && (
+                              <span className="ac-ModelCheck" aria-hidden>
+                                ✓
+                              </span>
+                            )}
                           </span>
+                          {(reason(m) || m.source === 'custom' || capabilities.some((k) => m.capabilities[k])) && (
+                            <span className="ac-ModelTags">
+                              {reason(m) ? (
+                                <span className="ac-ModelMeta">{reason(m)}</span>
+                              ) : (
+                                <>
+                                  {capabilities
+                                    .filter((k) => m.capabilities[k])
+                                    .map((k) => (
+                                      <span className="ac-ModelPill" key={k}>
+                                        {labels[k]}
+                                      </span>
+                                    ))}
+                                  {m.source === 'custom' && <span className="ac-ModelPill">Custom</span>}
+                                </>
+                              )}
+                            </span>
+                          )}
                         </span>
                       </Button>
                       <IconButton

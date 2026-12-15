@@ -60,7 +60,7 @@ for (const width of [320, 390, 1280, 1440])
             await demo.getByRole('checkbox', { name: 'Enable Cloud' }).click()
             await expect(page.getByRole('dialog')).toContainText('writer')
           } else {
-            await demo.getByLabel('Example', { exact: true }).selectOption('401')
+            await demo.getByRole('button', { name: '401', exact: true }).click()
             const sentinel = 'SENTINEL-KEY-1932'
             if (slug === 'provider-config-form') {
               await demo.getByRole('button', { name: 'Replace' }).click()

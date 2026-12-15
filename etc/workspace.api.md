@@ -684,7 +684,7 @@ export declare interface ProviderConnectionTesterProps {
     onRecover?(code: ProbeError['code']): void;
 }
 export declare type ProviderKind = 'openai-compatible' | 'anthropic' | 'gemini' | 'local-openai' | 'acp-agent' | 'custom';
-export declare function ProviderManager({ providers, bindings, disabledIds, onEnabledChange, onRemove, onSaved, fixedProfile, allowAdd, readOnlyIds, ...form }: ProviderManagerProps): JSX.Element;
+export declare function ProviderManager({ providers, bindings, disabledIds, onEnabledChange, onRemove, onSaved, fixedProfile, allowAdd, readOnlyIds, roleLabels, ...form }: ProviderManagerProps): JSX.Element;
 export declare interface ProviderManagerProps extends Omit<ProviderConfigFormProps, 'config' | 'onProbe'> {
     providers?: readonly ProviderConfig[];
     bindings?: RoleBindings;
@@ -694,6 +694,7 @@ export declare interface ProviderManagerProps extends Omit<ProviderConfigFormPro
     fixedProfile?: boolean;
     allowAdd?: boolean;
     readOnlyIds?: readonly string[];
+    roleLabels?: Readonly<Record<string, string>>;
 }
 export declare type ProviderSecretState = 'unconfigured' | 'configured-masked' | 'inline-ephemeral';
 export declare interface RoleBindings {
