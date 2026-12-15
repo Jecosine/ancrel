@@ -7,7 +7,7 @@ description: 为应用选择与锁文件版本一致的 Ancrel 组件、设计�
 
 ## 模型与服务商
 
-从 `@ancrel/workspace/model` 按需导入 ModelPicker、ProviderConnectionTester、ProviderConfigForm、ProviderManager 或 ModelRoleMatrix。另加载 `@ancrel/workspace/model/styles.css`。按 `schemas/model-provider.v1.json` 校验公开记录，Python 使用 `ancrel_rsi_evolution.model_provider`。由宿主注入传输层，密钥只通过 BindDraft 在测试或保存时读取一次。不要将密钥写入配置、日志或本地存储。
+从 `@ancrel/workspace/model` 按需导入 ModelPicker、ProviderConnectionTester、ProviderConfigForm、ProviderManager 或 ModelRoleMatrix。另加载 `@ancrel/workspace/model/styles.css`。按 [公开记录格式](https://ancrel.prts.dev/v/0.6.0/schemas/model-provider.v1.json) 校验公开记录，Python 使用 `ancrel_rsi_evolution.model_provider`。由宿主注入传输层，密钥只通过 BindDraft 在测试或保存时读取一次。不要将密钥写入配置、日志或本地存储。
 
 ## 选择条目
 
