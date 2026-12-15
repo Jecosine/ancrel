@@ -43,10 +43,10 @@ test('consumer uses public exports and supplies no raw colors or spacing', () =>
   expect(sources).not.toMatch(/\b(?:p[trblxy]?|m[trblxy]?|gap(?:-[xy])?|space-[xy])-(?:\d|\[)/)
 })
 
-test('all public packages are pinned and installed at 0.3.0', () => {
+test('all public packages are pinned and installed at their declared versions', () => {
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
   for (const name of ['@ancrel/ui', '@ancrel/tokens', '@ancrel/workspace']) {
-    expect(manifest.dependencies[name]).toBe('0.3.0')
-    expect(JSON.parse(readFileSync(join('node_modules', name, 'package.json'), 'utf8')).version).toBe('0.3.0')
+    expect(manifest.dependencies[name]).toBe(name === '@ancrel/workspace' ? '0.4.0' : '0.3.0')
+    expect(JSON.parse(readFileSync(join('node_modules', name, 'package.json'), 'utf8')).version).toBe(name === '@ancrel/workspace' ? '0.4.0' : '0.3.0')
   }
 })

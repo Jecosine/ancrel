@@ -50,6 +50,11 @@ import { Sample as MetadataStripSample } from './samples/metadata-strip'
 import { Sample as ShowcaseStageSample } from './samples/showcase-stage'
 
 const samples = {
+  'fe.model-role-matrix': dynamic(() => import('../../../../examples/fe.model-role-matrix/App')),
+  'fe.provider-manager': dynamic(() => import('../../../../examples/fe.provider-manager/App')),
+  'fe.provider-config-form': dynamic(() => import('../../../../examples/fe.provider-config-form/App')),
+  'fe.provider-connection-tester': dynamic(() => import('../../../../examples/fe.provider-connection-tester/App')),
+  'fe.model-picker': dynamic(() => import('../../../../examples/fe.model-picker/App')),
   'fe.showcase-stage': ShowcaseStageSample,
   'fe.metadata-strip': MetadataStripSample,
   'fe.page-outline': PageOutlineSample,
@@ -98,6 +103,11 @@ const tokens = ['@ancrel/tokens/css']
 const ui = [...tokens, '@ancrel/ui/styles.css']
 const workspace = [...ui, '@ancrel/workspace/styles.css']
 const sampleStyles: Record<keyof typeof samples, string[]> = {
+  'fe.model-role-matrix': [...workspace, '@ancrel/workspace/model/styles.css'],
+  'fe.provider-manager': [...workspace, '@ancrel/workspace/model/styles.css'],
+  'fe.provider-config-form': [...workspace, '@ancrel/workspace/model/styles.css'],
+  'fe.provider-connection-tester': [...workspace, '@ancrel/workspace/model/styles.css'],
+  'fe.model-picker': [...workspace, '@ancrel/workspace/model/styles.css'],
   'fe.activity-rail': workspace,
   'fe.badge': ui,
   'fe.bottom-sheet': ui,

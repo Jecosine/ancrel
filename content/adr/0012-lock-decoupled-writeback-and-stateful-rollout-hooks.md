@@ -4,7 +4,7 @@ status: archived
 
 # ADR 0012 · Lock-decoupled writeback and stateful rollout hooks
 
-**Accepted under RFC-0003 §2.5 and D6.** A remote target can take seconds to apply or verify a change. The journal's unique pending reservations already protect each scope and target. Holding a SQLite writer lock during an adapter call also stalls unrelated task heartbeats and draft writes.
+**Accepted under the v0.4 RSI and solver platform design, §2.5 and D6.** A remote target can take seconds to apply or verify a change. The journal's unique pending reservations already protect each scope and target. Holding a SQLite writer lock during an adapter call also stalls unrelated task heartbeats and draft writes.
 
 1. TX1 validates the approved intent, TTL, expected digests and ownership of both pending reservations. It commits before invoking the adapter.
 2. Outside SQLite, apply the material conditionally against the pre-image and verify the post-image. TX2 conditionally advances the same pending intent to `APPLIED` or records a confirmed `CONFLICT_HELD`. An ambiguous delivery leaves durable evidence for reconciliation.

@@ -11,12 +11,12 @@ const sample = Object.keys(weights.full).map((id, line) => {
 })
 
 for (const [tier, total] of [['pr', 6], ['full', 8]]) {
-  test(`${tier} partitions all 340 benchmark tests across ${total} balanced shards`, () => {
+  test(`${tier} partitions all ${sample.length} benchmark tests across ${total} balanced shards`, () => {
     const shards = plan(sample, tier, total)
     assert.equal(shards.length, total)
     assert(shards.every(shard => shard.length))
     const ids = shards.flat().map(t => t.id)
-    assert.equal(ids.length, 340)
+    assert.equal(ids.length, sample.length)
     assert.equal(new Set(ids).size, ids.length)
     assert.deepEqual(ids.sort(), Object.keys(weights[tier]).sort())
     const loads = shards.map(shard => shard.reduce((ms, t) => ms + weights[tier][t.id], 0))
@@ -39,7 +39,7 @@ test('live nested tests and renamed batches get scheduled even without measureme
   assert.equal(testList(shards[0]), '[chromium] › new.spec.ts:2:4 › nested › audits routes 1–10\n')
   assert.deepEqual(shards[1], [tests[0], tests[2]])
   const enlarged = plan([...sample, ...tests], 'full', 8).flat()
-  assert.equal(enlarged.length, 343)
+  assert.equal(enlarged.length, sample.length + tests.length)
   for (const entry of tests) assert(enlarged.includes(entry))
 })
 
@@ -53,7 +53,7 @@ test('sentinels lead each list, then file and source position break ties', () =>
 test('rejects duplicate identities, empty partitions and invalid CLI arguments', () => {
   assert.throws(() => plan([sample[0], sample[0]], 'pr', 2), /Duplicate/)
   assert.throws(() => plan([], 'full', 1), /total/)
-  assert.throws(() => plan(sample, 'pr', 341), /total/)
+  assert.throws(() => plan(sample, 'pr', sample.length + 1), /total/)
   const args = ['--tier', 'pr', '--total', '6', '--shard', '1', '--out', 'shard.list']
   for (const [index, value] of [[1, ''], [1, 'quick'], [3, '0'], [3, 'NaN'], [5, '0'], [5, '7'], [5, '1.5']]) {
     assert.throws(() => options(args.with(index, value)), /Invalid --/)

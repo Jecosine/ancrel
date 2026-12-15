@@ -9,6 +9,7 @@ module.exports = {
   forbidden: [
     { name: 'no-circular', severity: 'error', from: {}, to: { circular: true } },
     forbid('no-docs-reverse', '^(packages|tooling)/', '(?:^|/)(?:apps/docs|examples)(?:/|$)|(?:^|/)@ancrel/docs(?:/|$)'),
+    forbid('no-workspace-model-import', '^packages/frontend/workspace/src/(?!model/)', '(?:^packages/frontend/workspace/src/|(?:^|/)@ancrel/workspace/)model(?:/|$)'),
     forbid('no-ui-client-core', ui, client),
     forbid('no-ui-client-core', client, ui),
     forbid('no-fe-be-cross', frontend, '^packages/backend/'),

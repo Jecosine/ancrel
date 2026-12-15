@@ -7,6 +7,8 @@ description: 发送受控草稿，并用键盘中断正在进行的回复。
 
 当应用自己管理草稿和回复的生命周期时，使用 `@ancrel/workspace` 的 `ChatComposer`。传入当前的 `value`，在 `onValueChange` 中保存编辑，并使用 `onSend` 收到的字符串。只有空白的草稿不能发送；回调拿到的是保留原始空格和换行的文本。
 
+把 [ModelPicker](/docs/frontend/model-picker/) 的 `trigger="pill"` 放入 `modelSelector`，就能在输入时搜索和切换模型。请另加载 `@ancrel/workspace/model/styles.css`。
+
 <Demo id="fe.chat-composer" />
 
 <Gallery item="fe.chat-composer" />

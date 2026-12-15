@@ -1,0 +1,36 @@
+{
+  "id": "fe.provider-config-form",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "配置一个服务商，先选择协议，再核对请求路径。",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/model",
+    "symbol": "ProviderConfigForm"
+  },
+  "constraints": [
+    "在工作台样式之后加载 @ancrel/workspace/model/styles.css，并传入宿主实现的传输层。"
+  ],
+  "antiPatterns": [
+    "把密钥或请求头值保存到公开配置中。"
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.provider-config-form/App.tsx",
+      "fixture": "examples/fe.provider-config-form/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/provider-config-form.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

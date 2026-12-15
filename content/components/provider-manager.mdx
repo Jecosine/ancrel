@@ -1,0 +1,76 @@
+---
+title: 服务商管理 · ProviderManager
+description: 集中管理多个服务商，查看密钥状态和最近一次连接测试结果。
+---
+
+# 服务商管理 · ProviderManager
+
+集中管理多个服务商，查看密钥状态和最近一次连接测试结果。这里组合了列表、[ProviderConfigForm](/docs/frontend/provider-config-form/) 和 [ProviderConnectionTester](/docs/frontend/provider-connection-tester/)。只编辑一条连接时用表单。把 [ModelRoleMatrix](/docs/frontend/model-role-matrix/) 的角色绑定传给列表，可在停用前检查影响。
+
+[模型与服务商接入指南](/docs/guides/architecture/) 解释协议、请求方式和宿主职责。请按[公开记录格式](/schemas/model-provider.v1.json)校验前后端数据。
+
+<Demo id="fe.provider-manager" />
+
+## 试一试
+
+| 控件 | 行为 |
+| --- | --- |
+| Scenario | `Connected` 连接正常，`401` 密钥被拒，`CORS` 浏览器拦截，`HTML 200` 返回登录页，`Unverified` 目录可达但密钥未验证，`ACP` 使用本机代理服务。 |
+| Edit / Test connection | 选择服务商并测试。窄屏点 ← Providers 回到列表，保存配置后需重新测试。 |
+| Enabled / Remove | 取消 Cloud 的勾选或移除它，确认框会列出受影响的 Writer。 |
+| Add provider | 新建服务商，再选择协议和连接方式。 |
+
+**密钥只读一次。** React 状态只记录保留、替换或清除的动作。明文留在独立的密码输入框中。测试或保存时，组件调用 `bindDraft(access)`，由传输层在构造请求体时读取一次 `access.key.read()`。重复读取、修改草稿或取消后再读都会报错。不要把明文写进 React 状态、localStorage 或日志。这里的演示只模拟请求，请使用虚构值。
+
+## 接入
+
+### 1. 安装相配的版本
+
+```sh
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.4.0
+```
+
+### 2. 在应用入口依次加载样式
+
+```tsx
+import '@ancrel/tokens/css'
+import '@ancrel/ui/styles.css'
+import '@ancrel/workspace/styles.css'
+import '@ancrel/workspace/model/styles.css'
+```
+
+### 3. 限制可编辑的服务商
+
+传入 `providers` 时由宿主管理列表。省略时组件调用 `transport.listProviders()`。传输层没有 `transport.saveProvider` 时全表只读。`readOnlyIds` 锁定个别条目，`fixedProfile` 固定协议、连接方式与 API，`allowAdd` 控制新增入口。传入 `bindings` 时，`roleLabels` 把确认框中的角色 ID 换成可读名称。
+
+下面的 `transport` 是宿主实现的 `ModelProviderTransport`。示例沿用 Prompt Studio 的同源接口，`post` 负责发送 JSON、处理错误并按公开格式校验返回值。这里禁用自定义请求头。
+
+```tsx
+import { ProviderManager, type BindDraft, type ProviderConfig } from '@ancrel/workspace/model'
+import { post, transport } from './provider-api'
+
+const bindDraft: BindDraft = (access) => {
+  function body(config: ProviderConfig) {
+    const { action } = access.key
+    return access.key.action === 'replace'
+      ? { config, action, key: access.key.read() }
+      : { config, action }
+  }
+  return {
+    ...transport,
+    probeProvider: (p, signal) => p.id === 'offline'
+      ? transport.probeProvider(p, signal)
+      : post('/api/v1/providers/probe', body(p), signal),
+    saveProvider: (p, signal) =>
+      post('/api/v1/providers/' + encodeURIComponent(p.id), body(p), signal, 'PUT'),
+  }
+}
+
+export function GatewaySettings() {
+  return <ProviderManager transport={transport} bindDraft={bindDraft}
+    readOnlyIds={['offline']} fixedProfile allowAdd={false}
+    roleLabels={{ strategy: '策略' }} />
+}
+```
+
+<Props item="fe.provider-manager" />

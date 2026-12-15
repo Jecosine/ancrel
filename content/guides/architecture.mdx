@@ -1,15 +1,15 @@
 ---
 title: 为什么可以信任一个发布版本
-description: 用不可变的 0.5.0 快照核对组件接口、示例、设计令牌和后端契约。
+description: 用不可变的 0.6.0 快照核对组件接口、示例、设计令牌和后端契约。
 ---
 
 # 为什么可以信任一个发布版本
 
-如果开发者查到的按钮属性和 Agent 读到的不一样，先看看两者是否在读同一个版本。Ancrel 将文档、示例源码、接口清单和设计值一起发布到固定地址。**0.5.0 快照包含 43 项前端组件与原语和 5 项后端运行时与演化模块，共 48 项。**
+如果开发者查到的按钮属性和 Agent 读到的不一样，先看看两者是否在读同一个版本。Ancrel 将文档、示例源码、接口清单和设计值一起发布到固定地址。**0.6.0 快照包含 48 项前端组件与原语和 5 项后端运行时与演化模块，共 53 项。**
 
 ## 给人和 Agent 固定同一个地址
 
-在 [0.5.0 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.5.0/`；包的安装版本以该条目的 `package.version` 为准。
+在 [0.6.0 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.6.0/`；包的安装版本以该条目的 `package.version` 为准。
 
 每个版本都有 [发布清单](/release.json)，记录源提交和清单所列文件的字节数、SHA-256 指纹。下载后重新计算指纹就能核对内容；发布校验还会重复构建并逐文件比对。同一版本的内容一经发布就固定下来。站点切换当前版本时会整体切换入口，也可以把入口切回之前的快照。
 
@@ -18,14 +18,14 @@ description: 用不可变的 0.5.0 快照核对组件接口、示例、设计令
 - **做 React 工作台。** 先在应用入口加载 `@ancrel/tokens` 的样式，再加载 `@ancrel/ui` 和所用的 `@ancrel/workspace` 样式。UI 提供控件，workspace 用这些控件组合出分栏、差异视图等部件。[按技术栈接入](/docs/start/vite-tailwind-v3/)
 - **只读接口和事件流。** `@ancrel/client-core@0.2.1` 提供 HTTP 与可续传的服务端事件（SSE）客户端，可以独立于 React 使用。[客户端参考](/docs/frontend/client-core/)
 - **显示数学公式。** 需要公式时再安装 `@ancrel/math@0.2.1`。用 `validateLatex` 检查表达式，用 `MathExpr` 显示公式。字体随包提供，离线也能使用。[数学公式](/docs/frontend/math/)
-- **运行后端任务。** 0.5.0 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估和发布结果。[后端快速上手](/docs/start/prompt-studio/)
+- **运行后端任务。** 0.6.0 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估和发布结果。[后端快速上手](/docs/start/prompt-studio/)
 
-## v0.5.0（前端包 `0.3.0`）升级指南
+## v0.6.0（工作台 `0.4.0`）升级指南
 
 先把界面相关的三个包一起升级，再对应用和封装组件运行类型检查。
 
 ```sh
-pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.3.0
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.4.0
 ```
 
 ### 1. 按整屏任务选择布局
@@ -55,6 +55,24 @@ export function Panel({ side = 'right', ...rest }: Omit<DrawerProps, 'title'>) {
 移除对旧别名 `Responsive*Props` 的导入。`@ancrel/ui` 导出 `DrawerProps`，`@ancrel/workspace` 导出 `WorkspaceShellProps`、`ChatComposerProps`、`FilterBarProps` 和 `UnifiedDiffBlockProps`。差异块的类型也可以从 `@ancrel/workspace/diff` 导入。`React.ComponentProps<typeof WorkspaceShell>` 现在能直接推断 `preset`、`domainBar`、`outline` 等属性，其他四个组件也能推断各自的窄屏选项或插槽。
 
 升级后在正文中输入草稿，缩窄容器，依次打开和关闭浮层，再恢复宽屏。确认草稿和滚动位置仍在，切换文档时才触发预期的重置。
+
+### 4. 接入模型与服务商
+
+从 `@ancrel/workspace/model` 接入模型设置。给下一条消息选模型用 [ModelPicker](/docs/frontend/model-picker/)，按写作、评审等用途分配模型用 [ModelRoleMatrix](/docs/frontend/model-role-matrix/)。[ProviderManager](/docs/frontend/provider-manager/) 管理多个服务商，内含 [ProviderConfigForm](/docs/frontend/provider-config-form/) 和 [ProviderConnectionTester](/docs/frontend/provider-connection-tester/)。前后端共用[公开记录格式](/schemas/model-provider.v1.json)。
+
+**职责边界**　Ancrel 提供五个支持键盘操作和读屏的 React 控件，以及 `ModelProviderTransport` 和 `BindDraft` 两个无状态接口。控件目前使用英文。`experimental` 表示接口仍可能在后续版本调整，升级时请核对属性表和公开记录的版本。
+
+宿主应用实现传输接口，负责发请求、调用生成 SDK、校验目标地址和访问权限、保管密钥、限流和计费。组件包不包含网络 SDK、密钥存储或计费逻辑。公开记录是可以返回给界面的配置，只含密钥状态和可选的掩码提示。请把密钥和请求头值放在独立的私密请求中。
+
+| 配置项 | 读示例时怎么理解 |
+| --- | --- |
+| `kind`（`ProviderKind`） | 服务商是一个模型来源。`openai-compatible` 使用 OpenAI 兼容协议，`local-openai` 连接本机兼容服务，`anthropic` 和 `gemini` 使用各自的接口。`acp-agent` 连接使用 Agent Communication Protocol（ACP）的本机代理服务，`custom` 由宿主接入自定义服务。 |
+| `mode`（`ExecutionMode`） | `backend-proxy` 由服务器转发，`local-daemon` 由本机进程处理，`browser-direct` 由浏览器使用用户自带的临时密钥直连。 |
+| `bindingId` | ACP 和自定义服务的标识，由宿主查找对应服务。组件不会执行命令。 |
+| `secretState` | `unconfigured` 尚未配置，`configured-masked` 已配置且只显示掩码，`inline-ephemeral` 仅供浏览器临时使用。 |
+| `discovery: 'unsupported'` | 服务商不提供目录。若宿主允许，可手动输入完整的模型 ID。 |
+| `draftVersion` | 表单或密钥有变动时更新这个值，让旧测试结果和目录失效。 |
+| `smoke` | 指定一次试推理要用的模型。用户确认后，宿主会发出一次可能计费的生成请求。 |
 
 ## 组件手册要引入哪些入口？
 

@@ -1,0 +1,55 @@
+---
+title: 模型选择 · ModelPicker
+description: 在输入栏或设置页里选择下一条消息使用的模型。
+---
+
+# 模型选择 · ModelPicker
+
+在输入栏或设置页里选择下一条消息使用的模型。把它放进 [ChatComposer](/docs/frontend/chat-composer/) 的 `modelSelector` 插槽，用 `trigger="pill"` 显示紧凑按钮。独立设置页可用 `trigger="field"` 显示整行按钮。按用途长期分配模型时用 [ModelRoleMatrix](/docs/frontend/model-role-matrix/)，维护连接时用 [ProviderManager](/docs/frontend/provider-manager/)。
+
+[模型与服务商接入指南](/docs/guides/architecture/) 解释协议、请求方式和宿主职责。请按[公开记录格式](/schemas/model-provider.v1.json)校验前后端数据。
+
+<Demo id="fe.model-picker" />
+
+## 试一试
+
+| 控件 | 行为 |
+| --- | --- |
+| Scenario | `Cloud` 列出云端模型，`ACP` 切换到本机代理服务，`Custom ID` 模拟无目录的服务商。 |
+| Atlas / Search models | 演示使用紧凑按钮。打开后搜索名称、原始 ID、分组或服务商。用方向键移动，回车选择，Esc 取消。 |
+| Starred / Add custom model ID | 星标只对当前服务商的对应模型生效。没有目录时输入完整 ID，再点添加。 |
+
+## 接入
+
+### 1. 安装相配的版本
+
+```sh
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.4.0
+```
+
+### 2. 在应用入口依次加载样式
+
+```tsx
+import '@ancrel/tokens/css'
+import '@ancrel/ui/styles.css'
+import '@ancrel/workspace/styles.css'
+import '@ancrel/workspace/model/styles.css'
+```
+
+### 3. 把本次选择交给发送逻辑
+
+宿主通过 `transport.listModels` 加载目录。发送消息时同时传递 `providerId` 和 `modelId`，保留大小写和斜杠。`discovery: 'unsupported'` 表示没有可查询的目录。
+
+```tsx
+import { useState } from 'react'
+import { ModelPicker, type ModelSelection } from '@ancrel/workspace/model'
+import { providers, transport } from './provider-api'
+
+export function MessageModel() {
+  const [value, setValue] = useState<ModelSelection>()
+  return <ModelPicker trigger="pill" providers={providers} transport={transport}
+    value={value} onChange={setValue} />
+}
+```
+
+<Props item="fe.model-picker" />

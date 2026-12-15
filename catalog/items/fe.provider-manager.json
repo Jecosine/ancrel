@@ -1,0 +1,36 @@
+{
+  "id": "fe.provider-manager",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "集中管理多个服务商，查看密钥状态和最近一次连接测试结果。",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/model",
+    "symbol": "ProviderManager"
+  },
+  "constraints": [
+    "在工作台样式之后加载 @ancrel/workspace/model/styles.css，并传入宿主实现的传输层。"
+  ],
+  "antiPatterns": [
+    "把密钥或请求头值保存到公开配置中。"
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.provider-manager/App.tsx",
+      "fixture": "examples/fe.provider-manager/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/provider-manager.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

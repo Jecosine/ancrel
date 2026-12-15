@@ -1,0 +1,36 @@
+{
+  "id": "fe.model-role-matrix",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "按写作、评审等用途为每个角色指定模型。",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/model",
+    "symbol": "ModelRoleMatrix"
+  },
+  "constraints": [
+    "在工作台样式之后加载 @ancrel/workspace/model/styles.css，并传入宿主实现的传输层。"
+  ],
+  "antiPatterns": [
+    "把密钥或请求头值保存到公开配置中。"
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.model-role-matrix/App.tsx",
+      "fixture": "examples/fe.model-role-matrix/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/model-role-matrix.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

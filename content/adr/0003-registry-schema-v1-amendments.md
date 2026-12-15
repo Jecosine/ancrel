@@ -10,4 +10,4 @@ status: archived
 2. Original implementations can cite audited sources through `provenance.references[]`. Extracted items carry the source repository, full commit, path, changes and rights. D5 fixes rights for this release at `org-internal; approved-by=owner; ref=item-15`.
 3. The optional `unlisted` flag defaults to false. Internal fixtures exercise backend validation while the published index contains only listed items.
 
-The descriptor owns human-authored facts. The compiler derives versions, props, token dependencies and SHA-256 from package artifacts and final detail bytes. See [RFC-0001 §3.5](../../docs/rfcs/0001-ob-foundry-ecosystem.md).
+The descriptor owns human-authored facts. The compiler derives versions, props, token dependencies and SHA-256 from package artifacts and final detail bytes. See [Ancrel system architecture §3.5](../../docs/rfcs/0001-ob-foundry-ecosystem.md).

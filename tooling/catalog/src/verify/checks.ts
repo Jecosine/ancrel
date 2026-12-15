@@ -70,6 +70,14 @@ export function checkCatalogMinimums(version: string, descriptors: readonly Pick
       assert(ids.has(id), 'Missing published frontend descriptor: ' + id)
     }
   }
+  if (atLeast(0, 6, 0)) {
+    assert(frontend >= 48, 'Expected at least 48 public frontend items')
+    assert(ids.size >= 53, 'Expected at least 53 public items')
+    for (const id of ['fe.model-picker', 'fe.provider-connection-tester', 'fe.provider-config-form',
+      'fe.provider-manager', 'fe.model-role-matrix']) {
+      assert(descriptors.some(d => d.layer === 'frontend' && d.id === id), 'Missing published frontend descriptor: ' + id)
+    }
+  }
   if (atLeast(0, 5, 0)) {
     assert(frontend >= 43, 'Expected at least 43 public frontend items')
     assert(ids.size >= 48, 'Expected at least 48 public items')

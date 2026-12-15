@@ -201,17 +201,37 @@ async function inspect(browser, dir, name) {
   }
 }
 
-function checkMarkdownSize(directory) {
-  const input = 'import { SimpleMarkdown } from "@ancrel/workspace/markdown"; ' +
-    'export function Article({text}) { return <SimpleMarkdown source={text}/> }'
-  const bundle = execFileSync(join(directory, 'node_modules/.bin/esbuild'), [
-    '--loader=tsx', '--bundle', '--format=esm', '--platform=browser', '--target=es2022',
-    '--jsx=automatic', '--external:react', '--minify', '--legal-comments=none',
-  ], { cwd: directory, input })
-  const compressed = execFileSync('gzip', ['-9', '-nc'], { input: bundle })
-  const sizes = `Plain SimpleMarkdown consumer: ${bundle.length} bytes raw, ${compressed.length} bytes gzip`
-  console.log(sizes)
-  assert.ok(bundle.length <= 7548 && compressed.length <= 3284, sizes)
+// Same esbuild target, peer exclusions and gzip flags as the pre-model release.
+// Bundle CSS independently so a shared import cannot disappear in JS tree shaking.
+function checkWorkspaceSize(directory) {
+  function measure(route, input, baseline) {
+    const bundle = execFileSync(join(directory, 'node_modules/.bin/esbuild'), [
+      '--loader=' + (route.endsWith('.css') ? 'css' : 'tsx'), '--bundle', '--format=esm',
+      '--platform=browser', '--target=es2022', '--jsx=automatic', '--external:react',
+      '--external:react-dom', '--minify', '--legal-comments=none',
+    ], { cwd: directory, input })
+    const compressed = execFileSync('gzip', ['-9', '-nc'], { input: bundle })
+    console.log(route, bundle.length, 'bytes raw', compressed.length, 'bytes gzip')
+    if (baseline) {
+      // Apple and GNU gzip produce different streams for identical input.
+      assert.equal(bundle.length, baseline, route + ' bundle drift')
+      if (route === 'markdown') {
+        assert.ok(bundle.length <= 7679 && compressed.length <= 3299, 'Markdown budget exceeded')
+      }
+      assert.doesNotMatch(bundle.toString(), /ac-ModelPicker|ac-ModelOverlay|ac-ModelTrigger/)
+    }
+    return bundle
+  }
+  measure('root', 'export * from "@ancrel/workspace"', 69244)
+  measure('markdown', 'import { SimpleMarkdown } from "@ancrel/workspace/markdown"; ' +
+    'export function Article({text}) { return <SimpleMarkdown source={text}/> }', 7548)
+  measure('styles.css', '@import "@ancrel/workspace/styles.css";', 43225)
+  const model = measure('model', 'export * from "@ancrel/workspace/model"')
+  const picker = measure('picker', 'export {ModelPicker} from "@ancrel/workspace/model"')
+  assert.ok(picker.length < model.length)
+  assert.doesNotMatch(picker.toString(), /Save provider/)
+  assert.match(measure('model/styles.css', '@import "@ancrel/workspace/model/styles.css";').toString(), /ac-ModelPicker/)
+  measure('composer + model', 'export {ChatComposer} from "@ancrel/workspace"; export * from "@ancrel/workspace/model"')
 }
 
 const tarballs = await pack()
@@ -224,7 +244,7 @@ try {
       assert.ok(!dir.startsWith(root + sep), 'fixture must be outside the repository')
       await install(dir, name, tarballs, source)
       if (name === vite) {
-        checkMarkdownSize(dir)
+        checkWorkspaceSize(dir)
         execFileSync('pnpm', ['exec', 'vitest', 'run', '--config', 'examples/consumers/rsi-vectors/vitest.config.ts'], {
           cwd: root, stdio: 'inherit', env: { ...process.env, ANCREL_CONSUMER_DIR: dir },
         })

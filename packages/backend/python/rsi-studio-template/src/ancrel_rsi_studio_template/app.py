@@ -30,9 +30,11 @@ from .clock import Clock, utc_clock
 from .commands import HUMAN, CommandHandler, PromptCommands
 from .durable import DurableStudio
 from .experiments import EXPERIMENTS, ExperimentService
+from .live_experiments import LiveExperiments
 from .offline_agent import OfflinePromptAgentExecutor
 from .preview_kernel import SCOPE, PreviewKernel
 from .preview_runtime import PreviewRuntime, uid
+from .provider_registry import Registry
 
 PREFIX = "/api/v1"
 DOMAIN = [v.name for v in PromptDomainVerbs().describe_verbs()]
@@ -231,6 +233,12 @@ def create_app(
     app = FastAPI(title="Prompt Studio", version=__version__, lifespan=lifespan)
     app.state.command_handler = commands
     app.state.studio = durable
+    registry = (
+        durable.experiments.registry
+        if durable and isinstance(durable.experiments, LiveExperiments)
+        else Registry()
+    )
+    app.include_router(registry.router(model_provider))
 
     @app.exception_handler(TaskRuntimeError)
     async def runtime_error(request: Request, exc: TaskRuntimeError) -> JSONResponse:

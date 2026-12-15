@@ -1,0 +1,54 @@
+---
+title: 连接测试 · ProviderConnectionTester
+description: 检查目录是否可达、密钥是否经过验证，并查看耗时和模型数量。
+---
+
+# 连接测试 · ProviderConnectionTester
+
+检查目录是否可达、密钥是否经过验证，并查看耗时和模型数量。在向导或侧栏里单独测试连接时使用。[ProviderConfigForm](/docs/frontend/provider-config-form/) 和 [ProviderManager](/docs/frontend/provider-manager/) 已经内嵌测试器，无需重复挂载。
+
+[模型与服务商接入指南](/docs/guides/architecture/) 解释协议、请求方式和宿主职责。请按[公开记录格式](/schemas/model-provider.v1.json)校验前后端数据。
+
+<Demo id="fe.provider-connection-tester" />
+
+## 试一试
+
+| 控件 | 行为 |
+| --- | --- |
+| Scenario | `Connected` 连接正常，`401` 密钥被拒，`CORS` 浏览器拦截，`HTML 200` 返回登录页，`Unverified` 目录可达但密钥未验证，`ACP` 使用本机代理服务。 |
+| Test connection / Retry | 先查目录。目录可达不代表密钥有效。排查错误后点击 Retry 重试。 |
+| Test inference | 先确认模型再试推理。演示不发出真实请求，接入后可能产生费用。 |
+| Copy diagnostic | 复制错误码和排查建议，不包含密钥或地址。 |
+
+## 接入
+
+### 1. 安装相配的版本
+
+```sh
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.4.0
+```
+
+### 2. 在应用入口依次加载样式
+
+```tsx
+import '@ancrel/tokens/css'
+import '@ancrel/ui/styles.css'
+import '@ancrel/workspace/styles.css'
+import '@ancrel/workspace/model/styles.css'
+```
+
+### 3. 让旧测试随配置失效
+
+由宿主实现 `transport.probeProvider`。保存配置或替换密钥后递增 `draftVersion`，旧响应会失效。仅在宿主支持计费测试时传入 `smoke`，并在传输层处理 `options.smoke`。
+
+```tsx
+import { ProviderConnectionTester, type ProviderConfig } from '@ancrel/workspace/model'
+import { transport } from './provider-api'
+
+export function ConnectionStep({ config, revision }: { config: ProviderConfig, revision: number }) {
+  return <ProviderConnectionTester config={config} transport={transport}
+    draftVersion={revision} smoke={{ providerId: config.id, modelId: 'vendor/reasoning-pro' }} />
+}
+```
+
+<Props item="fe.provider-connection-tester" />

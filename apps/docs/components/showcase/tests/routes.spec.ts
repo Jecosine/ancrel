@@ -114,12 +114,20 @@ test('follows a token deep link, shows the release ratios, and respects reduced 
 })
 
 test('streams records, filters severity, selects files and isolates workbench preferences', async ({ page }) => {
+  // Freeze time before hydration so a slow runner cannot append the fifth record before Pause.
+  const start = new Date('2025-01-01T12:00:00Z')
+  await page.clock.install({ time: start })
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000))
   await page.goto('showcase/build-log/')
   await expect(page.locator('.ac-build-shell')).toHaveAttribute('data-measured', '')
   const logs = page.getByRole('list', { name: 'Log records' })
   await page.getByRole('button', { name: 'Pause stream' }).click()
+  const resume = page.getByRole('button', { name: 'Resume stream' })
+  await expect(resume).toBeVisible()
+  await page.clock.runFor(4_000)
   await expect(logs.getByRole('listitem')).toHaveCount(4)
-  await page.getByRole('button', { name: 'Resume stream' }).click()
+  await resume.click()
+  await page.clock.resume()
   await expect(logs.getByRole('listitem')).toHaveCount(7)
   await page.getByLabel('Level').selectOption('warn')
   await expect(logs.getByRole('listitem')).toHaveCount(1)

@@ -484,6 +484,251 @@ export declare interface SimpleMarkdownWithMathProps extends SimpleMarkdownProps
 export {};
 ```
 
+## `./model`
+
+```json
+{
+  "types": "./dist/model/index.d.ts",
+  "import": "./dist/model/index.js"
+}
+```
+
+`types`
+
+```ts
+import { JSX } from 'react/jsx-runtime';
+declare type AuthCheck = 'verified' | 'unverified' | 'not-required';
+export declare type BindDraft = (access: DraftAccess) => ModelProviderTransport;
+declare type Bound = {
+    kind: 'acp-agent' | 'custom';
+    mode: 'backend-proxy' | 'local-daemon';
+    bindingId: string;
+    baseUrl?: never;
+    headerNames?: never;
+    api?: never;
+} & Managed;
+declare type Capability = keyof ModelCapabilities;
+export declare interface CatalogProps {
+    providers: readonly ProviderConfig[];
+    transport: ModelProviderTransport;
+    draftVersion?: string | number;
+    models?: readonly ModelDescriptor[];
+}
+export declare type ConnectionProbeResult = {
+    status: 'idle' | 'testing';
+} | FinalProbe;
+declare type Direct = {
+    mode: 'browser-direct';
+    secretState: 'unconfigured' | 'inline-ephemeral';
+    secretHint?: never;
+};
+export declare interface DraftAccess {
+    key: SecretEdit;
+    headers: ReadonlyMap<string, SecretEdit>;
+}
+export declare interface EndpointPreview {
+    baseUrl?: string;
+    correction?: string;
+    discovery: string;
+    inference: string;
+}
+export declare type FinalProbe = Metrics & ({
+    status: 'ok';
+    auth?: AuthCheck;
+    error?: never;
+} | {
+    status: 'error';
+    auth?: AuthCheck | 'rejected';
+    error: ProbeError;
+});
+declare type Http = {
+    baseUrl: string;
+    bindingId?: never;
+    headerNames?: readonly string[];
+} & ({
+    kind: 'openai-compatible' | 'local-openai';
+    api: 'chat-completions' | 'responses';
+} | {
+    kind: 'anthropic' | 'gemini';
+    api?: never;
+}) & (Direct | ({
+    mode: 'backend-proxy';
+} & Managed));
+export declare interface InferenceParams {
+    reasoningEffort?: 'low' | 'medium' | 'high';
+    temperature?: number;
+    maxOutputTokens?: number;
+}
+export declare function InferenceParamsPopover({ value, support, onChange, label, disabled, }: InferenceParamsPopoverProps): JSX.Element;
+export declare interface InferenceParamsPopoverProps {
+    value?: InferenceParams;
+    support: ParameterSupport;
+    onChange(params: InferenceParams): void;
+    label?: string;
+    disabled?: boolean;
+}
+declare type Managed = {
+    secretState: 'configured-masked';
+    secretHint: string;
+} | {
+    secretState: 'unconfigured';
+    secretHint?: never;
+};
+declare type Metrics = {
+    latencyMs?: number;
+    modelCount?: number;
+    checkedAt?: string;
+    scope?: 'handshake' | 'catalog' | 'inference';
+};
+export declare interface ModelCapabilities {
+    reasoning?: boolean;
+    tools?: boolean;
+    vision?: boolean;
+    streaming?: boolean;
+    jsonOutput?: boolean;
+    embedding?: boolean;
+}
+export declare type ModelCatalog = {
+    providerId: string;
+} & ({
+    discovery: 'complete';
+    models: readonly ModelDescriptor[];
+} | {
+    discovery: 'unsupported';
+    models: readonly [
+    ];
+});
+export declare interface ModelDescriptor {
+    id: string;
+    providerId: string;
+    label: string;
+    group?: string;
+    capabilities: ModelCapabilities;
+    contextWindow?: number;
+    maxOutputTokens?: number;
+    source: 'remote' | 'custom' | 'preset';
+    deprecated?: boolean;
+}
+export declare function ModelPicker(props: ModelPickerProps): JSX.Element;
+export declare interface ModelPickerProps extends CatalogProps {
+    value?: ModelSelection;
+    onChange(next: ModelSelection, model: ModelDescriptor): void;
+    trigger?: 'pill' | 'field';
+    label?: string;
+    disabled?: boolean;
+    requiredCapabilities?: readonly Capability[];
+    pinned?: readonly ModelSelection[];
+    recent?: readonly ModelSelection[];
+    onPinnedChange?(next: readonly ModelSelection[]): void;
+    unavailable?(model: ModelDescriptor): string | undefined;
+}
+export declare interface ModelProviderTransport {
+    listProviders?(signal: AbortSignal): Promise<readonly ProviderConfig[]>;
+    saveProvider?(config: ProviderConfig, signal: AbortSignal): Promise<ProviderConfig>;
+    probeProvider(config: ProviderConfig, signal: AbortSignal, options?: {
+        smoke?: ModelSelection;
+    }): Promise<FinalProbe>;
+    listModels(config: ProviderConfig, signal: AbortSignal): Promise<ModelCatalog>;
+}
+export declare function ModelRoleMatrix(props: ModelRoleMatrixProps): JSX.Element;
+export declare interface ModelRoleMatrixProps extends CatalogProps {
+    roles: readonly RoleSpec[];
+    value: RoleBindings;
+    onChange(next: RoleBindings): void;
+    parameters?(model: ModelDescriptor): ParameterSupport;
+    validate?(role: RoleSpec, model: ModelDescriptor, bindings: RoleBindings): string | undefined;
+}
+export declare interface ModelSelection {
+    providerId: string;
+    modelId: string;
+    params?: InferenceParams;
+}
+export declare function normalizeProviderEndpoint(config: ProviderConfig, modelId?: string): EndpointPreview;
+export declare interface ParameterSupport {
+    temperature?: {
+        min: number;
+        max: number;
+    };
+    maxOutputTokens?: number;
+    reasoningEffort?: readonly NonNullable<InferenceParams['reasoningEffort']>[];
+}
+export declare interface ProbeError {
+    code: 'auth' | 'not_found' | 'malformed_url' | 'cors' | 'rate_limit' | 'timeout' | 'network' | 'protocol';
+    message: string;
+    hint?: string;
+}
+export declare type ProviderConfig = {
+    id: string;
+    label: string;
+} & (Http | Bound);
+export declare function ProviderConfigForm(props: ProviderConfigFormProps): JSX.Element;
+export declare interface ProviderConfigFormProps {
+    config: ProviderConfig;
+    transport: ModelProviderTransport;
+    bindDraft?: BindDraft;
+    headerAllowlist?: readonly string[];
+    onSaved?(next: ProviderConfig): void;
+    onProbe?(next: FinalProbe): void;
+    fixedApi?: boolean;
+    kinds?: readonly ProviderKind[];
+    modes?: readonly ProviderConfig['mode'][];
+}
+export declare function ProviderConnectionTester({ config, transport, draftVersion, disabled, smoke, onResult, onRecover, }: ProviderConnectionTesterProps): JSX.Element;
+export declare interface ProviderConnectionTesterProps {
+    config: ProviderConfig;
+    transport: ModelProviderTransport;
+    draftVersion?: number | string;
+    disabled?: boolean;
+    smoke?: ModelSelection;
+    onResult?(result: FinalProbe): void;
+    onRecover?(code: ProbeError['code']): void;
+}
+export declare type ProviderKind = 'openai-compatible' | 'anthropic' | 'gemini' | 'local-openai' | 'acp-agent' | 'custom';
+export declare function ProviderManager({ providers, bindings, disabledIds, onEnabledChange, onRemove, onSaved, fixedProfile, allowAdd, readOnlyIds, roleLabels, ...form }: ProviderManagerProps): JSX.Element;
+export declare interface ProviderManagerProps extends Omit<ProviderConfigFormProps, 'config' | 'onProbe'> {
+    providers?: readonly ProviderConfig[];
+    bindings?: RoleBindings;
+    disabledIds?: readonly string[];
+    onEnabledChange?(id: string, enabled: boolean): void;
+    onRemove?(id: string): void;
+    fixedProfile?: boolean;
+    allowAdd?: boolean;
+    readOnlyIds?: readonly string[];
+    roleLabels?: Readonly<Record<string, string>>;
+}
+export declare type ProviderSecretState = 'unconfigured' | 'configured-masked' | 'inline-ephemeral';
+export declare interface RoleBindings {
+    roles: Readonly<Record<string, ModelSelection>>;
+}
+export declare interface RoleSpec {
+    id: string;
+    label: string;
+    locked?: boolean;
+    required?: boolean;
+    requiredCapabilities?: readonly (keyof ModelCapabilities)[];
+    distinctFrom?: string;
+}
+export declare type SecretEdit = {
+    action: 'keep' | 'clear';
+} | {
+    action: 'replace';
+    read: () => string;
+};
+export {};
+```
+
+## `./model/styles.css`
+
+```json
+"./dist/model/styles.css"
+```
+
+## `./model/styles.unlayered.css`
+
+```json
+"./dist/model/styles.unlayered.css"
+```
+
 ## `./showcase`
 
 ```json

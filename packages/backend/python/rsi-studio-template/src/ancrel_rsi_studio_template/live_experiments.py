@@ -35,6 +35,7 @@ from .adapters.ontology import canonical, digest
 from .durable_tasks import EvaluationTasks
 from .experiments import CompareOptions, RunOptions, SearchOptions
 from .preview_kernel import SCOPE
+from .provider_registry import Registry
 from .search_model import PromptMutator, offline_edit
 
 WINDOW = "synthetic-studio-window-v1"
@@ -86,6 +87,7 @@ class LiveExperiments:
             "dev_suite_id": self.dev.suite_id,
             "provider": provider.provider_id if provider else "offline",
         }
+        self.registry = Registry()
         self.comparison_lock = asyncio.Lock()
 
     @property
@@ -137,12 +139,13 @@ class LiveExperiments:
         )
 
     async def run(self, ctx: CommandContext, options: RunOptions) -> Experiment:
-        body = options.model_dump(mode="json")
+        body = options.model_dump(mode="json", by_alias=True, exclude_none=True)
+        version = self.binding_version(options)
         receipt = self.tasks.create_task(
             CreateTaskRequest(
                 scope_id=ctx.scope_id,
                 task_type=self.task_type,
-                payload={"options": body, "inputs": self.inputs},
+                payload={"options": body, "inputs": self.inputs, "binding_version": version},
                 created_by=ctx.actor,
                 trace_id=ctx.trace_id,
             ),
@@ -176,14 +179,28 @@ class LiveExperiments:
         if ctx.payload["inputs"] != self.inputs:
             raise InvariantVetoedError("Experiment provider or development suite changed")
         options = RunOptions.model_validate(ctx.payload["options"])
+        if self.binding_version(options) != ctx.payload.get("binding_version"):
+            raise InvariantVetoedError("Provider settings changed")
         loop = await self.loop(
             ctx.lease.task_id, options, self.load_revision(options.base_revision)
         )
         return await loop.execute(ctx)
 
+    def binding_version(self, options: SearchOptions) -> str | None:
+        if options.bindings is None:
+            return None
+        if self.provider is not None:
+            raise ValueError("Host fixes the experiment provider")
+        return self.registry.selection(options.bindings).version
+
     async def loop(
         self, experiment_id: str, options: SearchOptions, bundle: JsonObject
     ) -> EvolutionLoop:
+        selected = (
+            self.registry.provider(options.bindings, options.seed, self.root)
+            if options.bindings
+            else None
+        )
         checkpoint = self.checkpoints.load(experiment_id)
         if checkpoint:
             incumbent = next(
@@ -201,8 +218,10 @@ class LiveExperiments:
                     "metrics": evaluated.metrics,
                 }
             )
-        provider = self.provider or OfflineStubProvider(
-            options.seed, model_name=self.model, script=offline_edit
+        provider = (
+            selected
+            or self.provider
+            or OfflineStubProvider(options.seed, model_name=self.model, script=offline_edit)
         )
         config = EvolutionConfig(
             experiment_id=experiment_id,
@@ -220,7 +239,10 @@ class LiveExperiments:
             codec=self.codec,
             evaluator=self.dev,
             archive=LineageParetoArchive(experiment_id),
-            mutator=PromptMutator(provider),
+            mutator=PromptMutator(
+                provider,
+                params=options.bindings.roles["strategy"].params if options.bindings else None,
+            ),
             store=self.checkpoints,
             mutation_budget=usage(tokens=2048, cost=0.02, wall=30, generations=1),
             evaluation_budget=usage(wall=2, evaluations=1),
@@ -230,8 +252,12 @@ class LiveExperiments:
         bundle = self.load_revision(options.base_revision)
         sha = self.codec.ontology.compute_digest(bundle)
         # A benchmark binds immutable content, so independent workspaces produce the same identity.
+        inputs = self.inputs
+        if options.bindings:
+            self.binding_version(options)
+            inputs = {**inputs, "bindings": options.bindings.round_trip()}
         study = digest(
-            canonical([sha, self.inputs, WINDOW, options.seed, options.limits().model_dump()])
+            canonical([sha, inputs, WINDOW, options.seed, options.limits().model_dump()])
         )
         loop = await self.loop(
             "prompt-study", options.model_copy(update={"base_revision": sha}), bundle

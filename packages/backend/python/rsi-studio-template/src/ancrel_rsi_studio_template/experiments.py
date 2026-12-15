@@ -4,6 +4,7 @@ from collections.abc import Callable
 from typing import Literal, Protocol, get_args
 
 from ancrel_rsi_evolution.errors import ModelProviderError
+from ancrel_rsi_evolution.model_provider import RoleBindings
 from ancrel_rsi_evolution.models import ArmId, BlindTestComparison, BudgetLimits, Experiment
 from ancrel_rsi_evolution.ports import ExperimentStore
 from ancrel_rsi_kernel.errors import CapabilityUnauthorizedError, RevisionConflictError
@@ -18,6 +19,7 @@ EXPERIMENTS = ("experiment.run", "experiment.status", "experiment.archive", "exp
 
 
 class SearchOptions(BudgetLimits):
+    bindings: RoleBindings | None = None
     max_llm_tokens: int = Field(default=16384, ge=0)
     max_cost_usd: float = Field(default=2.0, ge=0, allow_inf_nan=False)
     max_sandbox_cpu_seconds: float = Field(default=60, ge=0, allow_inf_nan=False)

@@ -42,7 +42,7 @@ it('uses the canonical default and honors explicit releases', () => {
   expect(() => resolveReleaseVersion({ ANCREL_RELEASE: '../invalid' })).toThrow(/Invalid ANCREL_RELEASE/)
 })
 
-it.each(['0.5.0', '0.5.0+build.1', '1.0.0'])('requires all seven new components and 43 frontend entries for %s', version => {
+it.each(['0.5.0', '0.5.0+build.1', '0.6.0-rc.1'])('requires all seven new components and 43 frontend entries for %s', version => {
   const additions = ['code-block', 'split-button', 'steps', 'domain-bar', 'page-outline', 'metadata-strip', 'showcase-stage']
   const expanded = [...current, ...additions.map(name => frontend('fe.' + name))]
   expect(expanded).toHaveLength(48)
@@ -52,4 +52,13 @@ it.each(['0.5.0', '0.5.0+build.1', '1.0.0'])('requires all seven new components 
   for (const name of additions) {
     expect(() => checkCatalogMinimums(version, expanded.map(d => d.id === 'fe.' + name ? frontend('fe.other') : d))).toThrow(name)
   }
+})
+
+it.each(['0.6.0','1.0.0'])('requires the model suite in %s', version => {
+  const models = ['model-picker','provider-config-form','provider-connection-tester','provider-manager','model-role-matrix']
+  const all = [...current,...['code-block','split-button','steps','domain-bar','page-outline','metadata-strip','showcase-stage',...models].map(name=>frontend('fe.'+name))]
+  expect(all).toHaveLength(53)
+  expect(()=>checkCatalogMinimums(version,all)).not.toThrow()
+  expect(()=>checkCatalogMinimums(version,all.slice(0,-1))).toThrow(/48 public frontend/)
+  for(const name of models) expect(()=>checkCatalogMinimums(version,all.map(d=>d.id==='fe.'+name?frontend('fe.other'):d))).toThrow(name)
 })

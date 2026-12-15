@@ -40,7 +40,7 @@ export function DocumentPage({ slug }: { slug: string }) {
         <p>发送请求或处理返回值时，可以按 <a href={releaseHref(item.api.contractRef)}>{item.api.contractRef}</a> 核对字段。</p></section>}
       {item && <>{item.layer === 'frontend' && item.kind !== 'react-component' && <section><h2>Exports</h2><ul>{item.api.symbols.map(symbol => <li key={symbol}><code>{symbol}</code></li>)}</ul></section>}
         {Object.entries({ Constraints: item.constraints, 'Anti-patterns': item.antiPatterns }).map(([label, values]) =>
-          values.length > 0 && <section key={label}><h2>{item.layer === 'backend' ? (label === 'Constraints' ? '使用条件' : '常见错误') : label}</h2><ul>{values.map(value => <li key={value}>{value}</li>)}</ul></section>)}</>}
+          values.length > 0 && <section key={label}><h2>{doc.language === 'zh-Hans' || item.layer === 'backend' ? (label === 'Constraints' ? '使用条件' : '常见错误') : label}</h2><ul>{values.map(value => <li key={value}>{value}</li>)}</ul></section>)}</>}
       {slug.startsWith('start/') && slug !== 'start/prompt-studio' && (
         <details className="ac-docs-disclosure">
           <summary className="ac-docs-disclosure-summary">

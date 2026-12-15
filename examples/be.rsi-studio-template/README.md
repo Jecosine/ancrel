@@ -62,3 +62,29 @@ The default policy requires verified evidence. An injected `PromptApprovalPolicy
 The evaluator runs a fixed Python renderer with a pinned artifact, a 20-second deadline, one subprocess slot and a 64 KiB combined output limit. The POSIX runner creates a temporary working directory and process group. Network access is unrestricted. OS isolation and CPU and memory quotas are unavailable. Incompatible requirements return HTTP 503. Cooperating target writers serialize on the workspace directory lock.
 
 `create_app` accepts a clock, commit adapter, worker hook, store, event log, notifier and command handler for integration and fault testing. Inject secret literals through `secrets` to redact command output, audit fields and task events.
+
+### Configure a model
+
+GET `/api/v1/providers/strategy` returns the host lock and runnable choices. When
+`create_app(model_provider=...)` fixes the strategy, the console displays that
+provider and model and omits `bindings` from both run and compare. In configurable
+mode, a model can appear in a catalog without permission to run it.
+
+The local console uses an offline strategy by default. Open **Manage providers** to inspect
+the binding or replace the gateway key. The server keeps keys only in process memory.
+Restarting clears the key and invalidates queued gateway work. Run this demonstration on
+a trusted loopback interface with a single user. The actor header is a demo convention.
+
+For a paid OpenAI-compatible chat gateway, set the following operator values before
+starting the host. Use an approved public HTTPS API base, one exact model ID and your
+contracted input and output prices. The console can test the catalog without generating
+text. A reachable catalog does not verify the key. Running or comparing strategies can
+spend the experiment budget. All four comparison arms share the same model.
+
+- `PROMPT_STUDIO_GATEWAY_URL` and `PROMPT_STUDIO_GATEWAY_MODEL`
+- `PROMPT_STUDIO_INPUT_USD_PER_MILLION` and `PROMPT_STUDIO_OUTPUT_USD_PER_MILLION`
+
+The provider API accepts public records from the model provider schema. Use GET
+/api/v1/providers for public settings, PUT /api/v1/providers/{id} for a write envelope
+with config, action (keep, replace or clear) and a key only for replace. POST probe or
+models under a saved ID, or omit the ID and send a transient write envelope.

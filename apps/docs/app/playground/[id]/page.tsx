@@ -18,7 +18,9 @@ export default async function Page({ params }: Props) {
   const item = getItem(id)
   const example = getExample(id)
   const editable = page.editableProps ?? []
-  const source = getInclude('apps/docs/components/playground/samples/' + id.slice(3) + '.tsx')
+  const source = item.layer === 'frontend' && item.api.importPath === '@ancrel/workspace/model'
+    ? example.code.replace('export default function App', 'function Sample')
+    : getInclude('apps/docs/components/playground/samples/' + id.slice(3) + '.tsx')
   return <PlaygroundProvider id={id} editable={editable}><DocsLayout section="Playground">
     <article className="ac-docs-prose ac-play-page"><div className="ac-docs-breadcrumb"><a href={releaseHref('playground/')}>Playground</a> / {id}</div>
       <h1>{itemName(item)} playground</h1><p>{item.summary}</p><Preview hasEditable={editable.length > 0} />

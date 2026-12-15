@@ -1,0 +1,36 @@
+{
+  "id": "fe.provider-connection-tester",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "检查目录是否可达、密钥是否经过验证，并查看耗时和模型数量。",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/model",
+    "symbol": "ProviderConnectionTester"
+  },
+  "constraints": [
+    "在工作台样式之后加载 @ancrel/workspace/model/styles.css，并传入宿主实现的传输层。"
+  ],
+  "antiPatterns": [
+    "把密钥或请求头值保存到公开配置中。"
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.provider-connection-tester/App.tsx",
+      "fixture": "examples/fe.provider-connection-tester/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/provider-connection-tester.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

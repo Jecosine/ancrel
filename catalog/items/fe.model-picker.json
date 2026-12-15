@@ -1,0 +1,36 @@
+{
+  "id": "fe.model-picker",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "在输入栏或设置页里选择下一条消息使用的模型。",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace/model",
+    "symbol": "ModelPicker"
+  },
+  "constraints": [
+    "在工作台样式之后加载 @ancrel/workspace/model/styles.css，并传入宿主实现的传输层。"
+  ],
+  "antiPatterns": [
+    "把密钥或请求头值保存到公开配置中。"
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.model-picker/App.tsx",
+      "fixture": "examples/fe.model-picker/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/model-picker.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

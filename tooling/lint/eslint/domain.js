@@ -20,6 +20,17 @@ export function domainTerms(report, context) {
     // values and compound names such as BrandBadge and PresetView.
     if (node.parent?.type === 'TSPropertySignature' && node.parent.key === node &&
         (name === 'brand' || name === 'preset')) return
+    // The public descriptor source enum has a single historical wire spelling.
+    if (name === 'preset' && node.type === 'Literal' &&
+        /(?:^|\/)packages\/frontend\/workspace\/src\/model\/contract\.ts$/.test(context.filename.replaceAll('\\', '/'))) {
+      const union = node.parent?.parent
+      const field = union?.parent?.parent
+      if (union?.type === 'TSUnionType' && union.types.length === 3 &&
+          union.types.every((member, i) => member.literal?.value === ['remote', 'custom', 'preset'][i]) &&
+          field?.type === 'TSPropertySignature' && keyName(field) === 'source' &&
+          field.parent.parent.type === 'TSInterfaceDeclaration' &&
+          field.parent.parent.id.name === 'ModelDescriptor') return
+    }
     const term = domainTerm(name)
     if (term) report(node, 'Public identifier "' + name + '" contains domain term "' + term + '"')
   }

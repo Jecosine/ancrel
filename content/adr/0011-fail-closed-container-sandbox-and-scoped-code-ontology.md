@@ -4,7 +4,7 @@ status: archived
 
 # ADR 0011 · Fail-closed container sandbox and scoped code ontology
 
-**Accepted under RFC-0003 D2, D3 and gates F9–F12.** A solver candidate can change the code that produces a schedule. Its verifier, benchmarks and evaluation policy belong to the host. The host pins the immutable file manifest before opening the draft. It checks added, modified, deleted and renamed paths against that digest and the mutable allowlist before storing the draft or scheduling evaluation. Immutable rules take precedence. A scope violation raises `IMMUTABLE_PATH_VIOLATION` (HTTP 409).
+**Accepted under the v0.4 RSI and solver platform design, D2, D3 and gates F9–F12.** A solver candidate can change the code that produces a schedule. Its verifier, benchmarks and evaluation policy belong to the host. The host pins the immutable file manifest before opening the draft. It checks added, modified, deleted and renamed paths against that digest and the mutable allowlist before storing the draft or scheduling evaluation. Immutable rules take precedence. A scope violation raises `IMMUTABLE_PATH_VIOLATION` (HTTP 409).
 
 The ontology adapter examines filesystem entries before dereferencing them. It rejects symlinks, absolute paths, traversal components and NUL bytes. It normalizes line endings and orders paths before producing a digest or unified diff. Python changes undergo syntax and forbidden import/call checks. Native code requires a host static-safety hook and isolated compilation. These checks complement runtime isolation.
 
