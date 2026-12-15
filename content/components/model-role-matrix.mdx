@@ -1,27 +1,58 @@
 ---
 title: 角色模型分配 · ModelRoleMatrix
-description: 为每个角色指定模型。需要工具的角色只能选择已确认支持工具的模型。
+description: 按写作、评审等用途为每个角色指定模型。
 ---
 
 # 角色模型分配 · ModelRoleMatrix
 
-为每个角色指定模型。需要工具的角色只能选择已确认支持工具的模型。
+按写作、评审等用途为每个角色指定模型。一次设置多个角色时用这张表。每条消息临时选模型用 [ModelPicker](/docs/frontend/model-picker/)。服务商失效时，先去 [ProviderManager](/docs/frontend/provider-manager/) 检查连接，再回来重新选择。
+
+[模型与服务商接入指南](/docs/guides/architecture/) 解释协议、请求方式和宿主职责。请按[公开记录格式](/schemas/model-provider.v1.json)校验前后端数据。
 
 <Demo id="fe.model-role-matrix" />
 
 ## 试一试
 
-只有模型支持的参数才会显示。指定的模型不可用时，原绑定会保留并提示重新选择。
-
-| 选项 | 行为 |
+| 控件 | 行为 |
 | --- | --- |
-| 必选 / 锁定 | required 标出缺少绑定的角色。locked 保持当前值。模型失效时需要显式重新选择。 |
-| Desktop / Mobile | 在桌面窗口（1280px）或手机预览（390px）中试用。使用 Theme 和 Density 切换明暗与间距。 |
+| Scenario | `Cloud` 同时列出云端与本机模型，`ACP` 只保留本机代理，`Custom ID` 模拟无目录。 |
+| Writer / Reviewer | 作者需要工具能力。评审必须使用不同的服务商和模型。失效的绑定会保留并显示提示。 |
+| Temp 0 / Apply | 打开参数面板，修改温度或输出上限后确认。清空表示使用默认值，数字 0 会保留。 |
 
 ## 接入
 
-从 `@ancrel/workspace/model` 导入 `ModelRoleMatrix`。在令牌、UI 和工作台样式之后加载 `@ancrel/workspace/model/styles.css`。将示例中的本地数据替换为应用的 `ModelProviderTransport`。服务端校验目标地址和权限，公开记录只包含密钥状态。
+### 1. 安装相配的版本
+
+```sh
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.4.0
+```
+
+### 2. 在应用入口依次加载样式
+
+```tsx
+import '@ancrel/tokens/css'
+import '@ancrel/ui/styles.css'
+import '@ancrel/workspace/styles.css'
+import '@ancrel/workspace/model/styles.css'
+```
+
+### 3. 保存角色与模型的对应关系
+
+宿主提供服务商和目录接口。`required` 提示缺失的必选项，`locked` 锁定角色。提交任务前服务端还需核对模型权限和能力。
+
+```tsx
+import { useState } from 'react'
+import { ModelRoleMatrix, type RoleBindings } from '@ancrel/workspace/model'
+import { providers, transport } from './provider-api'
+
+export function WritingTeam() {
+  const [value, assign] = useState<RoleBindings>({ roles: {} })
+  return <ModelRoleMatrix providers={providers} transport={transport}
+    value={value} onChange={assign} roles={[
+      { id: 'writer', label: '作者', required: true, requiredCapabilities: ['tools'] },
+      { id: 'reviewer', label: '评审', distinctFrom: 'writer' },
+    ]} />
+}
+```
 
 <Props item="fe.model-role-matrix" />
-
-<StateMatrix item="fe.model-role-matrix" />

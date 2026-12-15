@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "Review configured providers and check role impact before disabling access.",
+  "summary": "集中管理多个服务商，查看密钥状态和最近一次连接测试结果。",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",
@@ -15,10 +15,10 @@
     "symbol": "ProviderManager"
   },
   "constraints": [
-    "Load @ancrel/workspace/model/styles.css after workspace styles. Inject a host transport."
+    "在工作台样式之后加载 @ancrel/workspace/model/styles.css，并传入宿主实现的传输层。"
   ],
   "antiPatterns": [
-    "Persisting keys or header values in a public configuration."
+    "把密钥或请求头值保存到公开配置中。"
   ],
   "examples": [
     {

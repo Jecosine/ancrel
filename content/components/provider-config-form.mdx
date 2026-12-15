@@ -1,27 +1,73 @@
 ---
 title: 服务商配置 · ProviderConfigForm
-description: 先选择协议，再核对请求路径。粘贴完整操作地址后，确认修正才会更改基础地址。
+description: 配置一个服务商，先选择协议，再核对请求路径。
 ---
 
 # 服务商配置 · ProviderConfigForm
 
-先选择协议，再核对请求路径。粘贴完整操作地址后，确认修正才会更改基础地址。
+配置一个服务商，先选择协议，再核对请求路径。已有设置页时直接嵌入表单。它已包含 [ProviderConnectionTester](/docs/frontend/provider-connection-tester/)。需要增删服务商和检查角色影响时用 [ProviderManager](/docs/frontend/provider-manager/)。
+
+[模型与服务商接入指南](/docs/guides/architecture/) 解释协议、请求方式和宿主职责。请按[公开记录格式](/schemas/model-provider.v1.json)校验前后端数据。
 
 <Demo id="fe.provider-config-form" />
 
 ## 试一试
 
-协议模板会创建新的配置。更换主机、协议或路径时，原有密钥和请求头不会随请求发送。
-
-| 选项 | 行为 |
+| 控件 | 行为 |
 | --- | --- |
-| Keep / Replace / Clear | 保留、替换和清除是三种独立操作。保存前可以撤销清除。 |
-| Desktop / Mobile | 在桌面窗口（1280px）或手机预览（390px）中试用。使用 Theme 和 Density 切换明暗与间距。 |
+| Scenario | `Connected` 连接正常，`401` 密钥被拒，`CORS` 浏览器拦截，`HTML 200` 返回登录页，`Unverified` 目录可达但密钥未验证，`ACP` 使用本机代理服务。 |
+| Protocol / Base URL | 切换协议会新建配置。远程地址要求 HTTPS，粘贴操作路径后点 Correct URL 确认修正。切换目标会清空私密输入。 |
+| Replace / Clear / Undo | 默认保留密钥。替换或清除后点 Save provider 才会保存。清除前需要确认，保存前可撤销。 |
+| Test connection | 测试当前草稿，不保存更改。 |
+
+**密钥只读一次。** React 状态只记录保留、替换或清除的动作。明文留在独立的密码输入框中。测试或保存时，组件调用 `bindDraft(access)`，由传输层在构造请求体时读取一次 `access.key.read()`。重复读取、修改草稿或取消后再读都会报错。不要把明文写进 React 状态、localStorage 或日志。这里的演示只模拟请求，请使用虚构值。
 
 ## 接入
 
-从 `@ancrel/workspace/model` 导入 `ProviderConfigForm`。在令牌、UI 和工作台样式之后加载 `@ancrel/workspace/model/styles.css`。将示例中的本地数据替换为应用的 `ModelProviderTransport`。服务端校验目标地址和权限，公开记录只包含密钥状态。
+### 1. 安装相配的版本
+
+```sh
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.4.0
+```
+
+### 2. 在应用入口依次加载样式
+
+```tsx
+import '@ancrel/tokens/css'
+import '@ancrel/ui/styles.css'
+import '@ancrel/workspace/styles.css'
+import '@ancrel/workspace/model/styles.css'
+```
+
+### 3. 在编辑页测试和保存网关
+
+下面的 `transport` 是宿主实现的 `ModelProviderTransport`。示例沿用 Prompt Studio 的同源接口，`post` 负责发送 JSON、处理错误并按公开格式校验返回值。这里禁用自定义请求头。
+
+```tsx
+import { ProviderConfigForm, type BindDraft, type ProviderConfig } from '@ancrel/workspace/model'
+import { post, transport } from './provider-api'
+
+const bindDraft: BindDraft = (access) => {
+  function body(config: ProviderConfig) {
+    const { action } = access.key
+    return access.key.action === 'replace'
+      ? { config, action, key: access.key.read() }
+      : { config, action }
+  }
+  return {
+    ...transport,
+    probeProvider: (p, signal) => p.id === 'offline'
+      ? transport.probeProvider(p, signal)
+      : post('/api/v1/providers/probe', body(p), signal),
+    saveProvider: (p, signal) =>
+      post('/api/v1/providers/' + encodeURIComponent(p.id), body(p), signal, 'PUT'),
+  }
+}
+
+export function EditGateway({ config }: { config: ProviderConfig }) {
+  return <ProviderConfigForm config={config} transport={transport} bindDraft={bindDraft}
+    kinds={['openai-compatible']} modes={['backend-proxy']} fixedApi />
+}
+```
 
 <Props item="fe.provider-config-form" />
-
-<StateMatrix item="fe.provider-config-form" />

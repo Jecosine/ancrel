@@ -37,6 +37,7 @@ export default function App({ scenario = 'Connected' }: { scenario?: string } = 
         await new Promise((resolve) => setTimeout(resolve, 250))
         const code =
           state === '401' ? 'auth' : state === 'CORS' ? 'cors' : state === 'HTML 200' ? 'protocol' : undefined
+        // The tester displays its own guidance for each code.
         if (code) return { status: 'error', error: { code, message: 'Check settings' } }
         return {
           status: 'ok',

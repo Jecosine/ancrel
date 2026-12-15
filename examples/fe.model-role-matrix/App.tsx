@@ -33,7 +33,7 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
     () => ({
       async listModels(p) {
         if (state === 'Custom ID') return { providerId: p.id, discovery: 'unsupported', models: [] }
-        const ids = p.id === 'desk' ? ['group/claude-sonnet', 'auto/minimax-m4'] : ['Atlas', 'Swift', 'Vision']
+        const ids = p.id === 'desk' ? ['team/claude-sonnet', 'vendor/reasoning-pro'] : ['Atlas', 'Swift', 'Vision']
         return {
           providerId: p.id,
           discovery: 'complete',
@@ -57,7 +57,7 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
   const [value, assign] = useState<RoleBindings>({
     roles: {
       writer: { providerId: 'cloud', modelId: 'Atlas', params: { temperature: 0 } },
-      reviewer: { providerId: 'desk', modelId: 'group/claude-sonnet' },
+      reviewer: { providerId: 'desk', modelId: 'team/claude-sonnet' },
     },
   })
   return (

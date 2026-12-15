@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "Search by provider, group or model ID and pin frequently used models.",
+  "summary": "在输入栏或设置页里选择下一条消息使用的模型。",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",
@@ -15,10 +15,10 @@
     "symbol": "ModelPicker"
   },
   "constraints": [
-    "Load @ancrel/workspace/model/styles.css after workspace styles. Inject a host transport."
+    "在工作台样式之后加载 @ancrel/workspace/model/styles.css，并传入宿主实现的传输层。"
   ],
   "antiPatterns": [
-    "Persisting keys or header values in a public configuration."
+    "把密钥或请求头值保存到公开配置中。"
   ],
   "examples": [
     {

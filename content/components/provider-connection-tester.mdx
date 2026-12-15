@@ -5,23 +5,50 @@ description: 检查目录是否可达、密钥是否经过验证，并查看耗�
 
 # 连接测试 · ProviderConnectionTester
 
-检查目录是否可达、密钥是否经过验证，并查看耗时和模型数量。
+检查目录是否可达、密钥是否经过验证，并查看耗时和模型数量。在向导或侧栏里单独测试连接时使用。[ProviderConfigForm](/docs/frontend/provider-config-form/) 和 [ProviderManager](/docs/frontend/provider-manager/) 已经内嵌测试器，无需重复挂载。
+
+[模型与服务商接入指南](/docs/guides/architecture/) 解释协议、请求方式和宿主职责。请按[公开记录格式](/schemas/model-provider.v1.json)校验前后端数据。
 
 <Demo id="fe.provider-connection-tester" />
 
 ## 试一试
 
-测试期间可以取消。修改连接设置会使之前的结果失效，延迟到达的响应不会覆盖新测试。
-
-| 选项 | 行为 |
+| 控件 | 行为 |
 | --- | --- |
-| catalog / inference | 普通测试只请求目录。传入 smoke 时，发送计费请求前会再次确认。 |
-| Desktop / Mobile | 在桌面窗口（1280px）或手机预览（390px）中试用。使用 Theme 和 Density 切换明暗与间距。 |
+| Scenario | `Connected` 连接正常，`401` 密钥被拒，`CORS` 浏览器拦截，`HTML 200` 返回登录页，`Unverified` 目录可达但密钥未验证，`ACP` 使用本机代理服务。 |
+| Test connection / Retry | 先查目录。目录可达不代表密钥有效。排查错误后点击 Retry 重试。 |
+| Test inference | 先确认模型再试推理。演示不发出真实请求，接入后可能产生费用。 |
+| Copy diagnostic | 复制错误码和排查建议，不包含密钥或地址。 |
 
 ## 接入
 
-从 `@ancrel/workspace/model` 导入 `ProviderConnectionTester`。在令牌、UI 和工作台样式之后加载 `@ancrel/workspace/model/styles.css`。将示例中的本地数据替换为应用的 `ModelProviderTransport`。服务端校验目标地址和权限，公开记录只包含密钥状态。
+### 1. 安装相配的版本
+
+```sh
+pnpm add -E @ancrel/tokens@0.3.0 @ancrel/ui@0.3.0 @ancrel/workspace@0.4.0
+```
+
+### 2. 在应用入口依次加载样式
+
+```tsx
+import '@ancrel/tokens/css'
+import '@ancrel/ui/styles.css'
+import '@ancrel/workspace/styles.css'
+import '@ancrel/workspace/model/styles.css'
+```
+
+### 3. 让旧测试随配置失效
+
+由宿主实现 `transport.probeProvider`。保存配置或替换密钥后递增 `draftVersion`，旧响应会失效。仅在宿主支持计费测试时传入 `smoke`，并在传输层处理 `options.smoke`。
+
+```tsx
+import { ProviderConnectionTester, type ProviderConfig } from '@ancrel/workspace/model'
+import { transport } from './provider-api'
+
+export function ConnectionStep({ config, revision }: { config: ProviderConfig, revision: number }) {
+  return <ProviderConnectionTester config={config} transport={transport}
+    draftVersion={revision} smoke={{ providerId: config.id, modelId: 'vendor/reasoning-pro' }} />
+}
+```
 
 <Props item="fe.provider-connection-tester" />
-
-<StateMatrix item="fe.provider-connection-tester" />

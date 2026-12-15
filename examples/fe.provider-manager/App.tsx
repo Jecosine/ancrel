@@ -38,6 +38,7 @@ export default function App({ scenario = 'Connected' }: { scenario?: string } = 
         await new Promise((resolve) => setTimeout(resolve, 250))
         const code =
           state === '401' ? 'auth' : state === 'CORS' ? 'cors' : state === 'HTML 200' ? 'protocol' : undefined
+        // The tester displays its own guidance for each code.
         if (code) return { status: 'error', error: { code, message: 'Check settings' } }
         return {
           status: 'ok',
@@ -55,6 +56,8 @@ export default function App({ scenario = 'Connected' }: { scenario?: string } = 
   const bindDraft: BindDraft = (access) => ({
     ...transport,
     async saveProvider(p) {
+      // This demo discards the value. In production send access.key.read()
+      // once in the private request body to your backend on save or test.
       if (access.key.action === 'replace') access.key.read()
       if (access.key.action === 'keep') return p
       const config = { ...p, secretHint: undefined }
@@ -90,6 +93,7 @@ export default function App({ scenario = 'Connected' }: { scenario?: string } = 
         providers={state === 'ACP' ? providers.filter((p) => p.id === 'desk') : providers}
         transport={transport}
         bindDraft={bindDraft}
+        roleLabels={{ writer: 'Writer' }}
         bindings={{ roles: { writer: { providerId: 'cloud', modelId: 'Atlas' } } }}
         disabledIds={disabled}
         onEnabledChange={(id, v) => disable(v ? disabled.filter((n) => n !== id) : [...disabled, id])}

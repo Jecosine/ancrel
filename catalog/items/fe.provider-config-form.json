@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "Preview API paths and replace or clear a key without exposing its value.",
+  "summary": "配置一个服务商，先选择协议，再核对请求路径。",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",
@@ -15,10 +15,10 @@
     "symbol": "ProviderConfigForm"
   },
   "constraints": [
-    "Load @ancrel/workspace/model/styles.css after workspace styles. Inject a host transport."
+    "在工作台样式之后加载 @ancrel/workspace/model/styles.css，并传入宿主实现的传输层。"
   ],
   "antiPatterns": [
-    "Persisting keys or header values in a public configuration."
+    "把密钥或请求头值保存到公开配置中。"
   ],
   "examples": [
     {

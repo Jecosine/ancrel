@@ -56,6 +56,24 @@ export function Panel({ side = 'right', ...rest }: Omit<DrawerProps, 'title'>) {
 
 升级后在正文中输入草稿，缩窄容器，依次打开和关闭浮层，再恢复宽屏。确认草稿和滚动位置仍在，切换文档时才触发预期的重置。
 
+### 4. 接入模型与服务商
+
+从 `@ancrel/workspace/model` 接入模型设置。给下一条消息选模型用 [ModelPicker](/docs/frontend/model-picker/)，按写作、评审等用途分配模型用 [ModelRoleMatrix](/docs/frontend/model-role-matrix/)。[ProviderManager](/docs/frontend/provider-manager/) 管理多个服务商，内含 [ProviderConfigForm](/docs/frontend/provider-config-form/) 和 [ProviderConnectionTester](/docs/frontend/provider-connection-tester/)。前后端共用[公开记录格式](/schemas/model-provider.v1.json)。
+
+**职责边界**　Ancrel 提供五个支持键盘操作和读屏的 React 控件，以及 `ModelProviderTransport` 和 `BindDraft` 两个无状态接口。控件目前使用英文。`experimental` 表示接口仍可能在后续版本调整，升级时请核对属性表和公开记录的版本。
+
+宿主应用实现传输接口，负责发请求、调用生成 SDK、校验目标地址和访问权限、保管密钥、限流和计费。组件包不包含网络 SDK、密钥存储或计费逻辑。公开记录是可以返回给界面的配置，只含密钥状态和可选的掩码提示。请把密钥和请求头值放在独立的私密请求中。
+
+| 配置项 | 读示例时怎么理解 |
+| --- | --- |
+| `kind`（`ProviderKind`） | 服务商是一个模型来源。`openai-compatible` 使用 OpenAI 兼容协议，`local-openai` 连接本机兼容服务，`anthropic` 和 `gemini` 使用各自的接口。`acp-agent` 连接使用 Agent Communication Protocol（ACP）的本机代理服务，`custom` 由宿主接入自定义服务。 |
+| `mode`（`ExecutionMode`） | `backend-proxy` 由服务器转发，`local-daemon` 由本机进程处理，`browser-direct` 由浏览器使用用户自带的临时密钥直连。 |
+| `bindingId` | ACP 和自定义服务的标识，由宿主查找对应服务。组件不会执行命令。 |
+| `secretState` | `unconfigured` 尚未配置，`configured-masked` 已配置且只显示掩码，`inline-ephemeral` 仅供浏览器临时使用。 |
+| `discovery: 'unsupported'` | 服务商不提供目录。若宿主允许，可手动输入完整的模型 ID。 |
+| `draftVersion` | 表单或密钥有变动时更新这个值，让旧测试结果和目录失效。 |
+| `smoke` | 指定一次试推理要用的模型。用户确认后，宿主会发出一次可能计费的生成请求。 |
+
 ## 组件手册要引入哪些入口？
 
 用 [DomainBar](/docs/frontend/domain-bar/) 切换栏目，用 [PageOutline](/docs/frontend/page-outline/) 标示当前小节，用 [MetadataStrip](/docs/frontend/metadata-strip/) 展示版本与导入语句。这三个组件来自 `@ancrel/workspace`。教程可以组合 `@ancrel/ui` 的 [Steps](/docs/frontend/steps/) 和 [CodeBlock](/docs/frontend/code-block/)，复制以外的备选操作可用 [SplitButton](/docs/frontend/split-button/)。
