@@ -2,6 +2,7 @@ import { resolveReleaseVersion } from '../../../tooling/catalog/release.mjs'
 import { test, expect } from '@playwright/test'
 import type { ReleaseModel } from '@ancrel/catalog'
 import { openSearchIndex } from '../lib/search.mjs'
+import { runAxe } from './axe-tier'
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -367,9 +368,10 @@ for (const theme of ['dark', 'light']) test.describe('accessibility in ' + theme
           await expect(page.locator('.ac-docs-example[data-stage]')).toHaveAttribute('data-demo-ready', '')
           await expect(page.locator('.ac-ShowcaseStage-canvas').first()).toBeVisible()
         }
-        const { violations } = await new AxeBuilder({ page }).analyze()
-        const issues = violations
-        expect.soft(issues.map(issue => [issue.id, issue.nodes.map(node => node.target)]), path).toEqual([])
+        if (runAxe()) {
+          const { violations } = await new AxeBuilder({ page }).analyze()
+          expect.soft(violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]), path).toEqual([])
+        }
       }
     })
   }
@@ -439,8 +441,10 @@ for (const theme of ['light', 'dark'] as const) for (const width of [320, 1440])
         expect(loaded).toBeGreaterThan(0)
       }
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
-      const { violations } = await new AxeBuilder({ page }).analyze()
-      expect(violations.map(issue => [issue.id, issue.nodes.map(node => node.target)])).toEqual([])
+      if (runAxe()) {
+        const { violations } = await new AxeBuilder({ page }).analyze()
+        expect(violations.map(issue => [issue.id, issue.nodes.map(node => node.target)])).toEqual([])
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
       expect(external).toEqual([])
       expect(errors).toEqual([])

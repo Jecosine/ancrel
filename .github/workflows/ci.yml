@@ -1,25 +1,50 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      axe_tier:
+        description: Playwright Axe scan tier
+        required: false
+        default: full
+        type: choice
+        options: [pr, full]
 
 permissions:
   contents: read
-  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ANCREL_ORIGIN: http://127.0.0.1:4173
 
 jobs:
   lint:
     runs-on: ubuntu-24.04
     outputs:
       release: ${{ steps.resolve.outputs.ANCREL_RELEASE }}
+      axe_tier: ${{ steps.policy.outputs.axe_tier }}
+      shard_count: ${{ steps.policy.outputs.shard_count }}
+      shards: ${{ steps.policy.outputs.shards }}
+      run_packaging_gates: ${{ steps.policy.outputs.run_packaging_gates }}
     steps:
-      - uses: actions/checkout@v4
+      - &checkout-history
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - &setup-node
+        uses: actions/setup-node@v4
         with:
           node-version: 22.22.0
           cache: pnpm
-      - name: Resolve ANCREL_RELEASE from tooling/catalog/release.json or the repository override
+      - &resolve-release
+        name: Resolve and validate ANCREL_RELEASE
         id: resolve
         env:
           ANCREL_RELEASE: ${{ vars.ANCREL_RELEASE }}
@@ -34,6 +59,38 @@ jobs:
             }
             console.log("ANCREL_RELEASE=" + release)
           ' | tee -a "$GITHUB_OUTPUT" >> "$GITHUB_ENV"
+      - name: Select Axe coverage and packaging gates
+        id: policy
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          FULL_AXE: >-
+            ${{ github.event_name == 'push' ||
+                (github.event_name == 'workflow_dispatch' && inputs.axe_tier != 'pr') ||
+                contains(github.event.pull_request.labels.*.name, 'ci:full-axe') }}
+        run: |
+          if [[ "$FULL_AXE" == true ]]; then
+            echo 'axe_tier=full' >> "$GITHUB_OUTPUT"
+            echo 'shard_count=8' >> "$GITHUB_OUTPUT"
+            echo 'shards=[1,2,3,4,5,6,7,8]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'axe_tier=pr' >> "$GITHUB_OUTPUT"
+            echo 'shard_count=6' >> "$GITHUB_OUTPUT"
+            echo 'shards=[1,2,3,4,5,6]' >> "$GITHUB_OUTPUT"
+          fi
+
+          # Include both sides of renames. A failed diff keeps all gates enabled.
+          packaging=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$BASE" ]] &&
+             git diff --no-renames --name-only -z "$BASE...HEAD" > "$RUNNER_TEMP/paths"; then
+            packaging=false
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                content/*|docs/*|research/*|README.md) ;;
+                *) packaging=true; break ;;
+              esac
+            done < "$RUNNER_TEMP/paths"
+          fi
+          echo "run_packaging_gates=$packaging" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile
       - name: Check worker ownership
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'w1a/')
@@ -41,10 +98,11 @@ jobs:
           WORKER_BRANCH: ${{ github.head_ref }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: pnpm check:ownership "${WORKER_BRANCH#w1a/}" --base "$BASE"
-      - name: Generate the public CSS token allowlist for Stylelint
-        run: pnpm --filter @ancrel/tokens build
-      - name: Lint source, tracked CSS and machine paths
-        run: pnpm lint
+      - name: Generate the CSS allowlist and check the token manifest
+        run: |
+          pnpm --filter @ancrel/tokens build
+          git diff --exit-code -- packages/frontend/tokens/src/manifest.ts
+      - run: pnpm lint
 
   backend-python:
     runs-on: ubuntu-24.04
@@ -87,6 +145,12 @@ jobs:
           for member in task-runtime rsi-kernel rsi-evolution rsi-studio-template rsi-solver-starter; do
             uv build --wheel --package "ancrel-$member" --out-dir "$member/dist"
           done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.0
+      - name: Scan native exports and wheels for source leaks
+        working-directory: .
+        run: node tooling/lint/leak/scan.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: backend-python
@@ -95,29 +159,18 @@ jobs:
             packages/backend/python/*/ancrel.export.json
             packages/backend/python/*/dist/*.whl
 
-  frontend-and-release:
-    needs: [lint, backend-python]
+  frontend-unit-and-types:
     runs-on: ubuntu-24.04
-    env:
-      ANCREL_RELEASE: ${{ needs.lint.outputs.release }}
-      ANCREL_ORIGIN: http://127.0.0.1:4173
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/download-artifact@v4
-        with:
-          name: backend-python
-          path: packages/backend/python
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.22.0
-          cache: pnpm
+      - *setup-node
       - run: pnpm install --frozen-lockfile
+      - *resolve-release
       - run: pnpm build
-      # Keep the uncached docs build from competing with catalog tests on the runner.
-      - run: pnpm run test --concurrency=1
+      - run: node --test tooling/lint/ownership/check.test.mjs apps/docs/scripts/plan-e2e-shards.test.mjs
+      # The Worker consumes the export in site-build. Its Turbo task would rebuild it.
+      - run: pnpm exec turbo run test --concurrency=1 --filter='!@ancrel/cloudflare-docs'
       - run: pnpm test:negative
       - run: pnpm typecheck
       - run: pnpm api:check
@@ -133,7 +186,17 @@ jobs:
           pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard ./markdown ./markdown/math ./diff ./transcript ./showcase
           pnpm exec attw .release/tarballs/ancrel-client-core-*.tgz --profile esm-only --entrypoints .
           pnpm exec attw .release/tarballs/ancrel-math-*.tgz --profile esm-only --entrypoints .
-      - run: pnpm registry:build --force
+
+  site-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - *checkout-history
+      - uses: pnpm/action-setup@v4
+      - *setup-node
+      - run: pnpm install --frozen-lockfile
+      - *resolve-release
+      - run: pnpm build
+      - run: pnpm pack:all
       - run: pnpm docs:build
       - name: Restore immutable docs archives
         uses: actions/cache@v4
@@ -142,14 +205,63 @@ jobs:
           key: docs-archives-${{ hashFiles('scripts/hydrate-prior-releases.mjs') }}
       - name: Hydrate pinned releases and probe Worker HTML, Markdown, registry and CLI
         run: pnpm docs:hydrate
-      - run: pnpm verify:release
+      # Use package scripts directly to avoid Turbo's uncached docs:build dependency.
+      - run: pnpm --filter @ancrel/catalog verify:release
+      - run: pnpm --filter @ancrel/cloudflare-docs test
+      - run: node tooling/lint/leak/scan.mjs
+      - name: Bundle the verified site, test inputs and static export
+        run: |
+          tar -cf "$RUNNER_TEMP/site-bundle.tar" .release/site ".release/$ANCREL_RELEASE" apps/docs/out
+          cd "$RUNNER_TEMP"
+          sha256sum site-bundle.tar > site-bundle.tar.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-site-bundle
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/site-bundle.tar
+            ${{ runner.temp }}/site-bundle.tar.sha256
+
+  release-determinism:
+    needs: [lint]
+    if: needs.lint.outputs.run_packaging_gates == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      ANCREL_RELEASE: ${{ needs.lint.outputs.release }}
+    steps:
+      - *checkout-history
+      - uses: pnpm/action-setup@v4
+      - *setup-node
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - run: node tooling/catalog/dist/verify/determinism.js --full-clean
-      - name: Scan assembled release and packed outputs for source leaks
-        run: node tooling/lint/leak/scan.mjs
-      - run: pnpm exec playwright install --with-deps chromium webkit
-      - name: Test isolated packed consumers
-        run: pnpm test:consumers
-      - run: pnpm test:e2e
+
+  consumers-and-consoles:
+    needs: [lint]
+    if: needs.lint.outputs.run_packaging_gates == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      ANCREL_RELEASE: ${{ needs.lint.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - *setup-node
+      - run: pnpm install --frozen-lockfile
+      - &browser-cache
+        uses: actions/cache@v4
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - &install-browsers
+        name: Install browser dependencies and any missing binaries
+        run: |
+          if [[ "${{ steps.browsers.outputs.cache-hit }}" == true ]]; then
+            pnpm exec playwright install-deps chromium webkit
+          else
+            pnpm exec playwright install --with-deps chromium webkit
+          fi
+      - run: pnpm test:consumers
       - run: pnpm test:agent-replay
       - name: Smoke-test the documented console installers in the clean checkout
         run: |
@@ -164,3 +276,68 @@ jobs:
               test -s dist/index.html
             )
           done
+
+  e2e:
+    needs: [lint, site-build]
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.lint.outputs.shards) }}
+    env:
+      ANCREL_RELEASE: ${{ needs.lint.outputs.release }}
+      ANCREL_AXE_TIER: ${{ needs.lint.outputs.axe_tier }}
+      SHARD: ${{ matrix.shard }}
+      TOTAL: ${{ needs.lint.outputs.shard_count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - *setup-node
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-site-bundle
+          path: ${{ runner.temp }}
+      - name: Verify and restore the site
+        run: |
+          (cd "$RUNNER_TEMP" && sha256sum -c site-bundle.tar.sha256)
+          tar -xf "$RUNNER_TEMP/site-bundle.tar"
+      - *browser-cache
+      - *install-browsers
+      - name: Discover, balance and verify the shard
+        run: |
+          node apps/docs/scripts/plan-e2e-shards.mjs --tier "$ANCREL_AXE_TIER" \
+            --shard "$SHARD" --total "$TOTAL" --out "$RUNNER_TEMP/shard.list"
+      - name: Run Playwright against the verified bundle
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/pw-shard.json
+        run: pnpm --filter @ancrel/docs exec playwright test --test-list "$RUNNER_TEMP/shard.list" --reporter=line,json
+      - name: Summarize shard results
+        if: always()
+        run: |
+          node apps/docs/scripts/summarize-e2e-shard.mjs "$RUNNER_TEMP/pw-shard.json" \
+            --shard "$SHARD" --total "$TOTAL" --tier "$ANCREL_AXE_TIER" >> "$GITHUB_STEP_SUMMARY" || true
+
+  ci-gate:
+    if: always()
+    needs: [lint, backend-python, frontend-unit-and-types, site-build, release-determinism, consumers-and-consoles, e2e]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every applicable job to pass
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          node -e '
+            const jobs = JSON.parse(process.env.NEEDS)
+            const packaging = jobs.lint.outputs.run_packaging_gates
+            if (!["true", "false"].includes(packaging)) throw new Error("Missing packaging decision")
+            const optional = ["release-determinism", "consumers-and-consoles"]
+            const required = ["lint", "backend-python", "frontend-unit-and-types", "site-build", "e2e"]
+            for (const job of [...required, ...optional]) {
+              const result = jobs[job]?.result
+              const expected = optional.includes(job) && packaging === "false" ? "skipped" : "success"
+              console.log(job, result, "expected", expected)
+              if (result !== expected) process.exitCode = 1
+            }
+          '

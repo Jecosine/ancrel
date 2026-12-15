@@ -6,7 +6,9 @@
     "postinstall": "node --input-type=module -e \"import { postInstall } from 'fumadocs-mdx/next'; await postInstall(undefined, 'dist/.source')\"",
     "docs:build": "node scripts/search-index.mjs && node scripts/diagram-themes.mjs && next build && pnpm --filter @ancrel/catalog release:assemble",
     "dev:docs": "pnpm -w registry:build && node scripts/search-index.mjs && node scripts/diagram-themes.mjs && next dev",
+    "test": "node --test scripts/plan-e2e-shards.test.mjs",
     "test:e2e": "playwright test",
+    "test:e2e:pr": "ANCREL_AXE_TIER=pr playwright test",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
