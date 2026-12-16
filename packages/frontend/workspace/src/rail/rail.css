@@ -51,9 +51,6 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition-property: background-color, box-shadow;
-  transition-duration: var(--ac-sys-motion-fast);
-  transition-timing-function: var(--ac-sys-motion-easing);
 }
 
 /* A disabled item answers to nothing, so it does not answer to the pointer either. */
@@ -217,8 +214,8 @@
   inset-block: auto calc(var(--ac-sys-space-tight) * -1);
 }
 
-[data-ac-touch="auto"] .ac-ActivityRail-item { min-inline-size: var(--ac-sys-size-hitTarget); }
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-ActivityRail-item { min-inline-size: var(--ac-sys-size-hitTarget); }
 
-@media (pointer: coarse), (width < 768px) {
+@media (pointer: coarse) {
   .ac-ActivityRail-item { min-inline-size: var(--ac-sys-size-hitTarget); }
 }

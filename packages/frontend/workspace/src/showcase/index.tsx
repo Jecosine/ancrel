@@ -94,6 +94,7 @@ export function ShowcaseStage({
         if (viewport === undefined) save({ viewport: next })
         onViewportChange?.(next)
       }} />
+      {(showThemeControl || showDensityControl) && <div className="ac-ShowcaseSwitch" data-switch="Appearance" role="group" aria-label="Appearance">
       {showThemeControl && <Button aria-label="Theme" title="Theme" className="ac-ShowcaseStage-theme" size="sm" variant="ghost" onClick={() => {
         const inherited = frame.current?.closest('[data-theme]')?.getAttribute('data-theme')
         save({ theme: inherited === 'light' ? 'dark' : 'light' })
@@ -102,12 +103,12 @@ export function ShowcaseStage({
         const inherited = frame.current?.closest('[data-density]')?.getAttribute('data-density')
         save({ density: inherited === 'compact' ? 'comfortable' : 'compact' })
       }}><span className="ac-ShowcaseStage-text">Density</span></Button>}
+      </div>}
       {toolbarActions}
-      {playgroundLink}
+      {playgroundLink != null && <span className="ac-ShowcaseStage-link">{playgroundLink}</span>}
     </div>
     <div className="ac-ShowcaseStage-canvas" ref={frame} data-theme={localTheme} data-density={localDensity}>
       <div className="ac-ShowcaseStage-frame" data-viewport={device}
-        data-ac-touch={device === 'mobile' ? 'auto' : undefined}
         data-density={device === 'mobile' ? 'touch' : undefined}>
         {children}
       </div>

@@ -14,8 +14,10 @@
 
 .ac-ChipBar-track::-webkit-scrollbar { display: none; }
 
+/* One horizontal row that scrolls. It never wraps into a second row of bubbles. */
 .ac-ChipBar-items {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   inline-size: max-content;
   gap: var(--ac-sys-space-tight);
@@ -24,6 +26,42 @@
 }
 
 .ac-ChipBar-items > :nth-child(n) { flex: none; }
+
+/* A chip is a 24px pill (22px compact) on its own scale, not a control. Its hit area is
+   extended invisibly on touch so the pill itself never inflates into a bubble. */
+.ac-ChipBar-items > .ac-Button {
+  position: relative;
+  min-block-size: var(--ac-sys-size-chip);
+  min-inline-size: 0;
+  padding: 0 calc(var(--ac-sys-space-snug) + var(--ac-sys-space-hair));
+  border-radius: var(--ac-sys-radius-pill);
+  border-color: var(--ac-sys-border-hairline);
+  background-color: var(--ac-sys-surface-control);
+  box-shadow: none;
+  font-size: var(--ac-sys-type-meta-size);
+  font-weight: var(--ac-sys-type-meta-weight);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-ChipBar-items > .ac-Button:enabled:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-action-hover);
+  border-color: var(--ac-sys-border-control);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-ChipBar-items > .ac-Button[aria-pressed="true"]:enabled {
+  background-color: var(--ac-sys-action-accent);
+  border-color: var(--ac-sys-action-accent);
+  color: var(--ac-sys-action-accentInk);
+}
+
+.ac-ChipBar-items > .ac-Button::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc(var(--ac-sys-space-tight) * -1);
+}
 
 .ac-ChipBar[data-left]::before,
 .ac-ChipBar[data-right]::after {
@@ -42,16 +80,4 @@
 @media (forced-colors: active) {
   .ac-ChipBar[data-left]::before,
   .ac-ChipBar[data-right]::after { display: none; }
-}
-
-[data-ac-touch="auto"] .ac-ChipBar-items > :nth-child(n) {
-  min-block-size: var(--ac-sys-size-hitTarget);
-  min-inline-size: var(--ac-sys-size-hitTarget);
-}
-
-@media (pointer: coarse), (width < 768px) {
-  .ac-ChipBar-items > :nth-child(n) {
-    min-block-size: var(--ac-sys-size-hitTarget);
-    min-inline-size: var(--ac-sys-size-hitTarget);
-  }
 }

@@ -26,17 +26,17 @@
 }
 
 .ac-ButtonGroup > .ac-Button:first-child {
-  border-start-start-radius: var(--ac-sys-radius-md);
-  border-end-start-radius: var(--ac-sys-radius-md);
+  border-start-start-radius: var(--ac-sys-radius-control);
+  border-end-start-radius: var(--ac-sys-radius-control);
 }
 
 .ac-ButtonGroup > .ac-Button:last-child {
-  border-start-end-radius: var(--ac-sys-radius-md);
-  border-end-end-radius: var(--ac-sys-radius-md);
+  border-start-end-radius: var(--ac-sys-radius-control);
+  border-end-end-radius: var(--ac-sys-radius-control);
 }
 
 .ac-ButtonGroup > .ac-Button:only-child {
-  border-radius: var(--ac-sys-radius-md);
+  border-radius: var(--ac-sys-radius-control);
 }
 
 /* The hovered, focused or selected segment has to paint above its neighbours, or the

@@ -17,11 +17,6 @@
   max-inline-size: 100%;
   overflow: auto;
   gap: var(--ac-sys-space-tight);
-  /* The inset track is padded enough to contain a 3px focus halo, so a tab at the
-     scroll edge is never clipped by its own list. */
-  padding: var(--ac-sys-space-tight);
-  background: var(--ac-sys-surface-sunken);
-  border-radius: var(--ac-sys-radius-md);
 }
 
 .ac-TabList[aria-orientation="vertical"] {
@@ -31,66 +26,100 @@
 
 .ac-Tab {
   box-sizing: border-box;
+  position: relative;
   appearance: none;
   margin: 0;
-  border: calc(var(--ac-sys-space-hair) / 2) solid transparent;
-  border-radius: calc(var(--ac-sys-radius-md) - var(--ac-sys-space-hair));
+  border: 0;
+  border-radius: var(--ac-sys-radius-control);
   padding: 0 var(--ac-sys-space-inset);
-  block-size: var(--ac-sys-size-control);
   background: transparent;
-  color: var(--ac-sys-ink-secondary);
+  color: var(--ac-sys-ink-muted);
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-ui-size);
-  font-weight: var(--ac-sys-type-ui-weight);
+  font-weight: var(--ac-sys-type-label-weight);
   line-height: var(--ac-sys-type-ui-lineHeight);
   white-space: nowrap;
   cursor: pointer;
-  transition-property: background-color, border-color, box-shadow;
-  transition-duration: var(--ac-sys-motion-fast);
-  transition-timing-function: var(--ac-sys-motion-easing);
+  transition: none;
 }
 
 .ac-Tab:enabled:not([aria-selected="true"]):is(:hover, [data-state="hover"]) {
-  background: color-mix(in srgb, var(--ac-sys-ink-primary) 5%, transparent);
   color: var(--ac-sys-ink-primary);
 }
 
-/* Clean elevated segmented card inside the sunken track: four-sided uniform 1px hairline
-   border + subtle card elevation, symmetric in both horizontal and vertical orientations. */
-.ac-Tab[aria-selected="true"] {
-  color: var(--ac-sys-ink-primary);
-  font-weight: var(--ac-sys-type-label-weight);
-  background: var(--ac-sys-surface-raised);
-  border-color: var(--ac-sys-border-default);
-  box-shadow: var(--ac-sys-elevation-card);
-}
+.ac-Tab[aria-selected="true"] { color: var(--ac-sys-ink-primary); }
 
 .ac-Tab:disabled { color: var(--ac-sys-ink-disabled); cursor: default; }
+
+/* Underline variant: a 36px track on a hairline with a 2px monochrome indicator. No
+   card, no shadow. */
+.ac-Tabs[data-variant="line"] > .ac-TabList {
+  align-self: stretch;
+  gap: var(--ac-sys-space-inset);
+  box-shadow: inset 0 calc(var(--ac-sys-space-hair) / 2 * -1) 0 var(--ac-sys-border-hairline);
+}
+
+.ac-Tabs[data-variant="line"] .ac-Tab {
+  block-size: var(--ac-sys-size-controlLg);
+  padding-inline: var(--ac-sys-space-tight);
+  border-radius: 0;
+}
+
+.ac-Tabs[data-variant="line"] .ac-Tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--ac-sys-space-hair);
+  background: var(--ac-sys-action-accent);
+}
+
+.ac-Tabs[data-variant="line"] > .ac-TabList[aria-orientation="vertical"] {
+  box-shadow: inset calc(var(--ac-sys-space-hair) / 2 * -1) 0 0 var(--ac-sys-border-hairline);
+  gap: var(--ac-sys-space-tight);
+}
+
+.ac-Tabs[data-variant="line"] > .ac-TabList[aria-orientation="vertical"] .ac-Tab {
+  text-align: start;
+}
+
+.ac-Tabs[data-variant="line"] > .ac-TabList[aria-orientation="vertical"] .ac-Tab[aria-selected="true"]::after {
+  inset-block: 0;
+  inset-inline: auto 0;
+  inline-size: var(--ac-sys-space-hair);
+  block-size: auto;
+}
+
+/* Segmented variant: a recessed track holding one raised pill with a 1px ring. */
+.ac-Tabs[data-variant="segmented"] > .ac-TabList {
+  padding: var(--ac-sys-space-tight);
+  background: var(--ac-sys-surface-sunken);
+  border-radius: calc(var(--ac-sys-radius-control) + var(--ac-sys-space-tight) / 2);
+}
+
+.ac-Tabs[data-variant="segmented"] .ac-Tab {
+  block-size: calc(var(--ac-sys-size-control) - var(--ac-sys-space-snug));
+  border-radius: var(--ac-sys-radius-control);
+  padding-inline: var(--ac-sys-space-inset);
+}
+
+.ac-Tabs[data-variant="segmented"] .ac-Tab[aria-selected="true"] {
+  background: var(--ac-sys-surface-raised);
+  box-shadow: var(--ac-sys-shadow-control), 0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-border-hairline);
+}
 
 .ac-TabPanel { min-inline-size: 0; }
 .ac-TabPanel[hidden] { display: none; }
 
 .ac-Tab:is(:focus-visible, [data-state="focus"]), .ac-TabPanel:is(:focus-visible, [data-state="focus"]) {
-  box-shadow:
-    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
     0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
   outline: none;
 }
 
-.ac-Tab[aria-selected="true"]:is(:focus-visible, [data-state="focus"]) {
-  border-color: var(--ac-sys-action-focus);
-  box-shadow:
-    var(--ac-sys-elevation-card),
-    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
-    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ac-Tab { transition: none; }
-}
-
 @media (forced-colors: active) {
-  .ac-Tab[aria-selected="true"] { border-color: Highlight; }
+  .ac-Tab[aria-selected="true"] { outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight; }
+  .ac-Tabs[data-variant="line"] .ac-Tab[aria-selected="true"]::after { background: Highlight; }
   .ac-Tab:disabled { color: GrayText; }
   .ac-Tab:is(:focus-visible, [data-state="focus"]), .ac-TabPanel:is(:focus-visible, [data-state="focus"]) {
     outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;

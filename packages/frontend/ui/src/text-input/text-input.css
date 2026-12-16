@@ -12,11 +12,16 @@
   min-inline-size: 0;
   min-block-size: var(--ac-sys-size-control);
   gap: var(--ac-sys-space-snug);
-  padding-inline: var(--ac-sys-space-snug);
-  background-color: var(--ac-sys-surface-sunken);
+  padding-inline: calc(var(--ac-sys-space-snug) + var(--ac-sys-space-hair));
+  background-color: var(--ac-sys-surface-control);
   color: var(--ac-sys-ink-primary);
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
-  border-radius: var(--ac-sys-radius-md);
+  border-radius: var(--ac-sys-radius-control);
+  box-shadow: var(--ac-sys-shadow-control);
+}
+
+.ac-TextInputFrame:hover:not([data-disabled="true"]) {
+  border-color: var(--ac-sys-border-controlHover);
 }
 
 .ac-TextInputFrame[data-size="sm"] {
@@ -78,25 +83,28 @@
 /* Invalid is encoded as border plus a danger halo, never as an outline, so it can
    coexist with the focus ring instead of being replaced by it. */
 .ac-TextInputFrame[data-invalid="true"] {
-  border-color: var(--ac-sys-status-danger-border);
+  border-color: var(--ac-sys-status-danger-fg);
   box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5)
-    color-mix(in srgb, var(--ac-sys-status-danger-border) 35%, transparent);
+    color-mix(in srgb, var(--ac-sys-status-danger-fg) 16%, transparent);
 }
 
 /* Invalid and focused: still one ring, with a danger edge inside the focus halo so
    both meanings survive. */
 .ac-TextInputFrame[data-invalid="true"]:has(.ac-TextInput:is(:focus-visible, [data-state="focus"])) {
   border-color: var(--ac-sys-status-danger-fg);
-  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5)
+    color-mix(in srgb, var(--ac-sys-status-danger-fg) 28%, transparent);
 }
 
 .ac-TextInputFrame[data-disabled="true"], .ac-TextInput:disabled {
   color: var(--ac-sys-ink-disabled);
 }
 
+/* A disabled or read-only value is the only editable-looking surface allowed to sink. */
 .ac-TextInputFrame[data-disabled="true"] {
-  border-color: var(--ac-sys-border-default);
-  background-color: var(--ac-sys-surface-panel);
+  border-color: var(--ac-sys-border-hairline);
+  background-color: var(--ac-sys-surface-sunken);
+  box-shadow: none;
 }
 
 .ac-TextInput::placeholder {

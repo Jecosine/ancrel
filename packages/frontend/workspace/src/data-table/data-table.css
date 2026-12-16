@@ -10,7 +10,7 @@
   /* The frame belongs to the DataTable: the Table inside drops its own so the two never
      stack into a double edge. */
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
-  border-radius: var(--ac-sys-radius-md);
+  border-radius: var(--ac-sys-radius-panel);
   overflow: hidden;
 }
 
@@ -32,8 +32,10 @@
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: var(--ac-sys-space-gap);
-  padding: var(--ac-sys-space-inset);
+  gap: var(--ac-sys-space-snug);
+  padding: var(--ac-sys-space-snug) var(--ac-sys-space-inset);
+  color: var(--ac-sys-ink-muted);
+  font-size: var(--ac-sys-type-meta-size);
   border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
   font-variant-numeric: var(--ac-sys-type-numeric);
 }

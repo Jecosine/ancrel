@@ -70,7 +70,7 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
   const title = present(titleBar) || (layout.drawer && !dockNavigation) || (layout.sheet && !layout.companion) || layout.toggleInspector
   return <NarrowShell.Provider value={narrow}><div ref={root} className={['ac-WorkspaceShell', className].filter(Boolean).join(' ')}
     data-ac="WorkspaceShell" data-theme={theme} data-density={density} data-layout={preset}
-    data-measured={width === undefined ? undefined : ''} data-ac-touch={narrow ? 'auto' : undefined} {...swipe}>
+    data-measured={width === undefined ? undefined : ''} data-narrow={narrow ? '' : undefined} {...swipe}>
     {domainBar}
     {title && <div className="ac-WorkspaceShell-title">
       {layout.drawer && !dockNavigation && trigger('sidebar', navigationLabel)}

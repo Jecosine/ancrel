@@ -19,7 +19,7 @@
   max-block-size: calc(var(--ac-private-sheet-available) - max(env(safe-area-inset-top, 0px), var(--ac-sys-space-inset)));
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-surface-overlay);
-  box-shadow: var(--ac-sys-elevation-card), var(--ac-sys-elevation-overlay);
+  box-shadow: var(--ac-sys-shadow-modal);
   font-family: var(--ac-sys-type-family-sans);
   transition: block-size var(--ac-sys-motion-normal) var(--ac-sys-motion-easing);
 }

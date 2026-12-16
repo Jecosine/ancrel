@@ -3,61 +3,66 @@
 }
 
 .ac-StatusBadge {
+  --ac-private-dot: var(--ac-sys-ink-muted);
   box-sizing: border-box;
   appearance: none;
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-meta-size);
   font-weight: var(--ac-sys-type-meta-weight);
   line-height: var(--ac-sys-type-meta-lineHeight);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
-  border-radius: var(--ac-sys-radius-md);
+  border: calc(var(--ac-sys-space-hair) / 2) solid transparent;
+  border-radius: var(--ac-sys-radius-pill);
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
   overflow-wrap: anywhere;
-  padding: var(--ac-sys-space-hair) var(--ac-sys-space-snug);
-  gap: var(--ac-sys-space-tight);
+  min-block-size: var(--ac-sys-size-badge);
+  padding: 0 var(--ac-sys-space-snug);
+  gap: calc(var(--ac-sys-space-tight) * 1.5);
   color: var(--ac-sys-ink-secondary);
-  background-color: var(--ac-sys-surface-raised);
+  background-color: var(--ac-sys-surface-sunken);
 }
 
 .ac-StatusBadge[data-status="success"] {
+  --ac-private-dot: var(--ac-sys-status-success-dot);
   color: var(--ac-sys-status-success-fg);
   background-color: var(--ac-sys-status-success-bg);
-  border-color: var(--ac-sys-status-success-border);
 }
 
 .ac-StatusBadge[data-status="warning"] {
+  --ac-private-dot: var(--ac-sys-status-warning-dot);
   color: var(--ac-sys-status-warning-fg);
   background-color: var(--ac-sys-status-warning-bg);
-  border-color: var(--ac-sys-status-warning-border);
 }
 
 .ac-StatusBadge[data-status="danger"] {
+  --ac-private-dot: var(--ac-sys-status-danger-dot);
   color: var(--ac-sys-status-danger-fg);
   background-color: var(--ac-sys-status-danger-bg);
-  border-color: var(--ac-sys-status-danger-border);
 }
 
 .ac-StatusBadge[data-status="info"] {
+  --ac-private-dot: var(--ac-sys-status-info-dot);
   color: var(--ac-sys-status-info-fg);
   background-color: var(--ac-sys-status-info-bg);
-  border-color: var(--ac-sys-status-info-border);
 }
 
-/* The glyph is smaller than the icon slot so a status shape and a status word read as
-   one mark rather than two differently sized boxes. */
+/* The status is carried by the word plus a 6px dot. The glyph stays in the DOM as the
+   accessible-shape fallback and is shown instead of the dot in forced colours. */
 .ac-StatusBadge [data-slot="icon"] {
-  display: inline-grid;
-  place-items: center;
+  display: inline-block;
   flex: none;
-  inline-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-tight));
-  block-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-tight));
+  inline-size: calc(var(--ac-sys-space-tight) * 1.5);
+  block-size: calc(var(--ac-sys-space-tight) * 1.5);
+  border-radius: var(--ac-sys-radius-pill);
+  background-color: var(--ac-private-dot);
 }
 
 .ac-StatusBadge [data-slot="icon"] > :first-child {
+  display: block;
   inline-size: 100%;
   block-size: 100%;
+  opacity: 0;
 }
 
 .ac-StatusBadge:is(:focus-visible, [data-state="focus"]) {
@@ -69,6 +74,18 @@
 @media (forced-colors: active) {
   .ac-StatusBadge {
     border-color: CanvasText;
+  }
+
+  .ac-StatusBadge [data-slot="icon"] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-tight));
+    block-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-tight));
+    background: transparent;
+  }
+
+  .ac-StatusBadge [data-slot="icon"] > :first-child {
+    opacity: 1;
   }
 
   .ac-StatusBadge:is(:focus-visible, [data-state="focus"]) {

@@ -16,11 +16,11 @@
 }
 
 .ac-EmptyStateDescription, .ac-EmptyStateIcon {
-  color: var(--ac-sys-ink-secondary);
+  color: var(--ac-sys-ink-muted);
 }
 
 .ac-EmptyStateTitle {
-  font-size: var(--ac-sys-type-heading-3-size);
+  font-size: var(--ac-sys-type-body-size);
   font-weight: var(--ac-sys-type-heading-3-weight);
   line-height: var(--ac-sys-type-heading-3-lineHeight);
 }

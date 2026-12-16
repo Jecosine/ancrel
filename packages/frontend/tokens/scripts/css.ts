@@ -21,9 +21,6 @@ export function styles(index: TokenIndexEntry[], theme: Set<string>, density: Se
     `--ac-comp-split-handle-hitArea: max(${hit}, 44px);`,
     `--ac-sys-type-body-size: max(${body}, 16px);`,
   ]
-  const touch = '[data-ac-touch="auto"]'
-  const touchScopes = ['', '[data-density]', ' [data-density="compact"]', ' [data-density="comfortable"]']
-    .map(suffix => `:where(${touch}${suffix})`).join(', ')
   const tokens = [
     rule(root, declarations('dark/comfortable', p => !theme.has(p) && !density.has(p))),
     rule(`${root}, ${scope('theme', 'dark')}`, themeDecl('dark')),
@@ -31,9 +28,7 @@ export function styles(index: TokenIndexEntry[], theme: Set<string>, density: Se
     rule(`${root}, ${scope('density', 'comfortable')}`, declarations('dark/comfortable', p => density.has(p))),
     rule(scope('density', 'compact'), declarations('dark/compact', p => density.has(p))),
     media('pointer: coarse', rule(densityScopes, floor)),
-    media('width < 768px', rule(densityScopes, floor)),
-    rule(touchScopes, floor),
-    rule(scope('density', 'touch'), floor),
+    rule(`${scope('density', 'touch')}, :where([data-ac-touch="on"])`, floor),
     media('prefers-reduced-motion: reduce', rule(root, index.filter(e => e.type === 'duration').map(e => `${e.cssVar}: ${zero};`))),
   ]
   // The bridge owns the full theme axis only. Root data-density and user motion preferences still apply.

@@ -16,13 +16,16 @@
   inline-size: calc(var(--ac-sys-space-section) * 16);
   overflow: auto;
   overscroll-behavior: contain;
-  padding: var(--ac-sys-space-inset);
+  padding: calc(var(--ac-sys-space-inset) * 1.5);
   font-family: var(--ac-sys-type-family-sans);
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-surface-panel);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
-  border-radius: var(--ac-sys-radius-md);
-  /* elevation.card contributes the inset hairline ring that carries the layer in dark;
-     elevation.overlay contributes the depth a modal needs over a scrim. */
-  box-shadow: var(--ac-sys-elevation-card), var(--ac-sys-elevation-overlay);
+  border: 0;
+  border-radius: var(--ac-sys-radius-panel);
+  /* One layered modal shadow that carries its own 1px ring. */
+  box-shadow: var(--ac-sys-shadow-modal);
+}
+
+@media (forced-colors: active) {
+  .ac-Dialog { border: calc(var(--ac-sys-space-hair) / 2) solid CanvasText; }
 }

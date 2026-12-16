@@ -21,7 +21,7 @@
   position: absolute;
   inset-inline-start: calc(var(--ac-sys-size-control) / 2);
   inset-block: var(--ac-sys-size-control) 0;
-  border-inline-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
+  border-inline-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
 }
 
 .ac-Step-marker {
@@ -32,8 +32,8 @@
   inline-size: var(--ac-sys-size-control);
   block-size: var(--ac-sys-size-control);
   border-radius: var(--ac-sys-radius-pill);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
-  background: var(--ac-sys-surface-panel);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+  background: var(--ac-sys-surface-control);
   font-size: var(--ac-sys-type-label-size);
 }
 
@@ -42,7 +42,8 @@
 
 .ac-Step-title {
   margin: 0 0 var(--ac-sys-space-gap);
-  font-size: var(--ac-sys-type-heading-3-size);
+  font-size: var(--ac-sys-type-body-size);
+  font-weight: var(--ac-sys-type-heading-3-weight);
   line-height: var(--ac-sys-type-heading-3-lineHeight);
 }
 

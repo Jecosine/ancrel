@@ -11,12 +11,12 @@
   appearance: none;
   margin: 0;
   border: 0;
-  border-radius: var(--ac-sys-radius-md);
+  border-radius: var(--ac-sys-radius-control);
   min-block-size: var(--ac-sys-size-control);
   padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-ui-size);
-  font-weight: var(--ac-sys-type-ui-weight);
+  font-weight: var(--ac-sys-type-label-weight);
   line-height: var(--ac-sys-type-ui-lineHeight);
   text-align: start;
   color: var(--ac-sys-ink-secondary);

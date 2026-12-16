@@ -19,7 +19,7 @@
   background: var(--ac-sys-surface-panel);
   /* The sheet's own edge is structural, not a control boundary. */
   border-left: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
-  box-shadow: var(--ac-sys-elevation-card), var(--ac-sys-elevation-overlay);
+  box-shadow: var(--ac-sys-shadow-modal);
 }
 
 .ac-Drawer[data-side="left"] {

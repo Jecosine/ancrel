@@ -83,9 +83,6 @@
   text-decoration: none;
   cursor: pointer;
   user-select: none;
-  transition-property: background-color, box-shadow;
-  transition-duration: var(--ac-sys-motion-fast);
-  transition-timing-function: var(--ac-sys-motion-easing);
 }
 
 .ac-NavTree-trigger {
@@ -276,33 +273,33 @@
 
 /* Keep the glyph centered in the larger touch target. The guide starts
    half a hairline before its center at either density. */
-[data-ac-touch="auto"] :is(.ac-NavTree-trigger, .ac-NavTree-link) {
+:is([data-ac-touch="on"], [data-density="touch"]) :is(.ac-NavTree-trigger, .ac-NavTree-link) {
   min-block-size: var(--ac-sys-size-hitTarget);
   min-inline-size: var(--ac-sys-size-hitTarget);
 }
 
-[data-ac-touch="auto"] .ac-NavTree-link {
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-NavTree-link {
   padding-inline-end: var(--ac-sys-space-hair);
 }
 
-[data-ac-touch="auto"] .ac-NavTree-trigger {
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-NavTree-trigger {
   padding-block: 0;
   padding-inline-start: 0;
   gap: 0;
 }
 
-[data-ac-touch="auto"] .ac-NavTree-chevron {
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-NavTree-chevron {
   box-sizing: border-box;
   inline-size: var(--ac-sys-size-hitTarget);
   block-size: var(--ac-sys-size-hitTarget);
   padding: calc((var(--ac-sys-size-hitTarget) - var(--ac-sys-size-icon) + var(--ac-sys-space-hair)) / 2);
 }
 
-[data-ac-touch="auto"] .ac-NavTree-sub {
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-NavTree-sub {
   margin-inline-start: calc(var(--ac-sys-size-hitTarget) / 2 - var(--ac-sys-space-hair) / 4);
 }
 
-@media (pointer: coarse), (width < 768px) {
+@media (pointer: coarse) {
   .ac-NavTree-trigger, .ac-NavTree-link {
     min-block-size: var(--ac-sys-size-hitTarget);
     min-inline-size: var(--ac-sys-size-hitTarget);

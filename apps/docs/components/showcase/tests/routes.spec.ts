@@ -104,7 +104,7 @@ test('follows a token deep link, shows the release ratios, and respects reduced 
   await expect(table.getByRole('row')).toHaveCount(5)
   await expect(page.getByText('text-ac-ink-primary', { exact: true })).toBeVisible()
   await expect(page.locator('.ac-token-consumers a').first()).toBeVisible()
-  await expect(page.locator('.ac-token-pairs')).toContainText('16.69696222367291:1')
+  await expect(page.locator('.ac-token-pairs')).toContainText('19.061142529601344:1')
   await page.getByLabel('Contrast context').selectOption('light/compact')
   await page.getByRole('button', { name: 'Play motion' }).click()
   await expect(page.locator('.ac-token-track span').first()).toHaveCSS('transition-duration', '0.12s')

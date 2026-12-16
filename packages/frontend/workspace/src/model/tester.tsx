@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Button, CopyButton, Dialog, ErrorCard, StatusBadge } from '@ancrel/ui'
 import { normalizeProviderEndpoint, publicEndpoint } from './endpoint.js'
 import { modeLabel } from './labels.js'
+import { Check } from './icons.js'
 import type {
   ConnectionProbeResult,
   FinalProbe,
@@ -136,25 +137,59 @@ export function ProviderConnectionTester({
   const busy = result.status === 'testing'
   const failure = result.status === 'error' ? result.error : undefined
   return (
-    <div className="ac-Models ac-ModelPanel" data-ac-touch="auto">
-      <strong>
-        {config.label} · {modeLabel(config.mode)}
-      </strong>
-      <span className="ac-ModelMeta">{config.bindingId ?? endpoint.baseUrl ?? 'Invalid endpoint'}</span>
-      <div className="ac-ModelActions" role="status">
-        <ProbeBadge result={result} />
-        {'latencyMs' in result && (
-          <span className="ac-ModelMeta">
-            {result.latencyMs} ms {result.modelCount !== undefined ? ' · ' + result.modelCount + ' models' : ''}
-            {result.checkedAt && (
-              <>
-                {' '}
-                · <CheckedAt iso={result.checkedAt} />
-              </>
-            )}
-          </span>
-        )}
+    <div className="ac-Models ac-ModelPanel">
+      <div className="ac-ModelActions ac-ModelPanelHead">
+        <div className="ac-ModelText">
+          <strong>
+            {config.label} · {modeLabel(config.mode)}
+          </strong>
+          <span className="ac-ModelMeta ac-ModelHost">{config.bindingId ?? endpoint.baseUrl ?? 'Invalid endpoint'}</span>
+        </div>
+        <span role="status">
+          <ProbeBadge result={result} />
+        </span>
       </div>
+      {result.status === 'ok' && (
+        <ol className="ac-ModelSteps" aria-label="Connection diagnostics">
+          <li className="ac-ModelStep" data-state="done">
+            <span className="ac-ModelStepMark" aria-hidden>
+              <Check />
+            </span>
+            <span className="ac-ModelStepText">
+              <strong>Reachable</strong>
+              <span className="ac-ModelMeta">
+                {result.latencyMs} ms · {result.checkedAt && <CheckedAt iso={result.checkedAt} />}
+              </span>
+            </span>
+          </li>
+          <li className="ac-ModelStep" data-state={!result.auth || result.auth === 'unverified' ? 'warn' : 'done'}>
+            <span className="ac-ModelStepMark" aria-hidden>
+              {!result.auth || result.auth === 'unverified' ? '!' : <Check />}
+            </span>
+            <span className="ac-ModelStepText">
+              <strong>
+                {!result.auth || result.auth === 'unverified'
+                  ? 'Authentication not verified'
+                  : result.auth === 'not-required'
+                  ? 'Authentication skipped'
+                  : 'Authenticated'}
+              </strong>
+              {result.scope === 'catalog' && <span className="ac-ModelMeta">Catalog reachable</span>}
+            </span>
+          </li>
+          {result.modelCount !== undefined && (
+            <li className="ac-ModelStep" data-state="done">
+              <span className="ac-ModelStepMark" aria-hidden>
+                <Check />
+              </span>
+              <span className="ac-ModelStepText">
+                <strong>Models listed</strong>
+                <span className="ac-ModelMeta">{result.modelCount} models</span>
+              </span>
+            </li>
+          )}
+        </ol>
+      )}
       {failure && (
         <ErrorCard
           title={failure.message}

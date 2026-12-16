@@ -111,7 +111,7 @@ export const UnifiedDiffBlock = React.forwardRef<HTMLPreElement, UnifiedDiffBloc
     })
   }, [lines, narrow, supplied, plain])
   return (
-    <pre ref={root} data-ac-touch={narrow ? 'auto' : undefined} role="region" aria-label={label} tabIndex={0} data-ac="UnifiedDiffBlock"
+    <pre ref={root} data-narrow={narrow ? '' : undefined} role="region" aria-label={label} tabIndex={0} data-ac="UnifiedDiffBlock"
       className={className ? `ac-UnifiedDiffBlock ${className}` : 'ac-UnifiedDiffBlock'}>
       {groups.length
         ? groups.map((file, index) => <FileGroup key={index + ':' + file.name} file={file} />)

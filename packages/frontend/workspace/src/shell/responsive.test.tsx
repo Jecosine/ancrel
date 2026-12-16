@@ -45,7 +45,7 @@ it.each(presets)('keeps the real center pane, its draft, scroll and saved widths
   const count = preset === 'workbench' ? 2 : preset === 'studio' ? 1 : 0
   expect(screen.queryAllByRole('separator')).toHaveLength(count)
   resize(shell, 390)
-  expect(shell.dataset.acTouch).toBe('auto')
+  expect(shell.dataset.narrow).toBe('')
   expect(screen.queryByRole('separator')).toBeNull()
   expect(screen.queryByRole('complementary')).toBeNull()
   const workbench = preset === 'workbench'
@@ -65,7 +65,6 @@ it.each(presets)('keeps the real center pane, its draft, scroll and saved widths
   fireEvent.click(opener)
   const drawer = screen.getByRole('dialog')
   expect(drawer.dataset.side).toBe('left')
-  expect(drawer.closest('.ac-Portal')?.getAttribute('data-ac-touch')).toBe('auto')
   expect(drawer.contains(document.activeElement)).toBe(true)
   expect(!!drawer.querySelector('nav')).toBe(studio)
   expect(main.closest('[inert]')).toBeTruthy()
@@ -91,7 +90,7 @@ it.each(presets)('keeps the real center pane, its draft, scroll and saved widths
   fireEvent.click(opener)
   resize(shell, 1440)
   continuous()
-  expect(shell.hasAttribute('data-ac-touch')).toBe(false)
+  expect(shell.hasAttribute('data-narrow')).toBe(false)
   expect(document.querySelector('.ac-Backdrop,[inert],.ac-Portal')).toBeNull()
   expect(document.body.style.overflow).toBe('')
   expect(screen.queryAllByRole('separator').map(el => el.getAttribute('aria-valuenow'))).toEqual(Array(count).fill('200'))

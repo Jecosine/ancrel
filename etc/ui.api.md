@@ -284,6 +284,7 @@ export declare interface TabsProps extends HTMLAttributes<HTMLDivElement> {
     defaultValue?: string;
     onValueChange?(value: string): void;
     orientation?: 'horizontal' | 'vertical';
+    variant?: 'line' | 'segmented';
 }
 export declare const TextInput: React_2.ForwardRefExoticComponent<TextInputProps & React_2.RefAttributes<HTMLInputElement>>;
 export declare interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'style'> {

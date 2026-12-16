@@ -65,7 +65,7 @@ export function ProviderManager({
     (p) => !mobile || filter === 'All' || (filter === 'Disabled') === disabledIds.includes(p.id),
   )
   return (
-    <div className="ac-Models ac-ModelManager" data-ac-touch="auto" data-detail={!!current}>
+    <div className="ac-Models ac-ModelManager" data-detail={!!current}>
       {(!mobile || !current) && (
         <div className="ac-Models">
           <div className="ac-ModelActions">
@@ -87,7 +87,6 @@ export function ProviderManager({
                 <Button
                   key={v}
                   size="sm"
-                  className="ac-ModelChip"
                   variant="ghost"
                   aria-pressed={filter === v}
                   onClick={() => select(v)}
@@ -108,7 +107,7 @@ export function ProviderManager({
             )
           )}
           {visible.map((p) => (
-            <div key={p.id} className="ac-Models ac-ModelPanel" data-selected={current?.id === p.id}>
+            <div key={p.id} className="ac-Models ac-ModelPanel ac-ModelProvider" data-selected={current?.id === p.id}>
               <div className="ac-ModelActions">
                 <strong>{p.label}</strong>
                 <ProbeBadge result={results.get(JSON.stringify(p))} />

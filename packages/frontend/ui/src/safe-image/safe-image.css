@@ -10,8 +10,8 @@
   align-items: center;
   gap: var(--ac-sys-space-tight);
   padding: var(--ac-sys-space-tight);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
-  border-radius: var(--ac-sys-radius-sm);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-control);
   color: var(--ac-sys-ink-secondary);
   background-color: var(--ac-sys-surface-sunken);
   font-size: var(--ac-sys-type-meta-size);

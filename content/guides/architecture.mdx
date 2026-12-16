@@ -1,15 +1,15 @@
 ---
 title: 为什么可以信任一个发布版本
-description: 用不可变的 0.6.0 快照核对组件接口、示例、设计令牌和后端契约。
+description: 用不可变的 0.7.0 快照核对组件接口、示例、设计令牌和后端契约。
 ---
 
 # 为什么可以信任一个发布版本
 
-如果开发者查到的按钮属性和 Agent 读到的不一样，先看看两者是否在读同一个版本。Ancrel 将文档、示例源码、接口清单和设计值一起发布到固定地址。**0.6.0 快照包含 48 项前端组件与原语和 5 项后端运行时与演化模块，共 53 项。**
+如果开发者查到的按钮属性和 Agent 读到的不一样，先看看两者是否在读同一个版本。Ancrel 将文档、示例源码、接口清单和设计值一起发布到固定地址。**0.7.0 快照包含 48 项前端组件与原语和 5 项后端运行时与演化模块，共 53 项。**
 
 ## 给人和 Agent 固定同一个地址
 
-在 [0.6.0 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.6.0/`；包的安装版本以该条目的 `package.version` 为准。
+在 [0.7.0 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.7.0/`；包的安装版本以该条目的 `package.version` 为准。
 
 每个版本都有 [发布清单](/release.json)，记录源提交和清单所列文件的字节数、SHA-256 指纹。下载后重新计算指纹就能核对内容；发布校验还会重复构建并逐文件比对。同一版本的内容一经发布就固定下来。站点切换当前版本时会整体切换入口，也可以把入口切回之前的快照。
 
@@ -17,8 +17,35 @@ description: 用不可变的 0.6.0 快照核对组件接口、示例、设计令
 
 - **做 React 工作台。** 先在应用入口加载 `@ancrel/tokens` 的样式，再加载 `@ancrel/ui` 和所用的 `@ancrel/workspace` 样式。UI 提供控件，workspace 用这些控件组合出分栏、差异视图等部件。[按技术栈接入](/docs/start/vite-tailwind-v3/)
 - **只读接口和事件流。** `@ancrel/client-core@0.2.1` 提供 HTTP 与可续传的服务端事件（SSE）客户端，可以独立于 React 使用。[客户端参考](/docs/frontend/client-core/)
-- **显示数学公式。** 需要公式时再安装 `@ancrel/math@0.2.1`。用 `validateLatex` 检查表达式，用 `MathExpr` 显示公式。字体随包提供，离线也能使用。[数学公式](/docs/frontend/math/)
-- **运行后端任务。** 0.6.0 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估和发布结果。[后端快速上手](/docs/start/prompt-studio/)
+- **显示数学公式。** 需要公式时再安装 `@ancrel/math@0.2.2`。用 `validateLatex` 检查表达式，用 `MathExpr` 显示公式。字体随包提供，离线也能使用。[数学公式](/docs/frontend/math/)
+- **运行后端任务。** 0.7.0 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估和发布结果。[后端快速上手](/docs/start/prompt-studio/)
+
+## v0.7.0（令牌 `0.4.0`、UI `0.4.0`、工作台 `0.5.0`）升级指南
+
+0.7.0 把整套界面换成黑白灰的精致单色风格：灰阶表面、细边框、黑色主按钮，链接和焦点环不再带紫色。先把三个界面包一起升级，再检查应用里的自定义样式。
+
+```sh
+pnpm add -E @ancrel/tokens@0.4.0 @ancrel/ui@0.4.0 @ancrel/workspace@0.5.0
+```
+
+### 1. 触控尺寸只在触屏上生效
+
+桌面鼠标下，输入框、下拉框和按钮保持 32px 高（紧凑密度为 28px），筛选胶囊为 24px，不再随窗口变窄放大。44px 的点击区域和 16px 的输入字号只在两种情况下启用：设备的主指针是触屏（`@media (pointer: coarse)`），或你在容器上明确写了 `data-density="touch"` 或 `data-ac-touch="on"`。
+
+如果你的样式或测试依赖 `data-ac-touch="auto"`，请改成上面两种写法之一。`WorkspaceShell` 在窄屏时改为在根节点上写 `data-narrow`，`FilterBar` 与 `UnifiedDiffBlock` 同理，它们不再改变控件尺寸。
+
+### 2. 新增的令牌
+
+`@ancrel/tokens@0.4.0` 新增 `sys.surface.control`、`sys.border.controlHover`、`sys.shadow.control`、`sys.shadow.popover`、`sys.shadow.modal`、`sys.radius.control`、`sys.radius.panel`、`sys.size.chip`、`sys.size.badge`、`sys.action.accentHover` 和各状态的 `dot` 色。可编辑的输入框统一使用 `sys.surface.control`；`sys.surface.sunken` 只用于代码块、表头和预览容器。`sys.action.accent` 现在是近黑（深色主题为近白），不再是紫色。如果你曾用它做强调色背景，请改用 `sys.action.selected`。
+
+### 3. 组件变化
+
+- [Tabs](/docs/frontend/tabs/) 新增 `variant`，默认 `line`（下划线），也可选 `segmented`（分段）。
+- [ChipBar](/docs/frontend/chip-bar/) 中的按钮在桌面是单行可滚动的 24px 胶囊，不再换行。
+- [ModelPicker](/docs/frontend/model-picker/) 是 372px 的命令面板：顶部搜索、单行筛选、38px 候选行和底部键盘提示，整个面板只有一个滚动区域，并在触发器下方留出 6px 间距。
+- [ShowcaseStage](/docs/frontend/showcase-stage/) 的工具栏合并为一组分段控件。
+
+升级后在桌面浏览器和手机各打开一次页面，确认表单控件高度一致，触屏上的按钮仍有 44px 的点击区域。
 
 ## v0.6.0（工作台 `0.4.0`）升级指南
 
