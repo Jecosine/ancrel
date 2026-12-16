@@ -7,13 +7,9 @@
   margin: 0;
   display: flex;
   min-width: 0;
-  min-height: 0;
-  overflow: hidden;
 }
 
-.ac-ResizableSplit > [data-pane] {
-  display: flex;
-  min-width: 0;
+.ac-ResizableSplit, .ac-ResizableSplit > [data-pane] {
   min-height: 0;
   overflow: hidden;
 }

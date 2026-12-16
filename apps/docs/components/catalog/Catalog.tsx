@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { Badge, Button, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TextInput } from '@ancrel/ui'
+import { Field, FieldGroup, Stack, Badge, Button, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TextInput } from '@ancrel/ui'
 import type { RegistryItem } from '@ancrel/catalog'
 import { Stability } from '../content/ReferenceControls'
 import { docHref } from '@/lib/paths'
@@ -35,13 +35,14 @@ export function CatalogProvider({ rows, children }: { rows: CatalogRow[]; childr
 }
 export function CatalogFilters() {
   const { rows, filters, change } = useContext(Catalog)!
-  return <div className="ac-docs-filters"><h2 className="ac-docs-label">Catalog filters</h2>
-    <label className="ac-docs-filters-search">Find an item<TextInput type="search" value={filters.q ?? ''} onChange={e => change('q', e.target.value)} placeholder="Name or purpose" /></label>
-    <div className="ac-docs-filters-facets">
-      {facets.map(key => <label key={key}>{key}<Select size="sm" value={filters[key] ?? ''} onChange={e => change(key, e.target.value)}
-        options={[{ label: 'All', value: '' }, ...[...new Set(rows.map(row => row[key]))].sort().map(value => ({ label: value, value }))]} /></label>)}
-      <Button size="sm" variant="secondary" onClick={() => change()}>Clear filters</Button>
-    </div></div>
+  return <Stack gap="snug" className="ac-docs-filters"><h2 className="ac-docs-label">Catalog filters</h2>
+    <Field label="Find an item"><TextInput type="search" value={filters.q ?? ''} onChange={e => change('q', e.target.value)} placeholder="Name or purpose" /></Field>
+    <FieldGroup gap="snug">
+      {facets.map(key => <Field key={key} label={key}><Select size="sm" value={filters[key] ?? ''} onChange={e => change(key, e.target.value)}
+        options={[{ label: 'All', value: '' }, ...[...new Set(rows.map(row => row[key]))].sort().map(value => ({ label: value, value }))]} /></Field>)}
+    </FieldGroup>
+    <Button size="sm" variant="secondary" onClick={() => change()}>Clear filters</Button>
+  </Stack>
 }
 export function CatalogTable() {
   const { rows, filters } = useContext(Catalog)!

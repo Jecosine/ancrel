@@ -4,22 +4,6 @@
  * rule in `ac.components` still wins.
  */
 @layer ac.docs {
-  .ac-GalleryB-stack {
-    display: grid;
-    gap: var(--ac-sys-space-snug);
-    justify-items: start;
-    max-inline-size: 100%;
-    min-inline-size: 0;
-  }
-
-  .ac-GalleryB-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ac-sys-space-snug);
-    min-inline-size: 0;
-  }
-
   /* A cell that has to show a real width: the track scrolls instead of the cell. */
   .ac-GalleryB-narrow {
     inline-size: 100%;
@@ -59,18 +43,6 @@
     color: var(--ac-sys-ink-muted);
   }
 
-  /* The scoped section of the overlay gallery: it only carries a hairline so the
-     reader can see which part of the canvas owns the light, compact scope. */
-  .ac-GalleryB-scope {
-    display: grid;
-    gap: var(--ac-sys-space-snug);
-    justify-items: start;
-    padding: var(--ac-sys-space-inset);
-    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
-    border-radius: var(--ac-sys-radius-md);
-    background: var(--ac-sys-surface-panel);
-  }
-
   .ac-GalleryB-backdrop {
     position: fixed;
     inset: 0;
@@ -82,15 +54,8 @@
   }
 
   .ac-GalleryB-panel {
-    display: grid;
-    gap: var(--ac-sys-space-snug);
-    justify-items: start;
     max-inline-size: calc(var(--ac-sys-space-section) * 12);
-    padding: var(--ac-sys-space-section);
     color: var(--ac-sys-ink-primary);
-    background: var(--ac-sys-surface-panel);
-    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
-    border-radius: var(--ac-sys-radius-md);
     box-shadow: var(--ac-sys-elevation-card), var(--ac-sys-elevation-overlay);
   }
 

@@ -58,7 +58,7 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
   const [value, choose] = useState<ModelSelection>({ providerId: 'cloud', modelId: 'Atlas' })
   return (
     <Stack gap="gap">
-      <Inline wrap={false} gap="snug">
+      <Inline>
         <span>Scenario</span>
         <ChipBar aria-label="Scenario">
           {['Cloud', 'ACP', 'Custom ID'].map((value) => (

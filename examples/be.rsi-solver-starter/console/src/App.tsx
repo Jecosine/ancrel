@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createHttpClient } from '@ancrel/client-core'
 import {
+  ActionBar, Divider, FieldGroup, Grid, Inline, Stack, Surface,
   Button, ErrorCard, Field, Progress, StatusBadge, Table, TableBody, TableCell, TableHead,
   TableHeader, TableRow, TextInput,
 } from '@ancrel/ui'
@@ -32,15 +33,19 @@ function write<T>(path: string, body: object, method = 'POST', token?: string) {
 }
 
 function Funnel({ tiers }: { tiers: Tier[] }) {
-  return <ol className="funnel">{tiers.map(t => <li key={t.tier}>
-    <strong>{t.tier.split('_').slice(1).join(' ')}</strong>
-    <StatusBadge status={t.verdict === 'passed' ? 'success' : t.verdict === 'failed' ? 'danger' : 'neutral'}
-      label={t.verdict} />
-    <small>{t.duration_ms} ms · {t.trust_level}</small>
-    {t.reason_code && <small>{t.reason_code}</small>}
-    {t.counterexamples.map(c => <p role="status" key={c.case_id} className="veto">
-      Veto · {c.invariant_name} · {c.case_id}<br/>{c.summary}</p>)}
-  </li>)}</ol>
+  return <Grid as="ol" gap="inset">{tiers.map(t =>
+    <Surface as="li" border="none" radius="none" key={t.tier}>
+      <Stack gap="tight">
+        <strong>{t.tier.split('_').slice(1).join(' ')}</strong>
+        <StatusBadge status={t.verdict === 'passed' ? 'success' : t.verdict === 'failed' ? 'danger' : 'neutral'}
+          label={t.verdict} />
+        <small>{t.duration_ms} ms · {t.trust_level}</small>
+        {t.reason_code && <small>{t.reason_code}</small>}
+        {t.counterexamples.map(c => <p role="status" key={c.case_id} className="veto">
+          Veto · {c.invariant_name} · {c.case_id}<br/>{c.summary}</p>)}
+      </Stack>
+    </Surface>
+  )}</Grid>
 }
 
 function metric(node: Node, name: string) {
@@ -105,24 +110,28 @@ export default function App() {
     setCandidateDiff(await api.json<Diff>('experiments/' + task + '/diff?candidate_id=' + encodeURIComponent(id)))
   }
   const running = experiment && ['queued', 'running'].includes(experiment.status)
-  return <WorkspaceShell preset="workbench" titleBar={<header className="identity">
+  return <WorkspaceShell preset="workbench" titleBar={<Inline as="header" justify="between" gap="gap" className="identity">
     <strong>Solver Starter</strong><StatusBadge status={health === 'Host offline' ? 'danger' : 'info'} label={health} />
-  </header>}>
-    <article><h1>Scheduling experiments</h1>
-      <div className="actions"><Field label="Generation limit"><TextInput type="number" min="1" max="12"
+  </Inline>}>
+    <Stack as="article" padding="inset" gap="inset"><h1>Scheduling experiments</h1>
+      <Inline align="end" gap="gap"><Field label="Generation limit"><TextInput type="number" min="1" max="12"
         value={generations} onChange={e => setGenerations(Number(e.target.value))} /></Field>
         <Button variant="primary" disabled={busy || running || generations < 1 || generations > 12}
-          onClick={() => act(run)}>Run experiment</Button></div>
+          onClick={() => act(run)}>Run experiment</Button></Inline>
       {error && <ErrorCard title="Unable to complete request" detail={error} />}
-      {experiment && <section><h2>Budget <StatusBadge status={running ? 'info' : 'neutral'} label={experiment.status} /></h2>
-        <div className="meters">{Object.entries(experiment.budget_limits || {}).map(([key, cap]) => {
+      {experiment && <Stack as="section" gap="inset">
+        <Divider />
+        <h2>Budget <StatusBadge status={running ? 'info' : 'neutral'} label={experiment.status} /></h2>
+        <Grid gap="inset">{Object.entries(experiment.budget_limits || {}).map(([key, cap]) => {
           const used = experiment.budget_usage?.[key.replace('max_', 'consumed_')] || 0
           return <div key={key}>
             <Progress label={key.slice(4).replaceAll('_', ' ')} value={used} max={cap || 1} />
             <small>{Number(used.toFixed(3))} / {cap}</small>
           </div>
-        })}</div></section>}
-      {archive && <section><h2>Pareto frontier</h2>
+        })}</Grid></Stack>}
+      {archive && <Stack as="section" gap="inset">
+        <Divider />
+        <h2>Pareto frontier</h2>
         <DataTable label="Pareto frontier" rows={archive.nodes.filter(n => archive.frontier_ids.includes(n.candidate_id))}
           rowKey={n => n.candidate_id} columns={[
           {id:'candidate',header:'Candidate',cell:n => <Button disabled={busy} onClick={() => act(() => inspect(n.candidate_id))}>{
@@ -150,34 +159,44 @@ export default function App() {
         </Table>
         {node && <><h2>Generation {node.generation} evidence</h2><Funnel tiers={node.tier_outcomes}/>
           {candidateDiff && <UnifiedDiffBlock {...candidateDiff}/>}</>}
-      </section>}
-      {task && <section><h2>Evolution events</h2><EventList events={events} label="Live evolution events"/></section>}
-      <section><h2>Draft review</h2><div className="actions">
-        <Button disabled={busy} onClick={() => act(() => open(false))}>Open draft</Button>
-        {experiment?.best_candidate_id && !running && <Button disabled={busy} onClick={() => act(() => open(true))}>
-          Review winner</Button>}
-        {draft && !release && <><Button disabled={busy} onClick={() => act(patch)}>Try local search</Button>
-          <Button disabled={busy} onClick={() => act(() => evaluate(false))}>Evaluate draft</Button>
-          {winner && <Button disabled={busy} onClick={() => act(() => evaluate(true))}>Query sealed judge</Button>}</>}
-      </div>{diff && <UnifiedDiffBlock {...diff}/>}
-      {report && <><Funnel tiers={report.tier_outcomes}/><Button disabled={busy || !!release} onClick={() => act(async () => {
-        const p = await write<{preview_id:string}>('releases/preview',{draft_id:draft!.draft_id,eval_run_id:report.eval_run.eval_run_id})
-        setPreview(p.preview_id)
-      })}>Preview release</Button></>}
-      {(preview || release) && <div className="actions">
-        <Field label="Review reason" required>
-          <TextInput disabled={busy} value={approval} onChange={e => setApproval(e.target.value)} />
-        </Field>
-        {!health.includes('dev_trusted_local') && <Field label="Reviewer token">
-          <TextInput type="password" disabled={busy} value={token} onChange={e => setToken(e.target.value)} />
-        </Field>}
-        {preview && <Button disabled={busy || !approval.trim()} onClick={() => act(async () => {
-          const r=await write<{release_id:string}>('releases/publish',{preview_id:preview,reason:approval},'POST',token)
-          setRelease(r.release_id); setPreview('')
-        })}>Approve and publish</Button>}
-        {release && <Button disabled={busy || !approval.trim()} onClick={() => act(async () => {
-          await write('releases/revert',{release_id:release,reason:approval},'POST',token)
-          setRelease(''); setDraft(undefined); setReport(undefined); setDiff(undefined)
-        })}>Revert release</Button>}</div>}</section>
-    </article></WorkspaceShell>
+      </Stack>}
+      {task && <Stack as="section" gap="inset">
+        <Divider />
+        <h2>Evolution events</h2><EventList events={events} label="Live evolution events"/></Stack>}
+      <Stack as="section" gap="inset">
+        <Divider />
+        <h2>Draft review</h2>
+        <ActionBar justify="start" gap="gap">
+          <Button disabled={busy} onClick={() => act(() => open(false))}>Open draft</Button>
+          {experiment?.best_candidate_id && !running && <Button disabled={busy} onClick={() => act(() => open(true))}>
+            Review winner</Button>}
+          {draft && !release && <><Button disabled={busy} onClick={() => act(patch)}>Try local search</Button>
+            <Button disabled={busy} onClick={() => act(() => evaluate(false))}>Evaluate draft</Button>
+            {winner && <Button disabled={busy} onClick={() => act(() => evaluate(true))}>Query sealed judge</Button>}</>}
+        </ActionBar>
+        {diff && <UnifiedDiffBlock {...diff}/>}
+        {report && <><Funnel tiers={report.tier_outcomes}/><Button disabled={busy || !!release} onClick={() => act(async () => {
+          const p = await write<{preview_id:string}>('releases/preview',{draft_id:draft!.draft_id,eval_run_id:report.eval_run.eval_run_id})
+          setPreview(p.preview_id)
+        })}>Preview release</Button></>}
+        {(preview || release) && <FieldGroup columns="form" gap="inset">
+          <Field label="Review reason" required>
+            <TextInput disabled={busy} value={approval} onChange={e => setApproval(e.target.value)} />
+          </Field>
+          {!health.includes('dev_trusted_local') && <Field label="Reviewer token">
+            <TextInput type="password" disabled={busy} value={token} onChange={e => setToken(e.target.value)} />
+          </Field>}
+        </FieldGroup>}
+        {(preview || release) && <ActionBar justify="start">
+          {preview && <Button disabled={busy || !approval.trim()} onClick={() => act(async () => {
+            const r=await write<{release_id:string}>('releases/publish',{preview_id:preview,reason:approval},'POST',token)
+            setRelease(r.release_id); setPreview('')
+          })}>Approve and publish</Button>}
+          {release && <Button disabled={busy || !approval.trim()} onClick={() => act(async () => {
+            await write('releases/revert',{release_id:release,reason:approval},'POST',token)
+            setRelease(''); setDraft(undefined); setReport(undefined); setDiff(undefined)
+          })}>Revert release</Button>}
+        </ActionBar>}
+      </Stack>
+    </Stack></WorkspaceShell>
 }

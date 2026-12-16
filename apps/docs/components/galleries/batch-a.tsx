@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import {
+  ActionBar, FieldGroup, Inline, Stack, Surface,
   Badge, Button, Checkbox, Field, IconButton, Select, StatusBadge, Table, TableBody, TableCell,
   TableHead, TableHeader, TableRow, TextInput,
   type ButtonProps, type IconButtonProps, type SelectProps, type Status, type TextInputProps, type Tone,
@@ -102,7 +103,7 @@ export function ButtonGallery() {
     <>
       <ShowcaseSection title="变体与尺寸" description="四种意图各有两个尺寸。尺寸只改变高度与内边距，文字与图标的比例保持一致。">
         <GalleryPreview id="fe.button-variants" title="按钮变体与尺寸">
-          <div className="ac-BatchA-stack">
+          <Stack>
             <ComponentGallery columns={4}>
               {(['md', 'sm'] as const).flatMap(size => buttonVariants.map(({ variant, text, hint }) => (
                 <GalleryCell key={variant + size} label={`variant="${variant}" · size="${size}"`} hint={hint}>
@@ -113,9 +114,9 @@ export function ButtonGallery() {
             <ComponentGallery columns={3}>
               <GalleryCell label="分段按钮" hint="ac-ButtonGroup + aria-pressed">
                 <div className="ac-ButtonGroup" role="group" aria-label="Release view">
-                  <Button aria-pressed={false}>Draft</Button>
-                  <Button aria-pressed>Review</Button>
-                  <Button aria-pressed={false}>Published</Button>
+                  <Button size="sm" aria-pressed={false}>Draft</Button>
+                  <Button size="sm" aria-pressed>Review</Button>
+                  <Button size="sm" aria-pressed={false}>Published</Button>
                 </div>
               </GalleryCell>
               <GalleryCell label="loading + loadingLabel" hint="忙碌时禁用重复提交，宽度保持不变">
@@ -128,27 +129,27 @@ export function ButtonGallery() {
                 <Button variant="primary" disabled>Publish</Button>
               </GalleryCell>
               <GalleryCell label="对话框底部" hint="主要操作放在末尾">
-                <div className="ac-BatchA-card">
+                <Surface><Stack gap="snug">
                   <p className="ac-BatchA-note">Changes become visible to everyone in this workspace.</p>
-                  <div className="ac-BatchA-footer">
+                  <ActionBar>
                     <Button variant="ghost">Discard</Button>
                     <Button variant="primary">Publish</Button>
-                  </div>
-                </div>
+                  </ActionBar>
+                </Stack></Surface>
               </GalleryCell>
               <GalleryCell label="危险操作确认" hint="破坏性操作与取消并排">
-                <div className="ac-BatchA-footer">
+                <ActionBar>
                   <Button variant="secondary">Cancel</Button>
                   <Button variant="danger">Delete</Button>
-                </div>
+                </ActionBar>
               </GalleryCell>
             </ComponentGallery>
-          </div>
+          </Stack>
         </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="悬停、按下与聚焦用 data-state 静态渲染，不需要把指针移上去。禁用、忙碌与按下状态使用真实属性。">
         <GalleryPreview id="fe.button-states" title="按钮状态矩阵">
-          <div className="ac-BatchA-stack">
+          <Stack>
             <ButtonRow label="default" hint="无附加属性" />
             <ButtonRow label="hover" hint='data-state="hover"' data-state="hover" />
             <ButtonRow label="active" hint='data-state="active"' data-state="active" />
@@ -157,7 +158,7 @@ export function ButtonGallery() {
             <ButtonRow label="loading" hint="loading + loadingLabel" loading loadingLabel="Publishing" />
             <ButtonRow label="pressed" hint='aria-pressed="true"' aria-pressed />
             <ButtonRow label="pressed + hover" hint='aria-pressed + data-state="hover"' aria-pressed data-state="hover" />
-          </div>
+          </Stack>
         </GalleryPreview>
       </ShowcaseSection>
     </>
@@ -188,7 +189,7 @@ export function IconButtonGallery() {
     <>
       <ShowcaseSection title="变体与尺寸" description="图形尺寸与点击区域分开控制：size 缩小图形与可见框，命中区域始终不小于 sys.size.hitTarget。">
         <GalleryPreview id="fe.icon-button-variants" title="图标按钮变体与尺寸">
-          <div className="ac-BatchA-stack">
+          <Stack>
             <ComponentGallery columns={4}>
               {(['md', 'sm'] as const).flatMap(size => iconVariants.map(({ variant, hint }) => (
                 <GalleryCell key={variant + size} label={`variant="${variant}" · size="${size}"`} hint={hint}>
@@ -198,36 +199,36 @@ export function IconButtonGallery() {
             </ComponentGallery>
             <ComponentGallery columns={3}>
               <GalleryCell label="pressed" hint="切换操作保持同一个名称">
-                <div className="ac-BatchA-row">
+                <Inline>
                   <IconButton aria-label="Pin note" icon={icons.pin} pressed={false} />
                   <IconButton aria-label="Pin note" icon={icons.pin} pressed />
-                </div>
+                </Inline>
               </GalleryCell>
               <GalleryCell label="disabled" hint="不可用时不再响应悬停">
                 <IconButton aria-label="Archive note" variant="secondary" icon={icons.archive} disabled />
               </GalleryCell>
               <GalleryCell label="工具栏" hint="图标按钮与文字按钮共用一行">
-                <div className="ac-BatchA-row">
+                <Inline>
                   <IconButton aria-label="Search notes" icon={icons.search} />
                   <IconButton aria-label="Pin note" icon={icons.pin} pressed />
                   <IconButton aria-label="Copy link" variant="secondary" icon={icons.link} />
                   <Button variant="primary">Publish</Button>
-                </div>
+                </Inline>
               </GalleryCell>
             </ComponentGallery>
-          </div>
+          </Stack>
         </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="悬停、按下与聚焦用 data-state 静态渲染。按下状态由受控的 pressed 属性给出，屏幕阅读器会另外报告。">
         <GalleryPreview id="fe.icon-button-states" title="图标按钮状态矩阵">
-          <div className="ac-BatchA-stack">
+          <Stack>
             <IconRow label="default" hint="无附加属性" />
             <IconRow label="hover" hint='data-state="hover"' data-state="hover" />
             <IconRow label="active" hint='data-state="active"' data-state="active" />
             <IconRow label="focus" hint='data-state="focus"' data-state="focus" />
             <IconRow label="disabled" hint="disabled" disabled />
             <IconRow label="pressed" hint="pressed" pressed />
-          </div>
+          </Stack>
         </GalleryPreview>
       </ShowcaseSection>
     </>
@@ -305,13 +306,13 @@ export function FieldGallery() {
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="聚焦用 data-state 静态渲染在原生输入框上，外框通过 :has() 读取它。校验失败与禁用使用真实的 error 与 disabled。">
         <GalleryPreview id="fe.field-states" title="字段状态矩阵">
-          <div className="ac-BatchA-stack">
+          <FieldGroup>
             <FieldRow label="default" hint="无附加属性" />
             <FieldRow label="focus" hint='data-state="focus"' data-state="focus" />
             <FieldRow label="invalid" hint="invalid" invalid />
             <FieldRow label="invalid + focus" hint='invalid + data-state="focus"' invalid data-state="focus" />
             <FieldRow label="disabled" hint="disabled" disabled />
-          </div>
+          </FieldGroup>
         </GalleryPreview>
       </ShowcaseSection>
     </>
@@ -380,27 +381,27 @@ export function SelectGallery() {
               </Field>
             </GalleryCell>
             <GalleryCell label="筛选栏里" hint="与按钮同行时高度与字号一致">
-              <div className="ac-BatchA-row">
+              <Inline>
                 <Button size="sm" variant="secondary">Reset</Button>
                 <Select size="sm" aria-label="Region filter" defaultValue="eu" options={[
                   { value: 'eu', label: 'Europe' },
                   { value: 'us', label: 'United States' },
                   { value: 'ap', label: 'Asia Pacific' },
                 ]} />
-              </div>
+              </Inline>
             </GalleryCell>
           </ComponentGallery>
         </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="聚焦用 data-state 静态渲染。校验失败用真实的 invalid，禁用用真实的 disabled。">
         <GalleryPreview id="fe.select-states" title="选择框状态矩阵">
-          <div className="ac-BatchA-stack">
+          <FieldGroup>
             <SelectRow label="default" hint="无附加属性" />
             <SelectRow label="focus" hint='data-state="focus"' data-state="focus" />
             <SelectRow label="invalid" hint="invalid" invalid />
             <SelectRow label="invalid + focus" hint='invalid + data-state="focus"' invalid data-state="focus" />
             <SelectRow label="disabled" hint="disabled" disabled />
-          </div>
+          </FieldGroup>
         </GalleryPreview>
       </ShowcaseSection>
     </>
@@ -458,23 +459,23 @@ export function CheckboxGallery() {
               <Checkbox aria-label="Select Release notes" checked />
             </GalleryCell>
             <GalleryCell label="表格里的汇总控件" hint="由选中集合计算汇总状态">
-              <div className="ac-BatchA-row">
+              <Inline>
                 <Checkbox aria-label="Select all files (mixed)" checked="mixed" />
                 <span className="ac-BatchA-note">1 of 3 files selected</span>
-              </div>
+              </Inline>
             </GalleryCell>
           </ComponentGallery>
         </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="聚焦用 data-state 静态渲染。校验失败与禁用使用真实的 aria-invalid 与 disabled。">
         <GalleryPreview id="fe.checkbox-states" title="复选框状态矩阵">
-          <div className="ac-BatchA-stack">
+          <Stack>
             <CheckboxRow label="default" hint="无附加属性" />
             <CheckboxRow label="focus" hint='data-state="focus"' state={{ 'data-state': 'focus' }} />
             <CheckboxRow label="invalid" hint='aria-invalid="true"' invalid />
             <CheckboxRow label="invalid + focus" hint='aria-invalid + data-state="focus"' invalid state={{ 'data-state': 'focus' }} />
             <CheckboxRow label="disabled" hint="disabled" disabled />
-          </div>
+          </Stack>
         </GalleryPreview>
       </ShowcaseSection>
     </>
@@ -507,17 +508,17 @@ export function BadgeGallery() {
               <Badge tone="info">Reviewed by the release team</Badge>
             </GalleryCell>
             <GalleryCell label="与状态标签并排" hint="分类与状态是两种信息">
-              <div className="ac-BatchA-row">
+              <Inline>
                 <Badge variant="outline">Markdown</Badge>
                 <StatusBadge status="success" label="Passed" />
-              </div>
+              </Inline>
             </GalleryCell>
           </ComponentGallery>
         </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态与表面" description="标签本身不是控件；需要触发筛选时改用带明确操作名称的按钮。outline 会透出所在表面的背景。">
         <GalleryPreview id="fe.badge-states" title="标签状态与表面">
-          <div className="ac-BatchA-stack">
+          <Stack>
             <StateRow label="default" hint="无附加属性">
               <Badge tone="accent">Internal</Badge>
               <Badge tone="accent" variant="outline">Internal</Badge>
@@ -531,24 +532,24 @@ export function BadgeGallery() {
               <Badge tone="neutral" variant="outline" data-state="focus">Markdown</Badge>
             </StateRow>
             <StateRow label="surface.panel" hint="outline 透出面板背景">
-              <span className="ac-BatchA-surface" style={{ backgroundColor: cssVar('sys.surface.panel') }}>
+              <Surface as="span" radius="md"><Inline as="span">
                 <Badge tone="accent" variant="outline">Internal</Badge>
                 <Badge tone="neutral" variant="outline">Markdown</Badge>
-              </span>
+              </Inline></Surface>
             </StateRow>
             <StateRow label="surface.raised" hint="抬升表面上色彩更亮">
-              <span className="ac-BatchA-surface" style={{ backgroundColor: cssVar('sys.surface.raised') }}>
+              <Surface as="span" radius="md" style={{ backgroundColor: cssVar('sys.surface.raised') }}><Inline as="span">
                 <Badge tone="accent" variant="outline">Internal</Badge>
                 <Badge tone="neutral" variant="outline">Markdown</Badge>
-              </span>
+              </Inline></Surface>
             </StateRow>
             <StateRow label="surface.sunken" hint="凹陷表面上仍保持可读">
-              <span className="ac-BatchA-surface" style={{ backgroundColor: cssVar('sys.surface.sunken') }}>
+              <Surface as="span" radius="md" tone="sunken"><Inline as="span">
                 <Badge tone="accent" variant="outline">Internal</Badge>
                 <Badge tone="neutral" variant="outline">Markdown</Badge>
-              </span>
+              </Inline></Surface>
             </StateRow>
-          </div>
+          </Stack>
         </GalleryPreview>
       </ShowcaseSection>
     </>
@@ -582,7 +583,7 @@ export function StatusBadgeGallery() {
     <>
       <ShowcaseSection title="五种状态" description="每个状态都有自己的图形与可见标签。灰阶或强制颜色下，形状与文字仍然能区分状态。">
         <GalleryPreview id="fe.status-badge-variants" title="状态标签的五种状态">
-          <div className="ac-BatchA-stack">
+          <Stack>
             <Table aria-label="Release checks">
               <TableHeader>
                 <TableRow>
@@ -609,18 +610,18 @@ export function StatusBadgeGallery() {
                 <StatusBadge status="info" label="Waiting for the index to finish" />
               </GalleryCell>
               <GalleryCell label="与分类标签并排" hint="状态与分类是两种信息">
-                <div className="ac-BatchA-row">
+                <Inline>
                   <Badge variant="outline">Markdown</Badge>
                   <StatusBadge status="success" label="Passed" />
-                </div>
+                </Inline>
               </GalleryCell>
             </ComponentGallery>
-          </div>
+          </Stack>
         </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="状态矩阵" description="每一行是一种状态：默认图形、聚焦时的焦点环，以及用 icon 覆盖的同轮廓图形。">
         <GalleryPreview id="fe.status-badge-states" title="状态标签状态矩阵">
-          <div className="ac-BatchA-stack">
+          <Stack>
             {statusRows.map(({ status, label, glyph }) => (
               <StateRow key={status} label={status} hint={glyph}>
                 <StatusBadge status={status} label={label} />
@@ -628,7 +629,7 @@ export function StatusBadgeGallery() {
                 <StatusBadge status={status} label={label} icon={statusIcons[status]} />
               </StateRow>
             ))}
-          </div>
+          </Stack>
         </GalleryPreview>
       </ShowcaseSection>
     </>
@@ -700,7 +701,7 @@ export function TokensGallery() {
     <>
       <ShowcaseSection title="表面、边框、圆角与阴影" description="六个表面从画布到凹陷依次排列，容器与控件使用不同的边框令牌。切换舞台上方的外观或密度，色块与数值会一起更新。">
         <GalleryPreview id="fe.tokens-surfaces" title="表面、边框、圆角与阴影">
-          <div className="ac-BatchA-stack">
+          <Stack>
             <ComponentGallery columns={3}>
               {surfaces.map(path => <TokenCell key={path} path={path} kind="surface" />)}
             </ComponentGallery>
@@ -722,12 +723,12 @@ export function TokensGallery() {
                 </GalleryCell>
               ))}
             </ComponentGallery>
-          </div>
+          </Stack>
         </GalleryPreview>
       </ShowcaseSection>
       <ShowcaseSection title="文字与排版" description="排版令牌只给出字号、行高与字重，颜色来自 ink 阶梯。数字列使用等宽数字特性。">
         <GalleryPreview id="fe.tokens-type" title="文字与排版">
-          <div className="ac-BatchA-stack">
+          <Stack>
             {typeScale.map(({ size, lineHeight, weight, mono, text }) => (
               <StateRow key={size} label={size} hint={<TokenValue path={size} />}>
                 <p className="ac-BatchA-sample" lang={/[㐀-鿿]/.test(text) ? 'zh-Hans' : 'en'}
@@ -752,7 +753,7 @@ export function TokensGallery() {
                 ))}</TableBody>
               </Table>
             </StateRow>
-          </div>
+          </Stack>
         </GalleryPreview>
       </ShowcaseSection>
     </>

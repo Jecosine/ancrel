@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { SplitButton, StatusBadge } from '@ancrel/ui'
+import { Inline, SplitButton, StatusBadge } from '@ancrel/ui'
 import { docHref, release, releaseHref } from '@/lib/paths'
 import type { RegistryItem } from '@ancrel/catalog'
 
@@ -71,7 +71,7 @@ export function ReferenceControls({ slug, raw, item }: {
       }
     }
   }
-  return <div className="ac-docs-copy">
+  return <Inline className="ac-docs-copy">
     <SplitButton size="sm" busy={state === 'loading'} onClick={() => copy(true)} menuLabel="Copy options"
       items={[
         { id: 'markdown', label: 'Copy Markdown', onSelect: () => void copy(false) },
@@ -81,5 +81,5 @@ export function ReferenceControls({ slug, raw, item }: {
     {state === 'select' && <textarea aria-label="Markdown to copy" readOnly value={fallback}
       rows={5} onFocus={event => event.target.select()} />}
     {state === 'error' && <span role="alert">Could not load Markdown. <a href={href}>Open raw Markdown</a></span>}
-  </div>
+  </Inline>
 }

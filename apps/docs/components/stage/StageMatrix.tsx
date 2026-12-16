@@ -1,3 +1,4 @@
+import { Inline, Stack } from '@ancrel/ui'
 import type { ReactNode } from 'react'
 
 export interface StateRowProps {
@@ -16,10 +17,10 @@ export interface StateRowProps {
  */
 export function StateRow({ label, hint, children, className }: StateRowProps) {
   return <div className={['ac-Stage-stateRow', className].filter(Boolean).join(' ')}>
-    <div className="ac-Stage-stateLabel">
+    <Stack gap="hair">
       <span className="ac-Stage-stateName">{label}</span>
       {hint != null && <span className="ac-Stage-stateHint">{hint}</span>}
-    </div>
-    <div className="ac-Stage-stateBody">{children}</div>
+    </Stack>
+    <Inline>{children}</Inline>
   </div>
 }

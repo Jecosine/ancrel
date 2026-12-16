@@ -97,6 +97,8 @@
 
 .ac-ShowcaseStage-frame {
   container: ac-preview / inline-size;
+  /* Auto margins on a size-contained grid item otherwise collapse its track content. */
+  inline-size: 100%;
   box-sizing: border-box;
   margin-inline: auto;
 }

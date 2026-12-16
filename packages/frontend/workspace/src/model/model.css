@@ -28,7 +28,8 @@
   line-height: var(--ac-sys-type-meta-lineHeight);
   color: var(--ac-sys-ink-muted);
 }
-/* Picker popover: a command-palette surface with exactly one scrolling region. */
+/* Picker owns the search and row insets. Parameters use a padded body
+   and footer with a full-width divider, keeping the focus ring inside. */
 .ac-ModelOverlay.ac-Popover {
   display: flex;
   flex-direction: column;
@@ -37,11 +38,6 @@
   max-block-size: min(75dvh, calc(var(--ac-sys-space-section) * 14));
   block-size: fit-content;
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ac-model-center;
-}
-/* The command-palette surface (Picker) owns exactly one scrolling region and draws its
-   own search/row insets, so it stays edge-to-edge. A form surface (InferenceParamsPopover
-   and friends) gets comfortable padding and never clips its content's focus ring. */
-.ac-ModelOverlay.ac-Popover {
   padding: 0;
   overflow: hidden;
 }
@@ -117,8 +113,6 @@
 }
 .ac-ModelRow {
   position: relative;
-}
-.ac-ModelRow {
   box-sizing: border-box;
   display: grid;
   align-items: center;
@@ -352,6 +346,9 @@
 }
 .ac-ModelTrigger.ac-Button {
   font-weight: var(--ac-sys-type-ui-weight);
+}
+.ac-ModelTrigger > [data-slot='content'] {
+  align-self: stretch;
 }
 .ac-ModelTrigger [data-slot='icon'] {
   color: var(--ac-sys-ink-muted);

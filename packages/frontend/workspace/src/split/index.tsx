@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Inline } from '@ancrel/ui'
 import { useContainerSize } from '../narrow.js'
 import { ResizeHandle } from './handle.js'
 import type { ResizableSplitProps, SideConfig, SplitStorage } from './types.js'
@@ -136,7 +137,7 @@ export const SplitLayout = React.forwardRef<HTMLDivElement, SplitLayoutProps>(fu
   function sidePanel(side: Side, content: React.ReactNode) {
     const pair = <>
       {!fixed && side === 'right' && handle(side)}
-      <div data-pane={side} id={`${id}-${side}`}>{content}</div>
+      <Inline gap="none" align="stretch" wrap={false} data-pane={side} id={`${id}-${side}`}>{content}</Inline>
       {!fixed && side === 'left' && handle(side)}
     </>
     return wrapSide ? wrapSide(side, pair) : pair
@@ -145,7 +146,7 @@ export const SplitLayout = React.forwardRef<HTMLDivElement, SplitLayoutProps>(fu
     <div ref={root} data-ac="ResizableSplit" data-fixed={fixed || undefined} className={['ac-ResizableSplit', className].filter(Boolean).join(' ')}
       style={{ '--ac-private-split-left': leftPx, '--ac-private-split-right': rightPx } as React.CSSProperties}>
       {!collapsed && hasLeft && sidePanel('left', left)}
-      <div key="center" data-pane="center">{children}</div>
+      <Inline gap="none" align="stretch" wrap={false} key="center" data-pane="center">{children}</Inline>
       {!collapsed && !hideRight && hasRight && sidePanel('right', right)}
     </div>
   )

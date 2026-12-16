@@ -1,21 +1,11 @@
 .ac-ChatComposer {
   --ac-private-composer-offset: 0px;
-  grid-template-columns: minmax(0, 1fr);
-  box-sizing: border-box;
-  display: grid;
-  gap: var(--ac-sys-space-snug);
-  padding: var(--ac-sys-space-snug);
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
   border-radius: var(--ac-sys-radius-panel);
   background: var(--ac-sys-surface-control);
   box-shadow: var(--ac-sys-shadow-control);
   color: var(--ac-sys-ink-primary);
   font-family: var(--ac-sys-type-family-sans);
-}
-
-.ac-ChatComposer[data-compact] {
-  gap: var(--ac-sys-space-tight);
-  padding: var(--ac-sys-space-snug);
 }
 
 .ac-ChatComposer-input {
@@ -41,13 +31,6 @@
   border-color: var(--ac-sys-action-focus);
   box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
   outline: none;
-}
-
-.ac-ChatComposer-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ac-sys-space-snug);
 }
 
 .ac-ChatComposer-shortcut {

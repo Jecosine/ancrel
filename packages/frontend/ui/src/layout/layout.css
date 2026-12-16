@@ -62,15 +62,15 @@
 .ac-Grid[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .ac-Grid[data-columns="auto"][data-min-column="control"] {
-  grid-template-columns: repeat(auto-fit, minmax(var(--ac-sys-size-control), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ac-sys-size-control)), 1fr));
 }
 
 .ac-Grid[data-columns="auto"][data-min-column="field"] {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--ac-sys-space-section) * 10), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-space-section) * 10)), 1fr));
 }
 
 .ac-Grid[data-columns="auto"][data-min-column="card"] {
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--ac-sys-space-section) * 12), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-space-section) * 12)), 1fr));
 }
 
 .ac-Grid[data-align="start"] { align-items: start; }
@@ -180,12 +180,22 @@
   min-inline-size: 0;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ac-private-layout-gap);
-  container-type: inline-size;
 }
 
-@container (min-width: 45rem) {
+.ac-FieldGroup:has(> .ac-FieldGroupBody[data-columns="form"]) {
+  container: ac-fields / inline-size;
+}
+
+@container ac-fields (min-width: 45rem) {
   .ac-FieldGroupBody[data-columns="form"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  /* A small action in one label row must not stretch the adjacent control. */
+  .ac-FieldGroupBody[data-columns="form"]:has(> .ac-Field > .ac-FieldHeader > .ac-FieldAction)
+    > .ac-Field > .ac-FieldHeader {
+    min-block-size: var(--ac-sys-size-controlSm);
   }
 }
 

@@ -51,7 +51,7 @@ export default function App({ scenario = 'Connected' }: { scenario?: string } = 
   )
   return (
     <Stack gap="gap">
-      <Inline wrap={false} gap="snug">
+      <Inline>
         <span>Scenario</span>
         <ChipBar aria-label="Scenario">
           {['Connected', '401', 'CORS', 'HTML 200', 'Unverified', 'ACP'].map((value) => (

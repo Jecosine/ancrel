@@ -10,37 +10,15 @@
 
   .ac-prompt-studio #root { block-size: 100dvh; }
 
-  .ac-prompt-studio .identity,
-  .ac-prompt-studio .actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--ac-sys-space-gap);
-  }
-
   .ac-prompt-studio .identity {
     flex: 1;
-    justify-content: space-between;
     padding: var(--ac-sys-space-snug) var(--ac-sys-space-inset);
   }
 
   .ac-prompt-studio article {
     max-inline-size: var(--ac-comp-editorial-readingWidth);
     margin-inline: auto;
-    padding: var(--ac-sys-space-inset);
     overflow-wrap: anywhere;
-  }
-
-  .ac-prompt-studio article,
-  .ac-prompt-studio section {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--ac-sys-space-inset);
-  }
-
-  .ac-prompt-studio section {
-    border-block-start: 1px solid var(--ac-sys-border-hairline);
-    padding-block-start: var(--ac-sys-space-inset);
   }
 
   .ac-prompt-studio h1,

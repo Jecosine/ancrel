@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import { DENSITIES, THEMES } from '@ancrel/tokens'
 import dynamic from 'next/dynamic'
-import { CodeBlock, Checkbox, Select, TextInput } from '@ancrel/ui'
+import { Field, Inline, Surface, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, CodeBlock, Checkbox, Select, TextInput } from '@ancrel/ui'
 import { releaseHref } from '@/lib/paths'
 import { contexts, matrixView, readSettings, sampleControls, sampleProps, type Control, type Settings } from './settings'
 import { Sample as ActivityRailSample } from './samples/activity-rail'
@@ -181,21 +181,21 @@ export function PlaygroundProvider({ id, editable, children }: { id: string; edi
 
 function Editor({ fields }: { fields: Control[] }) {
   const { settings, update } = useContext(Playground)!
-  return <div className="ac-play-fields">{fields.map(({ name, options, toggle }) => toggle
+  return <Inline gap="inset" className="ac-play-fields">{fields.map(({ name, options, toggle }) => toggle
     ? <Checkbox key={name} label={name} checked={settings[name] === 'true'} onCheckedChange={next => update(name, String(next))} />
-    : <label key={name}>{name}{options
+    : <Field key={name} label={name}>{options
       ? <Select value={settings[name]} onChange={e => update(name, e.target.value)}
         options={options.map(value => ({ value, label: value }))} />
-      : <TextInput value={settings[name]} onChange={e => update(name, e.target.value)} />}</label>)}</div>
+      : <TextInput value={settings[name]} onChange={e => update(name, e.target.value)} />}</Field>)}</Inline>
 }
 
 function Specimen({ settings }: { settings: Settings }) {
   const { id, fields } = useContext(Playground)!
   const Sample = samples[id] as ComponentType<Record<string, unknown>>
   const props = sampleProps(fields, settings)
-  return <div className="ac-play-specimen" data-example={id} data-theme={settings.theme} data-density={settings.density}>
+  return <Surface radius="md" className="ac-play-specimen" data-example={id} data-theme={settings.theme} data-density={settings.density}>
     <Sample key={JSON.stringify(props)} {...props} />
-  </div>
+  </Surface>
 }
 
 function StateMatrix() {
@@ -213,16 +213,16 @@ function StateMatrix() {
   const scopes = settings.matrix === 'all' ? THEMES.flatMap(theme => DENSITIES.map(density => ({ theme, density })))
     : [{ theme: settings.theme, density: settings.density }]
   return <section><h2>State matrix</h2>
-    <label>Matrix contexts <Select value={settings.matrix} onChange={e => update('matrix', e.target.value)} options={[
+    <Field label="Matrix contexts"><Select value={settings.matrix} onChange={e => update('matrix', e.target.value)} options={[
       { value: 'selected', label: 'Selected context' }, { value: 'all', label: 'All four contexts' },
-    ]} /></label>
+    ]} /></Field>
     {interactive && <p>Hover a specimen, Tab to focus, or hold the pointer down to inspect its native state.</p>}
     <div className="ac-play-scroll" tabIndex={0} role="region" aria-label="State matrix specimens">
-      {scopes.map(scope => <table key={scope.theme + scope.density}><caption>{scope.theme} / {scope.density}</caption>
-        <thead><tr><th scope="col">Variant</th>{states.map(state => <th scope="col" key={state}>{state}</th>)}</tr></thead>
-        <tbody>{variants.map(variant => <tr key={JSON.stringify(variant)}><th scope="row">{Object.values(variant).join(' / ') || 'Sample'}</th>
-          {states.map(state => <td key={state}><Specimen settings={{ ...settings, ...scope, ...variant, open: 'false', defaultOpen: 'false', disabled: String(state === 'Disabled'),
-            ...(id === 'fe.button' ? { loading: String(state === 'Loading') } : {}) }} /></td>)}</tr>)}</tbody></table>)}
+      {scopes.map(scope => <Table key={scope.theme + scope.density} caption={scope.theme + ' / ' + scope.density}>
+        <TableHeader><TableRow><TableHead scope="col">Variant</TableHead>{states.map(state => <TableHead scope="col" key={state}>{state}</TableHead>)}</TableRow></TableHeader>
+        <TableBody>{variants.map(variant => <TableRow key={JSON.stringify(variant)}><TableHead scope="row">{Object.values(variant).join(' / ') || 'Sample'}</TableHead>
+          {states.map(state => <TableCell key={state}><Specimen settings={{ ...settings, ...scope, ...variant, open: 'false', defaultOpen: 'false', disabled: String(state === 'Disabled'),
+            ...(id === 'fe.button' ? { loading: String(state === 'Loading') } : {}) }} /></TableCell>)}</TableRow>)}</TableBody></Table>)}
     </div></section>
 }
 

@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { DomainBar, WorkspaceShell, PageOutline, type PageOutlineItem } from '@ancrel/workspace'
-import { BottomSheet, Button, IconButton } from '@ancrel/ui'
+import { Inline, BottomSheet, Button, IconButton } from '@ancrel/ui'
 import { release, releaseHref } from '@/lib/paths'
 import { Mark } from './Mark'
 import { Icon } from './Icons'
@@ -38,7 +38,7 @@ function Preferences() {
 
 function Companion({ metadata }: { metadata?: ReactNode }) {
   const [open, setOpen] = useState(false)
-  return <div className="ac-docs-companion">
+  return <Inline justify="between" wrap={false} className="ac-docs-companion">
     {metadata && <>
       <Button size="sm" variant="ghost" aria-haspopup="dialog" aria-expanded={open} onClick={event => {
         // WebKit leaves the previous control focused on pointer activation.
@@ -48,7 +48,7 @@ function Companion({ metadata }: { metadata?: ReactNode }) {
       <BottomSheet open={open} onOpenChange={setOpen} title="Package details">{metadata}</BottomSheet>
     </>}
     {!metadata && <span>v{release}</span>}
-  </div>
+  </Inline>
 }
 
 export function Shell({ children, sidebar, inspector, section, metadata }: {

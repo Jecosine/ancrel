@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { ActivityRail, FilterBar, NavTree, WorkspaceShell, type ActivityRailItem, type ShellPane } from '@ancrel/workspace'
-import { Badge, Button, EmptyState, LoadingState, Select, StatusBadge, Table, TableBody, TableCell,
+import { Inline, Surface, Badge, Button, EmptyState, LoadingState, Select, StatusBadge, Table, TableBody, TableCell,
   TableHead, TableHeader, TableRow, type Status } from '@ancrel/ui'
 import { DEFAULT_CONTEXT, DENSITIES, THEMES, type Theme, type Density } from '@ancrel/tokens'
 import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
@@ -87,18 +87,18 @@ export function Workbench({ projects }: { projects: Project[] }) {
     return row.status === 'Running' && position(row) === row.log.length ? 'Passed' : row.status
   }
   return <div className="ac-build-page">
-    <header className="ac-build-header"><a href={releaseHref()}>Ancrel docs</a>
-      <h1>Build Log &amp; Diff Workbench</h1><Badge variant="outline">Synthetic CI</Badge></header>
+    <Inline as="header" gap="inset" padding="inset" className="ac-build-header"><a href={releaseHref()}>Ancrel docs</a>
+      <h1>Build Log &amp; Diff Workbench</h1><Badge variant="outline">Synthetic CI</Badge></Inline>
     <WorkspaceShell preset="workbench" className="ac-build-shell" theme={theme} density={density}
       narrowBreakpoint={920} narrowPane={pane} onNarrowPaneChange={setPane}
       labels={{ showSidebar: 'Projects', showInspector: 'Changed files', backToMain: 'Back to log' }}
       split={{ persistKey: 'ac-build:split', leftConfig: { defaultWidth: 354, minWidth: 250, maxWidth: 500 },
         rightConfig: { defaultWidth: 308, minWidth: 220, maxWidth: 480 }, minCenterWidth: 280 }}
-      titleBar={<div role="region" aria-label="Run controls" className="ac-build-toolbar"><strong>Run #{project.run}</strong>
+      titleBar={<Inline gap="tight" padding="tight" role="region" aria-label="Run controls" className="ac-build-toolbar"><strong>Run #{project.run}</strong>
         <label>Theme <Select size="sm" value={theme} onChange={e => setTheme(e.target.value as Theme)}
           options={THEMES.map(value => ({ value, label: value }))} /></label>
         <label>Density <Select size="sm" value={density} onChange={e => setDensity(e.target.value as Density)}
-          options={DENSITIES.map(value => ({ value, label: value }))} /></label></div>}
+          options={DENSITIES.map(value => ({ value, label: value }))} /></label></Inline>}
       rail={<ActivityRail aria-label="Build views" items={views} selectedId={view} onSelect={next => {
         setView(next)
         if (!inView(project, next)) selectProject(projects.find(row => inView(row, next))!)
@@ -107,7 +107,7 @@ export function Workbench({ projects }: { projects: Project[] }) {
       sidebar={<section className="ac-build-pane"><h2>Projects</h2><Table aria-label="Project builds"><TableHeader><TableRow>
         <TableHead>Project</TableHead><TableHead>Status</TableHead><TableHead numeric>Time</TableHead></TableRow></TableHeader>
         <TableBody>{projects.filter(row => inView(row, view)).map(row => <TableRow key={row.id} selected={project === row}>
-          <TableCell><button type="button" className="ac-build-link" aria-pressed={row === project} onClick={() => selectProject(row)}>{row.id}</button></TableCell>
+          <TableCell><Button variant="ghost" size="sm" aria-pressed={row === project} onClick={() => selectProject(row)}>{row.id}</Button></TableCell>
           <TableCell><StatusBadge status={statuses[status(row)]} label={status(row)} /></TableCell>
           <TableCell numeric>{elapsed(row)}s</TableCell></TableRow>)}</TableBody></Table></section>}
       inspector={<section className="ac-build-pane ac-build-changes"><h2>Changed files</h2>
@@ -124,11 +124,11 @@ export function Workbench({ projects }: { projects: Project[] }) {
           activeChips={level === 'all' ? null : <Button onClick={() => setLevel('all')}>{level} ×</Button>}
           filters={<label>Level <Select value={level} onChange={e => setLevel(e.target.value)}
             options={['all', 'info', 'warn', 'error'].map(value => ({ value, label: value }))} /></label>} />
-        <ol className="ac-build-log" aria-label="Log records">{lines.map(line => <li key={line.time}>
-          <time>{line.time}</time> <span className="ac-build-level">{line.level}</span> {line.message}</li>)}</ol>
+        <Surface as="ol" tone="sunken" radius="md" border="none" className="ac-build-log" aria-label="Log records">{lines.map(line => <li key={line.time}>
+          <time>{line.time}</time> <span className="ac-build-level">{line.level}</span> {line.message}</li>)}</Surface>
         {!lines.length && <EmptyState title="No matching records" />}
-        <div className="ac-build-stream"><Button size="sm" onClick={play}>{remaining ? streaming ? 'Pause stream' : 'Resume stream' : 'Replay log'}</Button>
-          {remaining && streaming && <LoadingState inline label="Streaming records" />}</div>
+        <Inline gap="inset"><Button size="sm" onClick={play}>{remaining ? streaming ? 'Pause stream' : 'Resume stream' : 'Replay log'}</Button>
+          {remaining && streaming && <LoadingState inline label="Streaming records" />}</Inline>
       </section>
     </WorkspaceShell>
   </div>

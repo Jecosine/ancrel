@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ActionBar, Button, Field, FieldGroup, Select, Stack, TextInput } from '@ancrel/ui'
+import { ActionBar, Button, Divider, Field, FieldGroup, Select, Stack, TextInput } from '@ancrel/ui'
 import { DataTable } from '../data-table/index.js'
 import { pair, useCatalog, type CatalogProps } from './catalog.js'
 import { Picker } from './picker.js'
@@ -93,9 +93,9 @@ export function InferenceParamsPopover({
         </Button>
       }
     >
-      <Stack className="ac-ModelParams" gap={mobile ? 'gap' : 'none'}>
+      <Stack className="ac-ModelParams" gap={mobile ? 'snug' : 'none'}>
         <Stack padding={mobile ? 'none' : 'inset'} gap="gap">
-          <FieldGroup gap="gap">
+          <FieldGroup gap={mobile ? 'snug' : 'gap'}>
             {!!support.reasoningEffort?.length && (
               <Field
                 label="Reasoning effort"
@@ -159,7 +159,8 @@ export function InferenceParamsPopover({
             )}
           </FieldGroup>
         </Stack>
-        <ActionBar justify="end" divider gap="snug" padding={mobile ? 'none' : 'inset'}>
+        <Divider />
+        <ActionBar justify="end" gap="snug" padding={mobile ? 'none' : 'inset'}>
           <Button onClick={() => set(false)}>Cancel</Button>
           <Button
             variant="primary"

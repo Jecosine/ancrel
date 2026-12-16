@@ -5,12 +5,10 @@
 .ac-SelectFrame {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--ac-sys-size-icon);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--ac-sys-space-snug);
   min-inline-size: 0;
   min-block-size: var(--ac-sys-size-control);
-  padding-inline: var(--ac-sys-space-inset);
   background-color: var(--ac-sys-surface-control);
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
   border-radius: var(--ac-sys-radius-control);
@@ -39,8 +37,11 @@
   appearance: none;
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: 100%;
-  padding: 0;
+  /* Keep the entire face, including the icon, a native pointer target. */
+  grid-area: 1 / 1;
+  align-self: stretch;
+  padding: 0 var(--ac-sys-space-inset);
+  padding-inline-end: calc(var(--ac-sys-space-inset) + var(--ac-sys-size-icon) + var(--ac-sys-space-snug));
   border: 0;
   background-color: transparent;
   color: var(--ac-sys-ink-primary);
@@ -87,6 +88,9 @@
    so the SVG path's geometric center is the slot center instead of a background-position
    guess against the padding box. */
 .ac-SelectAdornment {
+  grid-area: 1 / 1;
+  justify-self: end;
+  margin-inline-end: var(--ac-sys-space-inset);
   display: inline-grid;
   place-items: center;
   inline-size: var(--ac-sys-size-icon);
@@ -116,6 +120,7 @@
   .ac-SelectAdornment { display: none; }
   .ac-Select {
     appearance: auto;
+    padding-inline-end: var(--ac-sys-space-inset);
     background: transparent;
   }
 }

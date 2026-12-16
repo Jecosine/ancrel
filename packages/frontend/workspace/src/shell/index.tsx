@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { BottomSheet, Drawer } from '@ancrel/ui'
+import { BottomSheet, Button, Drawer, Inline } from '@ancrel/ui'
 import { useControllableState } from '@ancrel/ui/internal'
 import { NarrowShell, RailPlacement, useContainerSize } from '../narrow.js'
 import { useSheetDock } from './dock.js'
@@ -56,11 +56,11 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
   const detailsLabel = labels?.showInspector ?? (editorial ? 'Details' : 'Show inspector')
   const details = editorial && present(outline) ? outline : inspector
   function trigger(name: 'sidebar' | 'inspector', label: string) {
-    return <button className="ac-WorkspaceShell-trigger" type="button" aria-haspopup="dialog"
+    return <Button size="sm" className="ac-WorkspaceShell-trigger" aria-haspopup="dialog"
       aria-expanded={pane === name} onClick={event => {
         event.currentTarget.focus({ preventScroll: true })
         show(pane === name ? 'main' : name)
-      }}>{label}</button>
+      }}>{label}</Button>
   }
   function side(name: 'sidebar' | 'inspector', content: React.ReactNode) {
     if (!present(content)) return
@@ -72,25 +72,26 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
     data-ac="WorkspaceShell" data-theme={theme} data-density={density} data-layout={preset}
     data-measured={width === undefined ? undefined : ''} data-narrow={narrow ? '' : undefined} {...swipe}>
     {domainBar}
-    {title && <div className="ac-WorkspaceShell-title">
+    {title && <Inline gap="tight" wrap={false} className="ac-WorkspaceShell-title">
       {layout.drawer && !dockNavigation && trigger('sidebar', navigationLabel)}
       {titleBar}
       {layout.sheet && !layout.companion && trigger('inspector', detailsLabel)}
-      {layout.toggleInspector && <button className="ac-WorkspaceShell-trigger" type="button"
+      {layout.toggleInspector && <Button size="sm" className="ac-WorkspaceShell-trigger"
         aria-expanded={!collapsed} onClick={() => collapse(!collapsed)}>
         {collapsed ? detailsLabel : labels?.hideInspector ?? 'Hide inspector'}
-      </button>}
-    </div>}
-    <div className="ac-WorkspaceShell-body">
+      </Button>}
+    </Inline>}
+    <Inline gap="none" align="stretch" wrap={false} className="ac-WorkspaceShell-body">
       {layout.rail === 'side' && rail}
       <div className="ac-WorkspaceShell-content">
         <SplitLayout {...split} persistKey={layout.persistKey} fixed={layout.fixed} collapsed={narrow}
           left={layout.left || layout.rememberLeft ? side('sidebar', sidebar) : undefined}
           right={side('inspector', details)} hideRight={!layout.right} wrapSide={(side, parts) =>
-            Main === 'main'
-              ? <aside data-pane={side} className="ac-WorkspaceShell-side"
-                  aria-label={side === 'left' ? navigationLabel : detailsLabel}>{parts}</aside>
-              : <div data-pane={side} className="ac-WorkspaceShell-side">{parts}</div>}>
+            <Inline as={Main === 'main' ? 'aside' : 'div'} gap="none" align="stretch" wrap={false}
+              data-pane={side} className="ac-WorkspaceShell-side"
+              aria-label={Main === 'main' ? (side === 'left' ? navigationLabel : detailsLabel) : undefined}>
+              {parts}
+            </Inline>}>
           <Main key="main" ref={trackMain} className="ac-WorkspaceShell-pane"
             data-pane="main" tabIndex={0}>
             {layout.properties && inlineProperties}
@@ -100,16 +101,16 @@ export const WorkspaceShell = React.forwardRef<HTMLDivElement, WorkspaceShellPro
           </Main>
         </SplitLayout>
       </div>
-    </div>
-    {present(statusBar) && <div className="ac-WorkspaceShell-status">{statusBar}</div>}
+    </Inline>
+    {present(statusBar) && <Inline gap="tight" wrap={false} className="ac-WorkspaceShell-status">{statusBar}</Inline>}
     {narrow && <div className="ac-WorkspaceShell-dock" ref={dock}>
       {layout.rail === 'bottom' && <RailPlacement.Provider value="bottom">{rail}</RailPlacement.Provider>}
       {layout.companion && (dockNavigation || layout.sheet || present(companionBar)) &&
-        <div className="ac-WorkspaceShell-companion" role="region" aria-label={navigationLabel + ' / ' + detailsLabel}>
+        <Inline gap="tight" wrap={false} className="ac-WorkspaceShell-companion" role="region" aria-label={navigationLabel + ' / ' + detailsLabel}>
         {dockNavigation && trigger('sidebar', navigationLabel)}
         {layout.sheet && trigger('inspector', detailsLabel)}
         {companionBar}
-      </div>}
+      </Inline>}
       <div className="ac-WorkspaceShell-safe" aria-hidden="true" />
     </div>}
     {pane === 'sidebar' && <Drawer open side="left" title={navigationLabel} closeLabel={labels?.backToMain}

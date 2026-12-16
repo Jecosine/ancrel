@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, TextInput } from '@ancrel/ui'
+import { Inline, Stack, Button, TextInput } from '@ancrel/ui'
 import { releaseHref } from '@/lib/paths'
 import { Icon } from './Icons'
 
@@ -68,8 +68,8 @@ export function Search() {
         if (event.currentTarget.open) return
         setOpen(false); setQuery(''); trigger.current?.focus()
       }}>
-      <div className="ac-docs-search-head"><h2 id="ac-search-title">Search documentation</h2>
-        <Button size="sm" variant="ghost" onClick={() => dialog.current?.close()}>Close</Button></div>
+      <Inline justify="between" wrap={false} className="ac-docs-search-head"><h2 id="ac-search-title">Search documentation</h2>
+        <Button size="sm" variant="ghost" onClick={() => dialog.current?.close()}>Close</Button></Inline>
       <TextInput ref={input} aria-label="Search pages" placeholder="Component, guide, or keyword…"
         role="combobox" aria-autocomplete="list" aria-controls="ac-search-results" aria-expanded={!!results.length}
         aria-activedescendant={results[active] ? 'ac-search-result-' + active : undefined}
@@ -86,12 +86,12 @@ export function Search() {
           }
         }} />
       <p role="status">{notice}</p>
-      <ul role="listbox" aria-label="Matching pages" id="ac-search-results">
+      <Stack as="ul" gap="hair" role="listbox" aria-label="Matching pages" id="ac-search-results">
         {results.map((result, index) => <li key={result.url} role="option" id={'ac-search-result-' + index}
           aria-selected={index === active} onMouseEnter={() => setActive(index)} onClick={() => window.location.assign(result.url)}>
           <strong>{result.title}</strong><small>{result.url.split('/').slice(3).join('/') || 'Overview'}</small>
         </li>)}
-      </ul>
+      </Stack>
     </dialog>
   </>
 }

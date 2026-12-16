@@ -4,37 +4,6 @@
  * rules stay in `ac.components`, which is declared after this slot.
  */
 @layer ac.docs {
-  .ac-BatchA-stack {
-    display: grid;
-    gap: var(--ac-sys-space-gap);
-    inline-size: 100%;
-    min-inline-size: 0;
-  }
-
-  .ac-BatchA-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ac-sys-space-snug);
-  }
-
-  .ac-BatchA-footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--ac-sys-space-snug);
-  }
-
-  .ac-BatchA-card {
-    display: grid;
-    gap: var(--ac-sys-space-snug);
-    inline-size: 100%;
-    padding: var(--ac-sys-space-inset);
-    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
-    border-radius: var(--ac-sys-radius-lg);
-    background: var(--ac-sys-surface-raised);
-  }
-
   .ac-BatchA-note {
     margin: 0;
     font-size: var(--ac-sys-type-meta-size);
@@ -77,16 +46,6 @@
     border-radius: var(--ac-sys-radius-md);
     font-size: var(--ac-sys-type-meta-size);
     line-height: var(--ac-sys-type-meta-lineHeight);
-  }
-
-  .ac-BatchA-surface {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ac-sys-space-snug);
-    padding: var(--ac-sys-space-inset);
-    border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
-    border-radius: var(--ac-sys-radius-md);
   }
 
   .ac-BatchA-sample {

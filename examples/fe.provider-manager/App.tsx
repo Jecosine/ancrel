@@ -71,7 +71,7 @@ export default function App({ scenario = 'Connected' }: { scenario?: string } = 
   const [disabled, disable] = useState<string[]>([])
   return (
     <Stack gap="gap">
-      <Inline wrap={false} gap="snug">
+      <Inline>
         <span>Scenario</span>
         <ChipBar aria-label="Scenario">
           {['Connected', '401', 'CORS', 'HTML 200', 'Unverified', 'ACP'].map((value) => (

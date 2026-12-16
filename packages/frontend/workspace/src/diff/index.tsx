@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Button } from '@ancrel/ui'
 import { useNarrow } from '../narrow.js'
 import type { UnifiedDiffBlockProps, UnifiedDiffLine } from './types.js'
 
@@ -87,11 +88,11 @@ function FileGroup({ file }: { file: ReturnType<typeof files>[number] }) {
   const id = React.useId()
   const [expanded, setExpanded] = React.useState(true)
   return <span className="ac-Diff-file">
-    <button className="ac-Diff-header" type="button" aria-expanded={expanded} aria-controls={id}
+    <Button className="ac-Diff-header" variant="ghost" loadingLabel="" aria-expanded={expanded} aria-controls={id}
       onClick={() => setExpanded(!expanded)}>
       <span className="ac-Diff-path">{file.name}</span>
       <span>+{file.added} / -{file.removed}</span>
-    </button>
+    </Button>
     <span className="ac-Diff-source" id={id} hidden={!expanded}><Lines lines={file.lines} single /></span>
   </span>
 }

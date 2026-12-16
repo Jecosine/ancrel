@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ProviderSettings, useStrategy } from './providers'
 import type { ModelSelection } from '@ancrel/workspace/model'
 import { createHttpClient } from '@ancrel/client-core'
-import { Button, ErrorCard, Field, StatusBadge, TextInput } from '@ancrel/ui'
+import { ActionBar, Divider, Inline, Stack, Button, ErrorCard, Field, StatusBadge, TextInput } from '@ancrel/ui'
 import { useExperiment, useTaskStream } from '../.packages/console-stream'
 import { ChatComposer, DataTable, WorkspaceShell } from '@ancrel/workspace'
 import { UnifiedDiffBlock } from '@ancrel/workspace/diff'
@@ -95,14 +95,15 @@ function EvolutionPanel() {
     return matches.map(arm => arm.arm_id.replaceAll('_', ' ')).join(' / ') || digest.slice(0, 12)
   }
 
-  return <section aria-labelledby="evolution-title">
+  return <Stack as="section" gap="inset" aria-labelledby="evolution-title">
+    <Divider />
     <h2 id="evolution-title">Evolution</h2>
     <ProviderSettings settings={settings} />
-    <div className="actions">
+    <ActionBar justify="start" gap="gap">
       <Button disabled={!!pending || !runnable} onClick={() => perform('run')}>Run experiment</Button>
       {experiment && <Button disabled={!!pending} onClick={refresh}>Refresh status and archive</Button>}
       <Button disabled={!!pending || !runnable} onClick={() => perform('compare')}>Compare four strategies</Button>
-    </div>
+    </ActionBar>
     {pending && <p role="status">{pending === 'compare' ? 'Running blind comparison…' : 'Loading experiment…'}</p>}
     {error && <ErrorCard title="Unable to complete request" detail={error} />}
     {experiment && runModel && <Effective selection={runModel}/>}
@@ -112,7 +113,9 @@ function EvolutionPanel() {
         { id: 'parents', header: 'Parents', cell: node => node.parent_ids.join(', ') || '—' },
         { id: 'verdict', header: 'Result', cell: node => node.verdict },
         { id: 'frontier', header: 'On frontier', cell: node => archive.archive_snapshot?.frontier_ids.includes(node.candidate_id) ? 'Yes' : 'No' }]} />}
-    {comparison && <section><h3>Four-strategy blind comparison</h3>
+    {comparison && <Stack as="section" gap="inset">
+      <Divider />
+      <h3>Four-strategy blind comparison</h3>
       {comparisonModel && <Effective selection={comparisonModel}/>}
       <p>{comparison.model} · Seed {comparison.reproducibility_seed} · {comparison.recommendation.replaceAll('_', ' ')}</p>
       <DataTable label="Sealed results by strategy" rows={comparison.arms} rowKey={arm => arm.arm_id}
@@ -124,14 +127,15 @@ function EvolutionPanel() {
             ? <ul>{arm.sealed_holdout.comparisons.map((c, index) => <li key={index}>
               {c.objective} vs {referenceName(c.reference_digest)}: {c.paired_delta.toFixed(3)} [{c.ci_low.toFixed(3)}, {c.ci_high.toFixed(3)}]
             </li>)}</ul> : '—' }]} />
-    </section>}
-  </section>
+    </Stack>}
+  </Stack>
 }
 
 function Evidence({ evaluation, canPreview, busy, inspect }: {
   evaluation: Evaluation; canPreview: boolean; busy: boolean; inspect(): void
 }) {
-  return <section>
+  return <Stack as="section" gap="inset">
+    <Divider />
     <h2>Evidence · {evaluation.verdict}</h2>
     <DataTable label="Support-summary evidence" rowKey={row => row.case_id} rows={evaluation.outcomes}
       columns={[
@@ -140,19 +144,20 @@ function Evidence({ evaluation, canPreview, busy, inspect }: {
         { id: 'issues', header: 'Violations', cell: row => row.violations.join(', ') || '—' },
       ]} />
     {canPreview && <Button disabled={busy} onClick={inspect}>Preview release</Button>}
-  </section>
+  </Stack>
 }
 
 function Approval({ preview, busy, reason, setReason, approve }: {
   preview: Preview; busy: boolean; reason: string; setReason(value: string): void; approve(): void
 }) {
-  return <section>
+  return <Stack as="section" gap="inset">
+    <Divider />
     <h2>Publish to {preview.target_uri}</h2>
     <Field label="Approval reason" required>
       <TextInput value={reason} disabled={busy} onChange={event => setReason(event.target.value)} />
     </Field>
     <Button disabled={busy || !reason.trim()} onClick={approve}>Approve and publish</Button>
-  </section>
+  </Stack>
 }
 
 export default function App() {
@@ -223,27 +228,33 @@ export default function App() {
     setRelease(r.release_id); setPreview(undefined)
   }
   const locked = busy || !!question || !!release
-  return <WorkspaceShell preset="studio" titleBar={<header className="identity">
+  return <WorkspaceShell preset="studio" titleBar={<Inline as="header" justify="between" gap="gap" className="identity">
     <strong>Prompt Studio</strong><StatusBadge status={profile === 'Host offline' ? 'danger' : 'info'} label={profile} />
-  </header>}>
-    <article><h1>Support summary</h1>
-      <div className="actions">
+  </Inline>}>
+    <Stack as="article" padding="inset" gap="inset"><h1>Support summary</h1>
+      <ActionBar justify="start" gap="gap">
         <Button disabled={busy || !!question} onClick={() => act(open)}>{draft ? 'Open new draft' : 'Open draft'}</Button>
         {draft && <><Button disabled={locked} onClick={() => act(synthesize)}>Synthesize candidate</Button>
           <Button variant="primary" disabled={locked} onClick={() => act(evaluate)}>Evaluate draft</Button></>}
-      </div>
+      </ActionBar>
       {draft && <StatusBadge status="neutral" label={'Draft revision ' + draft.draft_revision} />}
       {error && <ErrorCard title="Unable to complete request" detail={error} />}
-      {patch && <section><UnifiedDiffBlock {...patch}/></section>}
-      {task && <section><h2>Task events</h2><EventList events={events} label="Evaluation events"/></section>}
-      {!!messages.length && <section><h2>Review conversation</h2><Transcript messages={messages}/>
+      {patch && <Stack as="section" gap="inset">
+        <Divider />
+        <UnifiedDiffBlock {...patch}/></Stack>}
+      {task && <Stack as="section" gap="inset">
+        <Divider />
+        <h2>Task events</h2><EventList events={events} label="Evaluation events"/></Stack>}
+      {!!messages.length && <Stack as="section" gap="inset">
+        <Divider />
+        <h2>Review conversation</h2><Transcript messages={messages}/>
         {question && <ChatComposer label="Reviewer answer" value={answer} onValueChange={setAnswer}
-          onSend={value => act(() => respond(value))} disabled={busy} placeholder="continue"/>}</section>}
+          onSend={value => act(() => respond(value))} disabled={busy} placeholder="continue"/>}</Stack>}
       {evaluation && <Evidence evaluation={evaluation} canPreview={!preview && !release}
         busy={busy} inspect={() => act(inspect)} />}
       {preview && <Approval preview={preview} busy={busy} reason={reason} setReason={setReason}
         approve={() => act(publish)} />}
       {release && <output>Published {release}</output>}
       <EvolutionPanel />
-    </article></WorkspaceShell>
+    </Stack></WorkspaceShell>
 }

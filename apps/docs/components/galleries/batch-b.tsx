@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import {
+  Inline, Stack, Surface,
   Badge, Button, Checkbox, Dialog, Disclosure, Drawer, EmptyState, Field, FocusScope, IconButton,
   LayerStack, LoadingState, Popover, Portal, Select, StatusBadge, Tab, TabList, TabPanel, Tabs,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TextInput, ToastProvider,
@@ -119,7 +120,7 @@ function PanelSet({ panels, label, defaultValue, orientation = 'horizontal', for
 function ControlledTabs() {
   const [value, setValue] = useState('checks')
   return (
-    <div className="ac-GalleryB-stack">
+    <Stack gap="snug" align="start">
       <div className="ac-ButtonGroup" role="group" aria-label="Release view">
         {releasePanels.map(panel => (
           <Button key={panel.value} size="sm" aria-pressed={value === panel.value} onClick={() => setValue(panel.value)}>
@@ -135,7 +136,7 @@ function ControlledTabs() {
           <TabPanel key={panel.value} value={panel.value} className="ac-GalleryB-prose">{panel.body}</TabPanel>
         ))}
       </Tabs>
-    </div>
+    </Stack>
   )
 }
 
@@ -190,12 +191,12 @@ export function TabsGallery() {
 function ControlledDisclosure() {
   const [open, setOpen] = useState(false)
   return (
-    <div className="ac-GalleryB-stack">
+    <Stack gap="snug" align="start">
       <Button aria-expanded={open} onClick={() => setOpen(!open)}>Toggle the attempt log</Button>
       <Disclosure summary="Migration step failed" open={open} onOpenChange={setOpen}>
         <p className="ac-GalleryB-prose">Three attempts ran before the step was reverted.</p>
       </Disclosure>
-    </div>
+    </Stack>
   )
 }
 
@@ -630,14 +631,14 @@ function CheckboxPopover() {
   const [values, setValues] = useState({ failing: true, mine: false, skipped: false })
   return (
     <Popover placement="bottom" aria-label="Check filters" trigger={<Button>Filter checks</Button>}>
-      <div className="ac-GalleryB-stack">
+      <Stack gap="snug" align="start">
         <Checkbox label="Only failing checks" checked={values.failing}
           onCheckedChange={next => setValues({ ...values, failing: next })} />
         <Checkbox label="Only checks I triggered" checked={values.mine}
           onCheckedChange={next => setValues({ ...values, mine: next })} />
         <Checkbox label="Include skipped checks" checked={values.skipped}
           onCheckedChange={next => setValues({ ...values, skipped: next })} />
-      </div>
+      </Stack>
     </Popover>
   )
 }
@@ -646,7 +647,7 @@ function FormPopover() {
   const [branch, setBranch] = useState('main')
   return (
     <Popover placement="bottom" aria-label="Run settings" trigger={<Button>Run settings</Button>}>
-      <div className="ac-GalleryB-stack">
+      <Stack gap="snug" align="start">
         <Field label="Branch" description="The pipeline runs on this branch.">
           <Select value={branch} onChange={event => setBranch(event.currentTarget.value)}>
             <option value="main">main</option>
@@ -657,7 +658,7 @@ function FormPopover() {
           <TextInput placeholder="Optional note" />
         </Field>
         <Button variant="primary">Queue run</Button>
-      </div>
+      </Stack>
     </Popover>
   )
 }
@@ -665,11 +666,11 @@ function FormPopover() {
 function SummaryPopover() {
   return (
     <Popover placement="right" aria-label="Release summary" trigger={<Button>Release summary</Button>}>
-      <div className="ac-GalleryB-stack">
+      <Stack gap="snug" align="start">
         <Badge tone="info">Draft</Badge>
         <p className="ac-GalleryB-prose">Three pages change and one check is near its budget.</p>
         <Button variant="ghost">Open the full diff</Button>
-      </div>
+      </Stack>
     </Popover>
   )
 }
@@ -677,7 +678,7 @@ function SummaryPopover() {
 function ControlledPopover() {
   const [open, setOpen] = useState(false)
   return (
-    <div className="ac-GalleryB-row">
+    <Inline>
       <div className="ac-ButtonGroup" role="group" aria-label="Panel state">
         <Button aria-pressed={open} onClick={() => setOpen(true)}>Open</Button>
         <Button aria-pressed={!open} onClick={() => setOpen(false)}>Close</Button>
@@ -685,7 +686,7 @@ function ControlledPopover() {
       <Popover open={open} onOpenChange={setOpen} placement="bottom" trigger={<Button>Filters</Button>}>
         <p className="ac-GalleryB-prose">The panel follows the state the page owns.</p>
       </Popover>
-    </div>
+    </Inline>
   )
 }
 
@@ -802,14 +803,14 @@ function DismissById() {
   const { push, dismiss } = useToast()
   const last = useRef<string>(undefined)
   return (
-    <div className="ac-GalleryB-row">
+    <Inline>
       <Button onClick={() => { last.current = push({ message: 'Export queued for 12 files.', tone: 'info' }) }}>
         Queue export
       </Button>
       <Button variant="ghost" disabled={!last.current} onClick={() => { if (last.current) dismiss(last.current) }}>
         Dismiss the last one
       </Button>
-    </div>
+    </Inline>
   )
 }
 
@@ -860,24 +861,26 @@ function ScopedLayer({ close }: { close(): void }) {
   const ref = useRef<HTMLDivElement>(null)
   useDismiss({ open: true, layerRef: ref, onDismiss: close })
   return <Portal><div className="ac-GalleryB-backdrop">
-    <div className="ac-GalleryB-panel" ref={ref} role="dialog" aria-modal="true" aria-label="Scoped panel">
+    <Surface radius="md" padding="section" className="ac-GalleryB-panel" ref={ref} role="dialog" aria-modal="true" aria-label="Scoped panel">
       <FocusScope>
-        <p className="ac-GalleryB-panelTitle">Light and compact</p>
-        <p className="ac-GalleryB-prose">The portal copies the theme and the density of the section it was opened from.</p>
-        <Button onClick={close}>Close panel</Button>
+        <Stack gap="snug" align="start">
+          <p className="ac-GalleryB-panelTitle">Light and compact</p>
+          <p className="ac-GalleryB-prose">The portal copies the theme and the density of the section it was opened from.</p>
+          <Button onClick={close}>Close panel</Button>
+        </Stack>
       </FocusScope>
-    </div>
+    </Surface>
   </div></Portal>
 }
 
 function ScopedCell() {
   const [open, setOpen] = useState(false)
   return (
-    <section className="ac-GalleryB-scope" data-theme="light" data-density="compact">
+    <Surface as="section" radius="md" data-theme="light" data-density="compact"><Stack gap="snug" align="start">
       <p className="ac-GalleryB-note">This section pins the light theme and the compact density.</p>
       <Button onClick={() => setOpen(true)}>Open the scoped panel</Button>
       {open && <LayerStack><ScopedLayer close={() => setOpen(false)} /></LayerStack>}
-    </section>
+    </Stack></Surface>
   )
 }
 
@@ -885,13 +888,15 @@ function InnerLayer({ close }: { close(): void }) {
   const ref = useRef<HTMLDivElement>(null)
   useDismiss({ open: true, layerRef: ref, onDismiss: close })
   return <Portal><div className="ac-GalleryB-backdrop">
-    <div className="ac-GalleryB-panel" ref={ref} role="dialog" aria-modal="true" aria-label="Second layer">
+    <Surface radius="md" padding="section" className="ac-GalleryB-panel" ref={ref} role="dialog" aria-modal="true" aria-label="Second layer">
       <FocusScope>
-        <p className="ac-GalleryB-panelTitle">Second layer</p>
-        <p className="ac-GalleryB-prose">Escape closes this layer and returns focus to the control that opened it.</p>
-        <Button onClick={close}>Back to the first layer</Button>
+        <Stack gap="snug" align="start">
+          <p className="ac-GalleryB-panelTitle">Second layer</p>
+          <p className="ac-GalleryB-prose">Escape closes this layer and returns focus to the control that opened it.</p>
+          <Button onClick={close}>Back to the first layer</Button>
+        </Stack>
       </FocusScope>
-    </div>
+    </Surface>
   </div></Portal>
 }
 
@@ -900,15 +905,17 @@ function OuterLayer({ close }: { close(): void }) {
   const [inner, setInner] = useState(false)
   useDismiss({ open: true, layerRef: ref, onDismiss: close })
   return <Portal><div className="ac-GalleryB-backdrop">
-    <div className="ac-GalleryB-panel" ref={ref} role="dialog" aria-modal="true" aria-label="First layer">
+    <Surface radius="md" padding="section" className="ac-GalleryB-panel" ref={ref} role="dialog" aria-modal="true" aria-label="First layer">
       <FocusScope>
-        <p className="ac-GalleryB-panelTitle">First layer</p>
-        <p className="ac-GalleryB-prose">A second layer stacks above this one without changing its z-index.</p>
-        <Button variant="ghost" onClick={() => setInner(true)}>Open the second layer</Button>
-        <Button onClick={close}>Close the first layer</Button>
+        <Stack gap="snug" align="start">
+          <p className="ac-GalleryB-panelTitle">First layer</p>
+          <p className="ac-GalleryB-prose">A second layer stacks above this one without changing its z-index.</p>
+          <Button variant="ghost" onClick={() => setInner(true)}>Open the second layer</Button>
+          <Button onClick={close}>Close the first layer</Button>
+        </Stack>
       </FocusScope>
       {inner && <LayerStack><InnerLayer close={() => setInner(false)} /></LayerStack>}
-    </div>
+    </Surface>
   </div></Portal>
 }
 
@@ -932,16 +939,18 @@ function ReasonLayer({ close }: { close(): void }) {
     },
   })
   return <Portal><div className="ac-GalleryB-backdrop">
-    <div className="ac-GalleryB-panel" ref={ref} role="dialog" aria-modal="true" aria-label="Dismiss reasons">
+    <Surface radius="md" padding="section" className="ac-GalleryB-panel" ref={ref} role="dialog" aria-modal="true" aria-label="Dismiss reasons">
       <FocusScope>
-        <p className="ac-GalleryB-panelTitle">Dismiss reasons</p>
-        <p className="ac-GalleryB-prose">
-          Press outside the panel to see the reason; only Escape closes this layer.
-        </p>
-        <p className="ac-GalleryB-note">{reason ? 'Last reason: ' + reason : 'No dismissal yet.'}</p>
-        <Button onClick={close}>Close</Button>
+        <Stack gap="snug" align="start">
+          <p className="ac-GalleryB-panelTitle">Dismiss reasons</p>
+          <p className="ac-GalleryB-prose">
+            Press outside the panel to see the reason; only Escape closes this layer.
+          </p>
+          <p className="ac-GalleryB-note">{reason ? 'Last reason: ' + reason : 'No dismissal yet.'}</p>
+          <Button onClick={close}>Close</Button>
+        </Stack>
       </FocusScope>
-    </div>
+    </Surface>
   </div></Portal>
 }
 

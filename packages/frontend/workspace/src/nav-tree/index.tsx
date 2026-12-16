@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Stack } from '@ancrel/ui'
 import { revealCurrent } from '../reveal.js'
 import type {
   NavTreeCountVisibility,
@@ -62,7 +63,7 @@ function BranchList({
       : 'ac-NavTree-sub'
 
   return (
-    <ul className={listClass}>
+    <Stack as="ul" gap="none" className={listClass}>
       {nodes.map(node => {
         if (isGroupNode(node)) {
           const open = isGroupOpen(node)
@@ -143,7 +144,7 @@ function BranchList({
           </li>
         )
       })}
-    </ul>
+    </Stack>
   )
 }
 

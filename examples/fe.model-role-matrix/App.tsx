@@ -62,7 +62,7 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
   })
   return (
     <Stack gap="gap">
-      <Inline wrap={false} gap="snug">
+      <Inline>
         <span>Scenario</span>
         <ChipBar aria-label="Scenario">
           {['Cloud', 'ACP', 'Custom ID'].map((value) => (

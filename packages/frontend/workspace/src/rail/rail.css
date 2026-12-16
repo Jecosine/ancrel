@@ -16,11 +16,6 @@
   color: var(--ac-sys-ink-primary);
 }
 
-.ac-ActivityRail-list {
-  display: grid;
-  gap: var(--ac-sys-space-tight);
-}
-
 .ac-ActivityRail-footer {
   margin-block-start: auto;
 }
@@ -178,6 +173,7 @@
 }
 
 .ac-ActivityRail[data-horizontal] .ac-ActivityRail-list {
+  grid-template-columns: none;
   grid-auto-flow: column;
   grid-auto-columns: minmax(max-content, 1fr);
   flex: 1 0 auto;

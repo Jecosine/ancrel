@@ -30,12 +30,11 @@
   .ac-docs-fence { margin-block-end: var(--ac-sys-space-inset); }
   .ac-docs-prose > .ac-docs-fence { margin-block-end: var(--ac-sys-space-section); }
   .ac-docs-prose > ol { margin-block-start: var(--ac-sys-space-section); }
-  .ac-docs-companion, .ac-docs-brand, .ac-docs-github, .ac-docs-search-head {
+  .ac-docs-brand, .ac-docs-github {
     display: flex; align-items: center; gap: var(--ac-sys-space-snug);
   }
   .ac-docs-companion {
     flex: 1;
-    justify-content: space-between;
     color: var(--ac-sys-ink-secondary);
     font-size: var(--ac-sys-type-meta-size);
   }
@@ -63,20 +62,13 @@
     border-radius: var(--ac-sys-radius-sm);
     font-size: var(--ac-sys-type-meta-size);
   }
-  .ac-docs-search ul { list-style: none; margin: 0; padding: 0; }
   .ac-docs-label, .ac-docs-breadcrumb {
     margin: 0 0 var(--ac-sys-space-inset);
     color: var(--ac-sys-ink-secondary);
     font-size: var(--ac-sys-type-label-size);
     font-weight: var(--ac-sys-type-meta-weight);
   }
-  .ac-docs-breadcrumb ol {
-    display: flex; flex-wrap: wrap; align-items: center;
-    gap: var(--ac-sys-space-tight);
-    margin: 0; padding: 0;
-    list-style: none;
-  }
-  .ac-docs-breadcrumb li { display: flex; align-items: center; gap: var(--ac-sys-space-tight); }
+  .ac-docs-breadcrumb ol { list-style: none; }
   /* The underline stays: a breadcrumb link sits inside a text block, so colour alone
      would not distinguish it. */
   .ac-docs-breadcrumb a { color: var(--ac-sys-ink-muted); }
@@ -101,20 +93,11 @@
     padding: var(--ac-sys-space-section) var(--ac-sys-space-section) calc(var(--ac-sys-space-section) * 3);
     overflow-wrap: anywhere;
   }
-  .ac-docs-heading, .ac-docs-resources, .ac-docs-copy {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--ac-sys-space-snug);
-  }
   .ac-docs-resources {
     margin-block-start: var(--ac-sys-space-section);
-    padding-block: var(--ac-sys-space-inset);
     border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
     font-size: var(--ac-sys-type-label-size);
-    gap: var(--ac-sys-space-section);
   }
-  .ac-docs-heading { justify-content: space-between; }
   .ac-docs-copy { font-size: var(--ac-sys-type-label-size); }
   .ac-docs-copy textarea { width: 100%; color: inherit; background: var(--ac-sys-surface-canvas); }
   .ac-docs-meta {
@@ -253,22 +236,12 @@
 
   /* ---------- Catalog ---------- */
   .ac-docs-filters {
-    display: grid;
-    gap: var(--ac-sys-space-snug);
     margin-block-end: var(--ac-sys-space-inset);
     font-size: var(--ac-sys-type-ui-size);
   }
   .ac-docs-filters .ac-docs-label { margin: 0; }
-  .ac-docs-filters label { display: grid; gap: var(--ac-sys-space-tight); text-transform: capitalize; }
-  .ac-docs-filters-search { max-inline-size: calc(var(--ac-sys-size-row) * 12); }
-  .ac-docs-filters-facets {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--ac-sys-space-snug);
-  }
-  .ac-docs-filters-facets label { min-inline-size: 0; width: 100%; }
-  .ac-docs-filters input, .ac-docs-filters select { width: 100%; }
+  .ac-docs-filters label { text-transform: capitalize; }
+  .ac-docs-filters > button { justify-self: start; }
   .ac-docs-catalog a { font-size: var(--ac-sys-type-body-size); font-weight: var(--ac-sys-type-label-weight); }
   .ac-docs-facet { white-space: nowrap; overflow-wrap: normal; }
   .ac-docs-card-tags { display: none; }
@@ -296,14 +269,10 @@
     border-radius: var(--ac-sys-radius-lg);
   }
   .ac-docs-search::backdrop { background: var(--ac-sys-elevation-scrim); }
-  .ac-docs-search-head { justify-content: space-between; margin-bottom: var(--ac-sys-space-inset); }
+  .ac-docs-search-head { margin-bottom: var(--ac-sys-space-inset); }
   .ac-docs-search-head h2 { margin: 0; font-size: var(--ac-sys-type-heading-3-size); }
   .ac-docs-search input { width: 100%; }
-  .ac-docs-search ul {
-    display: grid;
-    gap: calc(var(--ac-sys-space-hair) / 2);
-    margin-block-start: var(--ac-sys-space-snug);
-  }
+  .ac-docs-search ul { list-style: none; margin-block-start: var(--ac-sys-space-snug); }
   .ac-docs-search li {
     cursor: pointer;
     padding: var(--ac-sys-space-snug) var(--ac-sys-space-inset);
@@ -344,3 +313,5 @@
   border-radius: var(--ac-sys-radius-pill);
   min-inline-size: min(20vw, var(--ac-comp-editorial-navigationWidth));
 }
+
+.ac-docs-resources { padding-block: var(--ac-sys-space-inset); }
