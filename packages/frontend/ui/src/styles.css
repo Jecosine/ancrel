@@ -3,6 +3,7 @@
 @import './button-group/button-group.css';
 @import './badge/badge.css';
 @import './status-badge/status-badge.css';
+@import './layout/layout.css';
 @import './field/field.css';
 @import './text-input/text-input.css';
 @import './select/select.css';

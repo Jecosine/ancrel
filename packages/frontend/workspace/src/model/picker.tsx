@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Badge, Button, ChipBar, IconButton, LoadingState, Select, TextInput } from '@ancrel/ui'
+import { Badge, Button, ChipBar, IconButton, Inline, LoadingState, Select, Stack, TextInput } from '@ancrel/ui'
 import type { ModelCapabilities, ModelDescriptor, ModelSelection } from './contract.js'
 import { pair, useCatalog, type CatalogProps } from './catalog.js'
 import { ModelOverlay, useMobile } from './overlay.js'
@@ -188,8 +188,9 @@ export function Picker({
         detent={detent}
         setDetent={setDetent}
       >
-        <div
-          className="ac-Models ac-ModelPalette"
+        <Stack
+          gap="none"
+          className="ac-ModelPalette"
           ref={panel}
           onFocusCapture={(e) => {
             lastControl.current = controls(e.currentTarget).indexOf(e.target)
@@ -198,7 +199,7 @@ export function Picker({
             if (e.key === 'Enter') e.stopPropagation()
           }}
         >
-          <div className="ac-ModelLine ac-ModelSearch">
+          <Inline wrap={false} className="ac-ModelSearch">
             <TextInput
               aria-label="Search models"
               placeholder="Search models"
@@ -244,7 +245,7 @@ export function Picker({
               }}
             />
             <IconButton aria-label="Refresh models" size="sm" variant="ghost" icon={<Refresh />} onClick={refresh} />
-          </div>
+          </Inline>
           <ChipBar aria-label="Filter models" className="ac-ModelFilters">
             <Button
               size="sm"
@@ -310,13 +311,13 @@ export function Picker({
                         aria-disabled={!!reason(m)}
                         onClick={() => choose(m)}
                       >
-                        <span className="ac-ModelText">
+                        <Inline as="span" wrap={false} className="ac-ModelText">
                           <span className="ac-ModelAvatar" aria-hidden>
                             {(name(m.providerId)[0] ?? '?').toUpperCase()}
                           </span>
                           <strong className="ac-ModelName">{m.label}</strong>
                           {m.id !== m.label && <code className="ac-ModelId">{m.id}</code>}
-                          <span className="ac-ModelTags">
+                          <Inline as="span" wrap={false} className="ac-ModelTags">
                             {reason(m) ? (
                               <span className="ac-ModelMeta">{reason(m)}</span>
                             ) : (
@@ -338,8 +339,8 @@ export function Picker({
                                 {contextLabel(m.contextWindow)}
                               </span>
                             )}
-                          </span>
-                        </span>
+                          </Inline>
+                        </Inline>
                       </Button>
                       <IconButton
                         aria-label={(pinned ? 'Unpin ' : 'Pin ') + m.label}
@@ -366,7 +367,7 @@ export function Picker({
             {!!providerId &&
               (!rows.length || [...entries.values()].some((e) => e.catalog?.discovery === 'unsupported')) &&
               !busy && (
-                <div className="ac-Models">
+                <Stack gap="gap">
                   <Select
                     aria-label="Custom model provider"
                     options={providers.map((p) => ({ label: p.label, value: p.id }))}
@@ -377,7 +378,7 @@ export function Picker({
                     Add custom model ID
                   </Button>
                   <span className="ac-ModelMeta">{manualReason ?? 'Capabilities unknown'}</span>
-                </div>
+                </Stack>
               )}
           </div>
           <div role="status" className="ac-ModelFooter-hint">
@@ -389,7 +390,7 @@ export function Picker({
             </span>
             <span className="ac-ModelSr">{active && focused ? focused.label + ' ' + (reason(focused) ?? '') : ''}</span>
           </div>
-        </div>
+        </Stack>
       </ModelOverlay>
     </span>
   )

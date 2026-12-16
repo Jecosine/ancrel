@@ -19,7 +19,8 @@ export default function App() {
 
   return (
     <form onSubmit={submit} noValidate>
-      <Field label="File name" description="Include the file extension." error={error} required>
+      <Field label="File name" description="Include the file extension." error={error} required
+        action={name ? <Button size="sm" variant="ghost" aria-label="Clear file name" onClick={() => setName('')}>Clear</Button> : undefined}>
         <TextInput name="filename" value={name} placeholder="notes.txt"
           onChange={event => setName(event.currentTarget.value)}
           leading={<span aria-hidden="true">/</span>}

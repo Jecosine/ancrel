@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Button, CopyButton, Dialog, ErrorCard, StatusBadge } from '@ancrel/ui'
+import { ActionBar, Button, CopyButton, Dialog, ErrorCard, Inline, StatusBadge, Stack, Surface } from '@ancrel/ui'
 import { normalizeProviderEndpoint, publicEndpoint } from './endpoint.js'
 import { modeLabel } from './labels.js'
 import { Check } from './icons.js'
@@ -137,36 +137,43 @@ export function ProviderConnectionTester({
   const busy = result.status === 'testing'
   const failure = result.status === 'error' ? result.error : undefined
   return (
-    <div className="ac-Models ac-ModelPanel">
-      <div className="ac-ModelActions ac-ModelPanelHead">
-        <div className="ac-ModelText">
+    <Surface as="section" tone="panel" padding="inset" radius="panel" border="hairline" className="ac-ModelTester">
+      <Stack gap="gap">
+      <Inline justify="between" align="start" gap="snug">
+        <Stack gap="tight" className="ac-ModelText">
           <strong>
             {config.label} · {modeLabel(config.mode)}
           </strong>
           <span className="ac-ModelMeta ac-ModelHost">{config.bindingId ?? endpoint.baseUrl ?? 'Invalid endpoint'}</span>
-        </div>
+        </Stack>
         <span role="status">
           <ProbeBadge result={result} />
         </span>
-      </div>
+      </Inline>
       {result.status === 'ok' && (
-        <ol className="ac-ModelSteps" aria-label="Connection diagnostics">
-          <li className="ac-ModelStep" data-state="done">
+        <Stack as="ol" gap="snug" className="ac-ModelSteps" aria-label="Connection diagnostics">
+          <Inline as="li" align="start" gap="snug" className="ac-ModelStep" data-state="done">
             <span className="ac-ModelStepMark" aria-hidden>
               <Check />
             </span>
-            <span className="ac-ModelStepText">
+            <Stack gap="none" className="ac-ModelStepText">
               <strong>Reachable</strong>
               <span className="ac-ModelMeta">
                 {result.latencyMs} ms · {result.checkedAt && <CheckedAt iso={result.checkedAt} />}
               </span>
-            </span>
-          </li>
-          <li className="ac-ModelStep" data-state={!result.auth || result.auth === 'unverified' ? 'warn' : 'done'}>
+            </Stack>
+          </Inline>
+          <Inline
+            as="li"
+            align="start"
+            gap="snug"
+            className="ac-ModelStep"
+            data-state={!result.auth || result.auth === 'unverified' ? 'warn' : 'done'}
+          >
             <span className="ac-ModelStepMark" aria-hidden>
               {!result.auth || result.auth === 'unverified' ? '!' : <Check />}
             </span>
-            <span className="ac-ModelStepText">
+            <Stack gap="none" className="ac-ModelStepText">
               <strong>
                 {!result.auth || result.auth === 'unverified'
                   ? 'Authentication not verified'
@@ -175,20 +182,20 @@ export function ProviderConnectionTester({
                   : 'Authenticated'}
               </strong>
               {result.scope === 'catalog' && <span className="ac-ModelMeta">Catalog reachable</span>}
-            </span>
-          </li>
+            </Stack>
+          </Inline>
           {result.modelCount !== undefined && (
-            <li className="ac-ModelStep" data-state="done">
+            <Inline as="li" align="start" gap="snug" className="ac-ModelStep" data-state="done">
               <span className="ac-ModelStepMark" aria-hidden>
                 <Check />
               </span>
-              <span className="ac-ModelStepText">
+              <Stack gap="none" className="ac-ModelStepText">
                 <strong>Models listed</strong>
                 <span className="ac-ModelMeta">{result.modelCount} models</span>
-              </span>
-            </li>
+              </Stack>
+            </Inline>
           )}
-        </ol>
+        </Stack>
       )}
       {failure && (
         <ErrorCard
@@ -208,7 +215,7 @@ export function ProviderConnectionTester({
           }
         />
       )}
-      <div className="ac-ModelActions">
+      <ActionBar justify="between" gap="snug">
         <Button disabled={disabled} loading={busy} loadingLabel="Testing…" onClick={() => probe()}>
           {failure ? 'Retry' : 'Test connection'}
         </Button>
@@ -221,22 +228,23 @@ export function ProviderConnectionTester({
             </Button>
           )
         )}
-      </div>
+      </ActionBar>
       <Dialog
         title="Run billable test?"
         open={confirm}
         onOpenChange={ask}
         footer={
-          <div className="ac-ModelFooter">
+          <ActionBar justify="end" gap="snug">
             <Button onClick={() => ask(false)}>Cancel</Button>
             <Button variant="primary" onClick={() => probe(true)}>
               Confirm inference
             </Button>
-          </div>
+          </ActionBar>
         }
       >
         This sends a paid request to {smoke?.modelId}.
       </Dialog>
-    </div>
+      </Stack>
+    </Surface>
   )
 }

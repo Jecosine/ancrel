@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Badge, Button, CodeBlock, SplitButton, Step, Steps } from '@ancrel/ui'
+import { ActionBar, Badge, Button, CodeBlock, Field, FieldGroup, Grid, Inline, Select, SplitButton, Stack, Step, Steps, Surface, TextInput } from '@ancrel/ui'
 import { DomainBar, MetadataStrip, PageOutline } from '@ancrel/workspace'
 import { ShowcaseStage } from '@ancrel/workspace/showcase'
 import { ComponentGallery, GalleryCell, ShowcaseSection, StateRow } from '../stage'
@@ -88,7 +88,30 @@ function StageGallery() {
   </ShowcaseSection>
 }
 
+function LayoutGallery() {
+  return <ShowcaseSection title="字段分组与操作栏" description="宽容器中字段分两列，重置按钮跟随标签，底部操作栏用分隔线与内容隔开。">
+    <Surface padding="inset">
+      <Stack gap="gap">
+        <FieldGroup title="连接设置" description="保存前可随时修改。" columns="form">
+          <Field label="名称" action={<Button size="sm" variant="ghost">重置</Button>}><TextInput defaultValue="Atlas" /></Field>
+          <Field label="协议"><Select options={[{ value: 'https', label: 'HTTPS' }, { value: 'ws', label: 'WebSocket' }]} /></Field>
+        </FieldGroup>
+        <Grid columns={3} gap="snug">
+          <Surface tone="sunken" padding="snug" radius="md" border="none">延迟 42 ms</Surface>
+          <Surface tone="sunken" padding="snug" radius="md" border="none">区域 eu-west</Surface>
+          <Surface tone="sunken" padding="snug" radius="md" border="none">版本 3</Surface>
+        </Grid>
+        <ActionBar divider padding="snug" justify="between">
+          <Inline><Badge tone="success">已连接</Badge></Inline>
+          <Inline><Button>取消</Button><Button variant="primary">保存</Button></Inline>
+        </ActionBar>
+      </Stack>
+    </Surface>
+  </ShowcaseSection>
+}
+
 export const editorialGalleries = {
+  'fe.layout': LayoutGallery,
   'fe.code-block': CodeGallery, 'fe.split-button': SplitGallery, 'fe.steps': StepsGallery,
   'fe.domain-bar': DomainGallery, 'fe.page-outline': OutlineGallery,
   'fe.metadata-strip': MetadataGallery, 'fe.showcase-stage': StageGallery,

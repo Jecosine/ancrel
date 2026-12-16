@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Button, ChipBar } from '@ancrel/ui'
+import { Button, ChipBar, Divider, Inline, Stack } from '@ancrel/ui'
 import {
   ModelPicker,
   type ProviderConfig,
@@ -57,9 +57,9 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
   )
   const [value, choose] = useState<ModelSelection>({ providerId: 'cloud', modelId: 'Atlas' })
   return (
-    <div className="ac-Models">
-      <div className="ac-ModelScenario">
-        <span className="ac-ModelScenarioLabel">Scenario</span>
+    <Stack gap="gap">
+      <Inline wrap={false} gap="snug">
+        <span>Scenario</span>
         <ChipBar aria-label="Scenario">
           {['Cloud', 'ACP', 'Custom ID'].map((value) => (
             <Button
@@ -74,7 +74,8 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
             </Button>
           ))}
         </ChipBar>
-      </div>
+      </Inline>
+      <Divider />
       <ModelPicker
         trigger="pill"
         providers={state === 'ACP' ? [agent] : [cloud]}
@@ -82,6 +83,6 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
         value={value}
         onChange={choose}
       />
-    </div>
+    </Stack>
   )
 }

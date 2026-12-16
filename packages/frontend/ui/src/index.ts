@@ -8,6 +8,13 @@ export type { Status, StatusBadgeProps } from './status-badge/types.js'
 export { StatusBadge } from './status-badge/index.js'
 export type { FieldProps } from './field/types.js'
 export { Field } from './field/index.js'
+export type {
+  LayoutGap, LayoutPadding, LayoutAlign, LayoutJustify, LayoutAs,
+  StackProps, InlineProps, GridColumns, GridMinColumn, GridProps,
+  SurfaceTone, SurfaceRadius, SurfaceBorder, SurfaceProps,
+  DividerProps, ActionBarProps, FieldGroupProps,
+} from './layout/types.js'
+export { Stack, Inline, Grid, Surface, Divider, ActionBar, FieldGroup } from './layout/index.js'
 export type { TextInputProps } from './text-input/types.js'
 export { TextInput } from './text-input/index.js'
 export type { SelectProps } from './select/types.js'

@@ -17,7 +17,7 @@ const aliases = {
   'be.rsi-solver-starter': '求解器 排程 组合优化 Solver Starter',
   'be.rsi-studio-template': '工作室模板 提示词 Prompt Studio template',
   'fe.activity-rail': '活动栏 导航栏', 'fe.badge': '徽标 标签', 'fe.button': '按钮',
-  'fe.checkbox': '复选框', 'fe.field': '字段 输入框', 'fe.icon-button': '图标按钮',
+  'fe.checkbox': '复选框', 'fe.field': '字段 输入框', 'fe.layout': '布局 栈 网格 面板 分隔线 操作栏 字段分组', 'fe.icon-button': '图标按钮',
   'fe.ime': '输入法 键盘', 'fe.nav-tree': '导航树 目录树 侧栏树', 'fe.resizable-split': '分栏 可调整大小 分隔器',
   'fe.safe-image': '图片', 'fe.select': '选择器 下拉框', 'fe.status-badge': '状态徽标',
   'fe.overlay': '浮层 门户', 'fe.dialog': '对话框 弹窗', 'fe.drawer': '抽屉 侧栏',

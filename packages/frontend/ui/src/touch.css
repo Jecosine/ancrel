@@ -8,14 +8,18 @@
  * TextInputFrame is stretched by the frame, so it is never sized twice.
  */
 :is([data-ac-touch="on"], [data-density="touch"]) :is(.ac-Button[data-size], .ac-IconButton[data-size], .ac-TextInputFrame[data-size],
-    .ac-Select[data-size], .ac-Tab, .ac-DisclosureTrigger, .ac-CheckboxLabel, .ac-Checkbox:not(.ac-CheckboxLabel > .ac-Checkbox)) {
+    .ac-SelectFrame[data-size], .ac-Tab, .ac-DisclosureTrigger, .ac-CheckboxLabel, .ac-Checkbox:not(.ac-CheckboxLabel > .ac-Checkbox)) {
   min-inline-size: var(--ac-sys-size-hitTarget);
   min-block-size: var(--ac-sys-size-hitTarget);
 }
 
-:is([data-ac-touch="on"], [data-density="touch"]) :is(.ac-TextInputFrame[data-size], .ac-Select[data-size]) {
+:is([data-ac-touch="on"], [data-density="touch"]) :is(.ac-TextInputFrame[data-size], .ac-SelectFrame[data-size]) {
   min-inline-size: 0;
   font-size: var(--ac-sys-type-body-size);
+}
+
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-SelectFrame[data-size] .ac-Select {
+  font-size: inherit;
 }
 
 :is([data-ac-touch="on"], [data-density="touch"]) .ac-ChipBar-items > .ac-Button[data-size] {

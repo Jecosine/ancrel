@@ -6,6 +6,7 @@ import {
   ProviderConfigForm,
   ProviderConnectionTester,
   ModelRoleMatrix,
+  InferenceParamsPopover,
   type FinalProbe,
   type ModelCatalog,
   type ModelProviderTransport,
@@ -311,3 +312,29 @@ it.each([{ error: { code: 'auth' } }, { status: 401 }, { status: 403 }, new Erro
     expect(screen.queryByText('First')).toBeNull()
   },
 )
+
+it('puts Reset in the label row, keeps the form unclipped and pairs Cancel/Apply in a divided action bar', () => {
+  const change = vi.fn()
+  render(
+    <InferenceParamsPopover
+      value={{ temperature: 0.5 }}
+      support={{ temperature: { min: 0, max: 1 }, maxOutputTokens: 100 }}
+      onChange={change}
+    />,
+  )
+  click(/Parameters/)
+  const popover = document.querySelector('.ac-ModelOverlay') as HTMLElement
+  expect(popover.classList.contains('ac-ModelOverlay-panel')).toBe(true)
+  const reset = screen.getByRole('button', { name: 'Reset temperature' })
+  // Reset lives in the Field header, a sibling of the label, never beside the control.
+  expect(reset.closest('.ac-FieldHeader')?.querySelector('label')?.textContent).toBe('Temperature')
+  expect(screen.queryByRole('button', { name: 'Reset max output tokens' })).toBeNull()
+  const widthBefore = screen.getByLabelText('Max output tokens').closest('.ac-Field')?.className
+  fill('Max output tokens', '50')
+  expect(screen.getByRole('button', { name: 'Reset max output tokens' }).closest('.ac-FieldHeader')).not.toBeNull()
+  expect(screen.getByLabelText('Max output tokens').closest('.ac-Field')?.className).toBe(widthBefore)
+  const apply = screen.getByRole('button', { name: 'Apply' })
+  expect(apply.closest('[data-ac="ActionBar"]')?.previousElementSibling?.tagName).toBe('HR')
+  click('Apply')
+  expect(change).toHaveBeenCalledWith({ temperature: 0.5, maxOutputTokens: 50 })
+})

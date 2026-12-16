@@ -48,6 +48,7 @@ import { Sample as DomainBarSample } from './samples/domain-bar'
 import { Sample as PageOutlineSample } from './samples/page-outline'
 import { Sample as MetadataStripSample } from './samples/metadata-strip'
 import { Sample as ShowcaseStageSample } from './samples/showcase-stage'
+import { Sample as LayoutSample } from './samples/layout'
 
 const samples = {
   'fe.model-role-matrix': dynamic(() => import('../../../../examples/fe.model-role-matrix/App')),
@@ -60,6 +61,7 @@ const samples = {
   'fe.page-outline': PageOutlineSample,
   'fe.domain-bar': DomainBarSample,
   'fe.steps': StepsSample,
+  'fe.layout': LayoutSample,
   'fe.split-button': SplitButtonSample,
   'fe.code-block': CodeBlockSample,
   'fe.activity-rail': ActivityRailSample,
@@ -143,6 +145,7 @@ const sampleStyles: Record<keyof typeof samples, string[]> = {
   'fe.split-button': ui,
   'fe.status-badge': ui,
   'fe.steps': ui,
+  'fe.layout': ui,
   'fe.table': ui,
   'fe.tabs': ui,
   'fe.toast': ui,

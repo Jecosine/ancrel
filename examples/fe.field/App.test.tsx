@@ -28,3 +28,15 @@ it('links the validation message to the control and reports a valid save', () =>
   expect(input.getAttribute('aria-invalid')).toBeNull()
   expect(screen.getByRole('status').textContent).toBe('Saved readme.txt.')
 })
+
+it('shows Clear in the label row only while the field has text', () => {
+  render(<App />)
+  const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'File name' })
+  expect(screen.queryByRole('button', { name: 'Clear file name' })).toBeNull()
+  fireEvent.change(input, { target: { value: 'readme.txt' } })
+  const clear = screen.getByRole('button', { name: 'Clear file name' })
+  expect(clear.closest('.ac-FieldHeader')?.querySelector('label')?.textContent).toContain('File name')
+  fireEvent.click(clear)
+  expect(input.value).toBe('')
+  expect(screen.queryByRole('button', { name: 'Clear file name' })).toBeNull()
+})

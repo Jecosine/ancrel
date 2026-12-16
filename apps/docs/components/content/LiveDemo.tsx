@@ -28,6 +28,7 @@ const demos: Record<string, ComponentType> = {
   'fe.code-block': live('fe.code-block', () => import('../../../../examples/fe.code-block/App')),
   'fe.split-button': live('fe.split-button', () => import('../../../../examples/fe.split-button/App')),
   'fe.steps': live('fe.steps', () => import('../../../../examples/fe.steps/App')),
+  'fe.layout': live('fe.layout', () => import('../../../../examples/fe.layout/App')),
   'fe.domain-bar': live('fe.domain-bar', () => import('../../../../examples/fe.domain-bar/App')),
   'fe.page-outline': live('fe.page-outline', () => import('../../../../examples/fe.page-outline/App')),
   'fe.metadata-strip': live('fe.metadata-strip', () => import('../../../../examples/fe.metadata-strip/App')),

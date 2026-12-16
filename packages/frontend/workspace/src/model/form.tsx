@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Button, Dialog, Disclosure, Field, Select, TextInput } from '@ancrel/ui'
+import { ActionBar, Button, Dialog, Disclosure, Field, FieldGroup, Inline, Select, Stack, Surface, TextInput } from '@ancrel/ui'
 import type {
   BindDraft,
   FinalProbe,
@@ -201,8 +201,8 @@ function Form({
     }
   }
   return (
-    <div className="ac-Models ac-ModelForm">
-      <div className="ac-ModelGrid">
+    <Stack gap="gap" className="ac-ModelForm">
+      <FieldGroup columns="form" gap="gap">
         <Field label="Protocol">
           <Select
             disabled={readonly || kinds.length < 2}
@@ -247,7 +247,7 @@ function Form({
             />
           </Field>
         )}
-      </div>
+      </FieldGroup>
       {draft.baseUrl !== undefined ? (
         <Field
           label="Base URL"
@@ -282,21 +282,23 @@ function Form({
           />
         </Field>
       )}
-      <div className="ac-ModelPreview">
-        {[preview.discovery, preview.inference].map((line) => {
-          const [method, ...url] = (line ?? '').split(' ')
-          return /^(GET|POST)$/.test(method) && url.length ? (
-            <div className="ac-ModelEndpoint" key={line}>
-              <span className="ac-ModelMethod">{method}</span>
-              <code className="ac-ModelUrl">{url.join(' ')}</code>
-            </div>
-          ) : (
-            <code key={line}>{line}</code>
-          )
-        })}
-      </div>
+      <Surface tone="sunken" padding="inset" radius="md" border="hairline">
+        <Stack gap="tight">
+          {[preview.discovery, preview.inference].map((line) => {
+            const [method, ...url] = (line ?? '').split(' ')
+            return /^(GET|POST)$/.test(method) && url.length ? (
+              <Inline align="baseline" gap="snug" className="ac-ModelEndpoint" key={line}>
+                <span className="ac-ModelMethod">{method}</span>
+                <code className="ac-ModelUrl">{url.join(' ')}</code>
+              </Inline>
+            ) : (
+              <code key={line}>{line}</code>
+            )
+          })}
+        </Stack>
+      </Surface>
       {preview.correction && (
-        <div className="ac-Models">
+        <Inline justify="between" align="center" wrap gap="snug">
           <span>
             {draft.baseUrl} → {preview.correction}
           </span>
@@ -306,66 +308,68 @@ function Form({
           >
             Correct URL
           </Button>
-        </div>
+        </Inline>
       )}
-      <div className="ac-ModelActions ac-ModelKey">
-        <strong className="ac-ModelKeyLabel">API key</strong>
-        {needsKey && action === 'keep' ? (
-          <span>Target changed. Replace or clear the key.</span>
-        ) : (
-          <span className="ac-ModelMeta ac-ModelSecret">
-            {action === 'clear' ? 'Will clear on save' : secretLabel(needsKey ? initial : draft)}
-          </span>
-        )}
-        {bindDraft && !readonly && (
-          <>
-            {action === 'keep' ? (
-              <>
+      <Stack gap="snug">
+        <Inline justify="between" align="center" wrap gap="snug" className="ac-ModelKey">
+          <strong className="ac-ModelKeyLabel">API key</strong>
+          {needsKey && action === 'keep' ? (
+            <span>Target changed. Replace or clear the key.</span>
+          ) : (
+            <span className="ac-ModelMeta ac-ModelSecret">
+              {action === 'clear' ? 'Will clear on save' : secretLabel(needsKey ? initial : draft)}
+            </span>
+          )}
+          {bindDraft && !readonly && (
+            <Inline gap="snug">
+              {action === 'keep' ? (
+                <>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      touch()
+                      choose('replace')
+                    }}
+                  >
+                    {unset ? 'Set key' : 'Replace'}
+                  </Button>
+                  {!unset && (
+                    <Button size="sm" onClick={() => ask(true)}>
+                      Clear
+                    </Button>
+                  )}
+                </>
+              ) : (
                 <Button
-                  size="sm"
                   onClick={() => {
                     touch()
-                    choose('replace')
+                    choose('keep')
+                    mark(false)
                   }}
                 >
-                  {unset ? 'Set key' : 'Replace'}
+                  {action === 'clear' ? 'Undo' : 'Cancel'}
                 </Button>
-                {!unset && (
-                  <Button size="sm" onClick={() => ask(true)}>
-                    Clear
-                  </Button>
-                )}
-              </>
-            ) : (
-              <Button
-                onClick={() => {
-                  touch()
-                  choose('keep')
-                  mark(false)
-                }}
-              >
-                {action === 'clear' ? 'Undo' : 'Cancel'}
-              </Button>
-            )}
-          </>
+              )}
+            </Inline>
+          )}
+        </Inline>
+        {action === 'replace' && (
+          <Field label="New key" required>
+            <TextInput
+              type="password"
+              autoComplete="new-password"
+              ref={password}
+              onChange={(e) => {
+                touch()
+                mark(!!e.target.value)
+              }}
+            />
+          </Field>
         )}
-      </div>
-      {action === 'replace' && (
-        <Field label="New key" required>
-          <TextInput
-            type="password"
-            autoComplete="new-password"
-            ref={password}
-            onChange={(e) => {
-              touch()
-              mark(!!e.target.value)
-            }}
-          />
-        </Field>
-      )}
+      </Stack>
       {!!names.length && !!bindDraft && !readonly && (
         <Disclosure summary="Custom headers">
-          <div className="ac-Models" key={reset}>
+          <FieldGroup gap="gap" key={reset}>
             {names.map((name) => (
               <Field
                 key={name}
@@ -388,7 +392,7 @@ function Form({
                 />
               </Field>
             ))}
-          </div>
+          </FieldGroup>
         </Disclosure>
       )}
       <ProviderConnectionTester
@@ -407,21 +411,21 @@ function Form({
         }}
       />
       {!readonly && (
-        <div className="ac-ModelActions">
+        <ActionBar justify="between" divider gap="snug" padding="inset">
           <Button variant="primary" loading={busy} loadingLabel="Saving…" disabled={invalid} onClick={save}>
             {outcome === 'failed' ? 'Retry save' : 'Save provider'}
           </Button>
           <span role="status">
             {outcome === 'failed' ? 'Unable to save. Check settings.' : outcome && 'Saved'}
           </span>
-        </div>
+        </ActionBar>
       )}
       <Dialog
         open={warning}
         title="Clear API key?"
         onOpenChange={ask}
         footer={
-          <div className="ac-ModelFooter">
+          <ActionBar justify="end" gap="snug">
             <Button onClick={() => ask(false)}>Cancel</Button>
             <Button
               variant="danger"
@@ -433,11 +437,11 @@ function Form({
             >
               Clear key
             </Button>
-          </div>
+          </ActionBar>
         }
       >
         Saving this change may interrupt requests.
       </Dialog>
-    </div>
+    </Stack>
   )
 }

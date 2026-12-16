@@ -1,6 +1,6 @@
 import * as React from 'react'
 import type { Theme, Density } from '@ancrel/tokens'
-import { Button, CodeBlock } from '@ancrel/ui'
+import { Button, CodeBlock, Divider, Inline, Stack, Surface } from '@ancrel/ui'
 import { useControllableState } from '@ancrel/ui/internal'
 
 export type ShowcaseView = 'preview' | 'code'
@@ -87,8 +87,8 @@ export function ShowcaseStage({
   const localTheme = settings.theme ?? theme
   const localDensity = settings.density ?? density
   const frame = React.useRef<HTMLDivElement>(null)
-  return <div className="ac-ShowcaseStage" data-ac="ShowcaseStage">
-    <div className="ac-ShowcaseStage-toolbar">
+  return <Surface tone="panel" padding="none" radius="panel" border="hairline" className="ac-ShowcaseStage" data-ac="ShowcaseStage">
+    <Inline wrap={false} gap="snug" padding="snug" className="ac-ShowcaseStage-toolbar">
       {code != null && <Switch label="View" options={['preview', 'code']} value={current} onChange={change} />}
       <Switch label="Viewport" options={['desktop', 'mobile']} value={device} onChange={next => {
         if (viewport === undefined) save({ viewport: next })
@@ -106,17 +106,18 @@ export function ShowcaseStage({
       </div>}
       {toolbarActions}
       {playgroundLink != null && <span className="ac-ShowcaseStage-link">{playgroundLink}</span>}
-    </div>
-    <div className="ac-ShowcaseStage-canvas" ref={frame} data-theme={localTheme} data-density={localDensity}>
+    </Inline>
+    <Divider />
+    <Stack gap="none" padding="inset" className="ac-ShowcaseStage-canvas" ref={frame} data-theme={localTheme} data-density={localDensity}>
       <div className="ac-ShowcaseStage-frame" data-viewport={device}
         data-density={device === 'mobile' ? 'touch' : undefined}>
         {children}
       </div>
-    </div>
-    {code != null && <div className="ac-ShowcaseStage-code">
+    </Stack>
+    {code != null && <Stack gap="none" padding="inset" className="ac-ShowcaseStage-code">
       <CodeBlock code={code} filename={filename} language={language} />
-    </div>}
-  </div>
+    </Stack>}
+  </Surface>
 }
 
 export function ShowcaseGallery({ children }: { children: React.ReactNode }) {

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Button, ChipBar, Checkbox, Dialog, EmptyState, LoadingState } from '@ancrel/ui'
+import { ActionBar, Button, ChipBar, Checkbox, Dialog, EmptyState, Grid, Inline, LoadingState, Stack, Surface } from '@ancrel/ui'
 import type { FinalProbe, ProviderConfig, RoleBindings } from './contract.js'
 import { ProviderConfigForm, newProvider, type ProviderConfigFormProps } from './form.js'
 import { useMobile } from './overlay.js'
@@ -65,10 +65,10 @@ export function ProviderManager({
     (p) => !mobile || filter === 'All' || (filter === 'Disabled') === disabledIds.includes(p.id),
   )
   return (
-    <div className="ac-Models ac-ModelManager" data-detail={!!current}>
+    <Grid columns="auto" minColumn="field" gap="gap" className="ac-ModelManager" data-detail={!!current}>
       {(!mobile || !current) && (
-        <div className="ac-Models">
-          <div className="ac-ModelActions">
+        <Stack gap="gap">
+          <ActionBar justify="between" gap="snug">
             <strong>Providers</strong>
             {writable && allowAdd && (
               <Button
@@ -80,7 +80,7 @@ export function ProviderManager({
                 Add provider
               </Button>
             )}
-          </div>
+          </ActionBar>
           {mobile && (
             <ChipBar aria-label="Providers">
               {['All', 'Enabled', 'Disabled'].map((v) => (
@@ -107,88 +107,102 @@ export function ProviderManager({
             )
           )}
           {visible.map((p) => (
-            <div key={p.id} className="ac-Models ac-ModelPanel ac-ModelProvider" data-selected={current?.id === p.id}>
-              <div className="ac-ModelActions">
-                <strong>{p.label}</strong>
-                <ProbeBadge result={results.get(JSON.stringify(p))} />
-              </div>
-              <span className="ac-ModelMeta">
-                {kindLabel(p.kind)} · {modeLabel(p.mode)} · {secretLabel(p)}
-              </span>
-              <div className="ac-ModelActions">
-                <Checkbox
-                  label="Enabled"
-                  aria-label={'Enable ' + p.label}
-                  checked={!disabledIds.includes(p.id)}
-                  disabled={!onEnabledChange || locked(p)}
-                  onCheckedChange={(v) =>
-                    v ? onEnabledChange?.(p.id, true) : guard({ config: p, action: 'Disable' })
-                  }
-                />
+            <Surface
+              key={p.id}
+              tone="panel"
+              padding="inset"
+              radius="panel"
+              border="hairline"
+              className="ac-ModelProvider"
+              data-selected={current?.id === p.id}
+            >
+              <Stack gap="gap">
+                <Inline justify="between" align="center" gap="snug">
+                  <strong>{p.label}</strong>
+                  <ProbeBadge result={results.get(JSON.stringify(p))} />
+                </Inline>
+                <span className="ac-ModelMeta">
+                  {kindLabel(p.kind)} · {modeLabel(p.mode)} · {secretLabel(p)}
+                </span>
+                <Inline justify="between" align="center" gap="snug">
+                  <Checkbox
+                    label="Enabled"
+                    aria-label={'Enable ' + p.label}
+                    checked={!disabledIds.includes(p.id)}
+                    disabled={!onEnabledChange || locked(p)}
+                    onCheckedChange={(v) =>
+                      v ? onEnabledChange?.(p.id, true) : guard({ config: p, action: 'Disable' })
+                    }
+                  />
+                  <Inline gap="snug">
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        create(undefined)
+                        edit(p.id)
+                      }}
+                      aria-label={(locked(p) ? 'View ' : 'Edit ') + p.label}
+                    >
+                      {locked(p) ? 'View' : 'Edit'}
+                    </Button>
+                    {onRemove && !locked(p) && (
+                      <Button
+                        size="sm"
+                        className="ac-ModelRemove"
+                        onClick={() => guard({ config: p, action: 'Remove' })}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </Inline>
+                </Inline>
+              </Stack>
+            </Surface>
+          ))}
+        </Stack>
+      )}
+      {current && (
+        <Surface tone="panel" padding="inset" radius="panel" border="hairline">
+          <Stack gap="gap">
+            <Inline justify="start" align="center" gap="snug">
+              {mobile && (
                 <Button
                   size="sm"
                   onClick={() => {
+                    edit(undefined)
                     create(undefined)
-                    edit(p.id)
                   }}
-                  aria-label={(locked(p) ? 'View ' : 'Edit ') + p.label}
                 >
-                  {locked(p) ? 'View' : 'Edit'}
+                  ← Providers
                 </Button>
-                {onRemove && !locked(p) && (
-                  <Button
-                    size="sm"
-                    className="ac-ModelRemove"
-                    onClick={() => guard({ config: p, action: 'Remove' })}
-                  >
-                    Remove
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      {current && (
-        <div className="ac-Models ac-ModelPanel">
-          <div className="ac-ModelActions">
-            {mobile && (
-              <Button
-                size="sm"
-                onClick={() => {
-                  edit(undefined)
-                  create(undefined)
-                }}
-              >
-                ← Providers
-              </Button>
-            )}
-            <strong>{draft ? 'New provider' : current.label}</strong>
-          </div>
-          <ProviderConfigForm
-            {...form}
-            config={current}
-            kinds={fixedProfile ? [current.kind] : form.kinds}
-            modes={fixedProfile ? [current.mode] : form.modes}
-            fixedApi={fixedProfile}
-            transport={locked(current) ? { ...transport, saveProvider: undefined } : transport}
-            onProbe={(result) => record(new Map(results).set(JSON.stringify(current), result))}
-            onSaved={(next) => {
-              if (!providers) set([...list.filter((p) => p.id !== next.id), next])
-              record(new Map([...results].filter(([key]) => key !== JSON.stringify(next))))
-              edit(next.id)
-              create(undefined)
-              onSaved?.(next)
-            }}
-          />
-        </div>
+              )}
+              <strong>{draft ? 'New provider' : current.label}</strong>
+            </Inline>
+            <ProviderConfigForm
+              {...form}
+              config={current}
+              kinds={fixedProfile ? [current.kind] : form.kinds}
+              modes={fixedProfile ? [current.mode] : form.modes}
+              fixedApi={fixedProfile}
+              transport={locked(current) ? { ...transport, saveProvider: undefined } : transport}
+              onProbe={(result) => record(new Map(results).set(JSON.stringify(current), result))}
+              onSaved={(next) => {
+                if (!providers) set([...list.filter((p) => p.id !== next.id), next])
+                record(new Map([...results].filter(([key]) => key !== JSON.stringify(next))))
+                edit(next.id)
+                create(undefined)
+                onSaved?.(next)
+              }}
+            />
+          </Stack>
+        </Surface>
       )}
       <Dialog
         open={!!impact}
         title={impact?.action + ' ' + impact?.config.label + '?'}
         onOpenChange={() => guard(undefined)}
         footer={
-          <div className="ac-ModelFooter">
+          <ActionBar justify="end" gap="snug">
             <Button onClick={() => guard(undefined)}>Cancel</Button>
             <Button
               variant="danger"
@@ -203,7 +217,7 @@ export function ProviderManager({
             >
               {impact?.action} provider
             </Button>
-          </div>
+          </ActionBar>
         }
       >
         {roles.length ? 'These roles will need a replacement model:' : 'No roles use this provider.'}
@@ -215,6 +229,6 @@ export function ProviderManager({
           </ul>
         )}
       </Dialog>
-    </div>
+    </Grid>
   )
 }

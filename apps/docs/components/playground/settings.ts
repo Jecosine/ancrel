@@ -53,6 +53,7 @@ const fixtures: Record<string, Control[]> = {
   'fe.code-block': [choice('tone', 'contrast', ['contrast', 'surface']), text('code', 'pnpm install')],
   'fe.split-button': [toggle('busy'), disabled, size],
   'fe.steps': [choice('layout', 'split', ['split', 'stack'])],
+  'fe.layout': [choice('gap', 'gap', ['tight', 'snug', 'gap', 'section'])],
   'fe.domain-bar': [choice('activeId', 'Guide', ['Guide', 'API']), text('brand', 'Atlas')],
   'fe.page-outline': [text('title', 'Guide outline')],
   'fe.metadata-strip': [choice('variant', 'inline', ['inline', 'inspector'])],

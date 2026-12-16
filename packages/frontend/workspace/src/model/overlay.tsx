@@ -22,6 +22,7 @@ export function ModelOverlay({
   detent,
   setDetent,
   mobile,
+  variant = 'palette',
 }: {
   open: boolean
   change(next: boolean): void
@@ -31,6 +32,10 @@ export function ModelOverlay({
   detent: 'half' | 'full'
   setDetent(value: 'half' | 'full'): void
   mobile: boolean
+  /** `'palette'` keeps the Picker's edge-to-edge command-palette surface (its own
+   *  scroll region supplies the inset); `'panel'` gives the popover comfortable
+   *  padding and an unclipped focus ring, for forms such as InferenceParamsPopover. */
+  variant?: 'palette' | 'panel'
 }) {
   const host = React.useRef<HTMLSpanElement>(null)
   const wasOpen = React.useRef(false)
@@ -63,7 +68,7 @@ export function ModelOverlay({
       ) : (
         <Popover
           aria-label={title}
-          className="ac-ModelOverlay"
+          className={'ac-ModelOverlay ac-ModelOverlay-' + variant}
           open={open}
           onOpenChange={change}
           trigger={trigger}

@@ -25,6 +25,16 @@ import type { RefObject } from 'react';
 import type { SelectHTMLAttributes } from 'react';
 import type { TdHTMLAttributes } from 'react';
 import type { ThHTMLAttributes } from 'react';
+export declare const ActionBar: React_2.ForwardRefExoticComponent<ActionBarProps & React_2.RefAttributes<HTMLElement>>;
+export declare interface ActionBarProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+    as?: 'div' | 'footer' | 'header';
+    justify?: LayoutJustify;
+    wrap?: boolean;
+    gap?: LayoutGap;
+    padding?: LayoutPadding;
+    divider?: boolean;
+    children?: ReactNode;
+}
 export declare const Badge: React_2.ForwardRefExoticComponent<BadgeProps & React_2.RefAttributes<HTMLSpanElement>>;
 export declare interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
     tone?: Tone;
@@ -114,6 +124,11 @@ export declare interface DismissOptions {
     onDismiss(reason: 'escape' | 'outside'): void;
     disabled?: boolean;
 }
+export declare const Divider: React_2.ForwardRefExoticComponent<DividerProps & React_2.RefAttributes<HTMLHRElement>>;
+export declare interface DividerProps extends Omit<HTMLAttributes<HTMLHRElement>, 'children'> {
+    orientation?: 'horizontal' | 'vertical';
+    decorative?: boolean;
+}
 export declare const Drawer: React_2.ForwardRefExoticComponent<DrawerProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface DrawerProps extends DialogProps {
     side?: 'left' | 'right' | 'bottom';
@@ -136,11 +151,21 @@ export declare interface ErrorCardProps {
     className?: string;
 }
 export declare const Field: React_2.ForwardRefExoticComponent<FieldProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare const FieldGroup: React_2.ForwardRefExoticComponent<FieldGroupProps & React_2.RefAttributes<HTMLElement>>;
+export declare interface FieldGroupProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'> {
+    as?: 'fieldset' | 'div';
+    title?: ReactNode;
+    description?: ReactNode;
+    gap?: LayoutGap;
+    columns?: 1 | 'form';
+    children: ReactNode;
+}
 export declare interface FieldProps {
     label: ReactNode;
     description?: ReactNode;
     error?: ReactNode;
     required?: boolean;
+    action?: ReactNode;
     children: ReactNode;
 }
 export declare const FocusScope: React_2.ForwardRefExoticComponent<FocusScopeProps & React_2.RefAttributes<HTMLDivElement>>;
@@ -150,6 +175,18 @@ export declare interface FocusScopeProps {
     restoreFocus?: boolean;
     initialFocusRef?: RefObject<HTMLElement | null>;
 }
+export declare const Grid: React_2.ForwardRefExoticComponent<GridProps & React_2.RefAttributes<HTMLElement>>;
+export declare type GridColumns = 1 | 2 | 3 | 4 | 'auto';
+export declare type GridMinColumn = 'control' | 'field' | 'card';
+export declare interface GridProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+    as?: 'div' | 'ul' | 'ol';
+    columns?: GridColumns;
+    minColumn?: GridMinColumn;
+    gap?: LayoutGap;
+    align?: LayoutAlign;
+    padding?: LayoutPadding;
+    children?: ReactNode;
+}
 export declare const IconButton: React_2.ForwardRefExoticComponent<IconButtonProps & React_2.RefAttributes<HTMLButtonElement>>;
 export declare interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'style' | 'children'> {
     'aria-label': string;
@@ -158,10 +195,25 @@ export declare interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLB
     size?: ControlSize;
     pressed?: boolean;
 }
+export declare const Inline: React_2.ForwardRefExoticComponent<InlineProps & React_2.RefAttributes<HTMLElement>>;
+export declare interface InlineProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+    as?: LayoutAs;
+    gap?: LayoutGap;
+    align?: LayoutAlign;
+    justify?: LayoutJustify;
+    wrap?: boolean;
+    padding?: LayoutPadding;
+    children?: ReactNode;
+}
 export declare function LayerStack({ children }: LayerStackProps): React_2.ReactElement;
 export declare interface LayerStackProps {
     children: ReactNode;
 }
+export declare type LayoutAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
+export declare type LayoutAs = 'div' | 'span' | 'section' | 'article' | 'aside' | 'header' | 'footer' | 'form' | 'fieldset' | 'nav' | 'ul' | 'ol' | 'li';
+export declare type LayoutGap = 'none' | 'hair' | 'tight' | 'snug' | 'inset' | 'gap' | 'section';
+export declare type LayoutJustify = 'start' | 'center' | 'end' | 'between';
+export declare type LayoutPadding = 'none' | 'tight' | 'snug' | 'inset' | 'section';
 export declare const LoadingState: React_2.ForwardRefExoticComponent<LoadingStateProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface LoadingStateProps {
     label: string;
@@ -224,6 +276,14 @@ export declare interface SplitButtonProps extends Omit<ButtonProps, 'loading'> {
     busy?: boolean;
     menuLabel?: string;
 }
+export declare const Stack: React_2.ForwardRefExoticComponent<StackProps & React_2.RefAttributes<HTMLElement>>;
+export declare interface StackProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+    as?: LayoutAs;
+    gap?: LayoutGap;
+    align?: Exclude<LayoutAlign, 'baseline'>;
+    padding?: LayoutPadding;
+    children?: ReactNode;
+}
 export declare type Status = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 export declare const StatusBadge: React_2.ForwardRefExoticComponent<StatusBadgeProps & React_2.RefAttributes<HTMLSpanElement>>;
 export declare interface StatusBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
@@ -245,6 +305,18 @@ export declare interface StepsProps {
     layout?: 'stack' | 'split';
     children: ReactNode;
 }
+export declare const Surface: React_2.ForwardRefExoticComponent<SurfaceProps & React_2.RefAttributes<HTMLElement>>;
+export declare type SurfaceBorder = 'none' | 'hairline' | 'control';
+export declare interface SurfaceProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+    as?: LayoutAs;
+    tone?: SurfaceTone;
+    padding?: LayoutPadding;
+    radius?: SurfaceRadius;
+    border?: SurfaceBorder;
+    children?: ReactNode;
+}
+export declare type SurfaceRadius = 'none' | 'sm' | 'md' | 'panel';
+export declare type SurfaceTone = 'panel' | 'sunken' | 'canvas';
 export declare const Tab: React_2.ForwardRefExoticComponent<TabProps & React_2.RefAttributes<HTMLButtonElement>>;
 export declare const Table: React_2.ForwardRefExoticComponent<TableProps & React_2.RefAttributes<HTMLTableElement>>;
 export declare const TableBody: (p: React_2.HTMLAttributes<HTMLTableSectionElement>) => React_2.JSX.Element;
