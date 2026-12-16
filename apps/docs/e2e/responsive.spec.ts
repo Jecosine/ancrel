@@ -302,6 +302,8 @@ for (const density of ['compact', 'comfortable']) for (const theme of ['light', 
     await page.goto('docs/frontend/chat-composer/')
     await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
     await expect(page.locator('[data-stage="fe.chat-composer"]')).toHaveAttribute('data-demo-ready', '')
+    await expect(page.locator('.ac-docs-brand')).toHaveCSS('text-decoration-line', 'none')
+    await expect(page.getByRole('combobox', { name: 'Review model' })).toHaveAttribute('data-size', 'sm')
     const main = await page.locator('main').elementHandle()
     const input = page.locator('[data-stage="fe.chat-composer"] textarea')
     await input.fill('Unsent at the breakpoint')

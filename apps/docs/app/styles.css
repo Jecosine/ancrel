@@ -39,7 +39,7 @@
     color: var(--ac-sys-ink-secondary);
     font-size: var(--ac-sys-type-meta-size);
   }
-  .ac-docs-brand, .ac-docs-github {
+  .ac-docs-body .ac-docs-brand, .ac-docs-body .ac-docs-github {
     flex: none;
     justify-content: center;
     min-height: var(--ac-sys-size-hitTarget);

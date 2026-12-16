@@ -123,8 +123,8 @@
   padding-inline: var(--ac-sys-space-snug);
   border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
 }
-.ac-ModelSearch:focus-within {
-  box-shadow: inset 0 calc(var(--ac-sys-space-hair) / 2 * -1) 0 var(--ac-sys-action-focus);
+.ac-ModelSearch:has(.ac-TextInput:focus) {
+  border-block-end-color: var(--ac-sys-action-focus);
 }
 .ac-ModelSearch .ac-TextInputFrame {
   flex: 1;
@@ -180,14 +180,19 @@
 .ac-ModelRow[data-selected='true'] {
   background: var(--ac-sys-action-selected);
 }
-.ac-ModelRow:has(:focus-visible) {
-  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus);
+.ac-ModelRow:active {
+  background: var(--ac-sys-action-pressed);
 }
-.ac-ModelRow > .ac-Button:is(.ac-Button, [aria-pressed], :hover, :active, :focus-visible) {
+/* Override the ghost and pressed surfaces on both actions. Keep keyboard focus
+   on the individual control so selecting and pinning remain distinguishable. */
+.ac-ModelPalette .ac-ModelRow > :is(.ac-Button, .ac-IconButton)[aria-pressed]:enabled {
   background: transparent;
   border-color: transparent;
+}
+.ac-ModelRow > :is(.ac-Button, .ac-IconButton):focus-visible {
+  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
+  outline-offset: calc(-1 * var(--ac-sys-space-hair));
   box-shadow: none;
-  outline: none;
 }
 .ac-ModelRow > .ac-Button {
   block-size: var(--ac-comp-model-pickerRowHeight);
@@ -212,7 +217,6 @@
 }
 .ac-ModelRow > .ac-IconButton[aria-pressed='true'] {
   color: var(--ac-sys-status-warning-dot);
-  background: transparent;
 }
 .ac-ModelAvatar {
   display: inline-grid;
