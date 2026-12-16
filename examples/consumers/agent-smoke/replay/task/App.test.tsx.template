@@ -45,8 +45,9 @@ test('consumer uses public exports and supplies no raw colors or spacing', () =>
 
 test('all public packages are pinned and installed at their declared versions', () => {
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
+  const { packageVersions } = JSON.parse(readFileSync('.ancrel.json', 'utf8'))
   for (const name of ['@ancrel/ui', '@ancrel/tokens', '@ancrel/workspace']) {
-    expect(manifest.dependencies[name]).toBe(name === '@ancrel/workspace' ? '0.4.0' : '0.3.0')
-    expect(JSON.parse(readFileSync(join('node_modules', name, 'package.json'), 'utf8')).version).toBe(name === '@ancrel/workspace' ? '0.4.0' : '0.3.0')
+    expect(manifest.dependencies[name]).toBe(packageVersions[name])
+    expect(JSON.parse(readFileSync(join('node_modules', name, 'package.json'), 'utf8')).version).toBe(packageVersions[name])
   }
 })
