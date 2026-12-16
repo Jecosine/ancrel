@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  ANCREL_ORIGIN: http://127.0.0.1:4173
+  ANCREL_ORIGIN: https://ancrel.prts.dev
 
 jobs:
   lint:

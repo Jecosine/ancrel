@@ -222,10 +222,10 @@ function checkWorkspaceSize(directory) {
     }
     return bundle
   }
-  measure('root', 'export * from "@ancrel/workspace"', 69261)
+  measure('root', 'export * from "@ancrel/workspace"', 73262)
   measure('markdown', 'import { SimpleMarkdown } from "@ancrel/workspace/markdown"; ' +
     'export function Article({text}) { return <SimpleMarkdown source={text}/> }', 7548)
-  measure('styles.css', '@import "@ancrel/workspace/styles.css";', 44579)
+  measure('styles.css', '@import "@ancrel/workspace/styles.css";', 42525)
   const model = measure('model', 'export * from "@ancrel/workspace/model"')
   const picker = measure('picker', 'export {ModelPicker} from "@ancrel/workspace/model"')
   assert.ok(picker.length < model.length)

@@ -17,7 +17,7 @@ description: 在不同栏目间跳转，为站点标识、版本、搜索和常�
 import { DomainBar } from '@ancrel/workspace'
 
 export function SiteHeader({ section }: { section: 'guide' | 'components' }) {
-  return <DomainBar aria-label="站点栏目" brand="开发手册" meta="v0.7.0"
+  return <DomainBar aria-label="站点栏目" brand="开发手册" meta="v0.8.0"
     activeId={section} items={[
       { id: 'guide', label: '指南', href: '/guide/' },
       { id: 'components', label: '组件', href: '/components/' },

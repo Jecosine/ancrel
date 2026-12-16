@@ -10,8 +10,8 @@
   "dependencies": {
     "@ancrel/client-core": "0.2.1",
     "@ancrel/tokens": "0.4.0",
-    "@ancrel/ui": "0.4.0",
-    "@ancrel/workspace": "0.5.0",
+    "@ancrel/ui": "0.5.0",
+    "@ancrel/workspace": "0.6.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "@ancrel/math": "0.2.2"

@@ -105,6 +105,33 @@ for (const width of [320, 390, 1280, 1440])
       })
     })
   }
+test.describe('touch parameter actions', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  for (const theme of ['light', 'dark']) {
+    test('keeps Reset clear of adjacent inputs in ' + theme, async ({ page }) => {
+      await page.addInitScript(value => localStorage.setItem('ac-docs:theme', value), theme)
+      const demo = await visit(page, 'model-role-matrix')
+      await demo.getByRole('button', { name: /Writer parameters/ }).tap()
+      const reset = page.getByRole('button', { name: 'Reset temperature' })
+      await expect(reset).toBeVisible()
+      const box = (await reset.boundingBox())!
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+      const gaps = await page.locator('.ac-ModelParams .ac-Field').evaluateAll(fields => fields.map(field => {
+        const label = field.querySelector('label')!.getBoundingClientRect()
+        const control = field.querySelector('.ac-TextInputFrame, .ac-SelectFrame')!.getBoundingClientRect()
+        return { gap: control.top - label.bottom, top: control.top, bottom: control.bottom }
+      }))
+      expect(new Set(gaps.map(field => Math.round(field.gap))).size).toBe(1)
+      for (const control of gaps) {
+        expect(control.bottom <= box.y || control.top >= box.y + box.height).toBe(true)
+      }
+      await audit(page, 'touch parameters ' + theme)
+      await reset.tap()
+      await expect(reset).toHaveCount(0)
+    })
+  }
+})
+
 test('keeps a single chooser, keyboard focus and composed query across breakpoints', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 844 })
   const demo = await visit(page, 'model-picker')

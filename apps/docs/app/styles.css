@@ -315,3 +315,7 @@
 }
 
 .ac-docs-resources { padding-block: var(--ac-sys-space-inset); }
+.ac-docs-layout-meta code {
+  white-space: pre-wrap;
+  padding-block: var(--ac-sys-space-tight);
+}

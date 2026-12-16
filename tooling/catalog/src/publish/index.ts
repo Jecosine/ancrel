@@ -39,7 +39,7 @@ export async function publishDocs(root: string, model: ReleaseModel, write: Writ
     }
     await write(page.raw, body)
     const layer = page.slug.startsWith('frontend/') ? 'frontend' : page.slug.startsWith('backend/') ? 'backend' : 'start'
-    link(layer[0].toUpperCase() + layer.slice(1), title, page.raw)
+    link(layer[0].toUpperCase() + layer.slice(1), page.itemId ? title + ' · ' + page.itemId : title, page.raw)
     const chapter = '# ' + title + '\n\nSource: ' + model.baseUrl + page.raw + '\nRelease: ' + model.release + '\n\n' + body
     const volume = volumes.get(layer) ?? []
     volume.push(chapter)
@@ -54,7 +54,7 @@ export async function publishDocs(root: string, model: ReleaseModel, write: Writ
   link('Optional', 'Historical design records', 'llms-archive.txt')
   await write('llms-archive.txt', '# Ancrel design archive · ' + model.release + '\n\n' + archive.join('\n') + '\n')
   const listing = Array.from(sections, ([section, links]) => '## ' + section + '\n\n' + links.join('\n')).join('\n\n')
-  await write('llms.txt', '# Ancrel\n\nVersioned components, contracts and implementation guides for ' + model.release + '.\n\n' + listing + '\n')
+  await write('llms.txt', '# Ancrel\n\nVersioned components, contracts and implementation guides for ' + model.release + ' (' + model.items.length + ' catalog items).\n\n' + listing + '\n')
   const full = chapters.join('\n')
   if (Buffer.byteLength(full) <= 1024 * 1024) return write('llms-full.txt', full)
   const index = ['# Ancrel documentation · ' + model.release, '']
@@ -68,7 +68,7 @@ export async function publishDocs(root: string, model: ReleaseModel, write: Writ
 
 export async function publish(root: string, strict: boolean, output = join(root, '.release')) {
   const release = releaseVersion()
-  const model = await buildReleaseModel({ root, release, origin: process.env.ANCREL_ORIGIN ?? 'http://127.0.0.1:4173' })
+  const model = await buildReleaseModel({ root, release, origin: process.env.ANCREL_ORIGIN ?? 'https://ancrel.prts.dev' })
   checkRights(model, strict)
   await replaceTree(join(output, release), async stage => {
     const write: Write = async (path, data) => {

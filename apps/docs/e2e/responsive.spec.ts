@@ -36,18 +36,19 @@ async function checkArticleFocus(page: Page, route: string) {
     const errors: string[] = []
     const controls = document.querySelectorAll<HTMLElement>(
       '.ac-docs-copy button, .ac-docs-play-link, .ac-docs-catalog tbody tr:first-child a, ' +
-      '.ac-play-fields > label:first-child select, .ac-docs-home > ul > li:first-child a',
+      '.ac-play-fields > .ac-Field:first-child select, .ac-docs-home > ul > li:first-child a',
     )
     for (const control of controls) {
       control.focus({ preventScroll: true })
       control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
-      const style = getComputedStyle(control)
+      const face = control.closest('.ac-SelectFrame') ?? control
+      const style = getComputedStyle(face)
       const halo = style.boxShadow.match(/0px 0px 0px ([\d.]+)px/)
       const spread = Math.max(0, Number(halo?.[1] ?? 0), parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset))
       if (!control.matches(':focus-visible') || (!spread && style.boxShadow === 'none' && style.outlineStyle === 'none')) {
         errors.push('Missing focus on ' + control.outerHTML.slice(0, 100))
       }
-      const bounds = control.getBoundingClientRect()
+      const bounds = face.getBoundingClientRect()
       const clip = { left: 0, top: 0, right: innerWidth, bottom: innerHeight }
       for (let node = control.parentElement; node; node = node.parentElement) {
         const css = getComputedStyle(node)
@@ -80,7 +81,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
     const batchSize = 12
     for (let start = 0; start < pages.length; start += batchSize) test('fits and audits pages from ' + start, async ({ page }) => {
       test.setTimeout(180000)
-      expect(components).toHaveLength(48)
+      expect(components).toHaveLength(49)
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })

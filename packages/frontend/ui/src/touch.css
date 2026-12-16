@@ -34,7 +34,39 @@
 
 :is([data-ac-touch="on"], [data-density="touch"]) .ac-Tab { flex: none; }
 
+/* Align the two captions just above the input. Borrow 4px of the 6px
+   field gap, and leave 2px above the target in tightly grouped forms. */
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-FieldGroup[data-gap="snug"] > .ac-FieldGroupBody[data-columns="1"]
+  > .ac-Field + .ac-Field > .ac-FieldHeader > .ac-FieldAction:has(> .ac-Button[data-size="sm"][data-variant="ghost"]) {
+  margin-block-start: calc(var(--ac-sys-space-hair) - var(--ac-sys-space-snug));
+}
+
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-FieldHeader:has(> .ac-FieldAction > .ac-Button[data-size="sm"][data-variant="ghost"]) {
+  align-items: end;
+}
+
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-FieldAction > .ac-Button[data-size="sm"][data-variant="ghost"] {
+  align-items: end;
+  padding-block-end: var(--ac-sys-space-tight);
+  margin-block-end: calc(-1 * var(--ac-sys-space-tight));
+}
+
 @media (pointer: coarse) {
+  .ac-FieldGroup[data-gap="snug"] > .ac-FieldGroupBody[data-columns="1"]
+    > .ac-Field + .ac-Field > .ac-FieldHeader > .ac-FieldAction:has(> .ac-Button[data-size="sm"][data-variant="ghost"]) {
+    margin-block-start: calc(var(--ac-sys-space-hair) - var(--ac-sys-space-snug));
+  }
+
+  .ac-FieldHeader:has(> .ac-FieldAction > .ac-Button[data-size="sm"][data-variant="ghost"]) {
+    align-items: end;
+  }
+
+  .ac-FieldAction > .ac-Button[data-size="sm"][data-variant="ghost"] {
+    align-items: end;
+    padding-block-end: var(--ac-sys-space-tight);
+    margin-block-end: calc(-1 * var(--ac-sys-space-tight));
+  }
+
   :is(.ac-Button[data-size], .ac-IconButton[data-size], .ac-TextInputFrame[data-size],
       .ac-SelectFrame[data-size], .ac-Tab, .ac-DisclosureTrigger, .ac-CheckboxLabel,
       .ac-Checkbox:not(.ac-CheckboxLabel > .ac-Checkbox)) {

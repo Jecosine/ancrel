@@ -125,6 +125,15 @@ test('wide workspace supports keyboard resizing and retains the committed width'
   }
 })
 
+test('shows named layout imports without changing other multi-export pages', async ({ page }) => {
+  const snippet = page.locator('.ac-docs-meta .ac-MetadataStrip-import')
+  await page.goto('docs/frontend/layout/')
+  await expect(snippet).toHaveText("import { Stack, Inline, Grid, Surface, Divider, ActionBar, FieldGroup } from '@ancrel/ui'")
+  expect(await snippet.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
+  await page.goto('docs/frontend/overlay/')
+  await expect(snippet).toHaveText("import * as api from '@ancrel/ui'")
+})
+
 test('editorial navigation, scroll spy and container breakpoints', async ({ page }) => {
   await page.goto('docs/frontend/steps/?narrowLayout=legacy')
   const shell = page.locator('.ac-docs-shell')
@@ -269,7 +278,7 @@ test('lists frontend playgrounds and backend contracts at the public playground 
   await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(items.filter(item => item.layer === 'frontend').length)
   const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
   const links = section.getByRole('link')
-  expect(items).toHaveLength(53)
+  expect(items).toHaveLength(54)
   await expect(links).toHaveCount(items.filter(item => item.layer === 'backend').length)
   for (const [id, name] of [
     ['task-runtime', 'Task Runtime'],
@@ -553,7 +562,7 @@ test('pastes native page copies over a CodeBlock sentinel, during and after pref
   const route = 'docs/frontend/code-block/'
   const raw = await (await request.get('raw/frontend/code-block.md')).text()
   const header = ['Ancrel release: ' + release, 'Page: ' + baseURL + route, 'Item: fe.code-block',
-    'Package: @ancrel/ui@0.4.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
+    'Package: @ancrel/ui@0.5.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
   let releaseRequest!: () => void
   const pending = new Promise<void>(resolve => { releaseRequest = resolve })
   let requests = 0
@@ -622,7 +631,7 @@ test('offers selectable and linked recovery paths and copies non-item metadata',
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect.poll(read).toContain('Registry: ' + baseURL + 'registry.json\n\n')
-  await expect.poll(read).toMatch(/48 项前端组件与原语和 5 项后端运行时与演化模块，共 53 项/)
+  await expect.poll(read).toMatch(/49 项前端组件与原语和 5 项后端运行时与演化模块，共 54 项/)
 })
 
 test('persists the 390px viewport per stage while preserving page preferences', async ({ page }) => {

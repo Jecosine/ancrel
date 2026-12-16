@@ -33,7 +33,8 @@
   font-size: var(--ac-sys-type-ui-size);
   font-weight: var(--ac-sys-type-ui-weight);
   line-height: var(--ac-sys-type-ui-lineHeight);
-  margin: 0;
+  /* Extend the native hit area through the frame's top and bottom borders. */
+  margin: calc(var(--ac-sys-space-hair) / -2) 0;
   appearance: none;
   inline-size: 100%;
   min-inline-size: 0;

@@ -86,6 +86,10 @@ export function checkCatalogMinimums(version: string, descriptors: readonly Pick
       assert(descriptors.some(d => d.layer === 'frontend' && d.id === id), 'Missing published frontend descriptor: ' + id)
     }
   }
+  if (atLeast(0, 8, 0)) {
+    assert(frontend >= 49, 'Expected at least 49 public frontend items')
+    assert(descriptors.some(d => d.layer === 'frontend' && d.id === 'fe.layout'), 'Missing published frontend descriptor: fe.layout')
+  }
 }
 
 export async function checks(site = siteRoot, root = repoRoot, allowMachineOnly = false) {
@@ -100,7 +104,7 @@ export async function checks(site = siteRoot, root = repoRoot, allowMachineOnly 
 async function checkSite(site: string, root: string, local: string, allowMachineOnly: boolean) {
   const version = releaseVersion()
   const prefix = '/v/' + version + '/'
-  const origin = new URL(process.env.ANCREL_ORIGIN ?? 'http://127.0.0.1:4173').origin
+  const origin = new URL(process.env.ANCREL_ORIGIN ?? 'https://ancrel.prts.dev').origin
   const base = origin + prefix
   const snapshot = join(site, prefix)
   const paths = await files(snapshot)
