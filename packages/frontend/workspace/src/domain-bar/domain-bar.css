@@ -14,15 +14,6 @@
   padding-inline: var(--ac-sys-space-inset);
 }
 
-.ac-DomainBar-start, .ac-DomainBar-actions, .ac-DomainBar-nav, .ac-DomainBar-search {
-  display: flex;
-  min-inline-size: 0;
-  align-items: center;
-  gap: var(--ac-sys-space-snug);
-}
-
-.ac-DomainBar-actions { justify-content: end; }
-.ac-DomainBar-search { justify-content: center; }
 .ac-DomainBar-nav { align-self: stretch; overflow: auto; scrollbar-width: thin; }
 .ac-DomainBar-meta { color: var(--ac-sys-ink-secondary); }
 
@@ -98,7 +89,7 @@
     font-size: var(--ac-sys-type-meta-size);
     scroll-snap-align: start;
   }
-  .ac-DomainBar-search { justify-content: start; }
+  .ac-DomainBar-search[data-justify] { justify-content: start; }
 }
 
 @container ac-domain (inline-size < 22em) {

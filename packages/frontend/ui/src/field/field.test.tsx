@@ -30,6 +30,27 @@ it('connects the label, description, error, and required marker to its control',
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
+it('renders the action slot in the label header row without changing control width', () => {
+  const { rerender, container } = render(
+    <Field label="Temperature"><TextInput value="0.7" onChange={() => {}} /></Field>,
+  )
+  const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Temperature' })
+  const frameWidth = () => input.closest('.ac-TextInputFrame')?.className
+  const widthBefore = frameWidth()
+  expect(container.querySelector('.ac-FieldAction')).toBeNull()
+  rerender(
+    <Field label="Temperature" action={<button type="button">Reset</button>}>
+      <TextInput value="0.7" onChange={() => {}} />
+    </Field>,
+  )
+  const action = container.querySelector('.ac-FieldAction')
+  expect(action?.textContent).toBe('Reset')
+  // The action lives in the header row, a sibling of the control — never inside a
+  // grid column that would steal width from it.
+  expect(action?.parentElement?.className).toBe('ac-FieldHeader')
+  expect(frameWidth()).toBe(widthBefore)
+})
+
 it('preserves a supplied control id and gives sibling controls distinct generated ids', () => {
   render(<>
     <Field label="First"><TextInput id="given" /></Field>

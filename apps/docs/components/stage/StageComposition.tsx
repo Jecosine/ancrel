@@ -1,3 +1,4 @@
+import { Inline, Stack } from '@ancrel/ui'
 import type { ReactNode } from 'react'
 
 export interface ShowcaseSectionProps {
@@ -18,12 +19,12 @@ export interface ShowcaseSectionProps {
  */
 export function ShowcaseSection({ title, description, children, headingLevel = 2, actions, id, className }: ShowcaseSectionProps) {
   const Heading = headingLevel === 2 ? 'h2' : headingLevel === 3 ? 'h3' : 'h4'
-  return <section className={['ac-Stage-section', className].filter(Boolean).join(' ')} id={id}>
-    <header className="ac-Stage-sectionHead">
+  return <Stack as="section" gap="inset" className={['ac-Stage-section', className].filter(Boolean).join(' ')} id={id}>
+    <Inline as="header" align="baseline">
       <Heading className="ac-Stage-sectionTitle">{title}</Heading>
       {actions != null && <div className="ac-Stage-sectionActions">{actions}</div>}
-    </header>
+    </Inline>
     {description != null && <p className="ac-Stage-sectionDescription">{description}</p>}
     {children}
-  </section>
+  </Stack>
 }

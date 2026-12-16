@@ -6,6 +6,7 @@ import { getBreadcrumb } from '@/lib/navigation'
 import { DocsLayout } from '../shell/DocsLayout'
 import { Demo, Markdown, Props } from './Markdown'
 import { ReferenceControls } from './ReferenceControls'
+import { Inline } from './DocsTable'
 import { Metadata } from './Metadata'
 
 export function documentMetadata(slug: string) {
@@ -23,13 +24,13 @@ export function DocumentPage({ slug }: { slug: string }) {
   const metadata = item && { id: item.id, package: item.package, stability: item.stability, api: item.api }
   return <DocsLayout slug={slug} metadata={metadata && <Metadata item={metadata} variant="inspector" />}>
     <article tabIndex={0} lang={doc.language} className={'ac-docs-prose' + (slug === 'index' ? ' ac-docs-home' : '')}>
-      {slug !== 'index' && <nav className="ac-docs-breadcrumb" aria-label="Breadcrumb"><ol>
-        {getBreadcrumb(slug).map((crumb, index, all) => <li key={crumb.name + index}>
+      {slug !== 'index' && <nav className="ac-docs-breadcrumb" aria-label="Breadcrumb"><Inline as="ol" gap="tight">
+        {getBreadcrumb(slug).map((crumb, index, all) => <Inline as="li" gap="tight" wrap={false} key={crumb.name + index}>
           {crumb.href ? <a href={crumb.href}>{crumb.name}</a>
             : <span aria-current={index === all.length - 1 ? 'page' : undefined}>{crumb.name}</span>}
           {index < all.length - 1 && <span className="ac-docs-breadcrumb-sep" aria-hidden="true">/</span>}
-        </li>)}
-      </ol></nav>}
+        </Inline>)}
+      </Inline></nav>}
       {page.status === 'archived' && <p className="ac-docs-archive" role="note">
         Historical archive · This document records a past decision. See the <a href={releaseHref()}>current guides</a> for supported APIs.
       </p>}
@@ -53,10 +54,10 @@ export function DocumentPage({ slug }: { slug: string }) {
           <div className="ac-docs-disclosure-body"><Props item="fe.workspace-shell" /></div>
         </details>
       )}
-      <footer className="ac-docs-resources">
+      <Inline as="footer" gap="section" className="ac-docs-resources">
         <a href={releaseHref(page.raw)}>Raw Markdown ↗</a>
         <a href={releaseHref(item ? 'registry/' + item.id + '.json' : 'registry.json')}>Registry JSON ↗</a>
-      </footer>
+      </Inline>
     </article>
   </DocsLayout>
 }

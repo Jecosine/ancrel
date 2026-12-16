@@ -1,13 +1,14 @@
 /* Model controls share the L0 control grammar: 32px (28px compact) controls, 24px chips,
    6px control radius, 10px panel radius, hairline panels. Touch sizing comes from the L0
    touch rules, never from this file. */
-.ac-Models,
-.ac-ModelText,
-.ac-ModelPreview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: var(--ac-sys-space-gap);
+/* Shared typography for every model surface. Layout comes from the L0 primitives. */
+.ac-ModelForm,
+.ac-ModelParams,
+.ac-ModelManager,
+.ac-ModelTester,
+.ac-ModelPalette,
+.ac-ModelMatrix,
+.ac-ModelProvider {
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-ui-size);
   line-height: var(--ac-sys-type-ui-lineHeight);
@@ -16,23 +17,10 @@
   overflow-wrap: anywhere;
   white-space: normal;
 }
-.ac-Models :is(.ac-Field, .ac-Button, .ac-Select, .ac-TextInput, .ac-StatusBadge, .ac-Disclosure, .ac-ErrorCard) {
+:is(.ac-ModelForm, .ac-ModelParams, .ac-ModelManager, .ac-ModelTester, .ac-ModelProvider)
+  :is(.ac-Field, .ac-Button, .ac-Select, .ac-TextInput, .ac-StatusBadge, .ac-Disclosure, .ac-ErrorCard) {
   min-inline-size: 0;
   max-inline-size: 100%;
-}
-.ac-ModelPanel,
-.ac-ModelPreview {
-  box-sizing: border-box;
-  padding: var(--ac-sys-space-inset);
-  background: var(--ac-sys-surface-panel);
-  border-radius: var(--ac-sys-radius-panel);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
-}
-.ac-ModelPreview {
-  gap: var(--ac-sys-space-tight);
-  background: var(--ac-sys-surface-sunken);
-  font-size: var(--ac-sys-type-code-size);
-  line-height: var(--ac-sys-type-code-lineHeight);
 }
 .ac-ModelMeta,
 .ac-ModelSection {
@@ -40,43 +28,8 @@
   line-height: var(--ac-sys-type-meta-lineHeight);
   color: var(--ac-sys-ink-muted);
 }
-.ac-ModelActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ac-sys-space-snug);
-}
-.ac-ModelActions > :first-child {
-  margin-inline-end: auto;
-}
-.ac-ModelLine,
-.ac-ModelRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--ac-sys-space-snug);
-  align-items: center;
-}
-
-/* Provider form: one column, two on a wide container. */
-.ac-ModelForm {
-  container: ac-model-form / inline-size;
-}
-.ac-ModelGrid,
-.ac-ModelManager[data-detail='true'] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ac-sys-space-gap);
-}
-@container ac-model-form (inline-size >= 45rem) {
-  .ac-ModelGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.ac-ModelManager[data-detail='true'] {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-space-section) * 10)), 1fr));
-}
-
-/* Picker popover: a command-palette surface with exactly one scrolling region. */
+/* Picker owns the search and row insets. Parameters use a padded body
+   and footer with a full-width divider, keeping the focus ring inside. */
 .ac-ModelOverlay.ac-Popover {
   display: flex;
   flex-direction: column;
@@ -84,9 +37,12 @@
   max-inline-size: 100%;
   max-block-size: min(75dvh, calc(var(--ac-sys-space-section) * 14));
   block-size: fit-content;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ac-model-center;
   padding: 0;
   overflow: hidden;
-  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --ac-model-center;
+}
+.ac-ModelOverlay.ac-ModelOverlay-panel {
+  overflow: visible;
 }
 .ac-ModelOverlay > .ac-FocusScope {
   display: flex;
@@ -107,18 +63,12 @@
   }
 }
 .ac-ModelPalette {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
   flex: 1 1 auto;
   min-block-size: 0;
 }
 .ac-ModelSearch {
   box-sizing: border-box;
-  display: flex;
   flex: none;
-  align-items: center;
-  gap: var(--ac-sys-space-snug);
   min-block-size: var(--ac-comp-model-pickerSearchHeight);
   padding-inline: var(--ac-sys-space-snug);
   border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
@@ -161,12 +111,11 @@
   display: block;
   padding: var(--ac-sys-space-snug) var(--ac-sys-space-snug) var(--ac-sys-space-tight);
 }
-.ac-ModelRow,
-.ac-ModelPanel {
-  position: relative;
-}
 .ac-ModelRow {
+  position: relative;
   box-sizing: border-box;
+  display: grid;
+  align-items: center;
   grid-template-columns: minmax(0, 1fr) auto var(--ac-sys-size-icon);
   gap: var(--ac-sys-space-tight);
   min-block-size: var(--ac-comp-model-pickerRowHeight);
@@ -202,11 +151,7 @@
   font-weight: var(--ac-sys-type-ui-weight);
 }
 .ac-ModelRow .ac-ModelText {
-  display: flex;
-  align-items: center;
-  gap: var(--ac-sys-space-snug);
   inline-size: 100%;
-  min-inline-size: 0;
   text-align: start;
 }
 .ac-ModelRow .ac-ModelName {
@@ -231,13 +176,6 @@
   font-size: var(--ac-sys-type-meta-size);
   font-weight: var(--ac-sys-type-heading-3-weight);
   line-height: var(--ac-sys-type-meta-lineHeight);
-}
-.ac-ModelHead,
-.ac-ModelTags {
-  display: flex;
-  align-items: center;
-  gap: var(--ac-sys-space-snug);
-  min-inline-size: 0;
 }
 .ac-ModelRow .ac-ModelTags {
   flex: none;
@@ -302,25 +240,10 @@
   line-height: var(--ac-sys-type-meta-lineHeight);
   color: var(--ac-sys-ink-muted);
 }
-.ac-ModelFooter {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--ac-sys-space-snug);
-  inline-size: 100%;
-}
 .ac-ModelRemove.ac-Button:hover {
   border-color: var(--ac-sys-status-danger-border);
   background: var(--ac-sys-status-danger-bg);
   color: var(--ac-sys-status-danger-fg);
-}
-
-/* Provider config: endpoint preview, key well. */
-.ac-ModelEndpoint {
-  display: flex;
-  align-items: baseline;
-  gap: var(--ac-sys-space-snug);
-  min-inline-size: 0;
 }
 .ac-ModelUrl {
   min-inline-size: 0;
@@ -360,44 +283,16 @@
   font-family: var(--ac-sys-type-family-mono);
   font-size: var(--ac-sys-type-ui-size);
 }
-.ac-ModelScenario {
-  display: flex;
-  align-items: center;
-  gap: var(--ac-sys-space-snug);
-  padding-block-end: var(--ac-sys-space-snug);
-  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
-  color: var(--ac-sys-ink-secondary);
-  font-size: var(--ac-sys-type-label-size);
-}
-.ac-ModelScenarioLabel {
-  flex: none;
-}
-.ac-ModelScenario .ac-ChipBar {
-  flex: 1;
-}
 .ac-ModelCopy .ac-Button {
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
-}
-
-/* Connection tester: header, steps, actions. */
-.ac-ModelPanelHead {
-  align-items: flex-start;
-  justify-content: space-between;
 }
 .ac-ModelHost {
   font-family: var(--ac-sys-type-family-mono);
 }
 .ac-ModelSteps {
-  display: grid;
-  gap: var(--ac-sys-space-snug);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.ac-ModelStep {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--ac-sys-space-snug);
 }
 .ac-ModelStepMark {
   display: inline-grid;
@@ -418,10 +313,6 @@
 .ac-ModelStepMark .ac-ModelIcon {
   inline-size: 70%;
   block-size: 70%;
-}
-.ac-ModelStepText {
-  display: grid;
-  min-inline-size: 0;
 }
 .ac-ModelRow .ac-Button[aria-disabled='true'] {
   cursor: not-allowed;
@@ -456,6 +347,9 @@
 .ac-ModelTrigger.ac-Button {
   font-weight: var(--ac-sys-type-ui-weight);
 }
+.ac-ModelTrigger > [data-slot='content'] {
+  align-self: stretch;
+}
 .ac-ModelTrigger [data-slot='icon'] {
   color: var(--ac-sys-ink-muted);
 }
@@ -474,7 +368,6 @@
 .ac-ModelProvider[data-selected='true'] {
   border-color: var(--ac-sys-border-control);
 }
-
 /* Role matrix: the DataTable card with 32px triggers. */
 .ac-ModelMatrix {
   container: ac-roles / inline-size;
@@ -493,9 +386,6 @@
   padding: var(--ac-sys-space-snug) var(--ac-sys-space-inset);
   vertical-align: middle;
 }
-.ac-ModelMatrix .ac-ModelText {
-  gap: 0;
-}
 @container ac-roles (width < 550px) {
   .ac-ModelMatrix :is(.ac-Table, .ac-TableBody, .ac-TableRow, .ac-TableCell) {
     display: block;
@@ -512,7 +402,6 @@
     margin-block-end: var(--ac-sys-space-snug);
   }
 }
-
 @media (pointer: coarse) {
   .ac-ModelRow,
   .ac-ModelRow > .ac-Button {

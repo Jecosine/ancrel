@@ -1,0 +1,216 @@
+/* L0 Layout primitives: Stack, Inline, Grid, Surface, Divider, ActionBar, FieldGroup.
+   Every prop is a token enum; `--ac-private-layout-gap`/`--ac-private-layout-padding` are private custom
+   properties, set once per instance from a `data-*` attribute and consumed by the
+   component's own rule and (for FieldGroup) its body. Custom properties inherit, so the
+   mapping only has to live in one place per component. */
+:where(.ac-Stack, .ac-Inline, .ac-Grid, .ac-Surface, .ac-ActionBar, .ac-FieldGroup, .ac-Divider) {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------- Stack */
+
+.ac-Stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-inline-size: 0;
+  gap: var(--ac-private-layout-gap);
+  padding: var(--ac-private-layout-padding);
+}
+
+.ac-Stack[data-align="start"] { justify-items: start; }
+.ac-Stack[data-align="center"] { justify-items: center; }
+.ac-Stack[data-align="end"] { justify-items: end; }
+.ac-Stack[data-align="stretch"] { justify-items: stretch; }
+
+/* ---------------------------------------------------------------------------- Inline */
+
+.ac-Inline {
+  display: flex;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  gap: var(--ac-private-layout-gap);
+  padding: var(--ac-private-layout-padding);
+}
+
+.ac-Inline[data-wrap="false"] { flex-wrap: nowrap; }
+
+.ac-Inline[data-align="start"] { align-items: flex-start; }
+.ac-Inline[data-align="center"] { align-items: center; }
+.ac-Inline[data-align="end"] { align-items: flex-end; }
+.ac-Inline[data-align="stretch"] { align-items: stretch; }
+.ac-Inline[data-align="baseline"] { align-items: baseline; }
+
+.ac-Inline[data-justify="start"] { justify-content: flex-start; }
+.ac-Inline[data-justify="center"] { justify-content: center; }
+.ac-Inline[data-justify="end"] { justify-content: flex-end; }
+.ac-Inline[data-justify="between"] { justify-content: space-between; }
+
+/* ---------------------------------------------------------------------------- Grid */
+
+.ac-Grid {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--ac-private-layout-gap);
+  padding: var(--ac-private-layout-padding);
+}
+
+.ac-Grid[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+.ac-Grid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ac-Grid[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ac-Grid[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.ac-Grid[data-columns="auto"][data-min-column="control"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ac-sys-size-control)), 1fr));
+}
+
+.ac-Grid[data-columns="auto"][data-min-column="field"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-space-section) * 10)), 1fr));
+}
+
+.ac-Grid[data-columns="auto"][data-min-column="card"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-space-section) * 12)), 1fr));
+}
+
+.ac-Grid[data-align="start"] { align-items: start; }
+.ac-Grid[data-align="center"] { align-items: center; }
+.ac-Grid[data-align="end"] { align-items: end; }
+.ac-Grid[data-align="stretch"] { align-items: stretch; }
+.ac-Grid[data-align="baseline"] { align-items: baseline; }
+
+/* ---------------------------------------------------------------------------- Surface */
+
+.ac-Surface {
+  min-inline-size: 0;
+  padding: var(--ac-private-layout-padding);
+}
+
+.ac-Surface[data-tone="panel"] { background-color: var(--ac-sys-surface-panel); }
+.ac-Surface[data-tone="sunken"] { background-color: var(--ac-sys-surface-sunken); }
+.ac-Surface[data-tone="canvas"] { background-color: var(--ac-sys-surface-canvas); }
+
+.ac-Surface[data-radius="none"] { border-radius: 0; }
+.ac-Surface[data-radius="sm"] { border-radius: var(--ac-sys-radius-sm); }
+.ac-Surface[data-radius="md"] { border-radius: var(--ac-sys-radius-md); }
+.ac-Surface[data-radius="panel"] { border-radius: var(--ac-sys-radius-panel); }
+
+.ac-Surface[data-border="none"] { border: 0; }
+
+.ac-Surface[data-border="hairline"] {
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+}
+
+.ac-Surface[data-border="control"] {
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+}
+
+/* ---------------------------------------------------------------------------- Divider */
+
+.ac-Divider {
+  display: block;
+  inline-size: 100%;
+  block-size: 0;
+  border: 0;
+  border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  padding: 0;
+}
+
+.ac-Divider[data-orientation="vertical"] {
+  align-self: stretch;
+  inline-size: 0;
+  block-size: auto;
+  border-block-start: 0;
+  border-inline-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+}
+
+/* ---------------------------------------------------------------------------- ActionBar */
+
+.ac-ActionBarGroup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ac-ActionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-inline-size: 0;
+  inline-size: 100%;
+  gap: var(--ac-private-layout-gap);
+  padding: var(--ac-private-layout-padding);
+}
+
+.ac-ActionBar[data-wrap="false"] { flex-wrap: nowrap; }
+
+.ac-ActionBar[data-justify="start"] { justify-content: flex-start; }
+.ac-ActionBar[data-justify="center"] { justify-content: center; }
+.ac-ActionBar[data-justify="end"] { justify-content: flex-end; }
+.ac-ActionBar[data-justify="between"] { justify-content: space-between; }
+
+/* ---------------------------------------------------------------------------- FieldGroup */
+
+.ac-FieldGroup {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--ac-private-layout-gap);
+  border: 0;
+  padding: 0;
+}
+
+.ac-FieldGroupLegend, .ac-FieldGroupTitle {
+  padding: 0;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-label-size);
+  line-height: var(--ac-sys-type-label-lineHeight);
+  font-weight: var(--ac-sys-type-label-weight);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-FieldGroupDescription {
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  font-weight: var(--ac-sys-type-ui-weight);
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-FieldGroupBody {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ac-private-layout-gap);
+}
+
+.ac-FieldGroup:has(> .ac-FieldGroupBody[data-columns="form"]) {
+  container: ac-fields / inline-size;
+}
+
+@container ac-fields (min-width: 45rem) {
+  .ac-FieldGroupBody[data-columns="form"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  /* A small action in one label row must not stretch the adjacent control. */
+  .ac-FieldGroupBody[data-columns="form"]:has(> .ac-Field > .ac-FieldHeader > .ac-FieldAction)
+    > .ac-Field > .ac-FieldHeader {
+    min-block-size: var(--ac-sys-size-controlSm);
+  }
+}
+
+/* ---------------------------------------------------------------------------- gap/padding token mapping */
+
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-FieldGroup)[data-gap="none"] { --ac-private-layout-gap: 0; }
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-FieldGroup)[data-gap="hair"] { --ac-private-layout-gap: var(--ac-sys-space-hair); }
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-FieldGroup)[data-gap="tight"] { --ac-private-layout-gap: var(--ac-sys-space-tight); }
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-FieldGroup)[data-gap="snug"] { --ac-private-layout-gap: var(--ac-sys-space-snug); }
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-FieldGroup)[data-gap="inset"] { --ac-private-layout-gap: var(--ac-sys-space-inset); }
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-FieldGroup)[data-gap="gap"] { --ac-private-layout-gap: var(--ac-sys-space-gap); }
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-FieldGroup)[data-gap="section"] { --ac-private-layout-gap: var(--ac-sys-space-section); }
+
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-Surface)[data-padding="none"] { --ac-private-layout-padding: 0; }
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-Surface)[data-padding="tight"] { --ac-private-layout-padding: var(--ac-sys-space-tight); }
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-Surface)[data-padding="snug"] { --ac-private-layout-padding: var(--ac-sys-space-snug); }
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-Surface)[data-padding="inset"] { --ac-private-layout-padding: var(--ac-sys-space-inset); }
+:is(.ac-Stack, .ac-Inline, .ac-Grid, .ac-ActionBar, .ac-Surface)[data-padding="section"] { --ac-private-layout-padding: var(--ac-sys-space-section); }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Button, ChipBar } from '@ancrel/ui'
+import { Button, ChipBar, Divider, Inline, Stack } from '@ancrel/ui'
 import {
   ModelRoleMatrix,
   type ProviderConfig,
@@ -61,9 +61,9 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
     },
   })
   return (
-    <div className="ac-Models">
-      <div className="ac-ModelScenario">
-        <span className="ac-ModelScenarioLabel">Scenario</span>
+    <Stack gap="gap">
+      <Inline>
+        <span>Scenario</span>
         <ChipBar aria-label="Scenario">
           {['Cloud', 'ACP', 'Custom ID'].map((value) => (
             <Button
@@ -78,7 +78,8 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
             </Button>
           ))}
         </ChipBar>
-      </div>
+      </Inline>
+      <Divider />
       <ModelRoleMatrix
         providers={state === 'ACP' ? [agent] : [cloud, agent]}
         transport={transport}
@@ -94,6 +95,6 @@ export default function App({ scenario = 'Cloud' }: { scenario?: string } = {}) 
           reasoningEffort: m.capabilities.reasoning ? ['low', 'medium', 'high'] : undefined,
         })}
       />
-    </div>
+    </Stack>
   )
 }

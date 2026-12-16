@@ -1,0 +1,46 @@
+{
+  "id": "fe.layout",
+  "kind": "library",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Compose forms, panels and toolbars from token-sized stacks, rows, grids, surfaces and action bars.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbols": [
+      "Stack",
+      "Inline",
+      "Grid",
+      "Surface",
+      "Divider",
+      "ActionBar",
+      "FieldGroup"
+    ]
+  },
+  "constraints": [
+    "Choose gap, padding and tone from the named scales instead of writing pixel values.",
+    "Use FieldGroup columns=\"form\" for forms that should switch to two columns in a wide container."
+  ],
+  "antiPatterns": [
+    "Wrapping every element in a Surface; use one only where a panel edge is needed.",
+    "Placing a Reset button beside a control instead of in the Field action slot."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.layout/App.tsx",
+      "fixture": "examples/fe.layout/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/layout.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

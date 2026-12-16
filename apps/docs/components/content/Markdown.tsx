@@ -4,7 +4,7 @@ import { posix } from 'node:path'
 import { docHref, releaseHref } from '@/lib/paths'
 import { getExample, getInclude, getItem, getReleaseModel, type NavPage } from '@/lib/release'
 import { getExpectedBehavior } from '@/lib/source'
-import { CodeBlock, Step, Steps, ShowcaseStage, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './DocsTable'
+import { CodeBlock, Inline, Step, Steps, ShowcaseStage, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './DocsTable'
 import { LiveDemo } from './LiveDemo'
 import { Gallery } from '../galleries'
 
@@ -127,8 +127,8 @@ export function Markdown({ page, Content, controls, metadata }: { metadata?: Rea
       const target = linkTo(href, page.source)
       return target ? <a href={target}>{children}</a> : <code>{children}</code>
     },
-    h1: ({ children }: { children?: ReactNode }) => <header className="ac-docs-heading">
+    h1: ({ children }: { children?: ReactNode }) => <Inline as="header" justify="between" className="ac-docs-heading">
       <h1>{children}</h1>{controls}
-    </header>,
+    </Inline>,
   }} />
 }

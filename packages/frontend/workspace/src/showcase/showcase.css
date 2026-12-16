@@ -1,22 +1,13 @@
 .ac-ShowcaseStage {
   container: ac-stage / inline-size;
   box-sizing: border-box;
-  min-inline-size: 0;
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
-  border-radius: var(--ac-sys-radius-panel);
-  background: var(--ac-sys-surface-panel);
   color: var(--ac-sys-ink-primary);
 }
 
 .ac-ShowcaseStage-toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--ac-sys-space-snug);
-  padding: var(--ac-sys-space-snug);
   white-space: nowrap;
   overflow-x: auto;
   scrollbar-width: thin;
-  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
 }
 
 /* One cohesive toolbar: every control is a cell in a recessed segmented track with a raised
@@ -98,7 +89,6 @@
 
 .ac-ShowcaseStage-canvas, .ac-ShowcaseStage-code {
   overflow: auto;
-  padding: var(--ac-sys-space-inset);
   background: var(--ac-sys-surface-canvas);
   color: var(--ac-sys-ink-primary);
   border-end-start-radius: calc(var(--ac-sys-radius-panel) - var(--ac-sys-space-hair) / 2);
@@ -107,6 +97,8 @@
 
 .ac-ShowcaseStage-frame {
   container: ac-preview / inline-size;
+  /* Auto margins on a size-contained grid item otherwise collapse its track content. */
+  inline-size: 100%;
   box-sizing: border-box;
   margin-inline: auto;
 }
@@ -143,7 +135,7 @@
 }
 
 @container ac-stage (inline-size < 38em) {
-  .ac-ShowcaseStage-toolbar {
+  .ac-ShowcaseStage .ac-ShowcaseStage-toolbar {
     gap: var(--ac-sys-space-hair);
     padding-inline: var(--ac-sys-space-tight);
   }
@@ -173,12 +165,12 @@
   }
   .ac-ShowcaseStage-theme::before { content: "◐"; }
   .ac-ShowcaseStage-density::before { content: "≡"; }
-  .ac-ShowcaseStage-canvas, .ac-ShowcaseStage-code { padding: var(--ac-sys-space-snug); }
+  .ac-ShowcaseStage .ac-ShowcaseStage-canvas, .ac-ShowcaseStage .ac-ShowcaseStage-code { padding: var(--ac-sys-space-snug); }
 }
 
 /* Keep the two radio groups at the touch floor even in a 320px page. */
 @container ac-stage (inline-size < 21.5rem) {
-  .ac-ShowcaseStage-toolbar { gap: 0; }
+  .ac-ShowcaseStage .ac-ShowcaseStage-toolbar { gap: 0; }
   .ac-ShowcaseSwitch-option { padding-inline: var(--ac-sys-space-tight); }
   .ac-ShowcaseStage-toolbar:has(> .ac-ShowcaseSwitch[data-switch="View"]) >
     :is(.ac-ShowcaseStage-theme, .ac-ShowcaseStage-density) {

@@ -15,10 +15,7 @@
 
 .ac-WorkspaceShell-title,
 .ac-WorkspaceShell-status {
-  display: flex;
-  align-items: center;
   flex-shrink: 0;
-  gap: var(--ac-sys-space-tight);
   background: var(--ac-sys-surface-chrome);
 }
 
@@ -30,7 +27,6 @@
 }
 
 .ac-WorkspaceShell-body {
-  display: flex;
   flex: 1;
   min-height: 0;
 }
@@ -59,32 +55,9 @@
 }
 
 .ac-WorkspaceShell-side > [data-pane] {
-  display: flex;
   flex: 1;
-  min-width: 0;
   overflow: hidden;
 }
-
-.ac-WorkspaceShell-trigger {
-  appearance: none;
-  box-sizing: border-box;
-  margin: 0;
-  min-block-size: var(--ac-sys-size-controlSm);
-  padding: 0 var(--ac-sys-space-snug);
-  background: var(--ac-sys-surface-panel);
-  color: var(--ac-sys-ink-primary);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
-  border-radius: var(--ac-sys-radius-md);
-  font-family: var(--ac-sys-type-family-sans);
-  font-size: var(--ac-sys-type-ui-size);
-  font-weight: var(--ac-sys-type-ui-weight);
-  line-height: var(--ac-sys-type-ui-lineHeight);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.ac-WorkspaceShell-trigger:is(:hover, [data-state="hover"]) { background: var(--ac-sys-action-hover); }
-.ac-WorkspaceShell-trigger:is(:active, [data-state="active"]) { background: var(--ac-sys-action-pressed); }
 
 /* Both the trigger and the pane are inset rings: the title bar scrolls and the pane
    clips its own contents, so a ring drawn outside them would be cut off. */
@@ -119,7 +92,6 @@
 }
 
 .ac-WorkspaceShell[data-layout] > .ac-WorkspaceShell-title {
-  flex-wrap: nowrap;
   white-space: nowrap;
   scrollbar-width: none;
 }
@@ -135,9 +107,6 @@
 }
 
 .ac-WorkspaceShell-companion {
-  display: flex;
-  align-items: center;
-  gap: var(--ac-sys-space-tight);
   padding-block: var(--ac-sys-space-tight);
   overflow-x: auto;
   padding-inline: var(--ac-sys-space-snug);
@@ -224,18 +193,6 @@
 .ac-WorkspaceShell[data-layout="studio"] > .ac-WorkspaceShell-status > .ac-ChatComposer {
   flex: 1;
   min-inline-size: 0;
-}
-
-:is([data-ac-touch="on"], [data-density="touch"]) .ac-WorkspaceShell-trigger {
-  min-block-size: var(--ac-sys-size-hitTarget);
-  min-inline-size: var(--ac-sys-size-hitTarget);
-}
-
-@media (pointer: coarse) {
-  .ac-WorkspaceShell-trigger {
-    min-block-size: var(--ac-sys-size-hitTarget);
-    min-inline-size: var(--ac-sys-size-hitTarget);
-  }
 }
 
 .ac-WorkspaceShell[data-layout="editorial"] > .ac-WorkspaceShell-body > .ac-WorkspaceShell-content >

@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type CompositionEvent, type KeyboardEvent } from 'react'
 import {
+  Grid, Inline, Stack,
   Button, Checkbox, ErrorCard, Field, Progress, SafeImage, Table, TableBody, TableCell,
   TableHead, TableHeader, TableRow, TextInput,
 } from '@ancrel/ui'
@@ -42,10 +43,10 @@ function ProgressDeterminate() {
     <GalleryPreview id="fe.progress-determinate" title="Determinate values">
       <ComponentGallery columns={2}>
         {PROGRESS_STEPS.map(step => <GalleryCell key={step.label} label={step.label} hint={step.hint}>
-          <div className="ac-BatchC-stack">
+          <Stack gap="snug">
             <Progress label="Pages uploaded" value={step.value} max={step.max} />
             <span className="ac-BatchC-numeric">{step.value} / {step.max} pages</span>
-          </div>
+          </Stack>
         </GalleryCell>)}
       </ComponentGallery>
     </GalleryPreview>
@@ -161,11 +162,11 @@ function ErrorCardRetry() {
             <ErrorCard tone="warning" title="Document title already in use" code="E_DUPLICATE"
               detail="Choose another title to save a separate copy."
               actions={<Button onClick={() => setAttempt(0)}>Rename document</Button>} />
-            <div className="ac-BatchC-stack">
+            <Stack gap="snug">
               <Field label="Document title" description="A title no other document already uses.">
                 <TextInput defaultValue="Untitled" />
               </Field>
-            </div>
+            </Stack>
           </div>
         </GalleryCell>
       </ComponentGallery>
@@ -241,19 +242,19 @@ function SafeImageFallback() {
     <GalleryPreview id="fe.safe-image-fallback" title="Custom fallback and retry">
       <ComponentGallery columns={2}>
         <GalleryCell label="custom fallback" hint="Descriptive and non-interactive.">
-          <div className="ac-BatchC-stack">
+          <Stack gap="snug">
             <SafeImage src={BROKEN} alt="Mountain silhouette at dusk" width={160} height={90}
               fallback={<span className="ac-BatchC-caption">Preview unavailable</span>} />
             <span className="ac-BatchC-caption">The custom fallback replaces the outline, not the name.</span>
-          </div>
+          </Stack>
         </GalleryCell>
         <GalleryCell label="retry on a new source" hint="Swapping the address recovers without a remount.">
-          <div className="ac-BatchC-stack">
+          <Stack gap="snug">
             <SafeImage src={source} alt="Mountain silhouette at dusk" width={160} height={90} />
             <Button size="sm" onClick={() => setSource(failed ? LANDSCAPE : BROKEN)}>
               {failed ? 'Restore the original source' : 'Point at a missing source'}
             </Button>
-          </div>
+          </Stack>
         </GalleryCell>
       </ComponentGallery>
     </GalleryPreview>
@@ -268,34 +269,34 @@ function SafeImageFraming() {
     <GalleryPreview id="fe.safe-image-framing" title="Aspect ratios">
       <ComponentGallery columns={3}>
         <GalleryCell label="16:9 cover" hint="Fills the frame and crops the overflow.">
-          <div className="ac-BatchC-frame">
+          <Stack gap="tight">
             <SafeImage className="ac-BatchC-cover" src={LANDSCAPE} alt="Mountain silhouette at dusk" />
-          </div>
+          </Stack>
         </GalleryCell>
         <GalleryCell label="1:1 cover" hint="The same rule on a square source.">
-          <div className="ac-BatchC-frame">
+          <Stack gap="tight">
             <SafeImage className="ac-BatchC-cover" src={SQUARE} alt="A full moon over the ridge" />
-          </div>
+          </Stack>
         </GalleryCell>
         <GalleryCell label="9:16 contain" hint="Nothing is cropped; the letterbox is the frame's.">
-          <div className="ac-BatchC-frame">
+          <Stack gap="tight">
             <SafeImage className="ac-BatchC-contain" src={PORTRAIT} alt="A single peak in portrait" />
-          </div>
+          </Stack>
         </GalleryCell>
         <GalleryCell label="long alt, truncated" hint="Clamped to two lines in the placeholder.">
-          <div className="ac-BatchC-frame">
+          <Stack gap="tight">
             <SafeImage className="ac-BatchC-clamp" src={BROKEN} alt={LONG_ALT} />
-          </div>
+          </Stack>
         </GalleryCell>
         <GalleryCell label="decorative" hint={'alt="" hides the placeholder from assistive technology.'}>
-          <div className="ac-BatchC-frame">
+          <Stack gap="tight">
             <SafeImage src={BROKEN} alt="" />
-          </div>
+          </Stack>
         </GalleryCell>
         <GalleryCell label="eager" hint={'loading="eager" for an above-the-fold image.'}>
-          <div className="ac-BatchC-frame">
+          <Stack gap="tight">
             <SafeImage src={LANDSCAPE} alt="Mountain silhouette at dusk" loading="eager" width={160} height={90} />
-          </div>
+          </Stack>
         </GalleryCell>
       </ComponentGallery>
     </GalleryPreview>
@@ -364,18 +365,18 @@ function MathStreaming() {
   return <ShowcaseSection title="Streaming and unclosed formulas"
     description="While a reply is still arriving an unclosed delimiter stays readable as text, and an incomplete expression falls back to its source. The finished update renders the formula and validates it.">
     <GalleryPreview id="fe.math-streaming" title="Streamed update">
-      <div className="ac-BatchC-stack">
+      <Stack gap="snug">
         <SimpleMarkdownWithMath source={source} streaming={streaming}
           renderMath={(tex, { display }) => <MathExpr source={tex} display={display} />} />
-        <div className="ac-BatchC-row">
+        <Inline>
           <Button size="sm" onClick={() => setStreaming(current => !current)}>
             {streaming ? 'Complete the streamed expression' : 'Replay the stream'}
           </Button>
           <span className="ac-BatchC-numeric">
             {validation.valid ? 'Valid expression' : 'Waiting for denominator'}
           </span>
-        </div>
-      </div>
+        </Inline>
+      </Stack>
     </GalleryPreview>
   </ShowcaseSection>
 }
@@ -386,7 +387,7 @@ function MathValidation() {
   return <ShowcaseSection title="Checking an expression before publishing"
     description="validateLatex reports valid and diagnostics. A content test can reject an unfinished formula before it reaches a reader, and strict mode applies the standard KaTeX rules.">
     <GalleryPreview id="fe.math-validation" title="Validation feedback">
-      <div className="ac-BatchC-stack">
+      <Stack gap="snug">
         <pre className="ac-BatchC-source">{INVALID}</pre>
         <Table aria-label="Validation diagnostics">
           <TableHeader><TableRow>
@@ -405,10 +406,10 @@ function MathValidation() {
             </TableRow>
           </TableBody>
         </Table>
-        <div className="ac-BatchC-row">
+        <Inline>
           <MathExpr source={INVALID} fallback="error" />
-        </div>
-      </div>
+        </Inline>
+      </Stack>
     </GalleryPreview>
   </ShowcaseSection>
 }
@@ -417,11 +418,11 @@ function MathProse() {
   return <ShowcaseSection title="Formulas inside Markdown"
     description="SimpleMarkdownWithMath takes the accumulated source and a renderMath callback. A dollar sign in a price, an escaped dollar sign and code spans stay text.">
     <GalleryPreview id="fe.math-prose" title="Mixed prose">
-      <div className="ac-BatchC-pair">
+      <Grid>
         <pre className="ac-BatchC-source">{PROSE}</pre>
         <SimpleMarkdownWithMath source={PROSE}
           renderMath={(tex, { display }) => <MathExpr source={tex} display={display} />} />
-      </div>
+      </Grid>
     </GalleryPreview>
   </ShowcaseSection>
 }
@@ -501,21 +502,21 @@ function ImeComposer() {
   return <ShowcaseSection title="Composing Enter versus an ordinary Enter"
     description="An input method uses Enter to accept a candidate. The hook withholds that keystroke — including the one some engines deliver just after the composition ends — and only an ordinary Enter submits.">
     <GalleryPreview id="fe.ime-composer" title="Composition-aware composer">
-      <div className="ac-BatchC-composer">
+      <Stack gap="snug">
         <div onKeyDownCapture={onKeyDownCapture} onCompositionStartCapture={onCompositionStartCapture}
           onCompositionEndCapture={onCompositionEndCapture}>
           <ChatComposer ref={field} label="Message" value={draft} onValueChange={setDraft} onSend={send}
             sendLabel={'Send ' + formatSendShortcutDisplay('enter')}
             placeholder="Type a draft, then try both Enter keys" />
         </div>
-        <div className="ac-BatchC-row">
+        <Inline>
           <Button size="sm" onClick={() => simulate('composing')}>Send a composing Enter</Button>
           <Button size="sm" onClick={() => simulate('ordinary')}>Send an ordinary Enter</Button>
-        </div>
-        <div className="ac-BatchC-row">
+        </Inline>
+        <Inline>
           <span className="ac-BatchC-caption">Last sent message</span>
           <span className="ac-BatchC-numeric">{sent || '—'}</span>
-        </div>
+        </Inline>
         <Table aria-label="Keyboard event log">
           <TableHeader><TableRow>
             <TableHead>Event</TableHead><TableHead>isComposing</TableHead>
@@ -532,7 +533,7 @@ function ImeComposer() {
                 </TableRow>)}
           </TableBody>
         </Table>
-      </div>
+      </Stack>
     </GalleryPreview>
   </ShowcaseSection>
 }
@@ -661,15 +662,15 @@ function FeedResume() {
   return <ShowcaseSection title="Resume a feed from its cursor"
     description="The first connection is refused and the second drops mid-stream. Each failure backs off, and the next connection carries the last committed cursor in both the after parameter and the Last-Event-ID header.">
     <GalleryPreview id="fe.client-core-feed" title="Reconnect and backoff">
-      <div className="ac-BatchC-stack">
+      <Stack gap="snug">
         <Progress label="Frames received" value={frames.filter(frame => frame.event === 'message').length}
           max={FEED_CHUNKS.length} />
-        <div className="ac-BatchC-row">
+        <Inline>
           <Button size="sm" onClick={() => setRun(current => current + 1)}>Run again</Button>
           <span className="ac-BatchC-numeric">
             {phase === 'complete' ? 'Feed complete' : phase === 'failed' ? 'Feed failed: ' + message : 'Connecting'}
           </span>
-        </div>
+        </Inline>
         <Table aria-label="Connection attempts">
           <TableHeader><TableRow>
             <TableHead numeric>Attempt</TableHead><TableHead>after</TableHead><TableHead>Last-Event-ID</TableHead>
@@ -701,7 +702,7 @@ function FeedResume() {
                 </TableRow>)}
           </TableBody>
         </Table>
-      </div>
+      </Stack>
     </GalleryPreview>
   </ShowcaseSection>
 }
@@ -762,10 +763,10 @@ function MarkdownBlocks() {
   return <ShowcaseSection title="Blocks and inline marks"
     description="Headings, quotes, nested lists, task labels, fenced code and tables render as React elements. A backslash escapes a literal pipe in a cell, and pipes inside a code span stay together.">
     <GalleryPreview id="fe.simple-markdown-blocks" title="Rendered source">
-      <div id="overview" className="ac-BatchC-pair">
+      <Grid id="overview">
         <pre className="ac-BatchC-source">{MARKDOWN_SOURCE}</pre>
         <SimpleMarkdown source={MARKDOWN_SOURCE} />
-      </div>
+      </Grid>
     </GalleryPreview>
   </ShowcaseSection>
 }
@@ -775,15 +776,15 @@ function MarkdownStreaming() {
   return <ShowcaseSection title="Streaming and a pending table"
     description="Pass the accumulated source on every update. A trailing table stays readable as plain text until a blank line or a following block closes it.">
     <GalleryPreview id="fe.simple-markdown-streaming" title="Streamed update">
-      <div className="ac-BatchC-stack">
-        <div className="ac-BatchC-row">
+      <Stack gap="snug">
+        <Inline>
           <Button size="sm" onClick={() => setStreaming(current => !current)}>
             {streaming ? 'Finish stream' : 'Replay stream'}
           </Button>
           <span className="ac-BatchC-numeric">{streaming ? 'streaming' : 'complete'}</span>
-        </div>
+        </Inline>
         <SimpleMarkdown source={PENDING_SOURCE} streaming={streaming} />
-      </div>
+      </Stack>
     </GalleryPreview>
   </ShowcaseSection>
 }
@@ -803,15 +804,15 @@ function MarkdownLinks() {
   return <ShowcaseSection title="Safe link destinations"
     description="sanitizeHref accepts HTTP, HTTPS, mail and relative references, including fragments. A rejected destination leaves the label as text, so a link can never smuggle a scheme into the page.">
     <GalleryPreview id="fe.simple-markdown-links" title="Destination filter">
-      <div className="ac-BatchC-stack">
-        <div className="ac-BatchC-row">
+      <Stack gap="snug">
+        <Inline>
           {LINKS.map(entry => <Button key={entry.href} size="sm" variant={entry.href === source ? 'primary' : 'secondary'}
             onClick={() => setSource(entry.href)}>{entry.label}</Button>)}
-        </div>
+        </Inline>
         <pre className="ac-BatchC-source">{'[' + current.label + '](' + current.href + ')'}</pre>
         <SimpleMarkdown source={'[' + current.label + '](' + current.href + ')'} />
         <span className="ac-BatchC-caption">{current.outcome}</span>
-      </div>
+      </Stack>
     </GalleryPreview>
   </ShowcaseSection>
 }
@@ -883,14 +884,14 @@ function DiffHunks() {
   return <ShowcaseSection title="Hunks, gutters and change signs"
     description="Each hunk starts its own old and new line numbers. The left gutter advances on removals, the right on additions, and context advances both. The literal plus, minus and space prefixes stay readable when colour is unavailable.">
     <GalleryPreview id="fe.unified-diff-block-hunks" title="Server patch">
-      <div className="ac-BatchC-stack">
-        <div className="ac-BatchC-row">
+      <Stack gap="snug">
+        <Inline>
           <Checkbox checked={compact} onCheckedChange={next => setCompact(next)} label="Compact" />
           <Checkbox checked={context} onCheckedChange={next => setContext(next)} label="Show context" />
-        </div>
+        </Inline>
         <UnifiedDiffBlock narrowMode="files" label="Review by file" diff={diff}
           className={compact ? 'ac-BatchC-diffCompact' : undefined} />
-      </div>
+      </Stack>
     </GalleryPreview>
   </ShowcaseSection>
 }

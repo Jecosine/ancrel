@@ -1,3 +1,4 @@
+import { Grid, Stack, Surface } from '@ancrel/ui'
 import type { ReactNode } from 'react'
 
 export interface ComponentGalleryProps {
@@ -12,9 +13,9 @@ export interface ComponentGalleryProps {
  * variants reads as a matrix instead of a pile of differently sized boxes.
  */
 export function ComponentGallery({ children, columns = 'auto', className }: ComponentGalleryProps) {
-  return <div className={['ac-Stage-gallery', className].filter(Boolean).join(' ')} data-columns={columns}>
+  return <Grid columns={columns} className={['ac-Stage-gallery', className].filter(Boolean).join(' ')}>
     {children}
-  </div>
+  </Grid>
 }
 
 export interface GalleryCellProps {
@@ -27,11 +28,15 @@ export interface GalleryCellProps {
 }
 
 export function GalleryCell({ children, label, hint, className }: GalleryCellProps) {
-  return <figure className={['ac-Stage-cell', className].filter(Boolean).join(' ')}>
-    <div className="ac-Stage-cellBody">{children}</div>
-    {(label != null || hint != null) && <figcaption className="ac-Stage-cellCaption">
-      {label != null && <span className="ac-Stage-cellLabel">{label}</span>}
-      {hint != null && <span className="ac-Stage-cellHint">{hint}</span>}
-    </figcaption>}
-  </figure>
+  return <Surface radius="md" className={['ac-Stage-cell', className].filter(Boolean).join(' ')}>
+    <figure>
+      <Grid columns={1} gap="none" className="ac-Stage-cellBody">{children}</Grid>
+      {(label != null || hint != null) && <figcaption className="ac-Stage-cellCaption">
+        <Stack as="span" gap="hair">
+          {label != null && <span className="ac-Stage-cellLabel">{label}</span>}
+          {hint != null && <span className="ac-Stage-cellHint">{hint}</span>}
+        </Stack>
+      </figcaption>}
+    </figure>
+  </Surface>
 }

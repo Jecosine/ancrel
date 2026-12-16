@@ -1,27 +1,12 @@
 /*
  * Batch C page arrangements.
  *
- * Only the few one-off layouts the eight gallery pages need: a specimen stack, a
+ * Only the few one-off layouts the eight gallery pages need: a
  * source/rendered pair, an image frame and a compact diff. Everything else is the
  * component's own CSS or the shared stage. Nothing here sets a colour, a theme or a
  * type scale — the stage canvas provides those.
  */
 @layer ac.docs {
-  .ac-BatchC-stack {
-    display: grid;
-    gap: var(--ac-sys-space-snug);
-    inline-size: 100%;
-    min-inline-size: 0;
-  }
-
-  .ac-BatchC-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ac-sys-space-snug);
-    min-inline-size: 0;
-  }
-
   .ac-BatchC-fill { inline-size: 100%; min-inline-size: 0; }
 
   /* A source block beside the rendered result. The mono scale comes from the canvas. */
@@ -39,22 +24,7 @@
     overflow-wrap: anywhere;
   }
 
-  .ac-BatchC-pair {
-    display: grid;
-    gap: var(--ac-sys-space-gap);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ac-sys-size-row) * 6)), 1fr));
-    inline-size: 100%;
-    min-inline-size: 0;
-  }
-
   /* Image frames. The specimen supplies the intrinsic ratio; the frame only crops. */
-  .ac-BatchC-frame {
-    display: grid;
-    gap: var(--ac-sys-space-tight);
-    inline-size: 100%;
-    min-inline-size: 0;
-  }
-
   .ac-BatchC-cover {
     inline-size: 100%;
     block-size: calc(var(--ac-sys-size-row) * 4);
@@ -81,13 +51,6 @@
   }
 
   /* The composer specimen: a labelled field, its actions and the event log. */
-  .ac-BatchC-composer {
-    display: grid;
-    gap: var(--ac-sys-space-snug);
-    inline-size: 100%;
-    min-inline-size: 0;
-  }
-
   .ac-BatchC-textarea {
     box-sizing: border-box;
     inline-size: 100%;

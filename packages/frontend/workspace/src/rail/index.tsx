@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Stack } from '@ancrel/ui'
 import { RailPlacement } from '../narrow.js'
 import type { ActivityRailProps } from './types.js'
 
@@ -43,7 +44,7 @@ export const ActivityRail = React.forwardRef<HTMLElement, ActivityRailProps>(fun
   return (
     <nav ref={ref} data-ac="ActivityRail" data-horizontal={horizontal || undefined} data-placement={placement}
       className="ac-ActivityRail" aria-label={ariaLabel}>
-      <div className="ac-ActivityRail-list" ref={list}>
+      <Stack gap="tight" className="ac-ActivityRail-list" ref={list}>
         {items.map(item => {
           const { badge, label } = item
           const accessibleName = badge === undefined ? label
@@ -72,7 +73,7 @@ export const ActivityRail = React.forwardRef<HTMLElement, ActivityRailProps>(fun
               : <button {...props} type="button" disabled={item.disabled} />}
           </div>
         })}
-      </div>
+      </Stack>
       {footer != null && <div className="ac-ActivityRail-footer">{footer}</div>}
     </nav>
   )

@@ -1,12 +1,12 @@
 'use client'
 
-import { Checkbox, Field, Select } from '@ancrel/ui'
+import { Checkbox, Field, Select, Stack } from '@ancrel/ui'
 import '@ancrel/tokens/css'
 import '@ancrel/ui/styles.css'
 
 export default function App() {
   return (
-    <section aria-label="Print settings">
+    <Stack as="section" aria-label="Print settings">
       <Field label="Paper size" description="Legal is out of stock in this printer." required>
         <Select name="paper" placeholder="Choose a size" options={[
           { value: 'a4', label: 'A4' },
@@ -26,6 +26,6 @@ export default function App() {
         </Select>
       </Field>
       <Checkbox label="Double-sided" name="duplex" />
-    </section>
+    </Stack>
   )
 }

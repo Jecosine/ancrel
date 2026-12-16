@@ -40,3 +40,32 @@ it('honors native controlled and default values with option children', () => {
   rerender(<Select key="controlled" value="b" onChange={() => {}}>{children}</Select>)
   expect(select.value).toBe('b')
 })
+
+it('wraps the native select in a frame carrying a 16x16 SVG chevron adornment', () => {
+  const ref = createRef<HTMLSelectElement>()
+  const children = <option value="a">First</option>
+  render(<Select ref={ref} className="extra" data-testid="frame-probe">{children}</Select>)
+  const select = screen.getByRole<HTMLSelectElement>('combobox')
+  // ref still forwards strictly to the underlying <select>, never to the frame wrapper.
+  expect(ref.current).toBe(select)
+  expect(select.tagName).toBe('SELECT')
+  const frame = select.closest('.ac-SelectFrame')
+  expect(frame).not.toBeNull()
+  expect(frame?.classList.contains('extra')).toBe(true)
+  expect(frame?.getAttribute('data-size')).toBe('md')
+  const adornment = frame?.querySelector('.ac-SelectAdornment')
+  expect(adornment).not.toBeNull()
+  expect(adornment?.getAttribute('aria-hidden')).toBe('true')
+  const svg = adornment?.querySelector('svg')
+  expect(svg?.getAttribute('viewBox')).toBe('0 0 16 16')
+  expect(svg?.getAttribute('stroke-width')).toBe('1.4')
+  expect(svg?.getAttribute('stroke-linecap')).toBe('round')
+  expect(svg?.getAttribute('stroke-linejoin')).toBe('round')
+  expect(svg?.querySelector('path')?.getAttribute('d')).toBe('m4 6 4 4 4-4')
+})
+
+it('reflects disabled state onto the frame for styling', () => {
+  render(<Select disabled><option value="a">First</option></Select>)
+  const select = screen.getByRole<HTMLSelectElement>('combobox')
+  expect(select.closest('.ac-SelectFrame')?.getAttribute('data-disabled')).toBe('true')
+})

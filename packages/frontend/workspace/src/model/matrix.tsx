@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Button, Field, Select, TextInput } from '@ancrel/ui'
+import { ActionBar, Button, Divider, Field, FieldGroup, Select, Stack, TextInput } from '@ancrel/ui'
 import { DataTable } from '../data-table/index.js'
 import { pair, useCatalog, type CatalogProps } from './catalog.js'
 import { Picker } from './picker.js'
@@ -80,6 +80,7 @@ export function InferenceParamsPopover({
       setDetent={setDetent}
       open={open}
       change={change}
+      variant="panel"
       trigger={
         <Button
           variant="secondary"
@@ -92,69 +93,74 @@ export function InferenceParamsPopover({
         </Button>
       }
     >
-      <div className="ac-Models">
-        {!!support.reasoningEffort?.length && (
-          <div className="ac-ModelLine">
-            <Field label="Reasoning effort">
-              <Select
-                value={effort ?? ''}
-                onChange={(e) => reason(e.target.value as InferenceParams['reasoningEffort'])}
-                options={[
-                  { value: '', label: 'Model default' },
-                  ...support.reasoningEffort.map((value) => ({ value, label: value })),
-                ]}
-              />
-            </Field>
-            {effort && (
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label="Reset reasoning effort"
-                onClick={() => reason(undefined)}
+      <Stack className="ac-ModelParams" gap={mobile ? 'snug' : 'none'}>
+        <Stack padding={mobile ? 'none' : 'inset'} gap="gap">
+          <FieldGroup gap={mobile ? 'snug' : 'gap'}>
+            {!!support.reasoningEffort?.length && (
+              <Field
+                label="Reasoning effort"
+                action={
+                  effort && (
+                    <Button size="sm" variant="ghost" aria-label="Reset reasoning effort" onClick={() => reason(undefined)}>
+                      Reset
+                    </Button>
+                  )
+                }
               >
-                Reset
-              </Button>
+                <Select
+                  value={effort ?? ''}
+                  onChange={(e) => reason(e.target.value as InferenceParams['reasoningEffort'])}
+                  options={[
+                    { value: '', label: 'Model default' },
+                    ...support.reasoningEffort.map((value) => ({ value, label: value })),
+                  ]}
+                />
+              </Field>
             )}
-          </div>
-        )}
-        {range && (
-          <div className="ac-ModelLine">
-            <Field label="Temperature" error={badTemp ? 'Enter ' + range.min + ' to ' + range.max : undefined}>
-              <TextInput
-                inputMode="decimal"
-                value={temp}
-                placeholder="Model default"
-                onChange={(e) => temperature(e.target.value)}
-              />
-            </Field>
-            {temp !== '' && (
-              <Button size="sm" variant="ghost" aria-label="Reset temperature" onClick={() => temperature('')}>
-                Reset
-              </Button>
+            {range && (
+              <Field
+                label="Temperature"
+                error={badTemp ? 'Enter ' + range.min + ' to ' + range.max : undefined}
+                action={
+                  temp !== '' && (
+                    <Button size="sm" variant="ghost" aria-label="Reset temperature" onClick={() => temperature('')}>
+                      Reset
+                    </Button>
+                  )
+                }
+              >
+                <TextInput
+                  inputMode="decimal"
+                  value={temp}
+                  placeholder="Model default"
+                  onChange={(e) => temperature(e.target.value)}
+                />
+              </Field>
             )}
-          </div>
-        )}
-        {!!support.maxOutputTokens && (
-          <div className="ac-ModelLine">
-            <Field
-              label="Max output tokens"
-              error={badLimit ? 'Enter 1 to ' + support.maxOutputTokens : undefined}
-            >
-              <TextInput
-                inputMode="numeric"
-                value={limit}
-                placeholder="Model default"
-                onChange={(e) => tokens(e.target.value)}
-              />
-            </Field>
-            {limit !== '' && (
-              <Button size="sm" variant="ghost" aria-label="Reset max output tokens" onClick={() => tokens('')}>
-                Reset
-              </Button>
+            {!!support.maxOutputTokens && (
+              <Field
+                label="Max output tokens"
+                error={badLimit ? 'Enter 1 to ' + support.maxOutputTokens : undefined}
+                action={
+                  limit !== '' && (
+                    <Button size="sm" variant="ghost" aria-label="Reset max output tokens" onClick={() => tokens('')}>
+                      Reset
+                    </Button>
+                  )
+                }
+              >
+                <TextInput
+                  inputMode="numeric"
+                  value={limit}
+                  placeholder="Model default"
+                  onChange={(e) => tokens(e.target.value)}
+                />
+              </Field>
             )}
-          </div>
-        )}
-        <div className="ac-ModelFooter">
+          </FieldGroup>
+        </Stack>
+        <Divider />
+        <ActionBar justify="end" gap="snug" padding={mobile ? 'none' : 'inset'}>
           <Button onClick={() => set(false)}>Cancel</Button>
           <Button
             variant="primary"
@@ -170,8 +176,8 @@ export function InferenceParamsPopover({
           >
             Apply
           </Button>
-        </div>
-      </div>
+        </ActionBar>
+      </Stack>
     </ModelOverlay>
   )
 }
@@ -252,17 +258,17 @@ export function ModelRoleMatrix(props: ModelRoleMatrixProps) {
             id: 'role',
             header: 'Role',
             cell: ({ role }) => (
-              <div className="ac-ModelText">
+              <Stack gap="none" className="ac-ModelText">
                 <strong>{role.label}</strong>
                 {hints(role).length > 0 && <span className="ac-ModelMeta">{hints(role).join(' · ')}</span>}
-              </div>
+              </Stack>
             ),
           },
           {
             id: 'choice',
             header: 'Model',
             cell: ({ role, binding, assign, issue, unavailable }) => (
-              <div className="ac-Models">
+              <Stack gap="gap">
                 <Picker
                   {...props}
                   catalog={catalog}
@@ -274,7 +280,7 @@ export function ModelRoleMatrix(props: ModelRoleMatrixProps) {
                   unavailable={unavailable}
                 />
                 {issue && <span role="status">{issue}</span>}
-              </div>
+              </Stack>
             ),
           },
           {

@@ -1,0 +1,63 @@
+---
+title: 布局组件 · Layout
+description: 用栈、行、网格、面板、分隔线、操作栏和字段分组搭出表单与工具栏，间距全部取自设计令牌。
+---
+
+# 布局组件 · Layout
+
+搭表单、设置面板或工具栏时，不必再为每个界面手写一份 flex 和 grid 样式。`@ancrel/ui` 提供七个小组件，每个只负责一种排布；间距、内边距、圆角和底色都从固定档位里选，不接受任意像素值，因此密度切换和触屏模式会自动生效。
+
+<Demo id="fe.layout" />
+
+<Gallery item="fe.layout" />
+
+## 七个组件各管什么
+
+| 组件 | 用途 |
+| --- | --- |
+| `Stack` | 纵向排列，统一行距。 |
+| `Inline` | 横向排列，可换行，支持两端对齐。 |
+| `Grid` | 固定 1 到 4 列，或按最小列宽自动适配。 |
+| `Surface` | 面板、凹陷区和画布底色，可选内边距、圆角与边框。 |
+| `Divider` | 水平或垂直的细分隔线，默认只做装饰。 |
+| `ActionBar` | 底部或顶部的操作区，明确靠左、靠右还是两端分布，可带分隔线。 |
+| `FieldGroup` | 一组相关字段，可带标题和说明，宽容器里自动变成两列。 |
+
+```tsx
+import { ActionBar, Button, Field, FieldGroup, Stack, TextInput } from '@ancrel/ui'
+
+export function Rename() {
+  return <Stack gap="gap">
+    <FieldGroup title="基本信息" columns="form">
+      <Field label="名称"><TextInput /></Field>
+      <Field label="负责人"><TextInput /></Field>
+    </FieldGroup>
+    <ActionBar divider padding="snug">
+      <Button>取消</Button>
+      <Button variant="primary">保存</Button>
+    </ActionBar>
+  </Stack>
+}
+```
+
+## 间距档位
+
+`gap` 可选 `none`、`hair`、`tight`、`snug`、`inset`、`gap`、`section`；`padding` 可选 `none`、`tight`、`snug`、`inset`、`section`。名称对应设计令牌里的间距，舒适和紧凑密度下数值不同，但档位含义不变。
+
+## 字段右侧的辅助操作
+
+给 `Field` 传 `action`，可以在标签行右侧放“重置”“清除”这类轻量按钮。它和标签同一行对齐，出现或消失都不会改变输入框的宽度。
+
+## 容器宽度决定列数
+
+`FieldGroup` 设置 `columns="form"` 后，容器宽度不足 `45rem` 时保持单列，达到后改为两列。判断依据是它自己的宽度，而不是浏览器窗口，所以放进侧栏或弹出面板里也能正确排布。
+
+## 无障碍
+
+带标题的 `FieldGroup` 渲染为 `fieldset` 和 `legend`，读屏软件会把标题当作整组字段的名称。`Divider` 默认标记为装饰，不会被朗读；需要作为内容分隔时设置 `decorative={false}`。
+
+## 设计令牌
+
+<TokenRef path="sys.surface.panel" />
+
+<Props item="fe.layout" />

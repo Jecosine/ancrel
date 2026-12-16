@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Inline } from '@ancrel/ui'
 
 export interface DomainBarItem {
   id: string
@@ -42,10 +43,10 @@ export const DomainBar = React.forwardRef<HTMLElement, DomainBarProps>(function 
   }, [activeId, items])
   return <header className="ac-DomainBar" data-ac="DomainBar" ref={ref}>
     <div className="ac-DomainBar-row">
-      <div className="ac-DomainBar-start">
+      <Inline wrap={false} className="ac-DomainBar-start">
         {brand}
         {meta != null && <span className="ac-DomainBar-meta">{meta}</span>}
-        <nav ref={links} className="ac-DomainBar-nav" aria-label={label}>
+        <Inline as="nav" wrap={false} ref={links} className="ac-DomainBar-nav" aria-label={label}>
           {items.map(item => {
             const props = {
               className: 'ac-DomainBar-item',
@@ -57,10 +58,10 @@ export const DomainBar = React.forwardRef<HTMLElement, DomainBarProps>(function 
             const link = { ...props, href: item.href }
             return <React.Fragment key={item.id}>{renderItemLink ? renderItemLink(link, item) : <a {...link} />}</React.Fragment>
           })}
-        </nav>
-      </div>
-      <div className="ac-DomainBar-search">{search}</div>
-      <div className="ac-DomainBar-actions">{actions}</div>
+        </Inline>
+      </Inline>
+      <Inline wrap={false} justify="center" className="ac-DomainBar-search">{search}</Inline>
+      <Inline wrap={false} justify="end" className="ac-DomainBar-actions">{actions}</Inline>
     </div>
   </header>
 })

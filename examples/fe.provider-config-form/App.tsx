@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Button, ChipBar } from '@ancrel/ui'
+import { Button, ChipBar, Divider, Inline, Stack } from '@ancrel/ui'
 import {
   ProviderConfigForm,
   type ProviderConfig,
@@ -68,9 +68,9 @@ export default function App({ scenario = 'Connected' }: { scenario?: string } = 
     },
   })
   return (
-    <div className="ac-Models">
-      <div className="ac-ModelScenario">
-        <span className="ac-ModelScenarioLabel">Scenario</span>
+    <Stack gap="gap">
+      <Inline>
+        <span>Scenario</span>
         <ChipBar aria-label="Scenario">
           {['Connected', '401', 'CORS', 'HTML 200', 'Unverified', 'ACP'].map((value) => (
             <Button
@@ -85,7 +85,8 @@ export default function App({ scenario = 'Connected' }: { scenario?: string } = 
             </Button>
           ))}
         </ChipBar>
-      </div>
+      </Inline>
+      <Divider />
       <ProviderConfigForm
         key={state}
         config={state === 'ACP' ? agent : cloud}
@@ -93,6 +94,6 @@ export default function App({ scenario = 'Connected' }: { scenario?: string } = 
         bindDraft={bindDraft}
         headerAllowlist={['x-project']}
       />
-    </div>
+    </Stack>
   )
 }

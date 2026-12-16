@@ -54,11 +54,21 @@ it.each(['0.5.0', '0.5.0+build.1', '0.6.0-rc.1'])('requires all seven new compon
   }
 })
 
-it.each(['0.6.0','1.0.0'])('requires the model suite in %s', version => {
-  const models = ['model-picker','provider-config-form','provider-connection-tester','provider-manager','model-role-matrix']
-  const all = [...current,...['code-block','split-button','steps','domain-bar','page-outline','metadata-strip','showcase-stage',...models].map(name=>frontend('fe.'+name))]
-  expect(all).toHaveLength(53)
-  expect(()=>checkCatalogMinimums(version,all)).not.toThrow()
-  expect(()=>checkCatalogMinimums(version,all.slice(0,-1))).toThrow(/48 public frontend/)
-  for(const name of models) expect(()=>checkCatalogMinimums(version,all.map(d=>d.id==='fe.'+name?frontend('fe.other'):d))).toThrow(name)
+const models = ['model-picker', 'provider-config-form', 'provider-connection-tester', 'provider-manager', 'model-role-matrix']
+const withModels = [...current, ...['code-block', 'split-button', 'steps', 'domain-bar', 'page-outline',
+  'metadata-strip', 'showcase-stage', ...models].map(name => frontend('fe.' + name))]
+
+it.each(['0.6.0', '0.7.0'])('requires the model suite in %s', version => {
+  expect(withModels).toHaveLength(53)
+  expect(() => checkCatalogMinimums(version, withModels)).not.toThrow()
+  expect(() => checkCatalogMinimums(version, withModels.slice(0, -1))).toThrow(/48 public frontend/)
+  for (const name of models) {
+    expect(() => checkCatalogMinimums(version, withModels.map(d => d.id === 'fe.' + name ? frontend('fe.other') : d))).toThrow(name)
+  }
+})
+
+it.each(['0.8.0', '1.0.0'])('requires layout and 49 frontend entries in %s', version => {
+  expect(() => checkCatalogMinimums(version, withModels)).toThrow(/49 public frontend/)
+  expect(() => checkCatalogMinimums(version, [...withModels, frontend('fe.other')])).toThrow(/fe.layout/)
+  expect(() => checkCatalogMinimums(version, [...withModels, frontend('fe.layout')])).not.toThrow()
 })

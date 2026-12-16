@@ -7,7 +7,7 @@ function hasContent(value: React.ReactNode) {
 }
 
 export const Field = React.forwardRef<HTMLDivElement, FieldProps>(
-  ({ label, description, error, required, children }, ref) => {
+  ({ label, description, error, required, action, children }, ref) => {
     const generated = React.useId()
     const childId = React.isValidElement<{ id?: string }>(children) && typeof children.type !== 'string'
       ? children.props.id : undefined
@@ -18,9 +18,12 @@ export const Field = React.forwardRef<HTMLDivElement, FieldProps>(
 
     return (
       <div className="ac-Field" data-ac="Field" ref={ref}>
-        <label className="ac-FieldLabel" htmlFor={id}>
-          {label}{required && <span className="ac-FieldRequired" aria-hidden="true"> *</span>}
-        </label>
+        <div className="ac-FieldHeader">
+          <label className="ac-FieldLabel" htmlFor={id}>
+            {label}{required && <span className="ac-FieldRequired" aria-hidden="true"> *</span>}
+          </label>
+          {action != null && <span className="ac-FieldAction">{action}</span>}
+        </div>
         <FieldContext.Provider value={{ id, describedBy, invalid: Boolean(errorId), required }}>
           {children}
         </FieldContext.Provider>

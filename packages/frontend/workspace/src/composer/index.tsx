@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { observeViewport } from '@ancrel/ui/internal'
-import { Button } from '@ancrel/ui'
+import { ActionBar, Button, Stack } from '@ancrel/ui'
 import { formatSendShortcutDisplay, isImeComposing, isMacPlatform, useImeSafeSubmit } from '../keyboard/index.js'
 import type { ChatComposerProps } from './types.js'
 
@@ -35,7 +35,7 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
     return observer.disconnect
   }, [])
 
-  function handleEscape(event: React.KeyboardEvent<HTMLDivElement>) {
+  function handleEscape(event: React.KeyboardEvent<HTMLElement>) {
     const root = event.currentTarget
     const focusRoot = root.getRootNode() as Document | ShadowRoot
     if (event.key !== 'Escape' || event.defaultPrevented || !interrupt || composing.current ||
@@ -47,7 +47,8 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
   }
 
   return (
-    <div ref={composer} className={className ? `ac-ChatComposer ${className}` : 'ac-ChatComposer'}
+    <Stack ref={composer} gap={compact ? 'tight' : 'snug'} padding="snug"
+      className={className ? `ac-ChatComposer ${className}` : 'ac-ChatComposer'}
       data-ac="ChatComposer" data-compact={compact || undefined} onKeyDown={handleEscape}
       onCompositionStart={() => { composing.current = true }}
       onCompositionEnd={() => { composing.current = false }}
@@ -56,7 +57,7 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
       <textarea ref={ref} className="ac-ChatComposer-input" rows={compact ? 1 : 2}
         aria-label={label} placeholder={placeholder} disabled={disabled} value={value}
         onChange={event => onValueChange(event.currentTarget.value)} {...keyboard} />
-      <div className="ac-ChatComposer-footer">
+      <ActionBar justify="start">
         {leading}
         {modelSelector}
         <span className="ac-ChatComposer-shortcut">
@@ -68,7 +69,7 @@ export const ChatComposer = React.forwardRef<HTMLTextAreaElement, ChatComposerPr
               onClick={() => onInterrupt()}>{interruptLabel}</Button>
           : <Button variant="primary" size={compact ? 'sm' : 'md'} disabled={!canSend}
               onClick={submit}>{sendLabel}</Button>}
-      </div>
-    </div>
+      </ActionBar>
+    </Stack>
   )
 })

@@ -7,7 +7,7 @@
  * own. Each page renders one of these through `<Gallery item="fe.<id>" />`.
  */
 import { useCallback, useId, useMemo, useState, type ComponentType } from 'react'
-import { Badge, Button, Disclosure, EmptyState, IconButton, LoadingState, Select, StatusBadge, type Status, type Tone } from '@ancrel/ui'
+import { Inline, Stack, Surface, Badge, Button, Disclosure, EmptyState, IconButton, LoadingState, Select, StatusBadge, type Status, type Tone } from '@ancrel/ui'
 import {
   ActivityRail, ChatComposer, DataTable, FilterBar, NavTree, ResizableSplit, ResizeHandle, WorkspaceShell,
   type ActivityRailItem, type DataTableColumn, type NavTreeNode, type NavTreeProps, type PaginationState, type SplitWidths,
@@ -95,7 +95,7 @@ function DeploymentExplorer({ compact = false }: { compact?: boolean }) {
   const [environment, setEnvironment] = useState('')
   const active = Number(query !== '') + Number(scope === 'pinned') + Number(environment !== '')
   const rows = deployments.filter(row => matchesDeployment(row, query, scope, environment))
-  return <div className="ac-BatchD-stack">
+  return <Stack>
     <FilterBar narrowMode="sheet" filterButtonLabel={'Filters (' + active + ')'}
       activeChips={scope === 'pinned' || environment ? <>
         {scope === 'pinned' && <Button onClick={() => setScope('all')}>Pinned ×</Button>}
@@ -120,7 +120,7 @@ function DeploymentExplorer({ compact = false }: { compact?: boolean }) {
       </>} />
     <DataTable label={compact ? 'Compact deployments' : 'Deployments'} columns={deploymentColumns} rows={rows} rowKey={row => row.id}
       emptyState={<EmptyState title="No deployment matches" description="Reset a filter, or search for another project or commit." />} />
-  </div>
+  </Stack>
 }
 
 function DeploymentFilters({ label, query, scope, environment }: {
@@ -152,19 +152,19 @@ export function FilterBarGallery() {
       <GalleryPreview id="fe.filter-bar.states" title="FilterBar · result states">
         <ComponentGallery columns={2} className="ac-BatchD-gallery">
           <GalleryCell label="query=canary · 0 个结果" hint="筛选栏不变，DataTable 的 emptyState 接管表格体">
-            <div className="ac-BatchD-stack">
+            <Stack>
               <DeploymentFilters label="Find a deployment (no matches)" query="canary" scope="all" environment="" />
               <DataTable label="Deployments (no matches)" columns={deploymentColumns.slice(0, 3)} rows={[]}
                 rowKey={row => row.id}
                 emptyState={<EmptyState title="No deployment matches" description="Reset a filter, or search for another project or commit." />} />
-            </div>
+            </Stack>
           </GalleryCell>
           <GalleryCell label="未提供 actions" hint="只有搜索条件时，非空查询显示英文计数与 Clear">
-            <div className="ac-BatchD-stack">
+            <Stack>
               <FilterBar label="Find a deployment (search only)" placeholder="Project or commit" value="atlas" onValueChange={() => {}} />
               <DataTable label="Deployments (search only)" columns={deploymentColumns.slice(0, 3)}
                 rows={deployments.filter(row => matchesDeployment(row, 'atlas', 'all', ''))} rowKey={row => row.id} />
-            </div>
+            </Stack>
           </GalleryCell>
         </ComponentGallery>
       </GalleryPreview>
@@ -233,25 +233,25 @@ function BuildTable() {
     setSort(next)
     setPage(current => ({ ...current, pageIndex: 0 }))
   }
-  return <div className="ac-BatchD-stack">
-    <div className="ac-BatchD-spread">
+  return <Stack>
+    <Inline justify="between">
       <div className="ac-ButtonGroup" role="group" aria-label="Sort builds">
         <Button aria-pressed={sort === 'newest'} onClick={() => changeSort('newest')}>Newest</Button>
         <Button aria-pressed={sort === 'longest'} onClick={() => changeSort('longest')}>Longest</Button>
         <Button aria-pressed={sort === 'shortest'} onClick={() => changeSort('shortest')}>Shortest</Button>
       </div>
-      <div className="ac-BatchD-row">
+      <Inline>
         <span className="ac-BatchD-meta ac-BatchD-num">{`${selected.length} selected across pages`}</span>
         <Button variant="primary" disabled={!selected.length}
           onClick={() => { setQueued(current => [...new Set([...current, ...selected])]); setSelected([]) }}>
           {`Rerun selected (${selected.length})`}
         </Button>
-      </div>
-    </div>
+      </Inline>
+    </Inline>
     <DataTable label="Release builds" columns={buildColumns} rows={rows} rowKey={row => row.id}
       selectedKeys={selected} onSelectionChange={setSelected}
       pagination={page} totalRows={builds.length} onPaginationChange={setPage} />
-  </div>
+  </Stack>
 }
 
 function SelectableBuilds() {
@@ -393,48 +393,48 @@ const diffLines: readonly { kind: 'context' | 'add' | 'remove'; text: string }[]
 ]
 
 function FileTree({ label }: { label: string }) {
-  return <nav aria-label={label} className="ac-BatchD-stack" data-tight="">
+  return <Stack as="nav" gap="snug" aria-label={label}>
     <p className="ac-BatchD-heading">Changed files</p>
-    <ul className="ac-BatchD-list">
-      {changedFiles.map(file => <li key={file.path} className="ac-BatchD-listItem">
+    <Stack as="ul" gap="hair" className="ac-BatchD-list">
+      {changedFiles.map(file => <Inline as="li" align="baseline" wrap={false} key={file.path} className="ac-BatchD-listItem">
         {Icon.file}<span className="ac-BatchD-mono">{file.path}</span>
         <span className="ac-BatchD-meta ac-BatchD-num">{file.delta}</span>
-      </li>)}
-    </ul>
-  </nav>
+      </Inline>)}
+    </Stack>
+  </Stack>
 }
 
 function Diff() {
-  return <div className="ac-BatchD-stack" data-tight="">
+  return <Stack gap="snug">
     <p className="ac-BatchD-heading">src/split/widths.ts</p>
     <pre className="ac-BatchD-log" tabIndex={0}>
       {diffLines.map((line, index) => line.kind === 'add' ? <ins key={index}>{line.text}</ins>
         : line.kind === 'remove' ? <del key={index}>{line.text}</del>
           : <span key={index}>{line.text}{'\n'}</span>)}
     </pre>
-  </div>
+  </Stack>
 }
 
 function ReviewNotes({ label }: { label: string }) {
-  return <section aria-label={label} className="ac-BatchD-stack" data-tight="">
+  return <Stack as="section" gap="snug" aria-label={label}>
     <p className="ac-BatchD-heading">Review notes</p>
-    <ul className="ac-BatchD-list">
-      <li className="ac-BatchD-listItem"><Badge tone="warning">Blocking</Badge><span>Keep the configured widths until the container reports one.</span></li>
-      <li className="ac-BatchD-listItem"><Badge tone="neutral">Nit</Badge><span>Name the guard so the next reader knows why it exists.</span></li>
-      <li className="ac-BatchD-listItem"><Badge tone="success">Approved</Badge><span>Test covers an unmeasured container.</span></li>
-    </ul>
-  </section>
+    <Stack as="ul" gap="hair" className="ac-BatchD-list">
+      <Inline as="li" align="baseline" wrap={false} className="ac-BatchD-listItem"><Badge tone="warning">Blocking</Badge><span>Keep the configured widths until the container reports one.</span></Inline>
+      <Inline as="li" align="baseline" wrap={false} className="ac-BatchD-listItem"><Badge tone="neutral">Nit</Badge><span>Name the guard so the next reader knows why it exists.</span></Inline>
+      <Inline as="li" align="baseline" wrap={false} className="ac-BatchD-listItem"><Badge tone="success">Approved</Badge><span>Test covers an unmeasured container.</span></Inline>
+    </Stack>
+  </Stack>
 }
 
 function ReviewSplit() {
   const [widths, setWidths] = useState<SplitWidths>({ left: 240, right: 280 })
-  return <div className="ac-BatchD-stack">
-    <div className="ac-BatchD-spread">
+  return <Stack>
+    <Inline justify="between">
       <span className="ac-BatchD-meta">拖动分隔线，或用 Tab 聚焦后按方向键（Shift 为 48 像素）、Home / End、双击复位。</span>
       <output className="ac-BatchD-meta ac-BatchD-num" aria-label="Committed widths">
         {`left ${widths.left ?? '—'} · right ${widths.right ?? '—'}`}
       </output>
-    </div>
+    </Inline>
     <ResizableSplit className="ac-BatchD-split" storage={null} persistKey="batch-d-review"
       left={<FileTree label="Changed files" />}
       leftConfig={{ defaultWidth: 240, minWidth: 180, maxWidth: 360 }}
@@ -444,16 +444,16 @@ function ReviewSplit() {
       onWidthsChange={setWidths}>
       <Diff />
     </ResizableSplit>
-  </div>
+  </Stack>
 }
 
 function HandleSpecimen({ label, state, initial }: { label: string; state?: ForcedState; initial: number }) {
   const [value, setValue] = useState(initial)
   const forced = useForcedState(state ?? 'hover')
-  return <div className="ac-BatchD-handle">
+  return <Inline align="stretch" justify="center" className="ac-BatchD-handle">
     <ResizeHandle ref={state ? forced : undefined} side="left" value={value} min={180} max={360} label={label}
       onResize={setValue} onCommit={setValue} onReset={() => setValue(initial)} />
-  </div>
+  </Inline>
 }
 
 export function ResizableSplitGallery() {
@@ -525,15 +525,15 @@ const workspaceFileNodes: readonly NavTreeNode[] = [
 function ReviewWorkspace({ label, preset }: { label: string; preset: 'workbench' }) {
   const [selectedFile, setSelectedFile] = useState('src/split/widths.ts')
   return <WorkspaceShell mainAs="div" preset={preset}
-    titleBar={<div className="ac-BatchD-row">
+    titleBar={<Inline>
       <span className="ac-BatchD-heading">atlas-api</span>
       <Badge tone="neutral" variant="outline">main</Badge>
       <StatusBadge status="success" label="Deployed" />
-    </div>}
+    </Inline>}
     rail={<ActivityRail aria-label={label + ' sections'} items={projectItems({ badges: true })} selectedId="deployments" />}
     sidebar={<NavTree aria-label={label + ' files'} heading="Changed files" className="ac-BatchD-navTree"
       nodes={workspaceFileNodes} activeId={selectedFile} onSelect={setSelectedFile} />}
-    inspector={<div className="ac-BatchD-stack" data-tight="">
+    inspector={<Stack gap="snug">
       <p className="ac-BatchD-heading">Deployment</p>
       <dl className="ac-BatchD-facts">
         <dt>Build</dt><dd className="ac-BatchD-mono">#1284</dd>
@@ -542,21 +542,21 @@ function ReviewWorkspace({ label, preset }: { label: string; preset: 'workbench'
         <dt>Duration</dt><dd className="ac-BatchD-num">2m 14s</dd>
         <dt>Author</dt><dd>Linnea Okafor</dd>
       </dl>
-    </div>}
-    statusBar={<div className="ac-BatchD-spread">
+    </Stack>}
+    statusBar={<Inline justify="between">
       <span className="ac-BatchD-meta">Build #1284 · 2m 14s</span>
       <span className="ac-BatchD-meta">eu-central-1</span>
-    </div>}
+    </Inline>}
     split={{
       storage: null, persistKey: 'batch-d-workspace',
       leftConfig: { defaultWidth: 220, minWidth: 180, maxWidth: 320 },
       rightConfig: { defaultWidth: 240, minWidth: 200, maxWidth: 360 },
       labels: { leftHandle: 'Resize ' + label + ' files', rightHandle: 'Resize ' + label + ' details' },
     }}>
-    <div className="ac-BatchD-stack">
+    <Stack>
       <Diff />
       <p className="ac-BatchD-body">The first render runs before the observer reports a width, so the split now starts from the configured widths and re-measures on the next frame.</p>
-    </div>
+    </Stack>
   </WorkspaceShell>
 }
 
@@ -692,12 +692,12 @@ export function TranscriptGallery() {
             <div className="ac-BatchD-transcript"><Transcript label="Review conversation (empty)" messages={[]} /></div>
           </GalleryCell>
           <GalleryCell label="流式输出中" hint="保留消息 ID，只替换正文">
-            <div className="ac-BatchD-stack" data-tight="">
+            <Stack gap="snug">
               <div className="ac-BatchD-transcript">
                 <Transcript label="Review conversation (streaming)" messages={streamingMessages} renderMessage={renderReview(true)} />
               </div>
               <LoadingState label="Receiving reply" inline />
-            </div>
+            </Stack>
           </GalleryCell>
           <GalleryCell label="完整多轮对话" hint="tool 与 trace 默认折叠">
             <div className="ac-BatchD-transcript">
@@ -766,20 +766,20 @@ function RunGroup({ group }: { group: EventGroup }) {
 
 function RunTimeline() {
   const [order, setOrder] = useState<'oldest' | 'newest'>('oldest')
-  return <div className="ac-BatchD-stack">
-    <div className="ac-BatchD-spread">
+  return <Stack>
+    <Inline justify="between">
       <div className="ac-ButtonGroup" role="group" aria-label="Event order">
         <Button aria-pressed={order === 'oldest'} onClick={() => setOrder('oldest')}>Oldest first</Button>
         <Button aria-pressed={order === 'newest'} onClick={() => setOrder('newest')}>Newest first</Button>
       </div>
       <span className="ac-BatchD-meta">分组键是首序号；倒序只反转分组，组内文本仍按到达顺序阅读。</span>
-    </div>
+    </Inline>
     {order === 'oldest'
       ? <EventList events={runEvents} label="Run events" renderGroup={group => <RunGroup group={group} />} />
       : <ol className="ac-EventList-groups" aria-label="Run events, newest first">
         {groupEvents(runEvents).reverse().map(group => <li key={group.firstSeq}><RunGroup group={group} /></li>)}
       </ol>}
-  </div>
+  </Stack>
 }
 
 const replacedEvents: readonly EventRecord[] = [
@@ -941,17 +941,17 @@ function PreviewTree({ activeId, state, ...props }: NavTreeProps & { state?: 'ho
 
 function InteractiveDocsTree({ label, compact = false }: { label: string; compact?: boolean }) {
   return (
-    <div className="ac-BatchD-pane" data-flush="">
+    <Surface padding="none" radius="md" className="ac-BatchD-pane">
       <PreviewTree aria-label={label} heading={compact ? 'Compact Tree' : 'Documentation'}
         nodes={docsTreeNodes} activeId="field" />
-    </div>
+    </Surface>
   )
 }
 
 function InteractiveRepoTree({ label }: { label: string }) {
   const [active, setActive] = useState('nav-tree-css')
   return (
-    <div className="ac-BatchD-pane" data-flush="">
+    <Surface padding="none" radius="md" className="ac-BatchD-pane">
       <NavTree
         aria-label={label}
         heading="Changed files"
@@ -959,7 +959,7 @@ function InteractiveRepoTree({ label }: { label: string }) {
         activeId={active}
         onSelect={setActive}
       />
-    </div>
+    </Surface>
   )
 }
 
@@ -981,24 +981,24 @@ export function NavTreeGallery() {
       <GalleryPreview id="fe.nav-tree.states" title="NavTree · hover, active, focus and disabled states">
         <ComponentGallery columns={4} className="ac-BatchD-gallery">
           <GalleryCell label="常态与禁用" hint="未选中 · 末项 disabled">
-            <div className="ac-BatchD-pane" data-flush="">
+            <Surface padding="none" radius="md" className="ac-BatchD-pane">
               <PreviewTree heading="Default" nodes={stateMatrixNodes} />
-            </div>
+            </Surface>
           </GalleryCell>
           <GalleryCell label="悬停态" hint="data-state=hover · 导轨中性直立细线">
-            <div className="ac-BatchD-pane" data-flush="">
+            <Surface padding="none" radius="md" className="ac-BatchD-pane">
               <PreviewTree heading="Hover" nodes={stateMatrixNodes} state="hover" />
-            </div>
+            </Surface>
           </GalleryCell>
           <GalleryCell label="激活态" hint='aria-current="page" · 1.5px 笔直强调线段'>
-            <div className="ac-BatchD-pane" data-flush="">
+            <Surface padding="none" radius="md" className="ac-BatchD-pane">
               <PreviewTree heading="Active" nodes={stateMatrixNodes} activeId="item-field" />
-            </div>
+            </Surface>
           </GalleryCell>
           <GalleryCell label="键盘聚焦" hint="data-state=focus · 单层聚焦环不吞激活指示条">
-            <div className="ac-BatchD-pane" data-flush="">
+            <Surface padding="none" radius="md" className="ac-BatchD-pane">
               <PreviewTree heading="Focus" nodes={stateMatrixNodes} activeId="item-field" state="focus" />
-            </div>
+            </Surface>
           </GalleryCell>
         </ComponentGallery>
       </GalleryPreview>
@@ -1007,19 +1007,19 @@ export function NavTreeGallery() {
       <GalleryPreview id="fe.nav-tree.counts" title="NavTree · countVisibility modes">
         <ComponentGallery columns={3} className="ac-BatchD-gallery">
           <GalleryCell label='countVisibility="collapsed"' hint="默认：仅未展开分组显示计数">
-            <div className="ac-BatchD-pane" data-flush="">
+            <Surface padding="none" radius="md" className="ac-BatchD-pane">
               <PreviewTree heading="Collapsed only" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="collapsed" />
-            </div>
+            </Surface>
           </GalleryCell>
           <GalleryCell label='countVisibility="always"' hint="展开与折叠分组均保留计数">
-            <div className="ac-BatchD-pane" data-flush="">
+            <Surface padding="none" radius="md" className="ac-BatchD-pane">
               <PreviewTree heading="Always visible" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="always" />
-            </div>
+            </Surface>
           </GalleryCell>
           <GalleryCell label='countVisibility="never"' hint="隐藏全部计数角标">
-            <div className="ac-BatchD-pane" data-flush="">
+            <Surface padding="none" radius="md" className="ac-BatchD-pane">
               <PreviewTree heading="Hidden counts" nodes={docsTreeNodes.slice(2)} activeId="field" countVisibility="never" />
-            </div>
+            </Surface>
           </GalleryCell>
         </ComponentGallery>
       </GalleryPreview>
