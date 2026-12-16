@@ -57,6 +57,9 @@
 
   .ac-Stage-stateRow:last-child { border-block-end: 0; }
 
+  /* WebKit adds the table border to its flex item width in narrow previews. */
+  .ac-Stage-stateRow table { max-inline-size: 100%; }
+
   .ac-Stage-stateName {
     font-family: var(--ac-sys-type-family-mono);
     font-size: var(--ac-sys-type-meta-size);
