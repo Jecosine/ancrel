@@ -10,20 +10,20 @@
   font-weight: var(--ac-sys-type-ui-weight);
   line-height: var(--ac-sys-type-ui-lineHeight);
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
-  border-radius: var(--ac-sys-radius-md);
+  border-radius: var(--ac-sys-radius-control);
   display: inline-grid;
   place-items: center;
   vertical-align: middle;
-  /* The visible box matches the controls it sits beside; the hit target is kept as a
-     minimum width so the pointer still gets a comfortable area. */
+  /* A square that matches the controls it sits beside: 32 comfortable, 28 compact.
+     Touch sizing is applied by touch.css. */
   min-block-size: var(--ac-sys-size-control);
-  min-inline-size: var(--ac-sys-size-hitTarget);
-  padding: var(--ac-sys-space-tight);
+  min-inline-size: var(--ac-sys-size-control);
+  padding: 0;
   color: var(--ac-sys-ink-primary);
-  background-color: var(--ac-sys-surface-raised);
+  background-color: var(--ac-sys-surface-control);
+  box-shadow: var(--ac-sys-shadow-control);
   cursor: pointer;
-  transition-property: background-color, color, border-color, box-shadow;
-  transition-duration: var(--ac-sys-motion-fast);
+  transition: none;
 }
 
 .ac-IconButton[data-size="sm"] {
@@ -39,43 +39,49 @@
 .ac-IconButton[data-variant="ghost"] {
   background-color: transparent;
   border-color: transparent;
+  box-shadow: none;
 }
 
 .ac-IconButton:enabled:is(:hover, [data-state="hover"]) {
-  color: var(--ac-sys-ink-primary);
-  background-color: var(--ac-sys-action-hover);
-  border-color: var(--ac-sys-border-control);
+  background-color: color-mix(in srgb, var(--ac-sys-surface-control) 96%, var(--ac-sys-ink-primary));
+  border-color: var(--ac-sys-border-controlHover);
 }
 
 .ac-IconButton:enabled:is(:active, [data-state="active"]) {
-  color: var(--ac-sys-ink-primary);
-  background-color: var(--ac-sys-action-pressed);
+  background-color: color-mix(in srgb, var(--ac-sys-surface-control) 92%, var(--ac-sys-ink-primary));
 }
 
-/* A ghost icon button should not gain the brightest border on hover; the surface
-   change alone carries the state. */
+/* A ghost icon button gains a surface on hover and no edge. */
 .ac-IconButton[data-variant="ghost"]:enabled:is(:hover, [data-state="hover"]) {
-  border-color: var(--ac-sys-border-default);
+  background-color: var(--ac-sys-action-hover);
+  border-color: transparent;
 }
 
 .ac-IconButton[data-variant="ghost"]:enabled:is(:active, [data-state="active"]) {
-  border-color: var(--ac-sys-border-default);
+  background-color: var(--ac-sys-action-pressed);
+  border-color: transparent;
 }
 
 .ac-IconButton[aria-pressed="true"]:enabled {
   background-color: var(--ac-sys-action-selected);
-  border-color: var(--ac-sys-action-accent);
+  border-color: var(--ac-sys-border-controlHover);
 }
 
 .ac-IconButton[aria-pressed="true"]:enabled:is(:hover, [data-state="hover"]) {
-  background-color: color-mix(in srgb, var(--ac-sys-action-accent) 14%, var(--ac-sys-action-selected));
+  background-color: var(--ac-sys-action-pressed);
 }
 
 .ac-IconButton:disabled {
   cursor: default;
   color: var(--ac-sys-ink-disabled);
-  background-color: var(--ac-sys-surface-panel);
-  border-color: var(--ac-sys-border-default);
+  background-color: var(--ac-sys-surface-sunken);
+  border-color: var(--ac-sys-border-hairline);
+  box-shadow: none;
+}
+
+.ac-IconButton[data-variant="ghost"]:disabled {
+  background-color: transparent;
+  border-color: transparent;
 }
 
 .ac-IconButton [data-slot="icon"] {
@@ -103,12 +109,6 @@
   border-color: var(--ac-sys-action-focus);
   box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
   outline: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ac-IconButton {
-    transition: none;
-  }
 }
 
 @media (forced-colors: active) {

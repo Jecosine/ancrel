@@ -8,7 +8,7 @@
 .ac-build-pane h2 { font-size: var(--ac-sys-type-heading-3-size); margin: 0 0 var(--ac-sys-space-inset); }
 .ac-build-pane h3 { font-size: var(--ac-sys-type-body-size); }
 .ac-build-icon { display: block; inline-size: var(--ac-sys-size-icon); block-size: var(--ac-sys-size-icon); }
-.ac-build-link { color: var(--ac-sys-action-accent); background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: inherit; text-align: start; }
+.ac-build-link { color: var(--ac-sys-ink-primary); text-decoration: underline; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: inherit; text-align: start; }
 .ac-build-link:hover, .ac-build-link[aria-pressed="true"] { text-decoration: underline; }
 .ac-build-tree { padding: 0; margin-block-end: var(--ac-sys-space-inset); background: transparent; }
 

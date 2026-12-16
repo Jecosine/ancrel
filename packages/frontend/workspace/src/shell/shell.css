@@ -226,12 +226,12 @@
   min-inline-size: 0;
 }
 
-:is([data-ac-touch="auto"], [data-density="touch"]) .ac-WorkspaceShell-trigger {
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-WorkspaceShell-trigger {
   min-block-size: var(--ac-sys-size-hitTarget);
   min-inline-size: var(--ac-sys-size-hitTarget);
 }
 
-@media (pointer: coarse), (width < 768px) {
+@media (pointer: coarse) {
   .ac-WorkspaceShell-trigger {
     min-block-size: var(--ac-sys-size-hitTarget);
     min-inline-size: var(--ac-sys-size-hitTarget);

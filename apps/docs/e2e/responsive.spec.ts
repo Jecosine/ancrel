@@ -114,7 +114,8 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
             if (innerWidth < 768) {
               for (const radio of toolbar.querySelectorAll('input[type="radio"]')) {
                 const { width, height } = radio.getBoundingClientRect()
-                if (width < 44 || height < 44) problems.push('Small target ' + radio.outerHTML)
+                // WCAG 2.5.8 minimum. Touch hit targets are covered by the coarse-pointer geometry specs.
+                if (width < 24 || height < 24) problems.push('Small target ' + radio.outerHTML)
               }
             }
           }
@@ -301,6 +302,8 @@ for (const density of ['compact', 'comfortable']) for (const theme of ['light', 
     await page.goto('docs/frontend/chat-composer/')
     await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
     await expect(page.locator('[data-stage="fe.chat-composer"]')).toHaveAttribute('data-demo-ready', '')
+    await expect(page.locator('.ac-docs-brand')).toHaveCSS('text-decoration-line', 'none')
+    await expect(page.getByRole('combobox', { name: 'Review model' })).toHaveAttribute('data-size', 'sm')
     const main = await page.locator('main').elementHandle()
     const input = page.locator('[data-stage="fe.chat-composer"] textarea')
     await input.fill('Unsent at the breakpoint')
@@ -312,8 +315,9 @@ for (const density of ['compact', 'comfortable']) for (const theme of ['light', 
       expect(await main!.evaluate(node => node.isConnected && node === document.querySelector('main'))).toBe(true)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       if (width < 768) {
-        await expect(input).toHaveCSS('font-size', '16px')
-        expect((await contents.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+        // A narrow window with a mouse keeps the desktop control scale. Touch sizing needs a coarse pointer.
+        await expect(input).toHaveCSS('font-size', density === 'compact' ? '12px' : '13px')
+        expect((await contents.boundingBox())!.height).toBeGreaterThanOrEqual(24)
       }
     }
   })
@@ -330,7 +334,7 @@ for (const [layout, path] of [
     const shell = page.locator(layout === 'workbench' ? '.ac-build-shell' : '.ac-docs-shell')
     await expect(shell).toHaveAttribute('data-layout', layout)
     await expect(shell).toHaveAttribute('data-measured', '')
-    await expect(shell).toHaveAttribute('data-ac-touch', 'auto')
+    await expect(shell).toHaveAttribute('data-narrow', '')
     if (path === 'docs/frontend/workspace-shell/') {
       const demo = page.locator('main [data-stage="fe.workspace-shell"] [data-ac="WorkspaceShell"]')
       await expect(demo).toHaveAttribute('data-measured', '')
@@ -346,8 +350,8 @@ for (const [layout, path] of [
     await main!.evaluate((node, top) => { node.scrollTop = top }, offset)
     for (const width of [1280, 390, 1280]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 800 })
-      if (width < (layout === 'workbench' ? 920 : 768)) await expect(shell).toHaveAttribute('data-ac-touch', 'auto')
-      else await expect(shell).not.toHaveAttribute('data-ac-touch')
+      if (width < (layout === 'workbench' ? 920 : 768)) await expect(shell).toHaveAttribute('data-narrow', '')
+      else await expect(shell).not.toHaveAttribute('data-narrow')
       await settle(page)
       expect(await main!.evaluate(node => [node === document.querySelector('main'), node.scrollTop])).toEqual([true, offset])
     }
@@ -360,13 +364,13 @@ for (const [layout, path] of [
       [data-layout="studio"] [data-pane="main"] p { min-block-size: 100vh }
     ` })
     await page.setViewportSize({ width: 390, height: 844 })
-    await expect(studio).toHaveAttribute('data-ac-touch', 'auto')
+    await expect(studio).toHaveAttribute('data-narrow', '')
     const summary = await studio.locator('[data-pane="main"]').elementHandle()
     await summary!.evaluate((node, top) => { node.scrollTop = top }, offset)
     for (const width of [1280, 390, 1280]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 800 })
-      if (width === 390) await expect(studio).toHaveAttribute('data-ac-touch', 'auto')
-      else await expect(studio).not.toHaveAttribute('data-ac-touch')
+      if (width === 390) await expect(studio).toHaveAttribute('data-narrow', '')
+      else await expect(studio).not.toHaveAttribute('data-narrow')
       await settle(page)
       expect(await summary!.evaluate(node => [node.isConnected, node.scrollTop])).toEqual([true, offset])
     }

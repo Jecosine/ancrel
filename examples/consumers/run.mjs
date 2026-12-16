@@ -138,7 +138,7 @@ async function checkScope(scope, theme) {
 async function narrow(page) {
   const main = await page.getByRole('main').elementHandle()
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(page.locator('[data-layout="workbench"]')).toHaveAttribute('data-ac-touch', 'auto')
+  await expect(page.locator('[data-layout="workbench"]')).toHaveAttribute('data-narrow', '')
   const checks = page.getByRole('navigation', { name: 'Navigation' }).getByRole('link', { name: 'Checks' })
   await expect(checks).toBeInViewport()
   await checks.focus()
@@ -222,10 +222,10 @@ function checkWorkspaceSize(directory) {
     }
     return bundle
   }
-  measure('root', 'export * from "@ancrel/workspace"', 69244)
+  measure('root', 'export * from "@ancrel/workspace"', 69261)
   measure('markdown', 'import { SimpleMarkdown } from "@ancrel/workspace/markdown"; ' +
     'export function Article({text}) { return <SimpleMarkdown source={text}/> }', 7548)
-  measure('styles.css', '@import "@ancrel/workspace/styles.css";', 43225)
+  measure('styles.css', '@import "@ancrel/workspace/styles.css";', 44579)
   const model = measure('model', 'export * from "@ancrel/workspace/model"')
   const picker = measure('picker', 'export {ModelPicker} from "@ancrel/workspace/model"')
   assert.ok(picker.length < model.length)

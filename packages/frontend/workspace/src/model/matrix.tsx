@@ -82,7 +82,9 @@ export function InferenceParamsPopover({
       change={change}
       trigger={
         <Button
-          variant="ghost"
+          variant="secondary"
+          size="sm"
+          className="ac-ModelOverride"
           aria-label={label + ' · ' + summary(value)}
           disabled={disabled || !(range || support.maxOutputTokens || support.reasoningEffort?.length)}
         >
@@ -90,7 +92,7 @@ export function InferenceParamsPopover({
         </Button>
       }
     >
-      <div className="ac-Models" data-ac-touch="auto">
+      <div className="ac-Models">
         {!!support.reasoningEffort?.length && (
           <div className="ac-ModelLine">
             <Field label="Reasoning effort">
@@ -240,7 +242,7 @@ export function ModelRoleMatrix(props: ModelRoleMatrixProps) {
     return { role, issue, binding, support, assign, unavailable }
   })
   return (
-    <div className="ac-ModelMatrix" data-ac-touch="auto">
+    <div className="ac-ModelMatrix">
       <DataTable
         label="Model assignments"
         rows={rows}

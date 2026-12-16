@@ -3,7 +3,7 @@
   box-sizing: border-box;
   min-inline-size: 0;
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
-  border-radius: var(--ac-sys-radius-xl);
+  border-radius: var(--ac-sys-radius-panel);
   background: var(--ac-sys-surface-panel);
   color: var(--ac-sys-ink-primary);
 }
@@ -12,35 +12,51 @@
   display: flex;
   align-items: center;
   gap: var(--ac-sys-space-snug);
-  padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
+  padding: var(--ac-sys-space-snug);
   white-space: nowrap;
   overflow-x: auto;
   scrollbar-width: thin;
   border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
 }
 
+/* One cohesive toolbar: every control is a cell in a recessed segmented track with a raised
+   active pill. No ghost text buttons sit between boxed switches. */
 .ac-ShowcaseSwitch {
   display: inline-flex;
   flex: none;
+  align-items: center;
+  gap: var(--ac-sys-space-hair);
   padding: var(--ac-sys-space-hair);
-  border-radius: var(--ac-sys-radius-md);
+  border-radius: var(--ac-sys-radius-control);
   background: var(--ac-sys-surface-sunken);
 }
 
 .ac-ShowcaseSwitch:first-child { margin-inline-end: auto; }
 
-.ac-ShowcaseSwitch-option {
+.ac-ShowcaseSwitch-option,
+.ac-ShowcaseSwitch > .ac-Button {
   position: relative;
+  box-sizing: border-box;
   display: grid;
   place-items: center;
   padding-inline: var(--ac-sys-space-snug);
-  min-inline-size: var(--ac-sys-size-hitTarget);
-  min-block-size: var(--ac-sys-size-hitTarget);
-  font-size: var(--ac-sys-type-label-size);
+  min-inline-size: var(--ac-sys-size-controlSm);
+  min-block-size: var(--ac-sys-size-controlSm);
+  font-size: var(--ac-sys-type-meta-size);
+  font-weight: var(--ac-sys-type-meta-weight);
   font-family: var(--ac-sys-type-family-sans);
-  color: var(--ac-sys-ink-secondary);
-  border-radius: var(--ac-sys-radius-sm);
+  color: var(--ac-sys-ink-muted);
+  border: 0;
+  border-radius: calc(var(--ac-sys-radius-control) - var(--ac-sys-space-hair));
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
+}
+
+.ac-ShowcaseSwitch > .ac-Button[data-size]:enabled:is(:hover, [data-state="hover"]) {
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-action-hover);
+  border-color: transparent;
 }
 
 .ac-ShowcaseSwitch-input {
@@ -56,12 +72,28 @@
 .ac-ShowcaseSwitch-option:has(> :checked) {
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-surface-raised);
-  box-shadow: var(--ac-sys-elevation-raised);
+  box-shadow: var(--ac-sys-shadow-control), 0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-border-hairline);
 }
 
 .ac-ShowcaseSwitch-option:has(> :focus-visible) {
-  outline: var(--ac-sys-space-hair) solid var(--ac-sys-action-focus);
-  outline-offset: calc(var(--ac-sys-space-hair) * -1);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+}
+
+.ac-ShowcaseStage-toolbar > .ac-ShowcaseStage-link {
+  flex: none;
+  color: var(--ac-sys-ink-secondary);
+  font-size: var(--ac-sys-type-meta-size);
+  font-weight: var(--ac-sys-type-meta-weight);
+  text-decoration: none;
+  padding-inline: var(--ac-sys-space-snug);
+}
+
+@media (pointer: coarse) {
+  .ac-ShowcaseSwitch-option, .ac-ShowcaseSwitch > .ac-Button {
+    min-inline-size: var(--ac-sys-size-hitTarget);
+    min-block-size: var(--ac-sys-size-hitTarget);
+  }
 }
 
 .ac-ShowcaseStage-canvas, .ac-ShowcaseStage-code {
@@ -69,8 +101,8 @@
   padding: var(--ac-sys-space-inset);
   background: var(--ac-sys-surface-canvas);
   color: var(--ac-sys-ink-primary);
-  border-end-start-radius: calc(var(--ac-sys-radius-xl) - var(--ac-sys-space-hair) / 2);
-  border-end-end-radius: calc(var(--ac-sys-radius-xl) - var(--ac-sys-space-hair) / 2);
+  border-end-start-radius: calc(var(--ac-sys-radius-panel) - var(--ac-sys-space-hair) / 2);
+  border-end-end-radius: calc(var(--ac-sys-radius-panel) - var(--ac-sys-space-hair) / 2);
 }
 
 .ac-ShowcaseStage-frame {
@@ -122,7 +154,7 @@
   .ac-ShowcaseStage-toolbar .ac-ShowcaseStage-theme,
   .ac-ShowcaseStage-toolbar .ac-ShowcaseStage-density {
     padding-inline: 0;
-    min-inline-size: var(--ac-sys-size-hitTarget);
+    min-inline-size: 0;
     flex: none;
   }
   .ac-ShowcaseStage-text, .ac-ShowcaseSwitch[data-switch="Viewport"] .ac-ShowcaseSwitch-label { display: none; }
@@ -150,6 +182,6 @@
   .ac-ShowcaseSwitch-option { padding-inline: var(--ac-sys-space-tight); }
   .ac-ShowcaseStage-toolbar:has(> .ac-ShowcaseSwitch[data-switch="View"]) >
     :is(.ac-ShowcaseStage-theme, .ac-ShowcaseStage-density) {
-    min-inline-size: var(--ac-sys-size-control);
+    min-inline-size: 0;
   }
 }

@@ -7,17 +7,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ac-sys-space-gap);
-  padding: var(--ac-sys-space-inset);
+  gap: var(--ac-sys-space-snug);
+  padding: var(--ac-sys-space-snug);
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-surface-panel);
   /* A filter bar is a container, so its edge is a hairline and its corner matches the
      controls it holds. */
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
-  border-radius: var(--ac-sys-radius-md);
+  border-radius: var(--ac-sys-radius-panel);
 }
 
-.ac-FilterBar[data-ac-touch] {
+.ac-FilterBar[data-compact] {
   flex-wrap: nowrap;
   overflow-x: auto;
   padding: var(--ac-sys-space-tight);
@@ -25,16 +25,16 @@
   scrollbar-width: none;
 }
 
-.ac-FilterBar[data-ac-touch] > .ac-TextInputFrame {
+.ac-FilterBar[data-compact] > .ac-TextInputFrame {
   flex: 2 1 0;
-  min-inline-size: calc(var(--ac-sys-size-hitTarget) + var(--ac-sys-space-inset) * 2);
+  min-inline-size: calc(var(--ac-sys-size-controlLg) + var(--ac-sys-space-inset) * 2);
 }
 
-.ac-FilterBar[data-ac-touch] > .ac-ChipBar {
-  min-inline-size: calc(var(--ac-sys-size-hitTarget) + var(--ac-sys-space-tight) * 2);
+.ac-FilterBar[data-compact] > .ac-ChipBar {
+  min-inline-size: calc(var(--ac-sys-size-controlLg) + var(--ac-sys-space-tight) * 2);
   flex: 1 1 0;
 }
 
-.ac-FilterBar[data-ac-touch] > :not(.ac-TextInputFrame, .ac-ChipBar) { flex: none; }
+.ac-FilterBar[data-compact] > :not(.ac-TextInputFrame, .ac-ChipBar) { flex: none; }
 
 .ac-FilterBar-host { display: contents; }

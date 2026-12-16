@@ -84,6 +84,22 @@ for (const width of [320, 390, 1280, 1440])
             )
           }
           await snapshot('active')
+          if (slug === 'model-picker') {
+            const search = page.getByLabel('Search models')
+            await search.focus()
+            await expect(page.locator('.ac-ModelSearch .ac-TextInputFrame')).toHaveCSS('box-shadow', 'none')
+            await expect(search).toHaveCSS('outline-style', 'none')
+            const row = page.locator('.ac-ModelRow').filter({ hasText: 'Vision' })
+            await expect(row.getByRole('button')).toHaveCount(2)
+            const actions = await row.getByRole('button').all()
+            for (const action of actions) {
+              await action.hover()
+              await expect(row).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+              for (const button of actions) {
+                await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+              }
+            }
+          }
           await page.keyboard.press('Escape')
         }
       })

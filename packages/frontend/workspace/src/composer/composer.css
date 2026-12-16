@@ -3,11 +3,12 @@
   grid-template-columns: minmax(0, 1fr);
   box-sizing: border-box;
   display: grid;
-  gap: var(--ac-sys-space-gap);
-  padding: var(--ac-sys-space-inset);
+  gap: var(--ac-sys-space-snug);
+  padding: var(--ac-sys-space-snug);
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
-  border-radius: var(--ac-sys-radius-md);
-  background: var(--ac-sys-surface-panel);
+  border-radius: var(--ac-sys-radius-panel);
+  background: var(--ac-sys-surface-control);
+  box-shadow: var(--ac-sys-shadow-control);
   color: var(--ac-sys-ink-primary);
   font-family: var(--ac-sys-type-family-sans);
 }
@@ -24,11 +25,11 @@
   overflow: auto;
   resize: vertical;
   border: 0;
-  padding: var(--ac-sys-space-tight);
+  padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
   background: transparent;
   color: inherit;
   font-family: var(--ac-sys-type-family-sans);
-  font-size: var(--ac-sys-type-body-size);
+  font-size: var(--ac-sys-type-ui-size);
   line-height: var(--ac-sys-type-body-lineHeight);
   /* The shell draws the ring, so the textarea never draws one of its own — in any state,
      including a host stylesheet that has not been layered. */
@@ -46,7 +47,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ac-sys-space-gap);
+  gap: var(--ac-sys-space-snug);
 }
 
 .ac-ChatComposer-shortcut {
@@ -69,18 +70,19 @@
   overflow-x: auto;
 }
 
-[data-ac-touch="auto"] .ac-ChatComposer-shortcut { display: none; }
-[data-ac-touch="auto"] .ac-ChatComposer-input {
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-ChatComposer-shortcut { display: none; }
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-ChatComposer-input {
   resize: none;
   min-block-size: var(--ac-sys-size-hitTarget);
   min-inline-size: var(--ac-sys-size-hitTarget);
 }
-[data-ac-touch="auto"] .ac-ChatComposer[data-occluded]::after {
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-ChatComposer[data-occluded]::after {
   content: "";
   block-size: max(0px, var(--ac-private-composer-offset) - var(--ac-sys-space-gap));
 }
 
-@media (pointer: coarse), (width < 768px) {
+@media (pointer: coarse) {
+  .ac-ChatComposer-input { font-size: var(--ac-sys-type-body-size); }
   .ac-ChatComposer-shortcut { display: none; }
   .ac-ChatComposer-input {
     resize: none;

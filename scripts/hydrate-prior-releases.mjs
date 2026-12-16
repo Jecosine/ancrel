@@ -32,6 +32,14 @@ const history = [{
   origin: 'https://ancrel.prts.dev',
   manifest: 'ab65a7da0d60fc716c9703f0d719cf1219f09a64268a4674cd2b116272fdcdb3',
   tree: 'a42a44f4577b9b7c2fb5f6661f613ef915e5b04fcf022e3377100de1ed4995d1',
+}, {
+  // Rebuilt from v0.6.0 (f29cad3) with the tag's origin. This is the last release before
+  // the v0.7.0 visual language, so its documentation keeps the lavender look.
+  version: '0.6.0',
+  commit: 'f29cad35390bc734527372d217a91dac0e9bb69e',
+  origin: 'https://ancrel.prts.dev',
+  manifest: '31d2668d9a22671a4bfac7fb63e5354173167023ab60f8b51c67d82733e8377a',
+  tree: 'ff8be76d88703a43691b2dc1865bc220f53d9fcd788d05c6f67c323ac21405eb',
 }]
 const { values } = parseArgs({ options: { deployed: { type: 'string' } } })
 const current = releaseVersion()

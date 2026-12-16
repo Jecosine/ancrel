@@ -54,6 +54,14 @@
       "controlLg": {
         "$type": "dimension",
         "$value": "{ref.space.px36}"
+      },
+      "chip": {
+        "$type": "dimension",
+        "$value": "{ref.space.px24}"
+      },
+      "badge": {
+        "$type": "dimension",
+        "$value": "{ref.space.px22}"
       }
     },
     "type": {

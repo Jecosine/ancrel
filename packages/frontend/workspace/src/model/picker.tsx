@@ -5,6 +5,7 @@ import { pair, useCatalog, type CatalogProps } from './catalog.js'
 import { ModelOverlay, useMobile } from './overlay.js'
 import { validModelId } from './endpoint.js'
 import { contextLabel } from './labels.js'
+import { CapabilityIcon, Check, Chevron, Refresh, Search, Star } from './icons.js'
 
 const labels = {
   reasoning: 'Reasoning',
@@ -167,16 +168,17 @@ export function Picker({
     <Button
       disabled={disabled}
       className={'ac-ModelTrigger ac-ModelTrigger-' + trigger}
-      variant={trigger === 'pill' ? 'ghost' : 'secondary'}
+      variant="secondary"
+      size={trigger === 'pill' ? 'sm' : 'md'}
       aria-label={label + ' · ' + (value ? name(value.providerId) + ' · ' : '') + summary}
-      trailingIcon={<span aria-hidden>⌄</span>}
+      trailingIcon={<Chevron />}
     >
       <span className="ac-ModelName">{summary}</span>
       {value?.params?.reasoningEffort && <Badge>{value.params.reasoningEffort}</Badge>}
     </Button>
   )
   return (
-    <span className={'ac-ModelPicker ac-ModelPicker-' + trigger} data-ac-touch="auto">
+    <span className={'ac-ModelPicker ac-ModelPicker-' + trigger}>
       <ModelOverlay
         title="Choose model"
         mobile={mobile}
@@ -187,8 +189,7 @@ export function Picker({
         setDetent={setDetent}
       >
         <div
-          className="ac-Models"
-          data-ac-touch="auto"
+          className="ac-Models ac-ModelPalette"
           ref={panel}
           onFocusCapture={(e) => {
             lastControl.current = controls(e.currentTarget).indexOf(e.target)
@@ -197,10 +198,11 @@ export function Picker({
             if (e.key === 'Enter') e.stopPropagation()
           }}
         >
-          <div className="ac-ModelLine">
+          <div className="ac-ModelLine ac-ModelSearch">
             <TextInput
               aria-label="Search models"
               placeholder="Search models"
+              leading={<Search />}
               value={query}
               onFocus={() => setDetent('full')}
               onChange={(e) => {
@@ -241,12 +243,11 @@ export function Picker({
                 }
               }}
             />
-            <IconButton aria-label="Refresh models" icon="↻" onClick={refresh} />
+            <IconButton aria-label="Refresh models" size="sm" variant="ghost" icon={<Refresh />} onClick={refresh} />
           </div>
           <ChipBar aria-label="Filter models" className="ac-ModelFilters">
             <Button
               size="sm"
-              className="ac-ModelChip"
               variant="ghost"
               aria-pressed={!starred && !filters.length}
               onClick={() => {
@@ -258,7 +259,6 @@ export function Picker({
             </Button>
             <Button
               size="sm"
-              className="ac-ModelChip"
               variant="ghost"
               aria-pressed={starred}
               onClick={() => onlyStarred(!starred)}
@@ -269,8 +269,7 @@ export function Picker({
               <Button
                 key={k}
                 size="sm"
-                className="ac-ModelChip"
-                variant="ghost"
+                  variant="ghost"
                 aria-pressed={filters.includes(k)}
                 onClick={() => filter(filters.includes(k) ? filters.filter((v) => v !== k) : [...filters, k])}
               >
@@ -278,10 +277,6 @@ export function Picker({
               </Button>
             ))}
           </ChipBar>
-          <div role="status" className="ac-ModelMeta">
-            {busy ? <LoadingState inline label="Refreshing models" /> : rows.length + ' matches'}
-            {active && focused ? ' · ' + focused.label + ' ' + (reason(focused) ?? '') : ''}
-          </div>
           {providers.map((p) => {
             const entry = entries.get(p.id)
             return entry?.failed ? (
@@ -316,44 +311,42 @@ export function Picker({
                         onClick={() => choose(m)}
                       >
                         <span className="ac-ModelText">
-                          <span className="ac-ModelHead">
-                            <strong className="ac-ModelName">{m.label}</strong>
-                            {m.id !== m.label && <code className="ac-ModelId">{m.id}</code>}
+                          <span className="ac-ModelAvatar" aria-hidden>
+                            {(name(m.providerId)[0] ?? '?').toUpperCase()}
+                          </span>
+                          <strong className="ac-ModelName">{m.label}</strong>
+                          {m.id !== m.label && <code className="ac-ModelId">{m.id}</code>}
+                          <span className="ac-ModelTags">
+                            {reason(m) ? (
+                              <span className="ac-ModelMeta">{reason(m)}</span>
+                            ) : (
+                              <>
+                                {capabilities
+                                  .filter((k) => m.capabilities[k] && k !== 'embedding')
+                                  .map((k) => (
+                                    <span className="ac-ModelCap" key={k} title={labels[k]}>
+                                      <CapabilityIcon kind={k} />
+                                      <span className="ac-ModelSr">{labels[k]}</span>
+                                    </span>
+                                  ))}
+                                {m.capabilities.embedding && <span className="ac-ModelPill">Embedding</span>}
+                                {m.source === 'custom' && <span className="ac-ModelPill">Custom</span>}
+                              </>
+                            )}
                             {contextLabel(m.contextWindow) && (
-                              <span className="ac-ModelPill ac-ModelContext" title="Context window">
+                              <span className="ac-ModelContext" title="Context window">
                                 {contextLabel(m.contextWindow)}
                               </span>
                             )}
-                            {isSelected && (
-                              <span className="ac-ModelCheck" aria-hidden>
-                                ✓
-                              </span>
-                            )}
                           </span>
-                          {(reason(m) || m.source === 'custom' || capabilities.some((k) => m.capabilities[k])) && (
-                            <span className="ac-ModelTags">
-                              {reason(m) ? (
-                                <span className="ac-ModelMeta">{reason(m)}</span>
-                              ) : (
-                                <>
-                                  {capabilities
-                                    .filter((k) => m.capabilities[k])
-                                    .map((k) => (
-                                      <span className="ac-ModelPill" key={k}>
-                                        {labels[k]}
-                                      </span>
-                                    ))}
-                                  {m.source === 'custom' && <span className="ac-ModelPill">Custom</span>}
-                                </>
-                              )}
-                            </span>
-                          )}
                         </span>
                       </Button>
                       <IconButton
                         aria-label={(pinned ? 'Unpin ' : 'Pin ') + m.label}
+                        size="sm"
+                        variant="ghost"
                         pressed={pinned}
-                        icon={pinned ? '★' : '☆'}
+                        icon={<Star filled={pinned} />}
                         onClick={() => {
                           const next = pinned
                             ? favorites.filter((v) => pair(v) !== key)
@@ -362,6 +355,9 @@ export function Picker({
                           onPinnedChange?.(next)
                         }}
                       />
+                      <span className="ac-ModelCheck" aria-hidden>
+                        {isSelected && <Check />}
+                      </span>
                     </div>
                   )
                 })}
@@ -383,6 +379,15 @@ export function Picker({
                   <span className="ac-ModelMeta">{manualReason ?? 'Capabilities unknown'}</span>
                 </div>
               )}
+          </div>
+          <div role="status" className="ac-ModelFooter-hint">
+            <span className="ac-ModelKeys" aria-hidden>
+              ↑ ↓ navigate · ↵ select
+            </span>
+            <span>
+              {busy ? <LoadingState inline label="Refreshing models" /> : rows.length + (rows.length === 1 ? ' model' : ' models')}
+            </span>
+            <span className="ac-ModelSr">{active && focused ? focused.label + ' ' + (reason(focused) ?? '') : ''}</span>
           </div>
         </div>
       </ModelOverlay>

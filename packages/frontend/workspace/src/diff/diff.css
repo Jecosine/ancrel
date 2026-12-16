@@ -62,7 +62,7 @@
   }
 }
 
-.ac-UnifiedDiffBlock[data-ac-touch] {
+.ac-UnifiedDiffBlock[data-narrow] {
   padding: 0;
   max-block-size: 70dvh;
 }

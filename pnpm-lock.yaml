@@ -291,6 +291,9 @@ importers:
 
   examples/fe.chat-composer:
     dependencies:
+      '@ancrel/ui':
+        specifier: workspace:*
+        version: link:../../packages/frontend/ui
       '@ancrel/workspace':
         specifier: workspace:*
         version: link:../../packages/frontend/workspace

@@ -5,6 +5,8 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   defaultValue?: string
   onValueChange?(value: string): void
   orientation?: 'horizontal' | 'vertical'
+  /** `line` draws an underline track. `segmented` draws a recessed track with a raised active tab. */
+  variant?: 'line' | 'segmented'
 }
 
 export interface TabListProps extends HTMLAttributes<HTMLDivElement> {

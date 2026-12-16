@@ -83,7 +83,14 @@ async function inspectConsole(name, directory) {
               await inspect('picker')
               await page.keyboard.press('Escape')
               await page.getByRole('button',{name:'Manage providers'}).click()
-              await page.getByRole('button',{name:'Edit Model gateway'}).click()
+              const edit = page.getByRole('button',{name:'Edit Model gateway'})
+              // WebKit can scroll the clipped panel between pointerdown and pointerup.
+              // Wait for the disclosure to expose its full contents before clicking.
+              await expect.poll(() => edit.evaluate(button => {
+                const clip = button.closest('.ac-DisclosureClip')
+                return clip.clientHeight > 0 && clip.clientHeight === clip.scrollHeight
+              })).toBe(true)
+              await edit.click()
               const probe=page.getByRole('button',{name:'Test connection'})
               await probe.evaluate(el => el.scrollIntoView({block:'center'}))
               if (viewport.width < 768) {

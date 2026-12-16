@@ -1,12 +1,24 @@
 .ac-Popover {
   z-index: var(--ac-sys-layer-popover);
   appearance: none;
-  margin: 0;
-  padding: var(--ac-sys-space-inset);
+  /* A 6px gap to the anchor on the open side so the panel never collides with its trigger. */
+  margin: calc(var(--ac-sys-space-tight) * 1.5) 0;
+  padding: var(--ac-sys-space-snug);
+  box-sizing: border-box;
   font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
   color: var(--ac-sys-ink-primary);
-  background: var(--ac-sys-surface-raised);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
-  border-radius: var(--ac-sys-radius-md);
-  box-shadow: var(--ac-sys-elevation-card);
+  background: var(--ac-sys-surface-overlay);
+  border: 0;
+  border-radius: var(--ac-sys-radius-panel);
+  box-shadow: var(--ac-sys-shadow-popover);
+}
+
+.ac-Popover[data-placement="left"],
+.ac-Popover[data-placement="right"] {
+  margin: 0 calc(var(--ac-sys-space-tight) * 1.5);
+}
+
+@media (forced-colors: active) {
+  .ac-Popover { border: calc(var(--ac-sys-space-hair) / 2) solid CanvasText; }
 }

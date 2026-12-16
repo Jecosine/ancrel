@@ -1,16 +1,16 @@
 .ac-Tooltip {
   z-index: var(--ac-sys-layer-popover);
   appearance: none;
-  margin: 0;
+  margin: calc(var(--ac-sys-space-tight) * 1.5) 0;
   /* A tooltip is a caption, so it sits one step below the body scale it annotates. */
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-meta-size);
   font-weight: var(--ac-sys-type-meta-weight);
   line-height: var(--ac-sys-type-meta-lineHeight);
   padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
-  color: var(--ac-sys-ink-primary);
-  background: var(--ac-sys-surface-overlay);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
-  border-radius: var(--ac-sys-radius-md);
-  box-shadow: var(--ac-sys-elevation-raised);
+  color: var(--ac-sys-ink-inverse);
+  background: var(--ac-sys-ink-primary);
+  border: 0;
+  border-radius: var(--ac-sys-radius-control);
+  box-shadow: var(--ac-sys-shadow-popover);
 }

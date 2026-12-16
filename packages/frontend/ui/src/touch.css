@@ -1,31 +1,51 @@
-:is([data-ac-touch="auto"], [data-density="touch"]) :is(.ac-Button[data-size], .ac-IconButton[data-size], .ac-TextInputFrame[data-size],
-    .ac-TextInput, .ac-Select[data-size], .ac-Tab, .ac-DisclosureTrigger, .ac-CheckboxLabel,
-    .ac-Checkbox:not(.ac-CheckboxLabel > .ac-Checkbox)) {
+/*
+ * Touch sizing. Desktop fine-pointer controls keep the 32/28 scale; the 44px hit target
+ * and the 16px input size that stops iOS Safari zooming apply ONLY to real touch hardware
+ * (`pointer: coarse`) or to an explicit opt-in: `data-density="touch"` (the mobile
+ * preview) or `data-ac-touch="on"`. Viewport width never switches this on.
+ *
+ * The minimum is applied to the OUTER interactive box. The native input inside a
+ * TextInputFrame is stretched by the frame, so it is never sized twice.
+ */
+:is([data-ac-touch="on"], [data-density="touch"]) :is(.ac-Button[data-size], .ac-IconButton[data-size], .ac-TextInputFrame[data-size],
+    .ac-Select[data-size], .ac-Tab, .ac-DisclosureTrigger, .ac-CheckboxLabel, .ac-Checkbox:not(.ac-CheckboxLabel > .ac-Checkbox)) {
   min-inline-size: var(--ac-sys-size-hitTarget);
   min-block-size: var(--ac-sys-size-hitTarget);
 }
 
-:is([data-ac-touch="auto"], [data-density="touch"]) :is(.ac-TextInputFrame, .ac-TextInput, .ac-Select) {
+:is([data-ac-touch="on"], [data-density="touch"]) :is(.ac-TextInputFrame[data-size], .ac-Select[data-size]) {
+  min-inline-size: 0;
   font-size: var(--ac-sys-type-body-size);
 }
 
-:is([data-ac-touch="auto"], [data-density="touch"]) .ac-ButtonGroup > .ac-Button + .ac-Button {
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-ChipBar-items > .ac-Button[data-size] {
+  min-inline-size: 0;
+  min-block-size: var(--ac-sys-size-controlSm);
+}
+
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-ButtonGroup > .ac-Button + .ac-Button {
   margin-inline-start: 0;
   border-inline-start-width: 0;
 }
 
-:is([data-ac-touch="auto"], [data-density="touch"]) .ac-Tab { flex: none; }
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-Tab { flex: none; }
 
-@media (pointer: coarse), (width < 768px) {
+@media (pointer: coarse) {
   :is(.ac-Button[data-size], .ac-IconButton[data-size], .ac-TextInputFrame[data-size],
-      .ac-TextInput, .ac-Select[data-size], .ac-Tab, .ac-DisclosureTrigger, .ac-CheckboxLabel,
+      .ac-Select[data-size], .ac-Tab, .ac-DisclosureTrigger, .ac-CheckboxLabel,
       .ac-Checkbox:not(.ac-CheckboxLabel > .ac-Checkbox)) {
     min-inline-size: var(--ac-sys-size-hitTarget);
     min-block-size: var(--ac-sys-size-hitTarget);
   }
 
-  :is(.ac-TextInputFrame, .ac-TextInput, .ac-Select) {
+  :is(.ac-TextInputFrame[data-size], .ac-Select[data-size]) {
+    min-inline-size: 0;
     font-size: var(--ac-sys-type-body-size);
+  }
+
+  .ac-ChipBar-items > .ac-Button[data-size] {
+    min-inline-size: 0;
+    min-block-size: var(--ac-sys-size-controlSm);
   }
 
   .ac-ButtonGroup > .ac-Button + .ac-Button {

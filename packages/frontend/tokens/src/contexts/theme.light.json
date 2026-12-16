@@ -3,11 +3,11 @@
     "surface": {
       "canvas": {
         "$type": "color",
-        "$value": "{ref.color.xf5f5f7}"
+        "$value": "{ref.color.xfafafa}"
       },
       "chrome": {
         "$type": "color",
-        "$value": "{ref.color.xf0f0f3}"
+        "$value": "{ref.color.xfafafa}"
       },
       "panel": {
         "$type": "color",
@@ -23,25 +23,29 @@
       },
       "sunken": {
         "$type": "color",
-        "$value": "{ref.color.xebebef}"
+        "$value": "{ref.color.xf4f4f5}"
+      },
+      "control": {
+        "$type": "color",
+        "$value": "{ref.color.xffffff}"
       }
     },
     "ink": {
       "primary": {
         "$type": "color",
-        "$value": "{ref.color.x202025}"
+        "$value": "{ref.color.x09090b}"
       },
       "secondary": {
         "$type": "color",
-        "$value": "{ref.color.x393941}"
+        "$value": "{ref.color.x52525b}"
       },
       "muted": {
         "$type": "color",
-        "$value": "{ref.color.x52525e}"
+        "$value": "{ref.color.x6b6b76}"
       },
       "disabled": {
         "$type": "color",
-        "$value": "{ref.color.x9a9aa5}"
+        "$value": "{ref.color.xa1a1aa}"
       },
       "inverse": {
         "$type": "color",
@@ -51,25 +55,29 @@
     "border": {
       "subtle": {
         "$type": "color",
-        "$value": "{ref.color.xe6e6ea}"
+        "$value": "{ref.color.xececee}"
       },
       "default": {
         "$type": "color",
-        "$value": "{ref.color.xdcdce3}"
+        "$value": "{ref.color.xe4e4e7}"
       },
       "control": {
         "$type": "color",
-        "$value": "{ref.color.x7d7d89}"
+        "$value": "{ref.color.x09090bA16}"
       },
       "hairline": {
         "$type": "color",
-        "$value": "{ref.color.blackA08}"
+        "$value": "{ref.color.x09090bA08}"
+      },
+      "controlHover": {
+        "$type": "color",
+        "$value": "{ref.color.x09090bA26}"
       }
     },
     "action": {
       "accent": {
         "$type": "color",
-        "$value": "{ref.color.x684a84}"
+        "$value": "{ref.color.x18181b}"
       },
       "accentInk": {
         "$type": "color",
@@ -77,80 +85,100 @@
       },
       "hover": {
         "$type": "color",
-        "$value": "{ref.color.xf1eef4}"
+        "$value": "{ref.color.x09090bA04}"
       },
       "pressed": {
         "$type": "color",
-        "$value": "{ref.color.xe1dae7}"
+        "$value": "{ref.color.x09090bA08}"
       },
       "selected": {
         "$type": "color",
-        "$value": "{ref.color.xe9e2f0}"
+        "$value": "{ref.color.x09090bA06}"
       },
       "focus": {
         "$type": "color",
-        "$value": "{ref.color.x684a84}"
+        "$value": "{ref.color.x18181b}"
       },
       "focusRing": {
         "$type": "color",
-        "$value": "{ref.color.x684a84A35}"
+        "$value": "{ref.color.x18181bA18}"
+      },
+      "accentHover": {
+        "$type": "color",
+        "$value": "{ref.color.x27272a}"
       }
     },
     "status": {
       "success": {
         "fg": {
           "$type": "color",
-          "$value": "{ref.color.x176649}"
+          "$value": "{ref.color.x046c4e}"
         },
         "bg": {
           "$type": "color",
-          "$value": "{ref.color.xe4f4ec}"
+          "$value": "{ref.color.x059669A10}"
         },
         "border": {
           "$type": "color",
-          "$value": "{ref.color.x80af97}"
+          "$value": "{ref.color.x059669A28}"
+        },
+        "dot": {
+          "$type": "color",
+          "$value": "{ref.color.x059669}"
         }
       },
       "warning": {
         "fg": {
           "$type": "color",
-          "$value": "{ref.color.x765400}"
+          "$value": "{ref.color.x92400e}"
         },
         "bg": {
           "$type": "color",
-          "$value": "{ref.color.xfaf1d9}"
+          "$value": "{ref.color.xb45309A10}"
         },
         "border": {
           "$type": "color",
-          "$value": "{ref.color.xb7a167}"
+          "$value": "{ref.color.xb45309A28}"
+        },
+        "dot": {
+          "$type": "color",
+          "$value": "{ref.color.xb45309}"
         }
       },
       "danger": {
         "fg": {
           "$type": "color",
-          "$value": "{ref.color.x9f3035}"
+          "$value": "{ref.color.xbe123c}"
         },
         "bg": {
           "$type": "color",
-          "$value": "{ref.color.xfbeaec}"
+          "$value": "{ref.color.xe11d48A10}"
         },
         "border": {
           "$type": "color",
-          "$value": "{ref.color.xcd9092}"
+          "$value": "{ref.color.xe11d48A28}"
+        },
+        "dot": {
+          "$type": "color",
+          "$value": "{ref.color.xe11d48}"
         }
       },
       "info": {
         "fg": {
           "$type": "color",
-          "$value": "{ref.color.x315c91}"
+          "$value": "{ref.color.x1d4ed8}"
         },
         "bg": {
           "$type": "color",
-          "$value": "{ref.color.xe9f0fa}"
+          "$value": "{ref.color.x2563ebA10}"
         },
         "border": {
           "$type": "color",
-          "$value": "{ref.color.x89a5c7}"
+          "$value": "{ref.color.x2563ebA28}"
+        },
+        "dot": {
+          "$type": "color",
+          "$value": "{ref.color.x2563eb}"
         }
       }
     },
@@ -158,44 +186,58 @@
       "add": {
         "fg": {
           "$type": "color",
-          "$value": "{ref.color.x176649}"
+          "$value": "{ref.color.x046c4e}"
         },
         "bg": {
           "$type": "color",
-          "$value": "{ref.color.xe4f4ec}"
+          "$value": "{ref.color.x059669A10}"
         }
       },
       "remove": {
         "fg": {
           "$type": "color",
-          "$value": "{ref.color.x9f3035}"
+          "$value": "{ref.color.xbe123c}"
         },
         "bg": {
           "$type": "color",
-          "$value": "{ref.color.xfbeaec}"
+          "$value": "{ref.color.xe11d48A10}"
         }
       },
       "gutter": {
         "$type": "color",
-        "$value": "{ref.color.x52525e}"
+        "$value": "{ref.color.x6b6b76}"
       }
     },
     "elevation": {
       "raised": {
         "$type": "shadow",
-        "$value": "{ref.shadow.light.raised}"
+        "$value": "{ref.shadow.light.control}"
       },
       "overlay": {
         "$type": "shadow",
-        "$value": "{ref.shadow.light.overlay}"
+        "$value": "{ref.shadow.light.popover}"
       },
       "card": {
         "$type": "shadow",
-        "$value": "{ref.shadow.light.card}"
+        "$value": "{ref.shadow.light.control}"
       },
       "scrim": {
         "$type": "color",
-        "$value": "{ref.color.blackA42}"
+        "$value": "{ref.color.x000000A42}"
+      }
+    },
+    "shadow": {
+      "control": {
+        "$type": "shadow",
+        "$value": "{ref.shadow.light.control}"
+      },
+      "popover": {
+        "$type": "shadow",
+        "$value": "{ref.shadow.light.popover}"
+      },
+      "modal": {
+        "$type": "shadow",
+        "$value": "{ref.shadow.light.modal}"
       }
     }
   }

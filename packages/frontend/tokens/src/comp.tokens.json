@@ -43,6 +43,20 @@
         "$type": "dimension",
         "$value": "{sys.internal.outlineWidth}"
       }
+    },
+    "model": {
+      "pickerWidth": {
+        "$type": "dimension",
+        "$value": "{sys.internal.modelPickerWidth}"
+      },
+      "pickerRowHeight": {
+        "$type": "dimension",
+        "$value": "{sys.internal.modelPickerRowHeight}"
+      },
+      "pickerSearchHeight": {
+        "$type": "dimension",
+        "$value": "{sys.internal.modelPickerSearchHeight}"
+      }
     }
   }
 }

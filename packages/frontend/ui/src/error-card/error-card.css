@@ -2,9 +2,9 @@
   display: grid;
   gap: var(--ac-sys-space-snug);
   box-sizing: border-box;
-  padding: var(--ac-sys-space-inset);
+  padding: calc(var(--ac-sys-space-inset) + var(--ac-sys-space-hair)) calc(var(--ac-sys-space-inset) + var(--ac-sys-space-snug) / 2);
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-status-danger-border);
-  border-radius: var(--ac-sys-radius-md);
+  border-radius: var(--ac-sys-radius-panel);
   background: var(--ac-sys-status-danger-bg);
   color: var(--ac-sys-status-danger-fg);
   font-family: var(--ac-sys-type-family-sans);
@@ -34,13 +34,13 @@
 }
 
 .ac-ErrorCard[data-tone="neutral"] {
-  border-color: var(--ac-sys-border-default);
+  border-color: var(--ac-sys-border-hairline);
   background: var(--ac-sys-surface-sunken);
   color: var(--ac-sys-ink-secondary);
 }
 
 .ac-ErrorCard[data-tone="accent"] {
-  border-color: var(--ac-sys-action-accent);
+  border-color: var(--ac-sys-border-control);
   background: var(--ac-sys-action-selected);
   color: var(--ac-sys-ink-primary);
 }
@@ -52,10 +52,11 @@
   gap: var(--ac-sys-space-snug);
 }
 
+/* A compact 13px/600 title, not a page heading. */
 .ac-ErrorCardTitle {
-  font-size: var(--ac-sys-type-heading-3-size);
+  font-size: var(--ac-sys-type-ui-size);
   font-weight: var(--ac-sys-type-heading-3-weight);
-  line-height: var(--ac-sys-type-heading-3-lineHeight);
+  line-height: var(--ac-sys-type-ui-lineHeight);
 }
 
 .ac-ErrorCardCode {
@@ -64,7 +65,7 @@
   line-height: var(--ac-sys-type-code-lineHeight);
 }
 
-.ac-ErrorCardDetail { color: var(--ac-sys-ink-primary); }
+.ac-ErrorCardDetail { color: var(--ac-sys-ink-secondary); font-size: var(--ac-sys-type-meta-size); line-height: var(--ac-sys-type-meta-lineHeight); font-weight: var(--ac-sys-type-ui-weight); }
 
 .ac-ErrorCard:is(:focus-visible, [data-state="focus"]) {
   border-color: var(--ac-sys-action-focus);

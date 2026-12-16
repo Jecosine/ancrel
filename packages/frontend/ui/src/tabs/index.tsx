@@ -40,7 +40,7 @@ function usePart(kind: Part['kind'], value: string, customId?: string, disabled?
 }
 
 export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs(
-  { value, defaultValue, onValueChange, orientation = 'horizontal', className, children, ...props }, ref,
+  { value, defaultValue, onValueChange, orientation = 'horizontal', variant = 'line', className, children, ...props }, ref,
 ) {
   const prefix = React.useId()
   const [choice, change, setChoice] = useControllableState<string | undefined>(
@@ -68,7 +68,7 @@ export const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   }
 
   return <Context.Provider value={{ prefix, parts, register, selected, tabStop, orientation, focus: setFocused, select }}>
-    <div {...props} ref={ref} data-ac="Tabs" data-orientation={orientation}
+    <div {...props} ref={ref} data-ac="Tabs" data-orientation={orientation} data-variant={variant}
       className={className ? `ac-Tabs ${className}` : 'ac-Tabs'}>{children}</div>
   </Context.Provider>
 })

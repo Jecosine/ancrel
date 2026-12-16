@@ -105,7 +105,7 @@
   max-block-size: calc(100% - max(env(safe-area-inset-top, 0px), var(--ac-sys-space-inset)));
   border-inline: 0;
   border-block-start: 1px solid var(--ac-sys-border-hairline);
-  border-radius: var(--ac-sys-radius-lg) var(--ac-sys-radius-lg) 0 0;
+  border-radius: var(--ac-sys-radius-panel) var(--ac-sys-radius-panel) 0 0;
   padding: 0;
   overflow: hidden;
 }

@@ -35,8 +35,8 @@
   align-self: stretch;
   gap: var(--ac-sys-space-tight);
   flex: none;
-  min-block-size: var(--ac-sys-size-hitTarget);
-  min-inline-size: var(--ac-sys-size-hitTarget);
+  min-block-size: var(--ac-sys-size-control);
+  min-inline-size: var(--ac-sys-size-control);
   padding: 0 var(--ac-sys-space-snug);
   border: 0;
   background: transparent;
@@ -46,6 +46,13 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .ac-DomainBar-item {
+    min-block-size: var(--ac-sys-size-hitTarget);
+    min-inline-size: var(--ac-sys-size-hitTarget);
+  }
 }
 
 .ac-DomainBar-item:is(:hover, [aria-current]) { color: var(--ac-sys-ink-primary); }

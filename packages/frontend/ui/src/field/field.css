@@ -3,14 +3,13 @@
   font-family: var(--ac-sys-type-family-sans);
   margin: 0;
   display: grid;
-  gap: var(--ac-sys-space-tight);
+  /* 6px between label, control and helper text. */
+  gap: calc(var(--ac-sys-space-tight) * 1.5);
   color: var(--ac-sys-ink-primary);
 }
 
-/* A label follows the control scale so it never outgrows the control it names; the
-   label weight is what separates the two roles. */
 .ac-FieldLabel {
-  font-size: var(--ac-sys-type-ui-size);
+  font-size: var(--ac-sys-type-label-size);
   line-height: var(--ac-sys-type-label-lineHeight);
   font-weight: var(--ac-sys-type-label-weight);
 }
@@ -18,27 +17,17 @@
 .ac-FieldDescription, .ac-FieldError {
   font-size: var(--ac-sys-type-meta-size);
   line-height: var(--ac-sys-type-meta-lineHeight);
+  font-weight: var(--ac-sys-type-ui-weight);
 }
 
 .ac-FieldDescription {
-  color: var(--ac-sys-ink-secondary);
+  color: var(--ac-sys-ink-muted);
 }
 
 .ac-FieldRequired {
   color: var(--ac-sys-status-danger-fg);
 }
 
-/* The error is a block, not a bare coloured line, so it stays readable when it sits
-   next to a description of the same size. */
 .ac-FieldError {
   color: var(--ac-sys-status-danger-fg);
-  padding: var(--ac-sys-space-hair) var(--ac-sys-space-snug);
-  border-inline-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-status-danger-border);
-  background: color-mix(in srgb, var(--ac-sys-status-danger-bg) 60%, transparent);
-}
-
-@media (forced-colors: active) {
-  .ac-FieldError {
-    border-inline-start-color: CanvasText;
-  }
 }

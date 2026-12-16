@@ -553,7 +553,7 @@ test('pastes native page copies over a CodeBlock sentinel, during and after pref
   const route = 'docs/frontend/code-block/'
   const raw = await (await request.get('raw/frontend/code-block.md')).text()
   const header = ['Ancrel release: ' + release, 'Page: ' + baseURL + route, 'Item: fe.code-block',
-    'Package: @ancrel/ui@0.3.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
+    'Package: @ancrel/ui@0.4.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
   let releaseRequest!: () => void
   const pending = new Promise<void>(resolve => { releaseRequest = resolve })
   let requests = 0
@@ -632,7 +632,7 @@ test('persists the 390px viewport per stage while preserving page preferences', 
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await expect(stage).toHaveAttribute('data-demo-ready', '')
   await stage.getByRole('radio', { name: 'Mobile' }).check()
-  await expect(canvas).toHaveAttribute('data-ac-touch', 'auto')
+  await expect(canvas).toHaveAttribute('data-density', 'touch')
   await expect(canvas.locator('.ac-WorkspaceShell')).toHaveCSS('width', '390px')
   await expect(canvas.getByRole('button', { name: 'Show sidebar' })).toBeVisible()
   await expect(page.locator('[data-stage="fe.workspace-shell.studio"] .ac-ShowcaseStage-frame')).toHaveAttribute('data-viewport', 'desktop')
@@ -646,7 +646,7 @@ test('persists the 390px viewport per stage while preserving page preferences', 
   expect(await stage.locator('.ac-ShowcaseStage-canvas').evaluate(node => [node.scrollWidth > node.clientWidth,
     document.documentElement.scrollWidth])).toEqual([false, 320])
   await stage.getByRole('radio', { name: 'Desktop' }).check()
-  await expect(canvas).not.toHaveAttribute('data-ac-touch')
+  await expect(canvas).not.toHaveAttribute('data-density')
 })
 
 test('uses the 390px viewport with blocked storage and emits touch-sized controls', async ({ page }) => {
@@ -660,7 +660,7 @@ test('uses the 390px viewport with blocked storage and emits touch-sized control
   expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   await trigger.click()
   await expect(page.getByRole('dialog').getByRole('combobox')).toBeVisible()
-  await expect(page.locator('.ac-Portal').last()).toHaveAttribute('data-ac-touch', 'auto')
+  await expect(page.locator('.ac-Portal').last()).toHaveAttribute('data-density', 'touch')
 })
 
 test.describe('static stage navigation', () => {

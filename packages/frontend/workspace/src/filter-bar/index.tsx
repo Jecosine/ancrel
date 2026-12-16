@@ -51,7 +51,7 @@ export const FilterBar = React.forwardRef<HTMLDivElement, FilterBarProps>(functi
   const compact = narrowMode === 'sheet' && (narrow || (narrowBreakpoint === undefined && inShell))
   const hasFilters = filters != null && typeof filters !== 'boolean' && filters !== '' &&
     (!Array.isArray(filters) || filters.length > 0)
-  return <div ref={root} data-ac-touch={compact ? 'auto' : undefined} role="search" aria-label={label} data-ac="FilterBar"
+  return <div ref={root} data-compact={compact ? '' : undefined} role="search" aria-label={label} data-ac="FilterBar"
     className={['ac-FilterBar', className].filter(Boolean).join(' ')}>
     <TextInput type="text" role="searchbox" aria-label={label} placeholder={placeholder} value={value}
       onChange={event => onValueChange(event.currentTarget.value)} />

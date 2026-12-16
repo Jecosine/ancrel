@@ -1,4 +1,11 @@
 .ac-Select {
+  /* The chevron is two diagonal 1.5px arms drawn from the ink token, so it follows the
+     theme. It is replaced by the platform arrow in forced colours. */
+  --ac-private-chevron: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair) / 2);
+  --ac-private-arm: transparent calc(50% - var(--ac-sys-space-hair) * 0.375),
+    var(--ac-sys-ink-muted) calc(50% - var(--ac-sys-space-hair) * 0.375),
+    var(--ac-sys-ink-muted) calc(50% + var(--ac-sys-space-hair) * 0.375),
+    transparent calc(50% + var(--ac-sys-space-hair) * 0.375);
   box-sizing: border-box;
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-ui-size);
@@ -10,22 +17,26 @@
   appearance: none;
   min-inline-size: 0;
   min-block-size: var(--ac-sys-size-control);
-  padding-inline: var(--ac-sys-space-snug) calc(var(--ac-sys-space-inset) + var(--ac-sys-size-icon));
+  padding-block: 0;
+  padding-inline: calc(var(--ac-sys-space-snug) + var(--ac-sys-space-hair)) calc(var(--ac-sys-space-inset) + var(--ac-sys-size-icon));
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
-  border-radius: var(--ac-sys-radius-md);
-  background-color: var(--ac-sys-surface-sunken);
-  /* Two half-square gradients meet into one downward caret. Drawn from tokens so it
-     follows the theme, and replaced by the platform arrow in forced colours. */
+  border-radius: var(--ac-sys-radius-control);
+  background-color: var(--ac-sys-surface-control);
+  box-shadow: var(--ac-sys-shadow-control);
   background-image:
-    linear-gradient(135deg, var(--ac-sys-ink-muted) 50%, transparent 50%),
-    linear-gradient(225deg, var(--ac-sys-ink-muted) 50%, transparent 50%);
+    linear-gradient(to bottom left, var(--ac-private-arm)),
+    linear-gradient(to bottom right, var(--ac-private-arm));
   background-repeat: no-repeat;
   background-position:
-    calc(100% - var(--ac-sys-space-inset) + var(--ac-sys-space-hair)) center,
-    calc(100% - var(--ac-sys-space-inset) - calc(var(--ac-sys-space-tight) * 1.5) + var(--ac-sys-space-hair)) center;
-  background-size: calc(var(--ac-sys-space-tight) * 1.5) calc(var(--ac-sys-space-tight) * 1.5);
+    right calc(var(--ac-sys-space-inset) + var(--ac-private-chevron)) center,
+    right var(--ac-sys-space-inset) center;
+  background-size: var(--ac-private-chevron) var(--ac-private-chevron);
   color: var(--ac-sys-ink-primary);
   cursor: pointer;
+}
+
+.ac-Select:hover:enabled {
+  border-color: var(--ac-sys-border-controlHover);
 }
 
 .ac-Select[data-size="sm"] {
@@ -38,15 +49,16 @@
 
 .ac-Select:disabled {
   color: var(--ac-sys-ink-disabled);
-  border-color: var(--ac-sys-border-default);
-  background-color: var(--ac-sys-surface-panel);
+  border-color: var(--ac-sys-border-hairline);
+  background-color: var(--ac-sys-surface-sunken);
+  box-shadow: none;
   cursor: default;
 }
 
 .ac-Select[aria-invalid="true"] {
-  border-color: var(--ac-sys-status-danger-border);
+  border-color: var(--ac-sys-status-danger-fg);
   box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5)
-    color-mix(in srgb, var(--ac-sys-status-danger-border) 35%, transparent);
+    color-mix(in srgb, var(--ac-sys-status-danger-fg) 16%, transparent);
 }
 
 .ac-Select:focus {
@@ -61,7 +73,8 @@
 
 .ac-Select[aria-invalid="true"]:is(:focus-visible, [data-state="focus"]) {
   border-color: var(--ac-sys-status-danger-fg);
-  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5)
+    color-mix(in srgb, var(--ac-sys-status-danger-fg) 28%, transparent);
 }
 
 @media (forced-colors: active) {

@@ -201,7 +201,7 @@ function Form({
     }
   }
   return (
-    <div className="ac-Models" data-ac-touch="auto">
+    <div className="ac-Models ac-ModelForm">
       <div className="ac-ModelGrid">
         <Field label="Protocol">
           <Select
@@ -308,12 +308,12 @@ function Form({
           </Button>
         </div>
       )}
-      <div className="ac-ModelActions">
-        <strong>API key</strong>
+      <div className="ac-ModelActions ac-ModelKey">
+        <strong className="ac-ModelKeyLabel">API key</strong>
         {needsKey && action === 'keep' ? (
           <span>Target changed. Replace or clear the key.</span>
         ) : (
-          <span className="ac-ModelMeta">
+          <span className="ac-ModelMeta ac-ModelSecret">
             {action === 'clear' ? 'Will clear on save' : secretLabel(needsKey ? initial : draft)}
           </span>
         )}

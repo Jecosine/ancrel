@@ -89,7 +89,6 @@
   content: "";
   width: var(--ac-comp-split-handle-size);
   background-color: var(--ac-sys-border-hairline);
-  transition: background-color var(--ac-sys-motion-fast) var(--ac-sys-motion-easing);
 }
 
 .ac-ResizeHandle:is(:hover, [data-state="hover"])::before {

@@ -31,9 +31,9 @@
   line-height: var(--ac-sys-type-ui-lineHeight);
   color: var(--ac-sys-ink-primary);
   background: var(--ac-sys-surface-raised);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-default);
-  border-radius: var(--ac-sys-radius-md);
-  box-shadow: var(--ac-sys-elevation-card), var(--ac-sys-elevation-raised);
+  border: 0;
+  border-radius: var(--ac-sys-radius-panel);
+  box-shadow: var(--ac-sys-shadow-popover);
 }
 
 .ac-ToastItem > .ac-Button {
@@ -41,7 +41,7 @@
   margin-inline-start: auto;
 }
 
-/* Uniform 1px four-sided semantic border matching ErrorCard + restrained semantic dot accent. */
+/* The tone is a restrained 6px dot on a neutral popover surface. */
 .ac-ToastItem[data-tone]:not([data-tone="neutral"])::before {
   content: "";
   flex: none;
@@ -50,55 +50,36 @@
   border-radius: var(--ac-sys-radius-pill);
 }
 
-.ac-ToastItem[data-tone="danger"] {
-  border-color: var(--ac-sys-status-danger-border);
-  background: color-mix(in srgb, var(--ac-sys-status-danger-bg) 55%, var(--ac-sys-surface-raised));
-}
+
 
 .ac-ToastItem[data-tone="danger"]::before {
-  background: var(--ac-sys-status-danger-fg);
+  background: var(--ac-sys-status-danger-dot);
 }
 
-.ac-ToastItem[data-tone="info"] {
-  border-color: var(--ac-sys-status-info-border);
-  background: color-mix(in srgb, var(--ac-sys-status-info-bg) 55%, var(--ac-sys-surface-raised));
-}
+
 
 .ac-ToastItem[data-tone="info"]::before {
-  background: var(--ac-sys-status-info-fg);
+  background: var(--ac-sys-status-info-dot);
 }
 
-.ac-ToastItem[data-tone="success"] {
-  border-color: var(--ac-sys-status-success-border);
-  background: color-mix(in srgb, var(--ac-sys-status-success-bg) 55%, var(--ac-sys-surface-raised));
-}
+
 
 .ac-ToastItem[data-tone="success"]::before {
-  background: var(--ac-sys-status-success-fg);
+  background: var(--ac-sys-status-success-dot);
 }
 
-.ac-ToastItem[data-tone="warning"] {
-  border-color: var(--ac-sys-status-warning-border);
-  background: color-mix(in srgb, var(--ac-sys-status-warning-bg) 55%, var(--ac-sys-surface-raised));
-}
+
 
 .ac-ToastItem[data-tone="warning"]::before {
-  background: var(--ac-sys-status-warning-fg);
-}
-
-.ac-ToastItem[data-tone="accent"] {
-  border-color: color-mix(in srgb, var(--ac-sys-action-accent) 60%, var(--ac-sys-border-default));
-  background: color-mix(in srgb, var(--ac-sys-action-selected) 55%, var(--ac-sys-surface-raised));
+  background: var(--ac-sys-status-warning-dot);
 }
 
 .ac-ToastItem[data-tone="accent"]::before {
-  background: var(--ac-sys-action-accent);
+  background: var(--ac-sys-ink-primary);
 }
 
 @media (forced-colors: active) {
-  .ac-ToastItem[data-tone] {
-    border-color: CanvasText;
-  }
+  .ac-ToastItem { border: calc(var(--ac-sys-space-hair) / 2) solid CanvasText; }
 
   .ac-ToastItem[data-tone]:not([data-tone="neutral"])::before {
     background: Highlight;
