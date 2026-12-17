@@ -5,11 +5,12 @@ import { WorkspaceShell, ChatComposer, FilterBar, type WorkspaceShellProps, type
   type FilterBarProps } from '@ancrel/workspace'
 import { UnifiedDiffBlock, type UnifiedDiffBlockProps } from '@ancrel/workspace/diff'
 
-export const sizes: Record<Density, number> = { compact: 28, comfortable: 32 }
+export const sizes: Record<Density, number> = { compact: 28, comfortable: 32, spacious: 38 }
 export function control(d: Density) {
   switch (d) {
     case 'compact': return 28
     case 'comfortable': return 32
+    case 'spacious': return 38
     default: {
       const unreachable: never = d
       return unreachable

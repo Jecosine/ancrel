@@ -28,7 +28,9 @@ description: 用不可变的 0.9.0 快照核对组件接口、示例、设计令
 pnpm add -E @ancrel/tokens@0.5.0 @ancrel/ui@0.6.0 @ancrel/workspace@0.7.0
 ```
 
-原有页面默认保留清晰的边框、常规间距和单色按钮。想单独调整助手侧栏，可以在它的容器上设置 `data-appearance="soft"`、`data-density="spacious"` 和 `data-accent="teal"`。其他区域沿用原来的外观。
+原有页面默认保留清晰的边框、常规间距和单色按钮。如果代码用 `switch` 或 `Record<Density, …>` 列出了每档密度，请补上 `spacious`。这档的常规控件默认高 38 像素。
+
+想单独调整助手侧栏，可以在它的容器上设置 `data-appearance="soft"`、`data-density="spacious"` 和 `data-accent="teal"`。其他区域沿用原来的外观。
 
 用 [SegmentedControl](/docs/frontend/segmented-control/) 切换视图，用 [ChoiceGroup](/docs/frontend/choice-group/) 并排展示选项，用 [Slider](/docs/frontend/slider/) 调节音量。试试[助手侧边栏](/docs/recipes/companion-sidebar/)，切换明暗主题后再检查输入框和按钮。
 
