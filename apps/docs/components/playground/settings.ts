@@ -27,16 +27,21 @@ const controls: Record<string, Control[]> = {
   'fe.progress': [numeric('value', '2', ['0', '1', '2', '4']), numeric('max', '4', ['4', '8']), toggle('indeterminate')],
   'fe.error-card': [choice('tone', 'danger', ['danger', 'warning', 'info']), text('code', 'E_UPLOAD')],
   'fe.disclosure': [toggle('defaultOpen')],
-  'fe.button': [choice('variant', 'secondary', ['primary', 'secondary', 'ghost', 'danger']), size,
+  'fe.button': [choice('variant', 'secondary', ['primary', 'secondary', 'ghost', 'danger', 'soft']), size,
+    choice('tone', 'neutral', ['neutral', 'accent', 'warning']), toggle('fullWidth'),
     toggle('loading'), { name: 'loadingLabel', initial: 'Saving' }, disabled],
-  'fe.icon-button': [choice('variant', 'ghost', ['ghost', 'secondary']), size, toggle('pressed'), disabled,
+  'fe.icon-button': [choice('variant', 'ghost', ['ghost', 'secondary', 'soft', 'primary']),
+    choice('tone', 'neutral', ['neutral', 'accent']), choice('shape', 'rounded', ['rounded', 'circle']), size, toggle('pressed'), disabled,
     { name: 'aria-label', initial: 'Pin item' }],
   'fe.badge': [choice('tone', 'neutral', ['neutral', 'accent', 'success', 'warning', 'danger', 'info']),
     choice('variant', 'soft', ['soft', 'outline'])],
   'fe.status-badge': [choice('status', 'success', ['success', 'warning', 'danger', 'info', 'neutral']),
     { name: 'label', initial: 'Build status' }],
-  'fe.checkbox': [choice('checked', 'false', ['false', 'true', 'mixed']), disabled],
+  'fe.checkbox': [choice('checked', 'false', ['false', 'true', 'mixed']), choice('shape', 'square', ['square', 'circle']), disabled],
   'fe.field': [toggle('required')],
+  'fe.segmented-control': [size, toggle('fullWidth')],
+  'fe.choice-group': [choice('columns', 'auto', ['auto', '2', '3', '4'])],
+  'fe.slider': [toggle('showValue', true), choice('layout', 'stacked', ['stacked', 'inline']), disabled, numeric('step', '1', ['1', '5', '10'])],
   'fe.select': [size, toggle('invalid'), disabled],
   'fe.table': [toggle('stickyHeader')],
   'fe.safe-image': [{ name: 'alt', initial: 'Mountain silhouette' }, choice('loading', 'lazy', ['lazy', 'eager'])],
@@ -90,7 +95,7 @@ export function readSettings(fields: Control[], query: URLSearchParams) {
 export function sampleProps(fields: Control[], settings: Settings) {
   return Object.fromEntries(fields.map(({ name, initial, toggle, numeric }) => {
     const value = settings[name]
-    if (numeric) return [name, Number(value)]
+    if (numeric || (name === 'columns' && value !== 'auto')) return [name, Number(value)]
     if (toggle || (name === 'checked' && value !== 'mixed')) return [name, value === 'true']
     // Keep names for assistive technology when a text editor has been cleared.
     return [name, ['label', 'aria-label', 'loadingLabel', 'title', 'content'].includes(name) && !value.trim() ? initial : value]

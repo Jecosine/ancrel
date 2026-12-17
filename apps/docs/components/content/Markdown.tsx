@@ -6,6 +6,7 @@ import { getExample, getInclude, getItem, getReleaseModel, type NavPage } from '
 import { getExpectedBehavior } from '@/lib/source'
 import { CodeBlock, Inline, Step, Steps, ShowcaseStage, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './DocsTable'
 import { LiveDemo } from './LiveDemo'
+import { RecipeStage } from '../recipes/RecipeStage'
 import { Gallery } from '../galleries'
 
 export function Props({ item }: { item: string }) {
@@ -49,7 +50,7 @@ export function Demo({ id }: { id: string }) {
     <section className="ac-docs-example" data-stage={id}>
       <h2 id="live-example">Live example</h2>
       <ShowcaseStage code={code} filename="App.tsx" language="tsx" storageKey={'ac-docs:stage:' + id}
-        showThemeControl showDensityControl
+        showThemeControl showDensityControl={!['fe.segmented-control', 'fe.choice-group', 'fe.slider'].includes(id)}
         playgroundLink={<a className="ac-docs-play-link" aria-label="Open playground" href={releaseHref('playground/' + id + '/')}><span>Playground</span> ↗</a>}>
         <LiveDemo id={id} />
       </ShowcaseStage>
@@ -109,7 +110,9 @@ export function Markdown({ page, Content, controls, metadata }: { metadata?: Rea
     ArticleMetadata: () => metadata ? <div className="ac-docs-meta">{metadata}</div> : null,
     Fence,
     Include: ({ path }: { path: string }) => page.itemId && path === getExample(page.itemId).entry
-      ? <Demo id={page.itemId} /> : <CodeBlock code={getInclude(path)} filename={path} tone="contrast" />,
+      ? <Demo id={page.itemId} />
+      : path.startsWith('apps/docs/components/recipes/') ? <RecipeStage filename={posix.basename(path)} source={getInclude(path)} />
+      : <CodeBlock code={getInclude(path)} filename={path} tone="contrast" />,
     table: ({ children }: { children?: ReactNode }) => <div className="ac-docs-table-scroll"><table>{children}</table></div>,
     li: ({ className, children }: { className?: string; children?: ReactNode }) => <li className={className}>
       {className === 'task-list-item' ? <label>{children}</label> : children}</li>,

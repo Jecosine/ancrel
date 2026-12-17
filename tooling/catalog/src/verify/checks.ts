@@ -90,6 +90,13 @@ export function checkCatalogMinimums(version: string, descriptors: readonly Pick
     assert(frontend >= 49, 'Expected at least 49 public frontend items')
     assert(descriptors.some(d => d.layer === 'frontend' && d.id === 'fe.layout'), 'Missing published frontend descriptor: fe.layout')
   }
+  if (atLeast(0, 9, 0)) {
+    assert(frontend >= 52, 'Expected at least 52 public frontend items')
+    assert(ids.size >= 57, 'Expected at least 57 public items')
+    for (const id of ['fe.segmented-control', 'fe.choice-group', 'fe.slider']) {
+      assert(descriptors.some(d => d.layer === 'frontend' && d.id === id), 'Missing published frontend descriptor: ' + id)
+    }
+  }
 }
 
 export async function checks(site = siteRoot, root = repoRoot, allowMachineOnly = false) {
@@ -274,10 +281,12 @@ async function checkSite(site: string, root: string, local: string, allowMachine
   assert.equal(manifest.version, items.find(i => i.id === 'fe.tokens')?.version)
   assert.equal(manifest.default, 'dark/comfortable')
   assert.deepEqual([...manifest.axes.theme].sort(), ['dark', 'light'])
-  assert.deepEqual([...manifest.axes.density].sort(), ['comfortable', 'compact'])
+  assert.deepEqual([...manifest.axes.density].sort(), ['comfortable', 'compact', 'spacious'])
+  assert.deepEqual([...manifest.axes.appearance].sort(), ['crisp', 'soft'])
+  assert.deepEqual([...manifest.axes.accent].sort(), ['amber', 'indigo', 'mono', 'rose', 'teal'])
   const contexts: Context[] = manifest.contexts
   assert.deepEqual(contexts.map(c => c.theme + '/' + c.density).sort(),
-    ['dark/comfortable', 'dark/compact', 'light/comfortable', 'light/compact'])
+    ['dark/comfortable', 'dark/compact', 'dark/spacious', 'light/comfortable', 'light/compact', 'light/spacious'])
   const defaults = await machine('tokens.json', jsonMime)
   validateSchema('dtcg-profile', JSON.parse(defaults.text), 'tokens.json')
   for (const context of contexts) {

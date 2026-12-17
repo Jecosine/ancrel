@@ -15,13 +15,13 @@ uv sync --locked
 uv run ancrel-prompt-studio serve
 ```
 
-打开 `http://127.0.0.1:8765/docs` 能看到可调用的接口。要看一次改动如何生效，继续按快速上手运行客服摘要示例。[运行 Prompt Studio](/docs/start/prompt-studio/)
+打开 `http://localhost:8765/docs` 能看到可调用的接口。要看一次改动如何生效，继续按快速上手运行客服摘要示例。[运行 Prompt Studio](/docs/start/prompt-studio/)
 
 ## 前端组件与工作台
 
-v0.8.0 目录共有 54 个条目，包含 49 项前端基础模块与组件，以及 5 个用于任务运行与方案演进的 Python 包。前端从 `@ancrel/tokens@0.4.0`、`@ancrel/ui@0.5.0` 和 `@ancrel/workspace@0.6.0` 开始。
+当前目录共有 57 个条目，包含 52 项前端基础模块与组件，以及 5 个用于任务运行与方案演进的 Python 包。前端从 `@ancrel/tokens@0.5.0`、`@ancrel/ui@0.6.0` 和 `@ancrel/workspace@0.7.0` 开始。
 
-新增的[布局组件](/docs/frontend/layout/) 可以统一表单间距、让工具栏自动换行，还能让字段随面板宽度切换为一列或两列。[查看升级指南](/docs/guides/architecture/)
+v0.9.0 可以分别调整外观、间距和强调色。试试[工程工作台](/docs/recipes/engineering-workbench/)、[设备设置面板](/docs/recipes/settings-device-panel/)、[助手侧边栏](/docs/recipes/companion-sidebar/)和[教学卡片](/docs/recipes/editorial-teaching-card/)，选好样式后即可复制示例代码。[查看升级指南](/docs/guides/architecture/)
 
 从 `@ancrel/workspace/model` 接入模型设置。给下一条消息选模型用 [ModelPicker](/docs/frontend/model-picker/)，按写作、评审等用途分配模型用 [ModelRoleMatrix](/docs/frontend/model-role-matrix/)。[ProviderManager](/docs/frontend/provider-manager/) 管理多个服务商，内含 [ProviderConfigForm](/docs/frontend/provider-config-form/) 和 [ProviderConnectionTester](/docs/frontend/provider-connection-tester/)。前后端共用[公开记录格式](/schemas/model-provider.v1.json)。
 

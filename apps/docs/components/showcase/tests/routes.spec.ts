@@ -42,7 +42,7 @@ test('edits live props, restores a shared URL, and exercises native states', asy
   expect(await active.evaluate(el => el.matches(':active'))).toBe(true)
   await page.mouse.up()
   await page.getByRole('combobox', { name: 'Matrix contexts' }).selectOption('all')
-  await expect(matrix.getByRole('table')).toHaveCount(4)
+  await expect(matrix.getByRole('table')).toHaveCount(6)
   await expect(page).toHaveURL(/matrix=all/)
 })
 
@@ -101,7 +101,7 @@ test('follows a token deep link, shows the release ratios, and respects reduced 
   await page.getByLabel('Role family').selectOption('ink')
   await selector.selectOption('sys.ink.primary')
   const table = page.getByRole('table', { name: 'Resolved token values' })
-  await expect(table.getByRole('row')).toHaveCount(5)
+  await expect(table.getByRole('row')).toHaveCount(7)
   await expect(page.getByText('text-ac-ink-primary', { exact: true })).toBeVisible()
   await expect(page.locator('.ac-token-consumers a').first()).toBeVisible()
   await expect(page.locator('.ac-token-pairs')).toContainText('19.061142529601344:1')

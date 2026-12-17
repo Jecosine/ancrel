@@ -53,25 +53,58 @@ export declare interface BottomSheetProps extends DialogProps {
 }
 export declare const Button: React_2.ForwardRefExoticComponent<ButtonProps & React_2.RefAttributes<HTMLButtonElement>>;
 export declare interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'style'> {
-    variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+    variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'soft';
+    tone?: ButtonTone;
+    fullWidth?: boolean;
     size?: ControlSize;
     loading?: boolean;
     loadingLabel?: string;
     leadingIcon?: ReactNode;
     trailingIcon?: ReactNode;
 }
+export declare type ButtonTone = 'neutral' | 'accent' | 'warning';
 export declare const Checkbox: React_2.ForwardRefExoticComponent<CheckboxProps & React_2.RefAttributes<HTMLInputElement>>;
 export declare interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'checked' | 'defaultChecked' | 'onChange' | 'style' | 'size'> {
     checked?: boolean | 'mixed';
     defaultChecked?: boolean;
     onCheckedChange?(next: boolean, event: ChangeEvent<HTMLInputElement>): void;
     label?: ReactNode;
+    shape?: 'square' | 'circle';
 }
 export declare const ChipBar: React_2.ForwardRefExoticComponent<ChipBarProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface ChipBarProps {
     'aria-label': string;
     children: ReactNode;
     className?: string;
+}
+export declare const ChoiceGroup: ChoiceGroupComponent;
+declare interface ChoiceGroupBaseProps<T extends string> extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'children' | 'role'> {
+    options: readonly ChoiceOption<T>[];
+    columns?: 2 | 3 | 4 | 'auto';
+}
+declare type ChoiceGroupComponent = {
+    <T extends string = string>(props: ChoiceGroupProps<T> & React_2.RefAttributes<HTMLDivElement>): React_2.ReactElement | null;
+    displayName?: string;
+};
+export declare interface ChoiceGroupMultipleProps<T extends string = string> extends ChoiceGroupBaseProps<T> {
+    type: 'multiple';
+    value?: readonly T[];
+    defaultValue?: readonly T[];
+    onValueChange?(value: T[]): void;
+}
+export declare type ChoiceGroupProps<T extends string = string> = ChoiceGroupSingleProps<T> | ChoiceGroupMultipleProps<T>;
+export declare interface ChoiceGroupSingleProps<T extends string = string> extends ChoiceGroupBaseProps<T> {
+    type?: 'single';
+    value?: T;
+    defaultValue?: T;
+    onValueChange?(value: T): void;
+}
+export declare interface ChoiceOption<T extends string = string> {
+    value: T;
+    label: ReactNode;
+    description?: ReactNode;
+    leading?: ReactNode;
+    disabled?: boolean;
 }
 export declare interface ClipboardOptions {
     onCopyError?(error: unknown): void;
@@ -191,7 +224,9 @@ export declare const IconButton: React_2.ForwardRefExoticComponent<IconButtonPro
 export declare interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'style' | 'children'> {
     'aria-label': string;
     icon: ReactNode;
-    variant?: 'ghost' | 'secondary';
+    variant?: 'ghost' | 'secondary' | 'soft' | 'primary';
+    tone?: 'neutral' | 'accent';
+    shape?: 'rounded' | 'circle';
     size?: ControlSize;
     pressed?: boolean;
 }
@@ -250,6 +285,25 @@ export declare interface SafeImageProps extends Omit<ImgHTMLAttributes<HTMLImage
     fallback?: ReactNode;
     onLoadError?(src: string): void;
 }
+export declare const SegmentedControl: SegmentedControlComponent;
+declare type SegmentedControlComponent = {
+    <T extends string = string>(props: SegmentedControlProps<T> & React_2.RefAttributes<HTMLDivElement>): React_2.ReactElement | null;
+    displayName?: string;
+};
+export declare interface SegmentedControlOption<T extends string = string> {
+    value: T;
+    label: ReactNode;
+    icon?: ReactNode;
+    disabled?: boolean;
+}
+export declare interface SegmentedControlProps<T extends string = string> extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange' | 'children' | 'role'> {
+    options: readonly SegmentedControlOption<T>[];
+    value?: T;
+    defaultValue?: T;
+    onValueChange?(value: T): void;
+    size?: 'sm' | 'md';
+    fullWidth?: boolean;
+}
 export declare const Select: React_2.ForwardRefExoticComponent<SelectProps & React_2.RefAttributes<HTMLSelectElement>>;
 export declare interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size' | 'style'> {
     size?: ControlSize;
@@ -262,6 +316,20 @@ export declare interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelec
     placeholder?: string;
 }
 export declare type SheetDetent = 'peek' | 'half' | 'full';
+export declare const Slider: React_2.ForwardRefExoticComponent<SliderProps & React_2.RefAttributes<HTMLInputElement>>;
+export declare interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'defaultValue' | 'onChange' | 'style' | 'size'> {
+    value?: number;
+    defaultValue?: number;
+    onValueChange?(value: number): void;
+    min?: number;
+    max?: number;
+    step?: number;
+    label?: ReactNode;
+    formatValue?(value: number): string;
+    valueLabel?: ReactNode;
+    showValue?: boolean;
+    layout?: 'stacked' | 'inline';
+}
 export declare const SplitButton: React_2.ForwardRefExoticComponent<SplitButtonProps & React_2.RefAttributes<HTMLButtonElement>>;
 export declare interface SplitButtonItem {
     id: string;

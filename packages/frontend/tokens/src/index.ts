@@ -1,11 +1,13 @@
-import type { Theme, Density, SysTokenPath, CompTokenPath, TokenIndexEntry } from './types.js'
+import type { Theme, Density, Appearance, Accent, SysTokenPath, CompTokenPath, TokenIndexEntry } from './types.js'
 import { cssVarName } from './names.js'
 
-export type { Theme, Density, SysTokenPath, CompTokenPath, TokenIndexEntry } from './types.js'
+export type { Theme, Density, Appearance, Accent, SysTokenPath, CompTokenPath, TokenIndexEntry } from './types.js'
 export { cssVarName } from './names.js'
 
 export const THEMES: readonly Theme[] = ['dark', 'light']
-export const DENSITIES: readonly Density[] = ['compact', 'comfortable']
+export const DENSITIES: readonly Density[] = ['compact', 'comfortable', 'spacious']
+export const APPEARANCES: readonly Appearance[] = ['crisp', 'soft']
+export const ACCENTS: readonly Accent[] = ['mono', 'teal', 'indigo', 'amber', 'rose']
 export const DEFAULT_CONTEXT: { theme: 'dark'; density: 'comfortable' } = {
   theme: 'dark',
   density: 'comfortable',

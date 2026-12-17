@@ -70,3 +70,10 @@ it('assigns the mixed state and forwarded ref to the replacement input when a la
   expect(replacement.indeterminate).toBe(true)
   expect(ref).toHaveBeenLastCalledWith(replacement)
 })
+
+it('defaults to a square box and exposes a circle shape', () => {
+  const { rerender } = render(<Checkbox aria-label="Task" />)
+  expect(screen.getByRole('checkbox').dataset.shape).toBe('square')
+  rerender(<Checkbox aria-label="Task" shape="circle" />)
+  expect(screen.getByRole('checkbox').dataset.shape).toBe('circle')
+})

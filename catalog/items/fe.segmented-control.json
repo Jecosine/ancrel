@@ -1,0 +1,40 @@
+{
+  "id": "fe.segmented-control",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Switch between mutually exclusive views with one keyboard stop.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "SegmentedControl"
+  },
+  "editableProps": [
+    "size",
+    "fullWidth"
+  ],
+  "constraints": [
+    "Give the group an accessible name and each view a unique value."
+  ],
+  "antiPatterns": [
+    "Using a view switcher to submit a command."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.segmented-control/App.tsx",
+      "fixture": "examples/fe.segmented-control/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/segmented-control.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

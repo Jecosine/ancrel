@@ -3,7 +3,7 @@ import type { ButtonProps } from './types.js'
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
-    variant = 'secondary', size = 'md', type = 'button', disabled, loading = false,
+    variant = 'secondary', tone = 'neutral', fullWidth = false, size = 'md', type = 'button', disabled, loading = false,
     loadingLabel = 'Loading', leadingIcon, trailingIcon, children, className, ...props
   },
   ref,
@@ -20,6 +20,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       className={className ? `ac-Button ${className}` : 'ac-Button'}
       data-ac="Button"
       data-variant={variant}
+      data-tone={tone}
+      data-full-width={fullWidth || undefined}
       data-size={size}
     >
       <span data-slot="content" aria-hidden={loading || undefined}>

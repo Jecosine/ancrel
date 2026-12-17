@@ -24,6 +24,10 @@
       "section": {
         "$type": "dimension",
         "$value": "{ref.space.px24}"
+      },
+      "fieldInset": {
+        "$type": "dimension",
+        "$value": "{ref.space.px8}"
       }
     },
     "size": {
@@ -76,6 +80,16 @@
           "$type": "dimension",
           "$value": "{ref.space.px12}"
         }
+      }
+    },
+    "radius": {
+      "control": {
+        "$type": "dimension",
+        "$value": "{ref.space.px6}"
+      },
+      "panel": {
+        "$type": "dimension",
+        "$value": "{ref.space.px10}"
       }
     }
   }

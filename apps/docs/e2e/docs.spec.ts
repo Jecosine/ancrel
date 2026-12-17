@@ -278,7 +278,7 @@ test('lists frontend playgrounds and backend contracts at the public playground 
   await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(items.filter(item => item.layer === 'frontend').length)
   const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
   const links = section.getByRole('link')
-  expect(items).toHaveLength(54)
+  expect(items).toHaveLength(57)
   await expect(links).toHaveCount(items.filter(item => item.layer === 'backend').length)
   for (const [id, name] of [
     ['task-runtime', 'Task Runtime'],
@@ -361,9 +361,15 @@ test.describe('without JavaScript', () => {
   })
 })
 
-const auditPaths = ['docs/catalog/', ...nav.map(page => page.slug === 'index' ? './' : 'docs/' + page.slug + '/')]
+const interactiveRecipes = ['settings-device-panel', 'companion-sidebar', 'engineering-workbench', 'editorial-teaching-card']
+  .map(slug => 'docs/recipes/' + slug + '/')
 const batchSize = 15
-for (const theme of ['dark', 'light']) test.describe('accessibility in ' + theme, () => {
+for (const theme of ['dark', 'light']) for (const width of [1440, 390]) test.describe('accessibility in ' + theme + ' at ' + width, () => {
+  test.use({ viewport: { width, height: 900 } })
+  // The responsive suite already covers the catalog, overview, start and component pages at 390px.
+  const auditPaths = width === 1440
+    ? ['docs/catalog/', ...nav.map(page => page.slug === 'index' ? './' : 'docs/' + page.slug + '/')]
+    : nav.filter(p => !/^(index$|start\/|frontend\/)/.test(p.slug)).map(p => 'docs/' + p.slug + '/')
   for (let start = 0; start < auditPaths.length; start += batchSize) {
     const paths = auditPaths.slice(start, start + batchSize)
     test(`audits routes ${start + 1}–${start + paths.length} of ${auditPaths.length}`, async ({ page }) => {
@@ -376,6 +382,27 @@ for (const theme of ['dark', 'light']) test.describe('accessibility in ' + theme
         if (path.startsWith('docs/frontend/')) {
           await expect(page.locator('.ac-docs-example[data-stage]')).toHaveAttribute('data-demo-ready', '')
           await expect(page.locator('.ac-ShowcaseStage-canvas').first()).toBeVisible()
+        }
+        if (interactiveRecipes.includes(path)) {
+          const preview = page.locator('[data-recipe]')
+          await expect(preview.locator('[data-appearance] > .ac-Surface')).toBeVisible()
+          await preview.getByRole('combobox', { name: 'Theme' }).selectOption(theme)
+          await expect(preview).toHaveAttribute('data-theme', theme)
+          expect(await preview.evaluate(el => el.scrollWidth - el.clientWidth), path).toBe(0)
+          if (path === 'docs/recipes/companion-sidebar/') {
+            const fields = preview.locator('.ac-TextInputFrame')
+            await expect(fields).toHaveCount(2)
+            for (const field of await fields.all()) {
+              const geometry = await field.evaluate(frame => {
+                const row = frame.closest('.ac-Inline')!
+                const next = row.querySelector('button')!.getBoundingClientRect()
+                const gap = next.left - frame.getBoundingClientRect().right
+                return { overflow: row.scrollWidth - row.clientWidth, extra: gap - parseFloat(getComputedStyle(row).columnGap) }
+              })
+              expect(geometry.overflow).toBe(0)
+              expect(Math.abs(geometry.extra)).toBeLessThan(1)
+            }
+          }
         }
         if (runAxe()) {
           const { violations } = await new AxeBuilder({ page }).analyze()
@@ -562,7 +589,7 @@ test('pastes native page copies over a CodeBlock sentinel, during and after pref
   const route = 'docs/frontend/code-block/'
   const raw = await (await request.get('raw/frontend/code-block.md')).text()
   const header = ['Ancrel release: ' + release, 'Page: ' + baseURL + route, 'Item: fe.code-block',
-    'Package: @ancrel/ui@0.5.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
+    'Package: @ancrel/ui@0.6.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
   let releaseRequest!: () => void
   const pending = new Promise<void>(resolve => { releaseRequest = resolve })
   let requests = 0
@@ -631,7 +658,7 @@ test('offers selectable and linked recovery paths and copies non-item metadata',
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect.poll(read).toContain('Registry: ' + baseURL + 'registry.json\n\n')
-  await expect.poll(read).toMatch(/49 项前端组件与原语和 5 项后端运行时与演化模块，共 54 项/)
+  await expect.poll(read).toMatch(/52 项前端组件与原语和 5 项后端运行时与演化模块，共 57 项/)
 })
 
 test('persists the 390px viewport per stage while preserving page preferences', async ({ page }) => {

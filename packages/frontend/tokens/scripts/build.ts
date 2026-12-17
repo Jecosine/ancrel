@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { compileContexts, densities, themes, readJson } from './resolve.ts'
+import { accents, appearances, compileContexts, densities, themes, readJson } from './resolve.ts'
 import { contrastReport } from './contrast.ts'
 import { cssValue } from './values.ts'
 import type { Tokens } from './values.ts'
@@ -26,7 +26,7 @@ function tokenTree(tokens: Tokens) {
 }
 
 async function build(src: string, out: string) {
-  const { contexts, themeKeys, densityKeys } = compileContexts(src)
+  const { contexts, combos, themeKeys, densityKeys, axes, tint } = compileContexts(src)
   const defaults = contexts.get('dark/comfortable')!
   const paths = [...publicPaths].sort()
   const actual = [...defaults.keys()].filter(p => !p.startsWith('ref.') && !p.startsWith('sys.internal.')).sort()
@@ -43,7 +43,7 @@ async function build(src: string, out: string) {
     writeFileSync(temporary, text)
     renameSync(temporary, path)
   }
-  const report = contrastReport(contexts, readJson(join(src, 'contrast-pairs.json')))
+  const report = contrastReport(combos, readJson(join(src, 'contrast-pairs.json')))
   write('reports/contrast.json', json(report))
   if (report.failures.length) {
     throw new Error('N07 WCAG contrast failed: context fg bg ratio required\n' + report.failures.map(
@@ -59,7 +59,9 @@ async function build(src: string, out: string) {
   }))
   const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   const adapters = tailwind(index)
-  const css = styles(index, themeKeys, densityKeys, defaults)
+  const css = styles(index, themeKeys, densityKeys, defaults, combos, {
+    densities, appearances, accents, appearanceKeys: axes.appearanceKeys, accentKeys: axes.accentKeys, tint,
+  })
   write('css/tokens.css', css.tokens)
   write('css/compat-dark-class.css', css.bridge)
   write('tailwind/v4.css', adapters.css)
@@ -75,7 +77,7 @@ async function build(src: string, out: string) {
     write('dtcg/' + file, json(tokenTree(tokens)))
     files.push({ theme, density, file })
   }
-  write('dtcg/index.json', json({ version: manifest.version, default: 'dark/comfortable', axes: { theme: themes, density: densities }, contexts: files }))
+  write('dtcg/index.json', json({ version: manifest.version, default: 'dark/comfortable', axes: { theme: themes, density: densities, appearance: appearances, accent: accents }, contexts: files }))
   const { build: bundle } = await import('tsup')
   await bundle({
     entry: [join(src, 'index.ts')],

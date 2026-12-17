@@ -1,31 +1,31 @@
 'use client'
 
 import { useState } from 'react'
-import { Button } from '@ancrel/ui'
-import { cssVar, type Theme } from '@ancrel/tokens'
+import { Button, ChoiceGroup, Field, Select, Stack, Surface } from '@ancrel/ui'
+import { ACCENTS, cssVar, type Theme } from '@ancrel/tokens'
 import '@ancrel/tokens/css'
 import '@ancrel/ui/styles.css'
 
-const panel = {
-  backgroundColor: cssVar('sys.surface.panel'),
-  color: cssVar('sys.ink.primary'),
-  padding: cssVar('sys.space.inset'),
-  fontFamily: cssVar('sys.type.family.sans'),
-}
-
 export default function App() {
   const [theme, setTheme] = useState<Theme>('dark')
-  return (
-    <section aria-label="Workspace" data-density="comfortable" style={panel}>
-      <h2>Workspace</h2>
-      <p>This panel follows the page theme at comfortable density.</p>
-      <section aria-label="Local preview" data-theme={theme} data-density="compact" style={panel}>
-        <h3>Local preview</h3>
-        <p>Preview theme: {theme}</p>
-        <Button size="sm" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-          Switch preview theme
-        </Button>
-      </section>
-    </section>
-  )
+  const [accent, setAccent] = useState('teal')
+  return <Surface as="section" aria-label="Workspace" data-appearance="crisp" data-density="comfortable" data-accent="mono">
+    <Stack>
+      <strong>Workspace</strong>
+      <Field label="Preview accent"><Select value={accent} onChange={e => setAccent(e.target.value)}
+        options={ACCENTS.map(value => ({ value, label: value }))} /></Field>
+      <Surface as="section" aria-label="Local preview" data-theme={theme} data-appearance="soft"
+        data-density="compact" data-accent={accent} style={{ color: cssVar('sys.ink.primary') }}>
+        <Stack>
+          <strong>Preview theme: {theme}</strong>
+          <ChoiceGroup aria-label="View" columns={2} defaultValue="list" options={[
+            { value: 'list', label: 'List' }, { value: 'grid', label: 'Grid' },
+          ]} />
+          <Button variant="soft" tone="accent" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+            Switch preview theme
+          </Button>
+        </Stack>
+      </Surface>
+    </Stack>
+  </Surface>
 }

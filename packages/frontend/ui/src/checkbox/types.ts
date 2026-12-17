@@ -9,4 +9,6 @@ export interface CheckboxProps
   defaultChecked?: boolean
   onCheckedChange?(next: boolean, event: ChangeEvent<HTMLInputElement>): void
   label?: ReactNode
+  /** `square` follows `--ac-sys-checkbox-radius`; `circle` is a round check for task and settings rows. Defaults to `square`. */
+  shape?: 'square' | 'circle'
 }

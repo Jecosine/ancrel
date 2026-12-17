@@ -1,5 +1,7 @@
 export type Theme = 'dark' | 'light'
-export type Density = 'compact' | 'comfortable'
+export type Density = 'compact' | 'comfortable' | 'spacious'
+export type Appearance = 'crisp' | 'soft'
+export type Accent = 'mono' | 'teal' | 'indigo' | 'amber' | 'rose'
 
 export type { SysTokenPath, CompTokenPath } from './manifest.js'
 

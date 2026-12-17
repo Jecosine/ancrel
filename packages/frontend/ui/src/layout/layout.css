@@ -98,7 +98,7 @@
 .ac-Surface[data-border="none"] { border: 0; }
 
 .ac-Surface[data-border="hairline"] {
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-divider);
 }
 
 .ac-Surface[data-border="control"] {
@@ -112,7 +112,7 @@
   inline-size: 100%;
   block-size: 0;
   border: 0;
-  border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-divider);
   padding: 0;
 }
 
@@ -121,7 +121,7 @@
   inline-size: 0;
   block-size: auto;
   border-block-start: 0;
-  border-inline-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-inline-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-divider);
 }
 
 /* ---------------------------------------------------------------------------- ActionBar */
@@ -164,8 +164,12 @@
   font-size: var(--ac-sys-type-label-size);
   line-height: var(--ac-sys-type-label-lineHeight);
   font-weight: var(--ac-sys-type-label-weight);
-  color: var(--ac-sys-ink-primary);
+  /* ink.section is ink.primary under crisp and ink.muted under soft: content dominates a soft form. */
+  color: var(--ac-sys-ink-section);
 }
+
+/* A native legend sits outside the fieldset's grid and does not receive its row gap. */
+.ac-FieldGroupLegend { padding-block-end: var(--ac-private-layout-gap); }
 
 .ac-FieldGroupDescription {
   font-family: var(--ac-sys-type-family-sans);

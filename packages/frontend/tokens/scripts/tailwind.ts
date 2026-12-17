@@ -19,13 +19,15 @@ export function tailwind(index: TokenIndexEntry[]) {
     const [, family, ...parts] = entry.path.split('.')
     const name = parts.join('-')
     if (entry.type === 'color') {
-      const color = ['surface', 'action'].includes(family) ? name : family + '-' + name
+      // sys.accent.* is utility-named `brand-*` because action.accentInk already owns `accent-ink`.
+      const color = ['surface', 'action'].includes(family) ? name : (family === 'accent' ? 'brand' : family) + '-' + name
       add(entry, color, 'colors', 'color', ['bg', 'text', 'border', 'ring', 'outline', 'fill', 'stroke'])
     } else if (family === 'space') {
       add(entry, name, 'spacing', 'spacing', ['p', 'px', 'py', 'pt', 'pr', 'pb', 'pl', 'm', 'mx', 'my', 'mt', 'mr', 'mb', 'ml', 'gap', 'gap-x', 'gap-y', 'space-x', 'space-y'])
     } else if (family === 'size' || entry.path.startsWith('comp.')) {
       add(entry, entry.path.startsWith('comp.') ? family + '-' + name : name, 'spacing', 'spacing', ['w', 'h', 'size', 'min-w', 'min-h'])
     } else if (family === 'radius') add(entry, name, 'borderRadius', 'radius', ['rounded'])
+    else if (entry.path === 'sys.checkbox.radius') add(entry, 'checkbox', 'borderRadius', 'radius', ['rounded'])
     else if (family === 'elevation' || family === 'shadow') add(entry, name, 'boxShadow', 'shadow', ['shadow'])
     else if (family === 'layer') add(entry, name, 'zIndex', 'z-index', ['z'])
     else if (entry.type === 'duration') add(entry, name, 'transitionDuration', 'transition-duration', ['duration'])

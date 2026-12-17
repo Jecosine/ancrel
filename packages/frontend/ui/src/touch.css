@@ -13,6 +13,11 @@
   min-block-size: var(--ac-sys-size-hitTarget);
 }
 
+/* Choice and segmented items and the slider row grow in height only: their width is set by the grid / track. */
+:is([data-ac-touch="on"], [data-density="touch"]) :is(.ac-SegmentedControl, .ac-ChoiceGroupItem, .ac-SliderInput) {
+  min-block-size: var(--ac-sys-size-hitTarget);
+}
+
 :is([data-ac-touch="on"], [data-density="touch"]) :is(.ac-TextInputFrame[data-size], .ac-SelectFrame[data-size]) {
   min-inline-size: 0;
   font-size: var(--ac-sys-type-body-size);
@@ -52,6 +57,10 @@
 }
 
 @media (pointer: coarse) {
+  :is(.ac-SegmentedControl, .ac-ChoiceGroupItem, .ac-SliderInput) {
+    min-block-size: var(--ac-sys-size-hitTarget);
+  }
+
   .ac-FieldGroup[data-gap="snug"] > .ac-FieldGroupBody[data-columns="1"]
     > .ac-Field + .ac-Field > .ac-FieldHeader > .ac-FieldAction:has(> .ac-Button[data-size="sm"][data-variant="ghost"]) {
     margin-block-start: calc(var(--ac-sys-space-hair) - var(--ac-sys-space-snug));

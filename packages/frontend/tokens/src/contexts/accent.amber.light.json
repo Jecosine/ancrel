@@ -1,0 +1,34 @@
+{
+  "sys": {
+    "accent": {
+      "solid": {
+        "$type": "color",
+        "$value": "{ref.color.xb45309}"
+      },
+      "solidHover": {
+        "$type": "color",
+        "$value": "{ref.color.x92400e}"
+      },
+      "onSolid": {
+        "$type": "color",
+        "$value": "{ref.color.xffffff}"
+      },
+      "soft": {
+        "$type": "color",
+        "$value": "{ref.color.xfdf2dc}"
+      },
+      "softHover": {
+        "$type": "color",
+        "$value": "{ref.color.xfae6bf}"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "{ref.color.x8a3d09}"
+      },
+      "ring": {
+        "$type": "color",
+        "$value": "{ref.color.xb45309A22}"
+      }
+    }
+  }
+}

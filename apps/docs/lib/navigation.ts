@@ -24,7 +24,10 @@ export const getNavigation = cache(() => {
   folder('frontend/client-core/', 'Client Core')
   folder('frontend/math/', 'Math')
   folder('guides/', 'Guides')
-  folder('recipes/', 'Recipes', false, ['anchored-side-chat', '...'])
+  folder('recipes/', 'Recipes', false, [
+    'settings-device-panel', 'companion-sidebar', 'engineering-workbench', 'editorial-teaching-card',
+    'anchored-side-chat', '...',
+  ])
   folder('backend/', 'Backend', true, ['runtime', 'rsi'])
   folder('backend/runtime/', 'Runtime')
   folder('backend/rsi/', 'RSI Engine & Templates')

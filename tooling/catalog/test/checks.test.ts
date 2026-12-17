@@ -67,8 +67,18 @@ it.each(['0.6.0', '0.7.0'])('requires the model suite in %s', version => {
   }
 })
 
-it.each(['0.8.0', '1.0.0'])('requires layout and 49 frontend entries in %s', version => {
+it.each(['0.8.0', '0.9.0-rc.1'])('requires layout and 49 frontend entries in %s', version => {
   expect(() => checkCatalogMinimums(version, withModels)).toThrow(/49 public frontend/)
   expect(() => checkCatalogMinimums(version, [...withModels, frontend('fe.other')])).toThrow(/fe.layout/)
   expect(() => checkCatalogMinimums(version, [...withModels, frontend('fe.layout')])).not.toThrow()
+})
+
+it.each(['0.9.0', '1.0.0'])('requires all three controls and 52 frontend entries in %s', version => {
+  const controls = ['fe.segmented-control', 'fe.choice-group', 'fe.slider']
+  const expanded = [...withModels, frontend('fe.layout'), ...controls.map(id => frontend(id))]
+  expect(() => checkCatalogMinimums(version, expanded)).not.toThrow()
+  expect(() => checkCatalogMinimums(version, expanded.slice(0, -1))).toThrow(/52 public frontend/)
+  for (const id of controls) {
+    expect(() => checkCatalogMinimums(version, expanded.map(d => d.id === id ? frontend('fe.other') : d))).toThrow(id)
+  }
 })

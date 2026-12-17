@@ -44,7 +44,7 @@ test('N07 rejects a low-contrast pair and reports both affected densities', t =>
   assert.equal(result.status, 1)
   assert.match(result.stderr, /N07 WCAG contrast failed/)
   const report = JSON.parse(readFileSync(join(f.out, 'reports/contrast.json'), 'utf8'))
-  for (const d of ['comfortable', 'compact']) {
+  for (const d of ['comfortable', 'compact', 'spacious']) {
     const line = `light/${d} sys.ink.primary sys.surface.panel 1.000 4.5`
     assert.ok(result.stderr.includes(line), line)
   }

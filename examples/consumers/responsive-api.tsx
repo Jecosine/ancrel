@@ -7,10 +7,10 @@ import { UnifiedDiffBlock, type UnifiedDiffBlockProps } from '@ancrel/workspace/
 
 // Compile against the actual tarballs and each consumer's React types.
 const edges: Record<NonNullable<DrawerProps['side']>, number> = { left: -1, right: 1, bottom: 0 }
-const sizes: Record<Density, number> = { compact: 28, comfortable: 32 }
+const sizes: Record<Density, number> = { compact: 28, comfortable: 32, spacious: 38 }
 export function size(density: Density) {
   switch (density) {
-    case 'compact': case 'comfortable': return sizes[density]
+    case 'compact': case 'comfortable': case 'spacious': return sizes[density]
     default: { const missing: never = density; return missing }
   }
 }

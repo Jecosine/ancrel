@@ -43,3 +43,12 @@ it('preserves controlled toggle semantics, explicit type and native disabled beh
   button.click()
   expect(click).toHaveBeenCalledOnce()
 })
+
+it('supports soft and primary variants with tone and circle shape', () => {
+  const { rerender } = render(<IconButton aria-label="Settings" icon="g" />)
+  expect(screen.getByRole('button').dataset).toMatchObject({ variant: 'ghost', tone: 'neutral', shape: 'rounded' })
+  rerender(<IconButton aria-label="Settings" icon="g" variant="soft" tone="accent" shape="circle" />)
+  expect(screen.getByRole('button').dataset).toMatchObject({ variant: 'soft', tone: 'accent', shape: 'circle' })
+  rerender(<IconButton aria-label="Send" icon="g" variant="primary" tone="accent" />)
+  expect(screen.getByRole('button').dataset).toMatchObject({ variant: 'primary', tone: 'accent' })
+})
