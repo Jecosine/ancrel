@@ -15,11 +15,11 @@ description: 独立设置材质、密度、强调色与明暗主题。
 
 把以下属性放在应用根节点或局部面板上。未设置的轴继承外层值，切换任意一轴都会保留其他选择。
 
-| 属性 | 用途 |
+| 属性 | 可选值和用途 |
 | --- | --- |
-| `data-appearance="crisp|soft"` | 默认 `crisp` 用清晰边界组织工具；`soft` 用柔和底色区分选项，降低分区标题的对比。 |
-| `data-density="compact|comfortable|spacious|touch"` | 默认字号下，前三档常规控件高 28、32（默认）、38 像素。`touch` 保留基础密度，单独放大触控目标。 |
-| `data-accent="mono|teal|indigo|amber|rose"` | 默认 `mono`。选择块、复选框、滑块和柔底强调按钮共用一套配色。 |
+| `data-appearance` | 默认 `crisp` 用清晰边界组织工具。`soft` 用柔和底色区分选项，降低分区标题的对比。 |
+| `data-density` | `compact`、`comfortable`（默认）、`spacious` 对应的常规控件高 28、32、38 像素。`touch` 保留基础密度，单独放大触控目标。 |
+| `data-accent` | 默认 `mono`，也可选择 `teal`、`indigo`、`amber` 或 `rose`。选择块、复选框、滑块和柔底强调按钮共用一套配色。 |
 
 [工程工作台](/docs/recipes/engineering-workbench/)沿用默认组合。[助手侧边栏](/docs/recipes/companion-sidebar/)用柔和材质与宽松间距，[教学卡片](/docs/recipes/editorial-teaching-card/)在同一组合下换用靛蓝色。
 

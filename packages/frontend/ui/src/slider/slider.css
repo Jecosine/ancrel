@@ -131,8 +131,8 @@
 .ac-SliderInput:disabled::-webkit-slider-thumb { background-color: var(--ac-sys-ink-disabled); box-shadow: none; }
 .ac-SliderInput:disabled::-moz-range-thumb { background-color: var(--ac-sys-ink-disabled); box-shadow: none; }
 
-.ac-Slider[data-disabled="true"] .ac-SliderLabel,
-.ac-Slider[data-disabled="true"] .ac-SliderValue { color: var(--ac-sys-ink-disabled); }
+/* The value remains readable even when the range cannot be changed. */
+.ac-Slider[data-disabled="true"] .ac-SliderLabel { color: var(--ac-sys-ink-disabled); }
 
 @media (forced-colors: active) {
   .ac-SliderInput::-webkit-slider-runnable-track,

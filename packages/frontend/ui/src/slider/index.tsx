@@ -6,7 +6,7 @@ import type { SliderProps } from './types.js'
 const percent = (value: number, min: number, max: number) =>
   max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0
 
-export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function Slider(
+export const Slider = /* @__PURE__ */ React.forwardRef<HTMLInputElement, SliderProps>(function Slider(
   {
     value, defaultValue, onValueChange, min = 0, max = 100, step = 1, label, formatValue, valueLabel,
     showValue = false, layout = 'stacked', className, disabled, ...props
@@ -42,4 +42,3 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
     </div>
   )
 })
-Slider.displayName = 'Slider'

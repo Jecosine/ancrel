@@ -81,5 +81,6 @@ type ChoiceGroupComponent = {
   displayName?: string
 }
 
-export const ChoiceGroup = React.forwardRef(ChoiceGroupImpl) as ChoiceGroupComponent
-ChoiceGroup.displayName = 'ChoiceGroup'
+export const ChoiceGroup = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ React.forwardRef(ChoiceGroupImpl), { displayName: 'ChoiceGroup' },
+) as ChoiceGroupComponent

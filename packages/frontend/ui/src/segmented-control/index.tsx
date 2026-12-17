@@ -53,5 +53,6 @@ type SegmentedControlComponent = {
   displayName?: string
 }
 
-export const SegmentedControl = React.forwardRef(SegmentedControlImpl) as SegmentedControlComponent
-SegmentedControl.displayName = 'SegmentedControl'
+export const SegmentedControl = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ React.forwardRef(SegmentedControlImpl), { displayName: 'SegmentedControl' },
+) as SegmentedControlComponent
