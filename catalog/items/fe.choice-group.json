@@ -1,0 +1,39 @@
+{
+  "id": "fe.choice-group",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Choose one or several options from a grid of labelled tiles.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "ChoiceGroup"
+  },
+  "editableProps": [
+    "columns"
+  ],
+  "constraints": [
+    "Use a single value for radio choices and an array for multiple choices."
+  ],
+  "antiPatterns": [
+    "Putting links or buttons inside an option."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.choice-group/App.tsx",
+      "fixture": "examples/fe.choice-group/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/choice-group.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

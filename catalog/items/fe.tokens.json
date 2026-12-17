@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "Scoped semantic design tokens for dark and light themes at compact and comfortable densities.",
+  "summary": "Scoped semantic tokens for theme, appearance, density and accent.",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",
@@ -15,8 +15,12 @@
     "symbols": [
       "Theme",
       "Density",
+      "Appearance",
+      "Accent",
       "THEMES",
       "DENSITIES",
+      "APPEARANCES",
+      "ACCENTS",
       "DEFAULT_CONTEXT",
       "SysTokenPath",
       "CompTokenPath",
@@ -27,7 +31,7 @@
     ]
   },
   "constraints": [
-    "Import the token CSS once and scope a subtree with data-theme and data-density.",
+    "Import the token CSS once and scope a subtree with data-theme, data-appearance, data-density and data-accent.",
     "Use sys.border.control for an identifiable control boundary. Pair status color with a label or shape."
   ],
   "antiPatterns": [

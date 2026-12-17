@@ -1,6 +1,6 @@
 ---
 title: 主题、密度与设计令牌
-description: 用一次引入的令牌样式表切换主题与密度。
+description: 独立设置材质、密度、强调色与明暗主题。
 ---
 
 # 主题、密度与设计令牌
@@ -11,6 +11,18 @@ description: 用一次引入的令牌样式表切换主题与密度。
 
 <Gallery item="fe.tokens" />
 
+## 为产品选择外观
+
+把以下属性放在应用根节点或局部面板上。未设置的轴继承外层值，切换任意一轴都会保留其他选择。
+
+| 属性 | 用途 |
+| --- | --- |
+| `data-appearance="crisp|soft"` | 默认 `crisp` 用清晰边界组织工具；`soft` 用柔和底色区分选项，降低分区标题的对比。 |
+| `data-density="compact|comfortable|spacious|touch"` | 默认字号下，前三档常规控件高 28、32（默认）、38 像素。`touch` 保留基础密度，单独放大触控目标。 |
+| `data-accent="mono|teal|indigo|amber|rose"` | 默认 `mono`。选择块、复选框、滑块和柔底强调按钮共用一套配色。 |
+
+[工程工作台](/docs/recipes/engineering-workbench/)沿用默认组合。[助手侧边栏](/docs/recipes/companion-sidebar/)用柔和材质与宽松间距，[教学卡片](/docs/recipes/editorial-teaching-card/)在同一组合下换用靛蓝色。
+
 ## 在局部切换外观
 
 ```tsx
@@ -19,7 +31,7 @@ import { cssVar } from '@ancrel/tokens'
 
 export function Preview() {
   return (
-    <section data-theme="light" data-density="compact" style={{
+    <section data-theme="light" data-appearance="soft" data-density="spacious" data-accent="teal" style={{
       backgroundColor: cssVar('sys.surface.panel'),
       color: cssVar('sys.ink.primary'),
       padding: cssVar('sys.space.inset'),
@@ -30,7 +42,25 @@ export function Preview() {
 }
 ```
 
-在任意容器设置 `data-theme="dark|light"` 或 `data-density="compact|comfortable"` 即可切换其子树。两条轴独立，因此一个紧凑面板可以继承外层主题。密度决定控件行高、留白和命中区域。粗指针设备的命中区域扩大至 44px（按默认根字号换算）。系统偏好减少动画时，三个过渡时长均为 0ms。
+明暗由 `data-theme="dark|light"` 独立控制。粗指针设备的命中区域扩大至 44px（按默认根字号换算）。系统偏好减少动画时，三个过渡时长均为 0ms。
+
+## 自定义强调色
+
+在宿主容器上覆盖 `--ac-sys-accent-*`，用 `light-dark()` 分别指定亮色与暗色值。成对检查文字与底色，包括悬停和聚焦状态。
+
+```css
+[data-brand="forest"] {
+  --ac-sys-accent-solid: light-dark(#116349, #63dfb0);
+  --ac-sys-accent-solidHover: light-dark(#0b513b, #8cebc8);
+  --ac-sys-accent-onSolid: light-dark(#ffffff, #04261b);
+  --ac-sys-accent-soft: light-dark(#e6f6f0, #12392c);
+  --ac-sys-accent-softHover: light-dark(#d5efe5, #184834);
+  --ac-sys-accent-ink: light-dark(#09543d, #a4f6d9);
+  --ac-sys-accent-ring: light-dark(#11634944, #63dfb055);
+}
+```
+
+## 组件尺寸
 
 组件槽 `comp.split.handle.size`、`comp.split.handle.hitArea` 和 `comp.rail.width` 可在目标组件上覆盖。活动栏默认宽度为 5.375rem。私有的 `sys.internal.railWidth` 为这一槽提供语义别名，公共类型和 CSS 只暴露组件槽。数字列使用 `font-variant-numeric: var(--ac-sys-type-numeric)`。DTCG 用数值 1 表示启用 OpenType 的 `tnum` 特性，CSS 投影为 `tabular-nums`。
 
@@ -46,7 +76,7 @@ Tailwind v4 在样式入口引入 `@ancrel/tokens/tailwind-v4.css`，Tailwind v3
 
 普通文字最低对比度为 4.5∶1，大字和必要的非文本边界为 3∶1。控件边界使用 `sys.border.control`，装饰性分隔线使用 `sys.border.subtle`。状态使用可见文字或图形辅以颜色。强制颜色模式下，使用阴影表示抬升的组件需提供 1px 的 `CanvasText` 边界。
 
-| 检查范围 | 四个上下文的检查结果 | 发布值 |
+| 检查范围 | 六个上下文的检查结果 | 发布值 |
 | --- | --- | --- |
 | 表面、文字、边界、强调色与状态前景 | 所有列出的颜色对通过 | 保留既定色值 |
 | 悬停、按下、选中及状态底色 | 在实际不透明背景上检查对应前景 | 各主题的配对写入交换文件 |
@@ -55,4 +85,4 @@ Tailwind v4 在样式入口引入 `@ancrel/tokens/tailwind-v4.css`，Tailwind v3
 
 ## 读取交换文件
 
-`@ancrel/tokens/dtcg/index.json` 列出默认上下文与四个文件名。每个文件都包含已解析的类型和值，可单独交给设计工具。`tokenIndex` 按公开路径列出 CSS 变量及四个上下文的 CSS 值。原始值由设计系统维护者在 `ref.tokens.json` 中编辑。[DTCG 2025.10 格式](https://www.designtokens.org/tr/2025.10/format/)
+`@ancrel/tokens/dtcg/index.json` 列出默认上下文与六个文件名。每个文件都包含已解析的类型和值，可单独交给设计工具。`tokenIndex` 按公开路径列出 CSS 变量及六个上下文的 CSS 值。原始值由设计系统维护者在 `ref.tokens.json` 中编辑。[DTCG 2025.10 格式](https://www.designtokens.org/tr/2025.10/format/)

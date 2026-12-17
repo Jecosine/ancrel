@@ -14,7 +14,7 @@ export type RegistryIndex = {
     package: string; version: string; sha256: string; href: string
   })[]
 }
-export type TokenContext = `${'dark' | 'light'}/${'compact' | 'comfortable'}`
+export type TokenContext = `${'dark' | 'light'}/${'compact' | 'comfortable' | 'spacious'}`
 export type TokenGroup = { [key: string]: TokenGroup | { $type: string; $value: unknown } }
 export type ContrastPair = {
   context: TokenContext; fg: string; bg: string; kind: string

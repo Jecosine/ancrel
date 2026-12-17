@@ -162,8 +162,7 @@
   background-color: color-mix(in srgb, var(--ac-sys-status-danger-fg) 16%, var(--ac-sys-status-danger-bg));
 }
 
-/* A toggle button keeps a persistent selected surface after the pointer leaves, so a
-   segmented row can be read at rest. Declared last so it wins over every variant. */
+/* Keep a persistent selected surface after the pointer leaves. */
 .ac-Button[aria-pressed="true"]:enabled {
   color: var(--ac-sys-ink-primary);
   background-color: color-mix(in srgb, var(--ac-sys-surface-control) 94%, var(--ac-sys-ink-primary));
@@ -172,6 +171,16 @@
 
 .ac-Button[aria-pressed="true"]:enabled:is(:hover, [data-state="hover"]) {
   background-color: color-mix(in srgb, var(--ac-sys-surface-control) 90%, var(--ac-sys-ink-primary));
+}
+
+/* Tonal toggles retain their borderless fill and accent when pressed. */
+.ac-Button[data-variant="soft"][aria-pressed="true"]:enabled {
+  color: var(--ac-sys-accent-ink);
+  background-color: var(--ac-sys-accent-soft);
+  border-color: transparent;
+}
+.ac-Button[data-variant="soft"][aria-pressed="true"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-accent-softHover);
 }
 
 .ac-Button:disabled {
@@ -188,6 +197,7 @@
 }
 
 .ac-Button[data-variant="soft"]:disabled {
+  color: var(--ac-sys-ink-disabled);
   background-color: var(--ac-sys-fill-soft);
   border-color: transparent;
 }

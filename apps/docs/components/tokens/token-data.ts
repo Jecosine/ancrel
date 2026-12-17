@@ -1,8 +1,8 @@
-import { tokenIndex, type TokenIndexEntry } from '@ancrel/tokens'
+import { DENSITIES, THEMES, tokenIndex, type TokenIndexEntry } from '@ancrel/tokens'
 import preset from '@ancrel/tokens/tailwind-v3'
 import { getReleaseModel, getTokens, type TokenContext, type TokenGroup } from '@/lib/release'
 
-export const contexts: TokenContext[] = ['dark/comfortable', 'dark/compact', 'light/comfortable', 'light/compact']
+export const contexts: TokenContext[] = THEMES.flatMap(theme => DENSITIES.map(density => `${theme}/${density}` as const))
 export type TokenRow = TokenIndexEntry & { family: string; utility: string; consumers: string[]; chains: Record<string, string[]> }
 
 type Leaf = { $type: string; $value: unknown }

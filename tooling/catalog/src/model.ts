@@ -107,7 +107,7 @@ export async function buildReleaseModel(options: BuildOptions): Promise<ReleaseM
   const unlistedItems: RegistryItem[] = []
   const nav = await documentPages(root, descriptors)
   const ids = new Set<string>()
-  const contexts = ['dark/compact', 'dark/comfortable', 'light/compact', 'light/comfortable']
+  const contexts = ['dark/compact', 'dark/comfortable', 'dark/spacious', 'light/compact', 'light/comfortable', 'light/spacious']
   const states: Record<string, string[]> = {}
   for (const descriptor of descriptors) {
     if (ids.has(descriptor.id)) throw new Error(`Duplicate catalog id: ${descriptor.id}`)

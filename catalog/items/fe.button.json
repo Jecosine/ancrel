@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "A native text button for primary, secondary, quiet, and destructive actions, with a width-stable busy state.",
+  "summary": "A native text button for primary, secondary, soft, quiet, and destructive actions, with a width-stable busy state.",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",
@@ -16,6 +16,8 @@
   },
   "editableProps": [
     "variant",
+    "tone",
+    "fullWidth",
     "size",
     "loading",
     "loadingLabel",

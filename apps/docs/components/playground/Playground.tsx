@@ -30,6 +30,9 @@ import { Sample as PopoverSample } from './samples/popover'
 import { Sample as ProgressSample } from './samples/progress'
 import { Sample as ResizableSplitSample } from './samples/resizable-split'
 import { Sample as SafeImageSample } from './samples/safe-image'
+import { Sample as SegmentedControlSample } from './samples/segmented-control'
+import { Sample as ChoiceGroupSample } from './samples/choice-group'
+import { Sample as SliderSample } from './samples/slider'
 import { Sample as SelectSample } from './samples/select'
 import { Sample as SimpleMarkdownSample } from './samples/simple-markdown'
 import { Sample as StatusBadgeSample } from './samples/status-badge'
@@ -89,6 +92,9 @@ const samples = {
   'fe.progress': ProgressSample,
   'fe.resizable-split': ResizableSplitSample,
   'fe.safe-image': SafeImageSample,
+  'fe.segmented-control': SegmentedControlSample,
+  'fe.choice-group': ChoiceGroupSample,
+  'fe.slider': SliderSample,
   'fe.select': SelectSample,
   'fe.simple-markdown': SimpleMarkdownSample,
   'fe.status-badge': StatusBadgeSample,
@@ -139,6 +145,9 @@ const sampleStyles: Record<keyof typeof samples, string[]> = {
   'fe.progress': ui,
   'fe.resizable-split': workspace,
   'fe.safe-image': ui,
+  'fe.segmented-control': ui,
+  'fe.choice-group': ui,
+  'fe.slider': ui,
   'fe.select': ui,
   'fe.showcase-stage': workspace,
   'fe.simple-markdown': workspace,
@@ -206,7 +215,7 @@ function StateMatrix() {
   // A second copy of an entire workspace would duplicate named landmarks.
   // Only tabulate actual variants and stateful control props.
   if (!axes.length && !fields.some(field => field.name === 'disabled')) return null
-  const interactive = ['fe.button', 'fe.icon-button', 'fe.select', 'fe.checkbox', 'fe.field', 'fe.activity-rail',
+  const interactive = ['fe.button', 'fe.icon-button', 'fe.select', 'fe.segmented-control', 'fe.slider', 'fe.checkbox', 'fe.field', 'fe.activity-rail',
     'fe.ime', 'fe.resizable-split', 'fe.workspace-shell'].includes(id)
   const states = ['Default', ...(interactive ? ['Hover', 'Focus-visible', 'Active'] : []),
     ...(fields.some(field => field.name === 'disabled') ? ['Disabled'] : []), ...(id === 'fe.button' ? ['Loading'] : [])]
@@ -214,7 +223,7 @@ function StateMatrix() {
     : [{ theme: settings.theme, density: settings.density }]
   return <section><h2>State matrix</h2>
     <Field label="Matrix contexts"><Select value={settings.matrix} onChange={e => update('matrix', e.target.value)} options={[
-      { value: 'selected', label: 'Selected context' }, { value: 'all', label: 'All four contexts' },
+      { value: 'selected', label: 'Selected context' }, { value: 'all', label: 'All contexts' },
     ]} /></Field>
     {interactive && <p>Hover a specimen, Tab to focus, or hold the pointer down to inspect its native state.</p>}
     <div className="ac-play-scroll" tabIndex={0} role="region" aria-label="State matrix specimens">

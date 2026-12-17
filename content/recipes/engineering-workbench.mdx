@@ -1,0 +1,24 @@
+---
+title: 高密度工程工作台
+description: 从规则表定位一次慢请求，在检查器里调整耗时预算。
+---
+
+# 高密度工程工作台 · Engineering Workbench
+
+从规则表定位一次慢请求，在检查器里调整耗时预算。切换外观、密度、强调色和主题时，当前操作会保留。
+
+<Include path="apps/docs/components/recipes/Workbench.tsx" />
+
+## 试一试
+
+选择规则后，拖动阈值观察超时标记与统计变化。恢复默认只影响当前规则。
+
+## 在应用中使用
+
+加载 `@ancrel/tokens/css` 和 `@ancrel/ui/styles.css` 后，在宿主容器上设置[外观属性](/docs/frontend/tokens/)。
+
+```tsx
+<div data-appearance="crisp" data-density="comfortable" data-accent="mono" data-theme="light">
+  <Workbench />
+</div>
+```

@@ -1,0 +1,24 @@
+---
+title: 助手侧边栏与输入栏
+description: 在窄栏中切换会话、展开摘要，或从底部发送问题。
+---
+
+# 助手侧边栏与输入栏 · Companion Sidebar
+
+在窄栏中切换会话、展开摘要，或从底部发送问题。切换外观、密度、强调色和主题时，当前操作会保留。
+
+<Include path="apps/docs/components/recipes/Companion.tsx" />
+
+## 试一试
+
+侧栏按会话保留草稿和最后一条消息。录音按钮只演示界面状态，不会请求设备权限。
+
+## 在应用中使用
+
+加载 `@ancrel/tokens/css` 和 `@ancrel/ui/styles.css` 后，在宿主容器上设置[外观属性](/docs/frontend/tokens/)。
+
+```tsx
+<div data-appearance="soft" data-density="spacious" data-accent="teal" data-theme="light">
+  <Companion />
+</div>
+```

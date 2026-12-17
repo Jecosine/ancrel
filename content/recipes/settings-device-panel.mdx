@@ -1,0 +1,24 @@
+---
+title: 设置与设备弹层
+description: 选择麦克风和播报方式，按项目控制提醒，再调整声线和语速。
+---
+
+# 设置与设备弹层 · Settings & Device Panel
+
+选择麦克风和播报方式，按项目控制提醒，再调整声线和语速。切换外观、密度、强调色和主题时，当前操作会保留。
+
+<Include path="apps/docs/components/recipes/DevicePanel.tsx" />
+
+## 试一试
+
+调整语速后切换「引擎配置」，再到「状态」查看当前设置。试听和启动只演示本地状态，不会访问麦克风或连接语音服务。
+
+## 在应用中使用
+
+加载 `@ancrel/tokens/css` 和 `@ancrel/ui/styles.css` 后，在宿主容器上设置[外观属性](/docs/frontend/tokens/)。
+
+```tsx
+<div data-appearance="soft" data-density="spacious" data-accent="teal" data-theme="light">
+  <DevicePanel />
+</div>
+```

@@ -168,6 +168,9 @@
   color: var(--ac-sys-ink-section);
 }
 
+/* A native legend sits outside the fieldset's grid and does not receive its row gap. */
+.ac-FieldGroupLegend { padding-block-end: var(--ac-private-layout-gap); }
+
 .ac-FieldGroupDescription {
   font-family: var(--ac-sys-type-family-sans);
   font-size: var(--ac-sys-type-meta-size);

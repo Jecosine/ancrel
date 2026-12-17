@@ -1,0 +1,41 @@
+{
+  "id": "fe.slider",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Adjust a numeric value with a native range input and optional formatted readout.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "Slider"
+  },
+  "editableProps": [
+    "showValue",
+    "disabled",
+    "step"
+  ],
+  "constraints": [
+    "Provide a visible label or an accessible name and set a positive step."
+  ],
+  "antiPatterns": [
+    "Using a slider for a choice without a numeric order."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.slider/App.tsx",
+      "fixture": "examples/fe.slider/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/slider.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

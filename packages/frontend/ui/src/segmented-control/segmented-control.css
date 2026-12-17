@@ -68,8 +68,8 @@
 
 .ac-SegmentedControlItem[aria-checked="true"] {
   color: var(--ac-sys-ink-primary);
-  background-color: var(--ac-sys-surface-raised);
-  /* shadow.control is a whisper in light (0 1px 2px) and none in dark, where the raised surface carries the lift. */
+  /* In dark mode the translucent track is already lighter than the raised surface. */
+  background-color: light-dark(var(--ac-sys-surface-raised), var(--ac-sys-fill-softActive));
   box-shadow: var(--ac-sys-shadow-control);
 }
 

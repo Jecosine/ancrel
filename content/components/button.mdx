@@ -9,11 +9,15 @@ description: 触发一个操作，支持主要、危险、等待与分组用法�
 
 <Demo id="fe.button" />
 
+## 柔底操作
+
+用 `variant="soft"` 搭配 `tone="neutral"` 放置试听、重置等辅助操作。主要操作用 `tone="accent"` 跟随容器的强调色，在窄面板底部加 `fullWidth` 占满一行。可在[设置与设备弹层](/docs/recipes/settings-device-panel/)中比较不同配色。
+
 <Gallery item="fe.button" />
 
 ## 分组与当前项
 
-一组互斥的视图用 `ac-ButtonGroup` 包住，给组设置名称，并用 `aria-pressed` 标出当前项：
+切换视图优先用 [SegmentedControl](/docs/frontend/segmented-control/)。需要分别暴露按钮的按下状态时，用 `ac-ButtonGroup` 包住，给组设置名称，并用 `aria-pressed` 标出当前项：
 
 ```tsx
 <div className="ac-ButtonGroup" role="group" aria-label="查看范围">
