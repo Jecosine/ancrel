@@ -20,6 +20,17 @@
   color: var(--ac-sys-ink-primary);
 }
 
+/* Inline: label, track and readout share one row. The track takes the free width. */
+.ac-Slider[data-layout="inline"] {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--ac-sys-space-inset);
+}
+
+.ac-Slider[data-layout="inline"] > .ac-SliderInput { grid-column: 2; }
+.ac-Slider[data-layout="inline"] > .ac-SliderLabel { grid-column: 1; }
+.ac-Slider[data-layout="inline"] > .ac-SliderValue { grid-column: 3; margin-inline-start: 0; text-align: end; }
+
 .ac-SliderHeader {
   display: flex;
   align-items: baseline;

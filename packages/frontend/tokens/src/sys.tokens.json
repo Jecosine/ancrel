@@ -618,6 +618,12 @@
         "$type": "color",
         "$value": "{ref.color.xfafafaA18}"
       }
+    },
+    "checkbox": {
+      "radius": {
+        "$type": "dimension",
+        "$value": "{ref.space.px4}"
+      }
     }
   }
 }

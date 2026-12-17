@@ -89,3 +89,12 @@ it('marks a full-width button and keeps it a native, disable-able button', () =>
   fireEvent.click(button)
   expect(onClick).toHaveBeenCalledOnce()
 })
+
+it('exposes the accent primary and warning soft tones without changing the defaults', () => {
+  const { rerender } = render(<Button variant="primary">Go</Button>)
+  expect(screen.getByRole('button').dataset).toMatchObject({ variant: 'primary', tone: 'neutral' })
+  rerender(<Button variant="primary" tone="accent">Go</Button>)
+  expect(screen.getByRole('button').dataset).toMatchObject({ variant: 'primary', tone: 'accent' })
+  rerender(<Button variant="soft" tone="warning">Lock</Button>)
+  expect(screen.getByRole('button').dataset).toMatchObject({ variant: 'soft', tone: 'warning' })
+})

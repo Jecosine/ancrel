@@ -35,6 +35,7 @@ export const publicPaths = [
   'sys.border.fieldHover',
   'sys.border.hairline',
   'sys.border.subtle',
+  'sys.checkbox.radius',
   'sys.diff.add.bg',
   'sys.diff.add.fg',
   'sys.diff.gutter',

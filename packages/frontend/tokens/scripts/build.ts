@@ -26,7 +26,7 @@ function tokenTree(tokens: Tokens) {
 }
 
 async function build(src: string, out: string) {
-  const { contexts, combos, themeKeys, densityKeys, axes } = compileContexts(src)
+  const { contexts, combos, themeKeys, densityKeys, axes, tint } = compileContexts(src)
   const defaults = contexts.get('dark/comfortable')!
   const paths = [...publicPaths].sort()
   const actual = [...defaults.keys()].filter(p => !p.startsWith('ref.') && !p.startsWith('sys.internal.')).sort()
@@ -60,7 +60,7 @@ async function build(src: string, out: string) {
   const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   const adapters = tailwind(index)
   const css = styles(index, themeKeys, densityKeys, defaults, combos, {
-    densities, appearances, accents, appearanceKeys: axes.appearanceKeys, accentKeys: axes.accentKeys,
+    densities, appearances, accents, appearanceKeys: axes.appearanceKeys, accentKeys: axes.accentKeys, tint,
   })
   write('css/tokens.css', css.tokens)
   write('css/compat-dark-class.css', css.bridge)

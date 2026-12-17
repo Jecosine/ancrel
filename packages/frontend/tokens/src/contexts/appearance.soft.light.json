@@ -3,11 +3,11 @@
     "border": {
       "field": {
         "$type": "color",
-        "$value": "{ref.color.x09090bA10}"
+        "$value": "{ref.color.x000000A00}"
       },
       "fieldHover": {
         "$type": "color",
-        "$value": "{ref.color.x09090bA20}"
+        "$value": "{ref.color.x000000A00}"
       },
       "choice": {
         "$type": "color",

@@ -15,8 +15,19 @@
   box-shadow: var(--ac-sys-shadow-control);
 }
 
+/* Soft fields are a borderless tonal fill (the field edge token is transparent under soft) with no control
+   shadow, so no wireframe box remains. Crisp keeps the control surface. */
 .ac-SelectFrame:hover:not([data-disabled="true"]) {
   border-color: var(--ac-sys-border-fieldHover);
+}
+
+:where([data-appearance="soft"]) .ac-SelectFrame {
+  background-color: var(--ac-sys-fill-soft);
+  box-shadow: none;
+}
+
+:where([data-appearance="soft"]) .ac-SelectFrame:hover:not([data-disabled="true"]) {
+  background-color: var(--ac-sys-fill-softHover);
 }
 
 .ac-SelectFrame[data-size="sm"] {
@@ -83,6 +94,11 @@
   border-color: var(--ac-sys-border-hairline);
   background-color: var(--ac-sys-surface-sunken);
   box-shadow: none;
+}
+
+/* A disabled soft field stays borderless: it sinks to the sunken surface with no edge. */
+:where([data-appearance="soft"]) .ac-SelectFrame[data-disabled="true"] {
+  border-color: transparent;
 }
 
 /* The chevron lives in its own 16x16 inline-grid slot, exactly like Button's icon slot,

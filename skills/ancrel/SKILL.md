@@ -14,6 +14,8 @@ description: 为应用选择与锁文件版本一致的 Ancrel 组件、设计�
 
 用 `SegmentedControl` 切换视图，`ChoiceGroup` 并排选择，`Slider` 调整数值，`Button variant="soft"` 承载操作。不要堆叠带边框的次级按钮来模拟选择器。
 
+`soft` 外观下，`Select` 与 `TextInput` 是无边框的柔底填充，暗色下搭配强调色会带极淡的底色。任务与设置行用 `Checkbox shape="circle"`，语速等单行数值用 `Slider layout="inline"`，主操作用 `Button variant="primary" tone="accent"`，状态类操作用 `variant="soft" tone="warning"`。
+
 ## 模型与服务商
 
 从 `@ancrel/workspace/model` 按需导入 ModelPicker、ProviderConnectionTester、ProviderConfigForm、ProviderManager 或 ModelRoleMatrix。另加载 `@ancrel/workspace/model/styles.css`。按 [公开记录格式](https://ancrel.prts.dev/v/0.8.0/schemas/model-provider.v1.json) 校验公开记录，Python 使用 `ancrel_rsi_evolution.model_provider`。由宿主注入传输层，密钥只通过 BindDraft 在测试或保存时读取一次。不要将密钥写入配置、日志或本地存储。

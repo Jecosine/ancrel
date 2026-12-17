@@ -27,6 +27,7 @@ export function tailwind(index: TokenIndexEntry[]) {
     } else if (family === 'size' || entry.path.startsWith('comp.')) {
       add(entry, entry.path.startsWith('comp.') ? family + '-' + name : name, 'spacing', 'spacing', ['w', 'h', 'size', 'min-w', 'min-h'])
     } else if (family === 'radius') add(entry, name, 'borderRadius', 'radius', ['rounded'])
+    else if (entry.path === 'sys.checkbox.radius') add(entry, 'checkbox', 'borderRadius', 'radius', ['rounded'])
     else if (family === 'elevation' || family === 'shadow') add(entry, name, 'boxShadow', 'shadow', ['shadow'])
     else if (family === 'layer') add(entry, name, 'zIndex', 'z-index', ['z'])
     else if (entry.type === 'duration') add(entry, name, 'transitionDuration', 'transition-duration', ['duration'])

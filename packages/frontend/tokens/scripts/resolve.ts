@@ -119,6 +119,13 @@ export function compileContexts(src: string) {
   for (const key of axisKeys) {
     if (densityKeys.has(key)) throw new Error(`N08 cross-axis duplicate override: ${key}`)
   }
+  // Dark surfaces of a soft product carry about 5% of a chromatic accent. Each file overrides existing
+  // theme keys only, so it adds no public token; light surfaces and mono stay neutral.
+  const tint: Record<string, Tokens> = {}
+  for (const c of accents.filter(x => x !== 'mono')) {
+    tint[c] = readOverrides('tint', c)
+    for (const key of tint[c].keys()) if (!themeKeys.has(key)) throw new Error(`tint.${c}: ${key} is not a theme key`)
+  }
   const contexts: Contexts = new Map()
   for (const t of themes) for (const d of densities) {
     for (const [keys, overrides] of [[themeKeys, theme[t]], [densityKeys, density[d]]] as const) {
@@ -136,6 +143,7 @@ export function compileContexts(src: string) {
     combos.set(`${t}/comfortable/${a}/${c}`, resolveGraph(new Map([
       ...base, ...theme[t], ...density.comfortable,
       ...(a === 'crisp' ? [] : appearance.out[a][t]), ...(c === 'mono' ? [] : accent.out[c][t]),
+      ...(a === 'soft' && c !== 'mono' && t === 'dark' ? tint[c] : []),
     ])))
   }
   // A component slot follows its target into nested scopes, even when both axis values coincide.
@@ -146,7 +154,7 @@ export function compileContexts(src: string) {
     if (target && densityKeys.has(target)) densityKeys.add(p)
   }
   return {
-    contexts, combos, themeKeys, densityKeys, axisKeys,
+    contexts, combos, themeKeys, densityKeys, axisKeys, tint,
     axes: { appearance: appearance.out, accent: accent.out, appearanceKeys: appearance.keys, accentKeys: accent.keys },
   }
 }

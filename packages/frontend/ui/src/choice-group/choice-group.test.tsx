@@ -83,3 +83,9 @@ it('never toggles a disabled item', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Do not disturb' }))
   expect(onValueChange).not.toHaveBeenCalled()
 })
+
+it('keeps a status dot in the leading slot out of the accessible name', () => {
+  render(<ChoiceGroup aria-label="Mode" options={[{ value: 'live', label: 'Live', leading: <span data-testid="dot" /> }]} />)
+  expect(screen.getByRole('radio', { name: 'Live' })).toBeTruthy()
+  expect(screen.getByTestId('dot').closest('.ac-ChoiceGroupLeading')!.getAttribute('aria-hidden')).toBe('true')
+})

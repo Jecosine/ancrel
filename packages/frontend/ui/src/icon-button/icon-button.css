@@ -42,6 +42,34 @@
   box-shadow: none;
 }
 
+.ac-IconButton[data-variant="soft"] {
+  background-color: var(--ac-sys-fill-soft);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ac-IconButton[data-variant="soft"][data-tone="accent"] {
+  background-color: var(--ac-sys-accent-soft);
+  color: var(--ac-sys-accent-ink);
+}
+
+.ac-IconButton[data-variant="primary"] {
+  background-color: var(--ac-sys-action-accent);
+  color: var(--ac-sys-action-accentInk);
+  border-color: var(--ac-sys-action-accent);
+  box-shadow: none;
+}
+
+.ac-IconButton[data-variant="primary"][data-tone="accent"] {
+  background-color: var(--ac-sys-accent-solid);
+  color: var(--ac-sys-accent-onSolid);
+  border-color: var(--ac-sys-accent-solid);
+}
+
+.ac-IconButton[data-shape="circle"] {
+  border-radius: var(--ac-sys-radius-pill);
+}
+
 .ac-IconButton:enabled:is(:hover, [data-state="hover"]) {
   background-color: color-mix(in srgb, var(--ac-sys-surface-control) 96%, var(--ac-sys-ink-primary));
   border-color: var(--ac-sys-border-controlHover);
@@ -49,6 +77,29 @@
 
 .ac-IconButton:enabled:is(:active, [data-state="active"]) {
   background-color: color-mix(in srgb, var(--ac-sys-surface-control) 92%, var(--ac-sys-ink-primary));
+}
+
+.ac-IconButton[data-variant="soft"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-fill-softHover);
+  border-color: transparent;
+}
+
+.ac-IconButton[data-variant="soft"]:enabled:is(:active, [data-state="active"]) {
+  background-color: var(--ac-sys-fill-softActive);
+}
+
+.ac-IconButton[data-variant="soft"][data-tone="accent"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-accent-softHover);
+}
+
+.ac-IconButton[data-variant="primary"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-action-accentHover);
+  border-color: var(--ac-sys-action-accentHover);
+}
+
+.ac-IconButton[data-variant="primary"][data-tone="accent"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-accent-solidHover);
+  border-color: var(--ac-sys-accent-solidHover);
 }
 
 /* A ghost icon button gains a surface on hover and no edge. */
@@ -77,6 +128,18 @@
   background-color: var(--ac-sys-surface-sunken);
   border-color: var(--ac-sys-border-hairline);
   box-shadow: none;
+}
+
+.ac-IconButton[data-variant="soft"]:disabled {
+  color: var(--ac-sys-ink-disabled);
+  background-color: var(--ac-sys-fill-soft);
+  border-color: transparent;
+}
+
+.ac-IconButton[data-variant="primary"]:disabled {
+  color: var(--ac-sys-ink-disabled);
+  background-color: var(--ac-sys-surface-sunken);
+  border-color: var(--ac-sys-border-hairline);
 }
 
 .ac-IconButton[data-variant="ghost"]:disabled {

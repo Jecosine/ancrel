@@ -33,6 +33,8 @@ it('uses zero-specificity root and attribute scopes and never publishes ref vari
       if ('cssRules' in rule) verify((rule as CSSMediaRule).cssRules)
       else for (const s of (rule as CSSStyleRule).selectorText.split(', ')) {
         if (s === ':where([data-ac-touch="on"])') continue
+        // The soft + chromatic accent surface tint is the one compound scope; it opts out with data-surface-tint="neutral".
+        if (/^:where\(\[data-appearance="soft"\]\[data-accent="(?:teal|indigo|amber|rose)"\]:not\(\[data-surface-tint="neutral"\]\)\)$/.test(s)) continue
         expect(s).toMatch(/^:where\((?::root|\[data-(?:theme|density|appearance|accent)="[a-z]+"\])\)$/)
       }
     }
@@ -142,4 +144,15 @@ it('does not re-declare accent or appearance tokens from a theme scope, so a nes
   for (const rule of themed) {
     expect(rule.cssText).not.toMatch(/--ac-sys-(?:accent|border-(?:field|fieldHover|choice|divider)|ink-section)/)
   }
+})
+
+it('tints only dark surfaces under soft with a chromatic accent and leaves light, mono and crisp neutral', () => {
+  const rules = Array.from(sheet(main).cssRules).filter(r => 'selectorText' in r && /surface-tint/.test((r as CSSStyleRule).selectorText))
+  expect(rules.map(r => (r as CSSStyleRule).selectorText.match(/data-accent="(\w+)"/)![1])).toEqual(['teal', 'indigo', 'amber', 'rose'])
+  const panel = cssVarName('sys.surface.panel')
+  for (const rule of rules) {
+    const match = new RegExp(panel + ': light-dark\\(#ffffff, (#[0-9a-f]{6})\\)').exec(rule.cssText)
+    expect(match?.[1]).not.toBe('#111114')
+  }
+  expect(value(root, panel)).not.toMatch(/light-dark\(#ffffff, #1[0-9a-f]{5}\)$/)
 })

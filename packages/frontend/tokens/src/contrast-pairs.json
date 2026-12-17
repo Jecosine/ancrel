@@ -76,5 +76,6 @@
   {"fg": "sys.ink.muted", "bg": "sys.surface.choice", "kind": "text", "composite": ["sys.surface.panel"]},
   {"fg": "sys.ink.primary", "bg": "sys.surface.choiceHover", "kind": "text", "composite": ["sys.surface.panel"]},
   {"fg": "sys.ink.muted", "bg": "sys.surface.choiceHover", "kind": "text", "composite": ["sys.surface.panel"]},
-  {"fg": "sys.ink.muted", "bg": "sys.fill.softHover", "kind": "text", "composite": ["sys.surface.panel"]}
+  {"fg": "sys.ink.muted", "bg": "sys.fill.softHover", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.ink.primary", "bg": "sys.fill.softHover", "kind": "text", "composite": ["sys.surface.panel"]}
 ]

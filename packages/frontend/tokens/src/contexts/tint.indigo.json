@@ -1,0 +1,34 @@
+{
+  "sys": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": "{ref.color.x0e0e14}"
+      },
+      "chrome": {
+        "$type": "color",
+        "$value": "{ref.color.x13131a}"
+      },
+      "panel": {
+        "$type": "color",
+        "$value": "{ref.color.x16161d}"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{ref.color.x1c1d24}"
+      },
+      "overlay": {
+        "$type": "color",
+        "$value": "{ref.color.x1c1d24}"
+      },
+      "sunken": {
+        "$type": "color",
+        "$value": "{ref.color.x13131a}"
+      },
+      "control": {
+        "$type": "color",
+        "$value": "{ref.color.x16161d}"
+      }
+    }
+  }
+}

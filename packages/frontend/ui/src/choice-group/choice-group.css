@@ -58,6 +58,28 @@
   block-size: var(--ac-sys-size-icon);
 }
 
+/* A 6px status dot for the leading slot: <span className="ac-ChoiceGroupDot" />. It takes the item's ink. */
+.ac-ChoiceGroupDot {
+  inline-size: calc(var(--ac-sys-space-hair) * 3);
+  block-size: calc(var(--ac-sys-space-hair) * 3);
+  border-radius: var(--ac-sys-radius-pill);
+  background-color: currentColor;
+}
+
+/* A dot needs no icon-sized slot, so a narrow column keeps its label on one line. */
+.ac-ChoiceGroupItem:has(.ac-ChoiceGroupDot) {
+  gap: calc(var(--ac-sys-space-hair) * 3);
+  padding-inline: var(--ac-sys-space-snug);
+}
+
+.ac-ChoiceGroupItem:has(.ac-ChoiceGroupDot) .ac-ChoiceGroupLabel {
+  white-space: nowrap;
+}
+
+.ac-ChoiceGroupLeading:has(> .ac-ChoiceGroupDot) {
+  min-inline-size: 0;
+}
+
 .ac-ChoiceGroupBody {
   display: grid;
   min-inline-size: 0;

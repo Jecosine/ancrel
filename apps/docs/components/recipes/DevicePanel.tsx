@@ -19,6 +19,7 @@ const scrollArea = {
 const enginePicker = { flex: '1 1 auto' }
 const policies = options('仅关键事件', '全部动态', '完成时')
 const tabs = options('设备与声线', '引擎配置', '状态')
+const dot = <span className="ac-ChoiceGroupDot" />
 
 export function DevicePanel() {
   const [tab, setTab] = useState('设备与声线')
@@ -52,7 +53,8 @@ export function DevicePanel() {
         </Inline>}>
           <Select aria-label="麦克风" options={options('内建麦克风', 'USB 麦克风', '蓝牙耳机')} value={mic}
             onChange={e => setMic(e.target.value)} />
-          <ChoiceGroup aria-label="提醒方式" columns={3} options={options('静音', '主动播报', '免打扰')}
+          <ChoiceGroup aria-label="提醒方式" columns={3} options={[{ value: '静音', label: '静音' }, { value: '主动播报', label: '主动播报', leading: dot },
+            { value: '免打扰', label: '免打扰' }]}
             value={mode} onValueChange={setMode} />
         </FieldGroup>
         <Divider />
@@ -60,7 +62,7 @@ export function DevicePanel() {
           <Stack role="region" aria-label="关注项目" tabIndex={0} gap="tight" style={scrollArea}>
             {projects.map(({ name, checked, policy }) =>
               <Inline key={name} justify="between" wrap={false}>
-                <Checkbox label={name} checked={checked} onCheckedChange={next => update(name, { checked: next })} />
+                <Checkbox shape="circle" label={name} checked={checked} onCheckedChange={next => update(name, { checked: next })} />
                 <Select size="sm" aria-label={name + ' 关注策略'} options={policies} value={policy} disabled={!checked}
                   onChange={e => update(name, { policy: e.target.value })} />
               </Inline>)}
@@ -74,7 +76,7 @@ export function DevicePanel() {
             <Field label="识别语言"><Select options={languages} value={input} onChange={e => setInput(e.target.value)} /></Field>
             <Field label="播报语言"><Select options={languages} value={output} onChange={e => setOutput(e.target.value)} /></Field>
           </Grid>
-          <Slider label="语速" showValue value={rate} min={0.5} max={1.5} step={0.05}
+          <Slider layout="inline" label="语速" showValue value={rate} min={0.5} max={1.5} step={0.05}
             formatValue={n => n.toFixed(2) + '×'} onValueChange={setRate} />
         </FieldGroup>
         <Divider />

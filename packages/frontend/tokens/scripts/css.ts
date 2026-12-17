@@ -14,6 +14,7 @@ export interface AxisSpec {
   accents: readonly string[]
   appearanceKeys: Set<string>
   accentKeys: Set<string>
+  tint: Record<string, Tokens>
 }
 
 export function styles(
@@ -55,6 +56,17 @@ export function styles(
       axisDecl(axes.accentKeys, t => value === 'mono' ? `${t}/comfortable` : `${t}/comfortable/crisp/${value}`),
     )),
   ]
+  // Soft + a chromatic accent tints dark surfaces. A compound selector keeps mono and crisp neutral, and
+  // `data-surface-tint="neutral"` opts out. light-dark() leaves light surfaces untouched.
+  const tintRules = Object.entries(axes.tint).map(([value, overrides]) => rule(
+    `:where([data-appearance="soft"][data-accent="${value}"]:not([data-surface-tint="neutral"]))`,
+    [...overrides.keys()].sort().map(path => {
+      const entry = byPath.get(path)!
+      const dark = cssValue(path, combos.get(`dark/comfortable/soft/${value}`)!.get(path)!)
+      const light = cssValue(path, combos.get(`light/comfortable/soft/${value}`)!.get(path)!)
+      return `${entry.cssVar}: light-dark(${light}, ${dark});`
+    }),
+  ))
   const tokens = [
     rule(root, declarations('dark/comfortable', p => !theme.has(p) && !density.has(p))),
     rule(`${root}, ${scope('theme', 'dark')}`, themeDecl('dark')),
@@ -63,6 +75,7 @@ export function styles(
     rule(scope('density', 'compact'), declarations('dark/compact', p => density.has(p))),
     rule(scope('density', 'spacious'), declarations('dark/spacious', p => density.has(p))),
     ...axisRules,
+    ...tintRules,
     media('pointer: coarse', rule(densityScopes, floor)),
     rule(`${scope('density', 'touch')}, :where([data-ac-touch="on"])`, floor),
     media('prefers-reduced-motion: reduce', rule(root, index.filter(e => e.type === 'duration').map(e => `${e.cssVar}: ${zero};`))),

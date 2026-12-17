@@ -9,7 +9,7 @@ const percent = (value: number, min: number, max: number) =>
 export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function Slider(
   {
     value, defaultValue, onValueChange, min = 0, max = 100, step = 1, label, formatValue, valueLabel,
-    showValue = false, className, disabled, ...props
+    showValue = false, layout = 'stacked', className, disabled, ...props
   },
   ref,
 ) {
@@ -26,8 +26,9 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
 
   return (
     <div className={className ? `ac-Slider ${className}` : 'ac-Slider'} data-ac="Slider"
-      data-disabled={disabled || undefined} style={style}>
-      {hasHeader && (
+      data-layout={layout} data-disabled={disabled || undefined} style={style}>
+      {hasHeader && layout === 'inline' && label != null && <label className="ac-SliderLabel" htmlFor={id}>{label}</label>}
+      {hasHeader && layout === 'stacked' && (
         <div className="ac-SliderHeader">
           {label != null && <label className="ac-SliderLabel" htmlFor={id}>{label}</label>}
           {showValue && <output className="ac-SliderValue" htmlFor={id}>{text}</output>}
@@ -37,6 +38,7 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
         min={min} max={max} step={step} value={current} disabled={disabled}
         aria-valuetext={formatValue || valueLabel != null ? (typeof text === 'string' ? text : undefined) : props['aria-valuetext']}
         onChange={event => change(event.currentTarget.valueAsNumber)} />
+      {layout === 'inline' && showValue && <output className="ac-SliderValue" htmlFor={id}>{text}</output>}
     </div>
   )
 })

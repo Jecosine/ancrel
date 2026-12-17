@@ -62,13 +62,14 @@ export declare interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
     leadingIcon?: ReactNode;
     trailingIcon?: ReactNode;
 }
-export declare type ButtonTone = 'neutral' | 'accent';
+export declare type ButtonTone = 'neutral' | 'accent' | 'warning';
 export declare const Checkbox: React_2.ForwardRefExoticComponent<CheckboxProps & React_2.RefAttributes<HTMLInputElement>>;
 export declare interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'checked' | 'defaultChecked' | 'onChange' | 'style' | 'size'> {
     checked?: boolean | 'mixed';
     defaultChecked?: boolean;
     onCheckedChange?(next: boolean, event: ChangeEvent<HTMLInputElement>): void;
     label?: ReactNode;
+    shape?: 'square' | 'circle';
 }
 export declare const ChipBar: React_2.ForwardRefExoticComponent<ChipBarProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface ChipBarProps {
@@ -223,7 +224,9 @@ export declare const IconButton: React_2.ForwardRefExoticComponent<IconButtonPro
 export declare interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'style' | 'children'> {
     'aria-label': string;
     icon: ReactNode;
-    variant?: 'ghost' | 'secondary';
+    variant?: 'ghost' | 'secondary' | 'soft' | 'primary';
+    tone?: 'neutral' | 'accent';
+    shape?: 'rounded' | 'circle';
     size?: ControlSize;
     pressed?: boolean;
 }
@@ -325,6 +328,7 @@ export declare interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputE
     formatValue?(value: number): string;
     valueLabel?: ReactNode;
     showValue?: boolean;
+    layout?: 'stacked' | 'inline';
 }
 export declare const SplitButton: React_2.ForwardRefExoticComponent<SplitButtonProps & React_2.RefAttributes<HTMLButtonElement>>;
 export declare interface SplitButtonItem {

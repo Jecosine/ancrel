@@ -59,6 +59,11 @@
   color: var(--ac-sys-accent-ink);
 }
 
+.ac-Button[data-variant="soft"][data-tone="warning"] {
+  background-color: var(--ac-sys-status-warning-bg);
+  color: var(--ac-sys-status-warning-fg);
+}
+
 .ac-Button[data-full-width="true"] {
   display: grid;
   inline-size: 100%;
@@ -69,6 +74,12 @@
   color: var(--ac-sys-action-accentInk);
   border-color: var(--ac-sys-action-accent);
   box-shadow: none;
+}
+
+.ac-Button[data-variant="primary"][data-tone="accent"] {
+  background-color: var(--ac-sys-accent-solid);
+  color: var(--ac-sys-accent-onSolid);
+  border-color: var(--ac-sys-accent-solid);
 }
 
 .ac-Button[data-variant="danger"] {
@@ -153,6 +164,24 @@
   border-color: color-mix(in srgb, var(--ac-sys-action-accentHover) 88%, var(--ac-sys-ink-primary));
 }
 
+.ac-Button[data-variant="soft"][data-tone="warning"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: color-mix(in srgb, var(--ac-sys-status-warning-fg) 10%, var(--ac-sys-status-warning-bg));
+}
+
+.ac-Button[data-variant="soft"][data-tone="warning"]:enabled:is(:active, [data-state="active"]) {
+  background-color: color-mix(in srgb, var(--ac-sys-status-warning-fg) 18%, var(--ac-sys-status-warning-bg));
+}
+
+.ac-Button[data-variant="primary"][data-tone="accent"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-accent-solidHover);
+  border-color: var(--ac-sys-accent-solidHover);
+}
+
+.ac-Button[data-variant="primary"][data-tone="accent"]:enabled:is(:active, [data-state="active"]) {
+  background-color: color-mix(in srgb, var(--ac-sys-accent-solidHover) 88%, var(--ac-sys-ink-primary));
+  border-color: color-mix(in srgb, var(--ac-sys-accent-solidHover) 88%, var(--ac-sys-ink-primary));
+}
+
 .ac-Button[data-variant="danger"]:enabled:is(:hover, [data-state="hover"]) {
   background-color: color-mix(in srgb, var(--ac-sys-status-danger-fg) 8%, var(--ac-sys-status-danger-bg));
   border-color: color-mix(in srgb, var(--ac-sys-status-danger-fg) 40%, transparent);
@@ -189,6 +218,12 @@
   background-color: var(--ac-sys-surface-sunken);
   border-color: var(--ac-sys-border-hairline);
   box-shadow: none;
+}
+
+.ac-Button[data-variant="primary"][data-tone="accent"]:disabled {
+  color: var(--ac-sys-ink-disabled);
+  background-color: var(--ac-sys-surface-sunken);
+  border-color: var(--ac-sys-border-hairline);
 }
 
 .ac-Button[data-variant="ghost"]:disabled {

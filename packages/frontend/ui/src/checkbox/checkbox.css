@@ -24,9 +24,13 @@
   block-size: var(--ac-sys-size-icon);
   translate: -50% -50%;
   border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
-  border-radius: var(--ac-sys-radius-sm);
+  border-radius: var(--ac-sys-checkbox-radius);
   background-color: var(--ac-sys-surface-control);
   box-shadow: var(--ac-sys-shadow-control);
+}
+
+.ac-Checkbox[data-shape="circle"]::before {
+  border-radius: var(--ac-sys-radius-pill);
 }
 
 .ac-Checkbox:hover:enabled::before {

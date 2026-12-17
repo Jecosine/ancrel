@@ -16,4 +16,6 @@ export interface SliderProps
   valueLabel?: ReactNode
   /** Show the value readout next to the label. Defaults to `false`. */
   showValue?: boolean
+  /** `stacked` puts the label and readout above the track. `inline` is one row: label, track, readout. Defaults to `stacked`. */
+  layout?: 'stacked' | 'inline'
 }

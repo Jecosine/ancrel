@@ -128,6 +128,19 @@ export function ButtonGallery() {
               <GalleryCell label="disabled" hint="不可用时不再响应悬停与按下">
                 <Button variant="primary" disabled>Publish</Button>
               </GalleryCell>
+              <GalleryCell label='variant="primary" tone="accent"' hint="品牌强调色的主操作；不写 tone 仍是黑白">
+                <Inline>
+                  <Button variant="primary" tone="accent">开始收音</Button>
+                  <Button variant="primary">Publish</Button>
+                </Inline>
+              </GalleryCell>
+              <GalleryCell label='variant="soft" tone="warning"' hint="琥珀色柔底，用于锁定等状态操作">
+                <Inline>
+                  <Button variant="soft" tone="warning">锁定</Button>
+                  <Button variant="soft" tone="accent">重播</Button>
+                  <Button variant="soft" tone="neutral">停播</Button>
+                </Inline>
+              </GalleryCell>
               <GalleryCell label="对话框底部" hint="主要操作放在末尾">
                 <Surface><Stack gap="snug">
                   <p className="ac-BatchA-note">Changes become visible to everyone in this workspace.</p>
@@ -454,6 +467,12 @@ export function CheckboxGallery() {
               <Field label="Terms" error="Accept the terms to continue.">
                 <Checkbox name="terms" />
               </Field>
+            </GalleryCell>
+            <GalleryCell label='shape="square"（默认）' hint="圆角跟随 --ac-sys-checkbox-radius">
+              <Checkbox label="Weekly digest" shape="square" defaultChecked />
+            </GalleryCell>
+            <GalleryCell label='shape="circle"' hint="任务行与设置行的圆形勾选">
+              <Checkbox label="Weekly digest" shape="circle" defaultChecked />
             </GalleryCell>
             <GalleryCell label="只有 aria-label" hint="没有可见标签时提供朗读名称">
               <Checkbox aria-label="Select Release notes" checked />

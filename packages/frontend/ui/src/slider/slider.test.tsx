@@ -87,3 +87,16 @@ it('is disabled natively and marks its wrapper', () => {
   expect(input.disabled).toBe(true)
   expect(input.closest('.ac-Slider')?.getAttribute('data-disabled')).toBe('true')
 })
+
+it('stacks by default and lays label, track and readout in one row when inline', () => {
+  const { container, rerender } = render(<Slider label="Speed" showValue defaultValue={1} min={0} max={2} formatValue={n => `${n}×`} />)
+  expect(container.querySelector('.ac-Slider')!.getAttribute('data-layout')).toBe('stacked')
+  expect(container.querySelector('.ac-SliderHeader')).toBeTruthy()
+  rerender(<Slider layout="inline" label="Speed" showValue defaultValue={1} min={0} max={2} formatValue={n => `${n}×`} />)
+  const root = container.querySelector('.ac-Slider')!
+  expect(root.getAttribute('data-layout')).toBe('inline')
+  expect(container.querySelector('.ac-SliderHeader')).toBeNull()
+  expect([...root.children].map(c => c.tagName)).toEqual(['LABEL', 'INPUT', 'OUTPUT'])
+  expect(screen.getByRole('slider', { name: 'Speed' })).toBeTruthy()
+  expect(root.querySelector('output')!.textContent).toBe('1×')
+})
