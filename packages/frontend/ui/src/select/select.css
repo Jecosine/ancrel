@@ -10,13 +10,13 @@
   min-inline-size: 0;
   min-block-size: var(--ac-sys-size-control);
   background-color: var(--ac-sys-surface-control);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-field);
   border-radius: var(--ac-sys-radius-control);
   box-shadow: var(--ac-sys-shadow-control);
 }
 
 .ac-SelectFrame:hover:not([data-disabled="true"]) {
-  border-color: var(--ac-sys-border-controlHover);
+  border-color: var(--ac-sys-border-fieldHover);
 }
 
 .ac-SelectFrame[data-size="sm"] {

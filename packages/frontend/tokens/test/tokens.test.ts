@@ -17,7 +17,7 @@ describe('published tokens', () => {
     expect(cssVar('sys.surface.panel')).toBe('var(--ac-sys-surface-panel)')
     expect(cssVarName('comp.rail.width')).toBe('--ac-comp-rail-width')
     expect(tokenIndex.map(e => e.path)).toEqual([...publicPaths].sort())
-    expect(DENSITIES).toHaveLength(2)
+    expect(DENSITIES).toEqual(['compact', 'comfortable', 'spacious'])
     const contexts = THEMES.flatMap(t => DENSITIES.map(d => `${t}/${d}`)).sort()
     for (const entry of tokenIndex) expect(Object.keys(entry.values).sort()).toEqual(contexts)
     const names = tokenIndex.map(e => e.cssVar)
@@ -29,7 +29,8 @@ describe('published tokens', () => {
   it('publishes self-contained DTCG files matching every CSS index value', () => {
     const manifest = read('dtcg/index.json')
     expect(manifest.default).toBe('dark/comfortable')
-    expect(manifest.contexts).toHaveLength(4)
+    expect(manifest.contexts).toHaveLength(6)
+    expect(manifest.axes).toMatchObject({ appearance: ['crisp', 'soft'], accent: ['mono', 'teal', 'indigo', 'amber', 'rose'] })
     for (const t of THEMES) for (const d of DENSITIES) {
       const file = t + '-' + d + '.json'
       expect(manifest.contexts).toContainEqual({ theme: t, density: d, file })
@@ -77,7 +78,14 @@ describe('WCAG contrast', () => {
     for (const [fg, bg, kind] of requiredPairs) {
       expect(pairs.some((p: { fg: string; bg: string; kind: string }) => p.fg === 'sys.' + fg && p.bg === 'sys.' + bg && p.kind === kind)).toBe(true)
     }
-    expect(report.pairs).toHaveLength(4 * pairs.length)
+    // 6 theme/density contexts plus every non-default appearance x accent pairing in both themes.
+    expect(report.pairs).toHaveLength((6 + 2 * (2 * 5 - 1)) * pairs.length)
+    for (const accent of ['teal', 'indigo', 'amber', 'rose']) {
+      for (const theme of ['dark', 'light']) {
+        const context = theme + '/comfortable/soft/' + accent
+        expect(report.pairs.some((p: { context: string; fg: string }) => p.context === context && p.fg === 'sys.accent.ink')).toBe(true)
+      }
+    }
     for (const row of report.pairs) {
       expect(row.required).toBe(row.kind === 'text' ? 4.5 : 3)
       expect(row.ratio).toBeGreaterThanOrEqual(row.required)

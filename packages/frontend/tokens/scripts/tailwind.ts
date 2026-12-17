@@ -19,7 +19,8 @@ export function tailwind(index: TokenIndexEntry[]) {
     const [, family, ...parts] = entry.path.split('.')
     const name = parts.join('-')
     if (entry.type === 'color') {
-      const color = ['surface', 'action'].includes(family) ? name : family + '-' + name
+      // sys.accent.* is utility-named `brand-*` because action.accentInk already owns `accent-ink`.
+      const color = ['surface', 'action'].includes(family) ? name : (family === 'accent' ? 'brand' : family) + '-' + name
       add(entry, color, 'colors', 'color', ['bg', 'text', 'border', 'ring', 'outline', 'fill', 'stroke'])
     } else if (family === 'space') {
       add(entry, name, 'spacing', 'spacing', ['p', 'px', 'py', 'pt', 'pr', 'pb', 'pl', 'm', 'mx', 'my', 'mt', 'mr', 'mb', 'ml', 'gap', 'gap-x', 'gap-y', 'space-x', 'space-y'])

@@ -60,5 +60,21 @@
   {"fg": "sys.ink.primary", "bg": "sys.surface.control", "kind": "text"},
   {"fg": "sys.ink.muted", "bg": "sys.surface.control", "kind": "text"},
   {"fg": "sys.action.focus", "bg": "sys.surface.control", "kind": "non-text"},
-  {"fg": "sys.ink.muted", "bg": "sys.action.selected", "kind": "text", "composite": ["sys.surface.overlay"]}
+  {"fg": "sys.ink.muted", "bg": "sys.action.selected", "kind": "text", "composite": ["sys.surface.overlay"]},
+  {"fg": "sys.accent.ink", "bg": "sys.accent.soft", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.accent.ink", "bg": "sys.accent.softHover", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.accent.onSolid", "bg": "sys.accent.solid", "kind": "text"},
+  {"fg": "sys.accent.onSolid", "bg": "sys.accent.solidHover", "kind": "text"},
+  {"fg": "sys.accent.solid", "bg": "sys.surface.panel", "kind": "non-text"},
+  {"fg": "sys.ink.primary", "bg": "sys.fill.soft", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.ink.primary", "bg": "sys.fill.softActive", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.ink.secondary", "bg": "sys.fill.soft", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.ink.muted", "bg": "sys.fill.soft", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.ink.section", "bg": "sys.surface.panel", "kind": "text"},
+  {"fg": "sys.ink.section", "bg": "sys.surface.canvas", "kind": "text"},
+  {"fg": "sys.ink.primary", "bg": "sys.surface.choice", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.ink.muted", "bg": "sys.surface.choice", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.ink.primary", "bg": "sys.surface.choiceHover", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.ink.muted", "bg": "sys.surface.choiceHover", "kind": "text", "composite": ["sys.surface.panel"]},
+  {"fg": "sys.ink.muted", "bg": "sys.fill.softHover", "kind": "text", "composite": ["sys.surface.panel"]}
 ]

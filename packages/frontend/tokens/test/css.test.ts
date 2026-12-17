@@ -21,6 +21,8 @@ afterEach(() => {
   document.body.replaceChildren()
   root.removeAttribute('data-theme')
   root.removeAttribute('data-density')
+  root.removeAttribute('data-appearance')
+  root.removeAttribute('data-accent')
   root.removeAttribute('class')
 })
 
@@ -31,7 +33,7 @@ it('uses zero-specificity root and attribute scopes and never publishes ref vari
       if ('cssRules' in rule) verify((rule as CSSMediaRule).cssRules)
       else for (const s of (rule as CSSStyleRule).selectorText.split(', ')) {
         if (s === ':where([data-ac-touch="on"])') continue
-        expect(s).toMatch(/^:where\((?::root|\[data-(?:theme|density)="[a-z]+"\])\)$/)
+        expect(s).toMatch(/^:where\((?::root|\[data-(?:theme|density|appearance|accent)="[a-z]+"\])\)$/)
       }
     }
   }
@@ -103,4 +105,41 @@ it('provides a touch floor only for the explicit mobile preview or touch opt-in'
     expect(value(el, cssVarName('comp.split.handle.hitArea'))).toBe('max(2.75rem, 44px)')
   }
   expect(value(root, cssVarName('comp.showcase.mobileWidth'))).toBe('390px')
+})
+
+it('adds the spacious density without changing the comfortable defaults', () => {
+  sheet(main)
+  expect(value(root, cssVarName('sys.size.control'))).toBe('2rem')
+  expect(value(root, cssVarName('sys.radius.control'))).toBe('0.375rem')
+  document.body.innerHTML = '<div data-density="spacious"></div>'
+  const el = document.querySelector('div')!
+  const read = (path: Parameters<typeof cssVarName>[0]) => value(el, cssVarName(path))
+  expect(read('sys.size.control')).toBe('2.375rem')
+  expect(read('sys.size.controlSm')).toBe('2rem')
+  expect(read('sys.radius.control')).toBe('0.625rem')
+  expect(read('sys.radius.panel')).toBe('0.875rem')
+  expect(read('sys.space.fieldInset')).toBe('0.875rem')
+})
+
+it('keeps appearance and accent defaults and lets nested axes override them independently', () => {
+  sheet(main)
+  const ring = cssVarName('sys.accent.solid')
+  const section = cssVarName('sys.ink.section')
+  expect(value(root, ring)).toBe('light-dark(#18181b, #fafafa)')
+  expect(value(root, section)).toBe('light-dark(#09090b, #fafafa)')
+  document.body.innerHTML = '<div data-accent="teal" data-appearance="soft"><div data-accent="mono" data-appearance="crisp"></div></div>'
+  const [outer, inner] = document.querySelectorAll('div')
+  expect(value(outer, ring)).toBe('light-dark(#0b7a5d, #34d399)')
+  expect(value(outer, section)).toBe('light-dark(#6b6b76, #9898a3)')
+  expect(value(inner, ring)).toBe('light-dark(#18181b, #fafafa)')
+  expect(value(inner, section)).toBe('light-dark(#09090b, #fafafa)')
+})
+
+it('does not re-declare accent or appearance tokens from a theme scope, so a nested theme keeps its accent', () => {
+  const css = sheet(main)
+  const themed = Array.from(css.cssRules).filter(r => 'selectorText' in r && /data-theme/.test((r as CSSStyleRule).selectorText))
+  expect(themed.length).toBe(2)
+  for (const rule of themed) {
+    expect(rule.cssText).not.toMatch(/--ac-sys-(?:accent|border-(?:field|fieldHover|choice|divider)|ink-section)/)
+  }
 })

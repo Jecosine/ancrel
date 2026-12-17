@@ -28,6 +28,14 @@
       "control": {
         "$type": "color",
         "$value": "{ref.color.x111114}"
+      },
+      "choice": {
+        "$type": "color",
+        "$value": "{ref.color.x111114}"
+      },
+      "choiceHover": {
+        "$type": "color",
+        "$value": "{ref.color.x18181b}"
       }
     },
     "ink": {
@@ -50,6 +58,10 @@
       "inverse": {
         "$type": "color",
         "$value": "{ref.color.x09090b}"
+      },
+      "section": {
+        "$type": "color",
+        "$value": "{ref.color.xfafafa}"
       }
     },
     "border": {
@@ -72,6 +84,22 @@
       "controlHover": {
         "$type": "color",
         "$value": "{ref.color.xffffffA22}"
+      },
+      "field": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA12}"
+      },
+      "fieldHover": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA22}"
+      },
+      "choice": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA12}"
+      },
+      "divider": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA08}"
       }
     },
     "action": {
@@ -238,6 +266,54 @@
       "modal": {
         "$type": "shadow",
         "$value": "{ref.shadow.dark.modal}"
+      },
+      "soft": {
+        "$type": "shadow",
+        "$value": "{ref.shadow.dark.soft}"
+      }
+    },
+    "fill": {
+      "soft": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA06}"
+      },
+      "softHover": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA10}"
+      },
+      "softActive": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA14}"
+      }
+    },
+    "accent": {
+      "solid": {
+        "$type": "color",
+        "$value": "{ref.color.xfafafa}"
+      },
+      "solidHover": {
+        "$type": "color",
+        "$value": "{ref.color.xe4e4e7}"
+      },
+      "onSolid": {
+        "$type": "color",
+        "$value": "{ref.color.x09090b}"
+      },
+      "soft": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA10}"
+      },
+      "softHover": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA14}"
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "{ref.color.xfafafa}"
+      },
+      "ring": {
+        "$type": "color",
+        "$value": "{ref.color.xfafafaA18}"
       }
     }
   }

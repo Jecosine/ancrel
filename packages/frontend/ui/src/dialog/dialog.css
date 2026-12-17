@@ -26,6 +26,11 @@
   box-shadow: var(--ac-sys-shadow-modal);
 }
 
+/* Soft: a whisper of elevation instead of the crisp modal ring. The shadow token carries its own hairline. */
+:where([data-appearance="soft"]) .ac-Dialog {
+  box-shadow: var(--ac-sys-shadow-soft);
+}
+
 @media (forced-colors: active) {
   .ac-Dialog { border: calc(var(--ac-sys-space-hair) / 2) solid CanvasText; }
 }

@@ -26,7 +26,8 @@ function utilityFor(entry: TokenIndexEntry) {
     if (!name) continue
     if (scale === 'colors') {
       const prefix = entry.path.includes('.border.') || entry.path.endsWith('.border') ? 'border'
-        : entry.path.startsWith('sys.ink.') || entry.path.endsWith('.fg') || entry.path.endsWith('Ink') ? 'text' : 'bg'
+        : entry.path.startsWith('sys.ink.') || entry.path.endsWith('.fg') || entry.path.endsWith('Ink')
+        || entry.path === 'sys.accent.ink' || entry.path === 'sys.accent.onSolid' ? 'text' : 'bg'
       return prefix + '-ac-' + name
     }
     const prefix = scale === 'spacing' ? (entry.path.startsWith('sys.space.') ? 'p' : 'h') : prefixes[scale]

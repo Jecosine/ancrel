@@ -1,0 +1,131 @@
+/* A native range input restyled. Keyboard (arrows, Home/End, PageUp/PageDown), assistive technology and touch
+   dragging stay the platform's; only the track, fill and thumb are painted. The filled part of the track is
+   a gradient driven by --ac-private-slider-pct. The component sets it (and the same value as the public
+   --ac-slider-pct hook for host styling) inline from the current numeric value. */
+:where(.ac-Slider, .ac-SliderInput) {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.ac-Slider {
+  --ac-private-slider-pct: 0%;
+  --ac-private-slider-thumb: calc(var(--ac-sys-size-control) * 0.4375);
+  --ac-private-slider-track: var(--ac-sys-space-tight);
+  display: grid;
+  gap: var(--ac-sys-space-hair);
+  min-inline-size: 0;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-ui-lineHeight);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-SliderHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ac-sys-space-inset);
+  min-inline-size: 0;
+}
+
+.ac-SliderLabel {
+  min-inline-size: 0;
+  font-size: var(--ac-sys-type-label-size);
+  line-height: var(--ac-sys-type-label-lineHeight);
+  font-weight: var(--ac-sys-type-label-weight);
+}
+
+.ac-SliderValue {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--ac-sys-ink-secondary);
+  font-size: var(--ac-sys-type-label-size);
+  line-height: var(--ac-sys-type-label-lineHeight);
+  font-variant-numeric: var(--ac-sys-type-numeric);
+}
+
+.ac-SliderInput {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: var(--ac-sys-size-controlSm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+  /* The input fills the row; the fill/track below are painted on its pseudo-elements. */
+  --ac-private-slider-fill: linear-gradient(to right,
+    var(--ac-sys-accent-solid) var(--ac-private-slider-pct), var(--ac-sys-fill-softActive) var(--ac-private-slider-pct));
+}
+
+.ac-SliderInput:dir(rtl) {
+  --ac-private-slider-fill: linear-gradient(to left,
+    var(--ac-sys-accent-solid) var(--ac-private-slider-pct), var(--ac-sys-fill-softActive) var(--ac-private-slider-pct));
+}
+
+.ac-SliderInput::-webkit-slider-runnable-track {
+  block-size: var(--ac-private-slider-track);
+  border-radius: var(--ac-sys-radius-pill);
+  background: var(--ac-private-slider-fill);
+}
+
+.ac-SliderInput::-moz-range-track {
+  block-size: var(--ac-private-slider-track);
+  border-radius: var(--ac-sys-radius-pill);
+  background: var(--ac-private-slider-fill);
+}
+
+.ac-SliderInput::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: var(--ac-private-slider-thumb);
+  block-size: var(--ac-private-slider-thumb);
+  /* Centre the thumb on the track: WebKit anchors it to the track's top edge. */
+  margin-block-start: calc((var(--ac-private-slider-track) - var(--ac-private-slider-thumb)) / 2);
+  border: 0;
+  border-radius: var(--ac-sys-radius-pill);
+  background-color: var(--ac-sys-accent-solid);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair)) var(--ac-sys-surface-panel), var(--ac-sys-shadow-control);
+}
+
+.ac-SliderInput::-moz-range-thumb {
+  inline-size: var(--ac-private-slider-thumb);
+  block-size: var(--ac-private-slider-thumb);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--ac-sys-radius-pill);
+  background-color: var(--ac-sys-accent-solid);
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair)) var(--ac-sys-surface-panel), var(--ac-sys-shadow-control);
+}
+
+.ac-SliderInput:enabled:hover::-webkit-slider-thumb { background-color: var(--ac-sys-accent-solidHover); }
+.ac-SliderInput:enabled:hover::-moz-range-thumb { background-color: var(--ac-sys-accent-solidHover); }
+
+/* One focus ring: the thumb's own halo. The input itself never draws an outline. */
+.ac-SliderInput:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair)) var(--ac-sys-surface-panel),
+    0 0 0 calc(var(--ac-sys-space-hair) * 3) var(--ac-sys-accent-ring);
+}
+
+.ac-SliderInput:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair)) var(--ac-sys-surface-panel),
+    0 0 0 calc(var(--ac-sys-space-hair) * 3) var(--ac-sys-accent-ring);
+}
+
+.ac-SliderInput:disabled {
+  cursor: default;
+  --ac-private-slider-fill: linear-gradient(to right,
+    var(--ac-sys-ink-disabled) var(--ac-private-slider-pct), var(--ac-sys-fill-soft) var(--ac-private-slider-pct));
+}
+
+.ac-SliderInput:disabled::-webkit-slider-thumb { background-color: var(--ac-sys-ink-disabled); box-shadow: none; }
+.ac-SliderInput:disabled::-moz-range-thumb { background-color: var(--ac-sys-ink-disabled); box-shadow: none; }
+
+.ac-Slider[data-disabled="true"] .ac-SliderLabel,
+.ac-Slider[data-disabled="true"] .ac-SliderValue { color: var(--ac-sys-ink-disabled); }
+
+@media (forced-colors: active) {
+  .ac-SliderInput::-webkit-slider-runnable-track,
+  .ac-SliderInput::-moz-range-track { background: ButtonText; }
+  .ac-SliderInput::-webkit-slider-thumb,
+  .ac-SliderInput::-moz-range-thumb { background-color: Highlight; }
+}

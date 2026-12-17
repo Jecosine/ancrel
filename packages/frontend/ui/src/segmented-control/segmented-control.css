@@ -1,0 +1,96 @@
+/* A soft neutral track with one raised active pill. The track is the control (height, radius,
+   density all come from size.control and radius.control); the pill is the track minus a 3px inset, so
+   the whole thing adapts to compact, comfortable, spacious and touch with no per-density rule. */
+:where(.ac-SegmentedControl, .ac-SegmentedControlItem) {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.ac-SegmentedControl {
+  --ac-private-segmented-inset: calc(var(--ac-sys-space-hair) * 1.5);
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  max-inline-size: 100%;
+  min-block-size: var(--ac-sys-size-control);
+  padding: var(--ac-private-segmented-inset);
+  gap: var(--ac-sys-space-hair);
+  background-color: var(--ac-sys-fill-soft);
+  border-radius: var(--ac-sys-radius-control);
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-ui-lineHeight);
+}
+
+.ac-SegmentedControl[data-size="sm"] { min-block-size: var(--ac-sys-size-controlSm); }
+
+.ac-SegmentedControl[data-full-width="true"] {
+  display: flex;
+  inline-size: 100%;
+}
+
+.ac-SegmentedControlItem {
+  appearance: none;
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ac-sys-space-snug);
+  min-inline-size: 0;
+  padding: 0 var(--ac-sys-space-inset);
+  border: 0;
+  border-radius: calc(var(--ac-sys-radius-control) - var(--ac-private-segmented-inset));
+  background-color: transparent;
+  color: var(--ac-sys-ink-muted);
+  font: inherit;
+  font-weight: var(--ac-sys-type-label-weight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: none;
+}
+
+.ac-SegmentedControl[data-full-width="true"] > .ac-SegmentedControlItem { flex: 1 1 0; }
+
+.ac-SegmentedControl[data-size="sm"] > .ac-SegmentedControlItem { padding: 0 var(--ac-sys-space-snug); }
+
+.ac-SegmentedControlIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--ac-sys-size-icon);
+  block-size: var(--ac-sys-size-icon);
+}
+
+.ac-SegmentedControlItem:enabled:not([aria-checked="true"]):is(:hover, [data-state="hover"]) {
+  color: var(--ac-sys-ink-primary);
+  background-color: var(--ac-sys-fill-softHover);
+}
+
+.ac-SegmentedControlItem[aria-checked="true"] {
+  color: var(--ac-sys-ink-primary);
+  background-color: var(--ac-sys-surface-raised);
+  /* shadow.control is a whisper in light (0 1px 2px) and none in dark, where the raised surface carries the lift. */
+  box-shadow: var(--ac-sys-shadow-control);
+}
+
+.ac-SegmentedControlItem:disabled {
+  color: var(--ac-sys-ink-disabled);
+  cursor: default;
+}
+
+.ac-SegmentedControlItem:is(:focus-visible, [data-state="focus"]) {
+  position: relative;
+  z-index: 1;
+  outline: none;
+  box-shadow: 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+}
+
+@media (forced-colors: active) {
+  .ac-SegmentedControl { outline: calc(var(--ac-sys-space-hair) / 2) solid ButtonText; }
+  .ac-SegmentedControlItem[aria-checked="true"] { outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight; }
+  .ac-SegmentedControlItem:disabled { color: GrayText; }
+  .ac-SegmentedControlItem:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) / 2);
+  }
+}

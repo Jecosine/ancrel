@@ -34,8 +34,8 @@
 }
 
 .ac-Checkbox:is(:checked, :indeterminate)::before {
-  background-color: var(--ac-sys-action-accent);
-  border-color: var(--ac-sys-action-accent);
+  background-color: var(--ac-sys-accent-solid);
+  border-color: var(--ac-sys-accent-solid);
 }
 
 .ac-Checkbox::after {
@@ -46,7 +46,7 @@
   inline-size: var(--ac-sys-size-icon);
   block-size: var(--ac-sys-size-icon);
   translate: -50% -50%;
-  background-color: var(--ac-sys-action-accentInk);
+  background-color: var(--ac-sys-accent-onSolid);
   clip-path: polygon(24% 52%, 31% 45%, 43% 57%, 70% 29%, 77% 36%, 43% 71%);
   visibility: hidden;
 }

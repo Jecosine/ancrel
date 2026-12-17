@@ -12,16 +12,16 @@
   min-inline-size: 0;
   min-block-size: var(--ac-sys-size-control);
   gap: var(--ac-sys-space-snug);
-  padding-inline: calc(var(--ac-sys-space-snug) + var(--ac-sys-space-hair));
+  padding-inline: var(--ac-sys-space-fieldInset);
   background-color: var(--ac-sys-surface-control);
   color: var(--ac-sys-ink-primary);
-  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-control);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-field);
   border-radius: var(--ac-sys-radius-control);
   box-shadow: var(--ac-sys-shadow-control);
 }
 
 .ac-TextInputFrame:hover:not([data-disabled="true"]) {
-  border-color: var(--ac-sys-border-controlHover);
+  border-color: var(--ac-sys-border-fieldHover);
 }
 
 .ac-TextInputFrame[data-size="sm"] {

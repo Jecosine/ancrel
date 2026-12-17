@@ -1,0 +1,38 @@
+{
+  "sys": {
+    "border": {
+      "field": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA10}"
+      },
+      "fieldHover": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA16}"
+      },
+      "choice": {
+        "$type": "color",
+        "$value": "{ref.color.x000000A00}"
+      },
+      "divider": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA06}"
+      }
+    },
+    "ink": {
+      "section": {
+        "$type": "color",
+        "$value": "{ref.color.x9898a3}"
+      }
+    },
+    "surface": {
+      "choice": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA06}"
+      },
+      "choiceHover": {
+        "$type": "color",
+        "$value": "{ref.color.xffffffA10}"
+      }
+    }
+  }
+}

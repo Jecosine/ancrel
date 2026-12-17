@@ -67,3 +67,25 @@ it('provides an English loading label by default', () => {
   render(<Button loading>Go</Button>)
   expect(screen.getByRole('button', { name: 'Loading', busy: true }).textContent).toContain('Loading')
 })
+
+it('renders the soft variant with a neutral tone by default and an opt-in accent tone', () => {
+  const { rerender } = render(<Button variant="soft">Preview</Button>)
+  const button = screen.getByRole('button', { name: 'Preview' })
+  expect(button.dataset).toMatchObject({ variant: 'soft', tone: 'neutral' })
+  expect(button.hasAttribute('data-full-width')).toBe(false)
+  rerender(<Button variant="soft" tone="accent">Open the full console</Button>)
+  expect(screen.getByRole('button', { name: 'Open the full console' }).dataset).toMatchObject({ variant: 'soft', tone: 'accent' })
+})
+
+it('marks a full-width button and keeps it a native, disable-able button', () => {
+  const onClick = vi.fn()
+  const { rerender } = render(<Button variant="soft" fullWidth onClick={onClick}>Wide</Button>)
+  const button = screen.getByRole('button', { name: 'Wide' }) as HTMLButtonElement
+  expect(button.dataset.fullWidth).toBe('true')
+  fireEvent.click(button)
+  expect(onClick).toHaveBeenCalledOnce()
+  rerender(<Button variant="soft" tone="accent" fullWidth disabled onClick={onClick}>Wide</Button>)
+  expect(button.disabled).toBe(true)
+  fireEvent.click(button)
+  expect(onClick).toHaveBeenCalledOnce()
+})

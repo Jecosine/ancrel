@@ -46,6 +46,24 @@
   box-shadow: none;
 }
 
+/* Soft: borderless tonal block. The 1px edge stays (transparent) so a soft button is exactly as tall as its siblings. */
+.ac-Button[data-variant="soft"] {
+  background-color: var(--ac-sys-fill-soft);
+  color: var(--ac-sys-ink-primary);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ac-Button[data-variant="soft"][data-tone="accent"] {
+  background-color: var(--ac-sys-accent-soft);
+  color: var(--ac-sys-accent-ink);
+}
+
+.ac-Button[data-full-width="true"] {
+  display: grid;
+  inline-size: 100%;
+}
+
 .ac-Button[data-variant="primary"] {
   background-color: var(--ac-sys-action-accent);
   color: var(--ac-sys-action-accentInk);
@@ -108,6 +126,23 @@
   background-color: var(--ac-sys-action-pressed);
 }
 
+.ac-Button[data-variant="soft"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-fill-softHover);
+  border-color: transparent;
+}
+
+.ac-Button[data-variant="soft"]:enabled:is(:active, [data-state="active"]) {
+  background-color: var(--ac-sys-fill-softActive);
+}
+
+.ac-Button[data-variant="soft"][data-tone="accent"]:enabled:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-accent-softHover);
+}
+
+.ac-Button[data-variant="soft"][data-tone="accent"]:enabled:is(:active, [data-state="active"]) {
+  background-color: color-mix(in srgb, var(--ac-sys-accent-softHover) 88%, var(--ac-sys-accent-ink));
+}
+
 .ac-Button[data-variant="primary"]:enabled:is(:hover, [data-state="hover"]) {
   background-color: var(--ac-sys-action-accentHover);
   border-color: var(--ac-sys-action-accentHover);
@@ -149,6 +184,11 @@
 
 .ac-Button[data-variant="ghost"]:disabled {
   background-color: transparent;
+  border-color: transparent;
+}
+
+.ac-Button[data-variant="soft"]:disabled {
+  background-color: var(--ac-sys-fill-soft);
   border-color: transparent;
 }
 
