@@ -90,6 +90,13 @@ export function checkCatalogMinimums(version: string, descriptors: readonly Pick
     assert(frontend >= 49, 'Expected at least 49 public frontend items')
     assert(descriptors.some(d => d.layer === 'frontend' && d.id === 'fe.layout'), 'Missing published frontend descriptor: fe.layout')
   }
+  if (atLeast(0, 9, 0)) {
+    assert(frontend >= 52, 'Expected at least 52 public frontend items')
+    assert(ids.size >= 57, 'Expected at least 57 public items')
+    for (const id of ['fe.segmented-control', 'fe.choice-group', 'fe.slider']) {
+      assert(descriptors.some(d => d.layer === 'frontend' && d.id === id), 'Missing published frontend descriptor: ' + id)
+    }
+  }
 }
 
 export async function checks(site = siteRoot, root = repoRoot, allowMachineOnly = false) {

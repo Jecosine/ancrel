@@ -11,7 +11,8 @@ import '@ancrel/ui/styles.css'
 const sessions = ['今日安排', '阅读笔记', '灵感']
 const context = ['下午有两场会议，第一场在 14:00。', '已整理三段摘录，等你添加批注。', '本周收集了五条设计灵感。']
 
-const grow = { flex: '1 1 auto', minInlineSize: 0 }
+const grow = { flex: 1, minWidth: 0 }
+const inputSlot = { ...grow, display: 'grid' }
 const fullRow = { inlineSize: '100%' }
 const follow = ['查看完整链路', '切换关注策略']
 
@@ -34,7 +35,7 @@ export function Companion() {
     <Stack gap="section">
       <Stack>
         <Inline wrap={false}>
-          <div style={grow}>
+          <div style={inputSlot}>
             <TextInput type="search" aria-label="搜索会话" placeholder="搜索会话" />
           </div>
           <Button variant="soft" tone="warning" aria-pressed={locked} onClick={() => lock(!locked)}>
@@ -84,7 +85,7 @@ export function Companion() {
         <Divider />
         {messages[session] && <span role="status">已发送 · {messages[session]}</span>}
         <Inline wrap={false}>
-          <div style={grow}>
+          <div style={inputSlot}>
             <TextInput aria-label="消息" placeholder="写下你的问题…" value={draft} onChange={e => edit(e.target.value)} />
           </div>
           <IconButton type="submit" variant="primary" tone="accent" shape="circle" aria-label="发送"
