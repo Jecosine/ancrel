@@ -87,10 +87,10 @@ async function run() {
       assert.equal(index.release, version)
       assert.equal(index.items.filter(item => item.layer === 'frontend').length, 52)
       for (const id of ['fe.layout', 'fe.bottom-sheet', 'fe.chip-bar', 'fe.showcase-stage', 'fe.domain-bar', 'fe.model-picker', 'fe.provider-manager', 'fe.provider-config-form', 'fe.provider-connection-tester', 'fe.model-role-matrix']) assert.ok(index.items.some(item => item.id === id))
-      assert.equal(index.items.filter(item => item.layer === 'backend').length, 5)
+      assert.equal(index.items.filter(item => item.layer === 'backend').length, 6)
       assert.deepEqual(new Set(index.items.map(item => item.package)), new Set([
         '@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace', '@ancrel/client-core', '@ancrel/math',
-        'ancrel-task-runtime', 'ancrel-rsi-kernel', 'ancrel-rsi-evolution', 'ancrel-rsi-studio-template', 'ancrel-rsi-solver-starter',
+        'ancrel-task-runtime', 'ancrel-rsi-kernel', 'ancrel-rsi-evolution', 'ancrel-research-workflow', 'ancrel-rsi-studio-template', 'ancrel-rsi-solver-starter',
       ]))
       console.log('Root registry alias', version, 'SHA-256', digest(alias))
       return digest(alias)

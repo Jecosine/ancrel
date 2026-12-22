@@ -261,7 +261,7 @@ test('filters the catalog by URL and updates the query in place', async ({ page 
 test('filters the catalog to the published backend items', async ({ page }) => {
   await page.goto('docs/catalog/?layer=backend')
   const links = page.getByRole('table').getByRole('link')
-  await expect(links).toHaveText(['RSI Evolution', 'RSI Kernel', 'RSI Solver Starter', 'RSI Studio Template', 'Task Runtime'])
+  await expect(links).toHaveText(['Research Workflow', 'RSI Evolution', 'RSI Kernel', 'RSI Solver Starter', 'RSI Studio Template', 'Task Runtime'])
 })
 
 test('preserves the catalog query and fragment through the public redirect', async ({ page, baseURL }) => {
