@@ -6,15 +6,14 @@ from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from ancrel_research_workflow.experiments import ExperimentHost
 from ancrel_rsi_evolution.archive import LineageParetoArchive
 from ancrel_rsi_evolution.budget import usage
 from ancrel_rsi_evolution.errors import InvariantVetoedError, ModelProviderError
-from ancrel_rsi_evolution.harness import FairBudgetBenchmarkHarness
 from ancrel_rsi_evolution.holdout import SealedProcessHoldoutEvaluator
-from ancrel_rsi_evolution.loop import EvolutionLoop, SQLiteExperimentStore
+from ancrel_rsi_evolution.loop import EvolutionLoop
 from ancrel_rsi_evolution.models import (
     BlindTestComparison,
-    BudgetSnapshot,
     CandidateNode,
     EvolutionCheckpoint,
     EvolutionConfig,
@@ -23,10 +22,9 @@ from ancrel_rsi_evolution.models import (
 )
 from ancrel_rsi_evolution.ports import ModelProvider
 from ancrel_rsi_evolution.providers import OfflineStubProvider
-from ancrel_rsi_kernel.errors import DeliveryUnknownError
 from ancrel_rsi_kernel.models import CommandContext
-from ancrel_task_runtime.errors import TaskNotFoundError, TaskRuntimeError
-from ancrel_task_runtime.models import CreateTaskRequest, JsonObject, RunOutcome, TaskReceipt
+from ancrel_task_runtime.errors import TaskRuntimeError
+from ancrel_task_runtime.models import CreateTaskRequest, JsonObject, RunOutcome, TaskRecord
 from ancrel_task_runtime.ports import RunContextProtocol
 from ancrel_task_runtime.sqlite_store import SQLiteTaskStore
 
@@ -79,7 +77,14 @@ class LiveExperiments:
         self.root, self.tasks, self.load_revision = root, tasks, load_revision
         self.codec = PromptCandidateCodec(root / "candidates")
         self.dev = PromptDevEvaluator(self.codec)
-        self.checkpoints = SQLiteExperimentStore(root / "experiments.sqlite3")
+        self.experiment_host = ExperimentHost(
+            root=root,
+            tasks=tasks,
+            decode_task_config=self._decode_task_config,
+            input_guard=self._guard_input,
+            prepare_loop=self._prepare_loop,
+        )
+        self.checkpoints = self.experiment_host.checkpoints
         self.provider, self.sealed_dir, self.worker_prefix = provider, sealed_dir, worker_prefix
         self.model = provider.model_name if provider else "prompt-summary-offline-v1"
         self.inputs: JsonObject = {
@@ -90,58 +95,48 @@ class LiveExperiments:
         self.registry = Registry()
         self.comparison_lock = asyncio.Lock()
 
+    def _decode_task_config(self, head: TaskRecord, task_input: JsonObject) -> EvolutionConfig:
+        options = RunOptions.model_validate(task_input["options"])
+        return EvolutionConfig(
+            experiment_id=head.task_id,
+            task_id=head.task_id,
+            scope_id=head.scope_id,
+            base_revision=options.base_revision,
+            incumbent_id="incumbent",
+            seed=options.seed,
+            budget_limits=options.limits(),
+            max_holdout_queries_per_experiment=4,
+        )
+
+    def _guard_input(self, config: EvolutionConfig, task_input: JsonObject) -> None:
+        if task_input["inputs"] != self.inputs:
+            raise InvariantVetoedError("Experiment provider or development suite changed")
+        options = RunOptions.model_validate(task_input["options"])
+        if self.binding_version(options) != task_input.get("binding_version"):
+            raise InvariantVetoedError("Provider settings changed")
+
+    async def _prepare_loop(
+        self, config: EvolutionConfig, task_input: JsonObject
+    ) -> EvolutionLoop:
+        options = RunOptions.model_validate(task_input["options"])
+        return await self.loop(
+            config.experiment_id, options, self.load_revision(options.base_revision)
+        )
+
     @property
     def store(self) -> "LiveExperiments":
         return self
 
     def save(self, checkpoint: EvolutionCheckpoint, *, fence_token: int) -> None:
-        self.checkpoints.save(checkpoint, fence_token=fence_token)
+        self.experiment_host.save(checkpoint, fence_token=fence_token)
 
     def load(self, experiment_id: str) -> EvolutionCheckpoint | None:
-        checkpoint = self.checkpoints.load(experiment_id)
-        if checkpoint and checkpoint.experiment.status != "running":
-            return checkpoint
-        try:
-            head = self.tasks.get_task_head(experiment_id)
-        except TaskNotFoundError:
-            return checkpoint
-        if head.task_type != self.task_type:
-            return None
-        if checkpoint:
-            if head.status in ("failed", "cancelled"):
-                status = checkpoint.experiment.model_copy(update={"status": head.status})
-                return checkpoint.model_copy(update={"experiment": status})
-            return checkpoint
-        options = RunOptions.model_validate(self.tasks.get_task_input(experiment_id)["options"])
-        experiment = Experiment(
-            experiment_id=experiment_id,
-            task_id=experiment_id,
-            scope_id=head.scope_id,
-            base_revision=options.base_revision,
-            seed=options.seed,
-            incumbent_id="incumbent",
-            status=head.status if head.status in ("failed", "cancelled") else "queued",
-            budget_limits=options.limits(),
-            budget_usage=usage(),
-            archive_snapshot=None,
-            best_candidate_id=None,
-            checkpoint_ref=None,
-            created_at=head.created_at,
-            updated_at=head.updated_at,
-        )
-        return EvolutionCheckpoint(
-            experiment=experiment,
-            nodes=(),
-            next_operation_id=None,
-            budget=BudgetSnapshot(
-                experiment_id=experiment_id, limits=options.limits(), operations=()
-            ),
-        )
+        return self.experiment_host.load(experiment_id)
 
     async def run(self, ctx: CommandContext, options: RunOptions) -> Experiment:
         body = options.model_dump(mode="json", by_alias=True, exclude_none=True)
         version = self.binding_version(options)
-        receipt = self.tasks.create_task(
+        receipt = self.experiment_host.queue_or_replay(
             CreateTaskRequest(
                 scope_id=ctx.scope_id,
                 task_type=self.task_type,
@@ -149,42 +144,33 @@ class LiveExperiments:
                 created_by=ctx.actor,
                 trace_id=ctx.trace_id,
             ),
-            EvaluationTasks.idempotency(ctx, {}, "experiment.run"),
+            idempotency=EvaluationTasks.idempotency(ctx, {}, "experiment.run"),
         )
         return await self.result(receipt.task_id, options.wait)
 
     async def replay(self, ctx: CommandContext) -> Experiment:
         # CommandHandler has already checked the request fingerprint and scope.
-        record = self.tasks.get_receipt(EvaluationTasks.idempotency(ctx, {}, "experiment.run"))
-        if record is None:
-            raise DeliveryUnknownError("Experiment has no committed task receipt")
-        task_id = TaskReceipt.model_validate(record.response_body).task_id
+        receipt = self.experiment_host.replay_receipt(
+            EvaluationTasks.idempotency(ctx, {}, "experiment.run")
+        )
         return await self.result(
-            task_id, RunOptions.model_validate(self.tasks.get_task_input(task_id)["options"]).wait
+            receipt.task_id,
+            RunOptions.model_validate(self.tasks.get_task_input(receipt.task_id)["options"]).wait,
         )
 
     async def result(self, task_id: str, wait: bool) -> Experiment:
-        while wait:
-            state = self.tasks.get_task_head(task_id).status
-            if state == "failed":
+        if wait:
+            head = await self.experiment_host.wait_terminal(
+                task_id, poll_seconds=0.025, timeout_seconds=None
+            )
+            if head.status == "failed":
                 raise TaskRuntimeError("Experiment worker failed", details={"task_id": task_id})
-            if state in ("succeeded", "cancelled"):
-                break
-            await asyncio.sleep(0.025)
         result = self.load(task_id)
         assert result
         return result.experiment
 
     async def execute(self, ctx: RunContextProtocol) -> RunOutcome:
-        if ctx.payload["inputs"] != self.inputs:
-            raise InvariantVetoedError("Experiment provider or development suite changed")
-        options = RunOptions.model_validate(ctx.payload["options"])
-        if self.binding_version(options) != ctx.payload.get("binding_version"):
-            raise InvariantVetoedError("Provider settings changed")
-        loop = await self.loop(
-            ctx.lease.task_id, options, self.load_revision(options.base_revision)
-        )
-        return await loop.execute(ctx)
+        return await self.experiment_host.execute(ctx)
 
     def binding_version(self, options: SearchOptions) -> str | None:
         if options.bindings is None:
@@ -201,7 +187,7 @@ class LiveExperiments:
             if options.bindings
             else None
         )
-        checkpoint = self.checkpoints.load(experiment_id)
+        checkpoint = self.experiment_host.load_raw(experiment_id)
         if checkpoint:
             incumbent = next(
                 n for n in checkpoint.nodes if n.candidate_id == checkpoint.experiment.incumbent_id
@@ -233,19 +219,20 @@ class LiveExperiments:
             budget_limits=options.limits(),
             max_holdout_queries_per_experiment=4,
         )
-        return EvolutionLoop(
-            config=config,
+        return self.experiment_host.create_loop(
+            config,
+            bundle,
             incumbent=incumbent,
-            codec=self.codec,
             evaluator=self.dev,
+            codec=self.codec,
             archive=LineageParetoArchive(experiment_id),
             mutator=PromptMutator(
                 provider,
                 params=options.bindings.roles["strategy"].params if options.bindings else None,
             ),
-            store=self.checkpoints,
             mutation_budget=usage(tokens=2048, cost=0.02, wall=30, generations=1),
             evaluation_budget=usage(wall=2, evaluations=1),
+            check_input=False,
         )
 
     async def compare(self, ctx: CommandContext, options: CompareOptions) -> BlindTestComparison:
@@ -264,7 +251,7 @@ class LiveExperiments:
         )
 
         def best() -> CandidateNode:
-            checkpoint = self.checkpoints.load(f"prompt-study/{study}/best_of_n")
+            checkpoint = self.experiment_host.load_raw(f"prompt-study/{study}/best_of_n")
             assert checkpoint
             return next(
                 n
@@ -305,9 +292,10 @@ class LiveExperiments:
                     ),
                 )
                 judge.best_of_n = best
-                return await FairBudgetBenchmarkHarness(
-                    loop, judge, objective="accuracy"
-                ).run_blind_test(
+                return await self.experiment_host.compare(
+                    loop=loop,
+                    judge=judge,
+                    objective="accuracy",
                     comparison_id=study,
                     dev_suite_id=self.dev.suite_id,
                     holdout_window_id=WINDOW,

@@ -62,6 +62,7 @@ class HostServices:
         redaction: RedactionPolicy | None = None,
         validator: Validator,
         initializer: Callable[[HostServices], None] | None = None,
+        initialize_on_open: bool = True,
     ) -> HostServices:
         root.mkdir(parents=True, exist_ok=True)
         db = KernelDatabase(root / "kernel.sqlite3")
@@ -92,7 +93,7 @@ class HostServices:
             clock=clock,
             initializer=initializer,
         )
-        if initializer is not None:
+        if initialize_on_open and initializer is not None:
             initializer(svc)
         return svc
 

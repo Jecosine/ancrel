@@ -1,6 +1,5 @@
 """Solver Starter ASGI factory. The host owns sandbox, judge and artifact paths."""
 
-import asyncio
 import hmac
 import os
 import re
@@ -8,6 +7,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+from ancrel_research_workflow.host import WorkerHost
 from ancrel_rsi_evolution.cascade import CascadeEvaluator
 from ancrel_rsi_evolution.code_ontology import ScopedCodeOntologyAdapter
 from ancrel_rsi_evolution.host_helpers import HostExperimentHelper
@@ -21,7 +21,6 @@ from ancrel_rsi_evolution.ports import (
     ScopedCodeOntologyAdapterPort,
     SealedHoldoutEvaluator,
 )
-from ancrel_rsi_kernel.commands import CommandHandler
 from ancrel_rsi_kernel.errors import DeliveryUnknownError, RevisionConflictError
 from ancrel_rsi_kernel.models import CommandContext, VerbSpec
 from ancrel_rsi_kernel.ports.sandbox import SandboxRunner
@@ -29,7 +28,6 @@ from ancrel_rsi_kernel.sandbox import ContainerSandboxRunner
 from ancrel_rsi_kernel.storage import InvalidRequestError, new_id
 from ancrel_task_runtime.errors import TaskRuntimeError
 from ancrel_task_runtime.models import JsonObject
-from ancrel_task_runtime.runner import TaskRunner
 from ancrel_task_runtime.sqlite_store import SQLiteTaskStore
 from ancrel_task_runtime.sse import stream_task_events
 from fastapi import FastAPI, Request
@@ -129,7 +127,6 @@ def create_app(
 
     host = Host(root, codec, execution, evaluate)
     tasks = SQLiteTaskStore(root / "tasks.sqlite3")
-    tasks.migrate()
     host.experiments = Experiments(
         root,
         tasks,
@@ -144,32 +141,40 @@ def create_app(
         comparison_observations,
         receipts,
     )
-    runner = TaskRunner(tasks, [host.experiments], poll_seconds=0.05)
-    handler = CommandHandler(host.db, lambda schema, value: None)
+    handler = host.commands
+    worker = WorkerHost(
+        tasks,
+        owns_store=True,
+        executors=[host.experiments],
+        poll_seconds=0.05,
+        commands=handler,
+        reconciler=host.reconciler,
+    )
     token = reviewer_token or os.getenv("SOLVER_REVIEWER_TOKEN")
     human = {"release.publish", "release.revert"}
-    for verb in ROUTES:
-        handler.register(
+    worker.register_verbs(
+        [
             VerbSpec(
                 name=verb,
                 capability=verb,
                 human_only=verb in human,
                 input_schema={},
                 idempotency_scope=SCOPE,
-            ),
-            host.handle,
-        )
+            )
+            for verb in ROUTES
+        ],
+        host.handle,
+    )
+    worker.startup()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        stop = asyncio.Event()
-        worker = asyncio.create_task(runner.serve_forever(stop))
         try:
+            await worker.start()
             yield
         finally:
-            stop.set()
-            await worker
-            tasks.close()
+            await worker.stop()
+            worker.close()
 
     app = FastAPI(title="Solver Starter", lifespan=lifespan)
     app.state.host = host

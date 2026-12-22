@@ -1,0 +1,31 @@
+---
+title: 研究工作流引擎与共享宿主组合
+description: 在单一 WAL 事务内管理预算账本、审批失效、引用锚点追踪与偏好路由，并为单节点宿主提供可复用的接线层。
+---
+
+# 研究工作流引擎与共享宿主组合
+
+`ancrel-research-workflow` 为上层研究工具包（Kit）提供领域无关的契约、状态与共享基础设施，同时通过 `host.py` 与可选的 `experiments.py` 消除 Prompt Studio 与 Solver Starter 之间重复的宿主接线代码。基础包仅依赖 `ancrel-task-runtime`、`ancrel-rsi-kernel`、`pydantic` 和 `jsonschema`，不引入 FastAPI、进化引擎或任何模型供应商 SDK。
+
+## 跑一次离线演示
+
+在仓库根目录运行：
+
+```sh
+uv run --project packages/backend/python python examples/be.research-workflow/walkthrough.py
+```
+
+该脚本完全离线运行，串联引用捕获（quote）、引用包（bundle）、人工干预信号（intervention）、提议正向规则（proposed do）、人工激活（human activation）、纠正信号（correction）、上游修订导致的过期阻断（stale block）以及最终研究简报（brief）。
+
+## 安装与模块边界
+
+- **基础包**：`ancrel-research-workflow>=0.1.0,<0.2` 提供四组 v1 契约模型（`exploration`、`composition-lock`、`ref-bundle`、`memory-rule`）、组合锁解析、根预算账本、引用解析、谱系与偏好路由。
+- **可选扩展**：`ancrel-research-workflow[evolution]>=0.1.0,<0.2` 额外引入 `ancrel-rsi-evolution>=0.5.0,<0.6`，仅用于 `ancrel_research_workflow.experiments.ExperimentHost`。
+- **宿主组合**：`ancrel_research_workflow.host` 提供 `HostServices` 与 `WorkerHost`，集中封装 `KernelDatabase`、`LocalArtifactStore`、`DraftStore`、`WritebackJournal`、`ReleasePreviewManager`、`WritebackReconciler`、`CommandHandler` 与 `TaskRunner` 的生命周期管理，不导入 FastAPI。
+
+## 相关契约
+
+- `/schemas/exploration.v1.json`
+- `/schemas/composition-lock.v1.json`
+- `/schemas/ref-bundle.v1.json`
+- `/schemas/memory-rule.v1.json`

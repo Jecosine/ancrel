@@ -79,7 +79,11 @@ async function fileMarker(file, path) {
 
 export async function scan(root = projectRoot) {
   const findings = []
-  const sourceRoots = new Set(['packages/backend/python/rsi-evolution', 'packages/backend/python/rsi-solver-starter'])
+  const sourceRoots = new Set([
+    'packages/backend/python/rsi-evolution',
+    'packages/backend/python/rsi-solver-starter',
+    'packages/backend/python/research-workflow',
+  ])
   async function walk(dir, artifact, optional = false, source = false) {
     let entries
     try { entries = await readdir(dir, { withFileTypes: true }) }
@@ -99,7 +103,7 @@ export async function scan(root = projectRoot) {
     }
   }
   await walk(join(root, 'packages'), false, true)
-  for (const example of ['be.rsi-evolution', 'be.rsi-solver-starter']) {
+  for (const example of ['be.rsi-evolution', 'be.rsi-solver-starter', 'be.research-workflow']) {
     await walk(join(root, 'examples', example), false, true, true)
   }
   await walk(join(root, 'tooling/cli/dist'), true, true)

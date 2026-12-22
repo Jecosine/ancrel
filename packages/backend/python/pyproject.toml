@@ -41,7 +41,15 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [
+    ".",
+    "task-runtime/tests",
+    "rsi-kernel/tests",
+    "rsi-evolution/tests",
+    "rsi-studio-template/tests",
+    "rsi-solver-starter/tests",
+]
+addopts = "--import-mode=importlib"
 asyncio_mode = "strict"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = [

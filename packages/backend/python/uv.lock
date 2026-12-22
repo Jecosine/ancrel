@@ -93,6 +93,7 @@ name = "ancrel-rsi-solver-starter"
 version = "0.4.0"
 source = { editable = "rsi-solver-starter" }
 dependencies = [
+    { name = "ancrel-research-workflow", extra = ["evolution"] },
     { name = "ancrel-rsi-evolution" },
     { name = "ancrel-rsi-kernel" },
     { name = "ancrel-task-runtime" },
@@ -104,6 +105,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "ancrel-research-workflow", extras = ["evolution"], editable = "research-workflow" },
     { name = "ancrel-rsi-evolution", editable = "rsi-evolution" },
     { name = "ancrel-rsi-kernel", editable = "rsi-kernel" },
     { name = "ancrel-task-runtime", editable = "task-runtime" },
@@ -118,6 +120,7 @@ name = "ancrel-rsi-studio-template"
 version = "0.4.0"
 source = { editable = "rsi-studio-template" }
 dependencies = [
+    { name = "ancrel-research-workflow", extra = ["evolution"] },
     { name = "ancrel-rsi-evolution" },
     { name = "ancrel-rsi-kernel" },
     { name = "ancrel-task-runtime" },
@@ -129,6 +132,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "ancrel-research-workflow", extras = ["evolution"], editable = "research-workflow" },
     { name = "ancrel-rsi-evolution", editable = "rsi-evolution" },
     { name = "ancrel-rsi-kernel", editable = "rsi-kernel" },
     { name = "ancrel-task-runtime", editable = "task-runtime" },

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 from ancrel_rsi_evolution.budget import usage
@@ -38,6 +38,8 @@ from ancrel_task_runtime.ports import RunContextProtocol
 from ancrel_task_runtime.sqlite_store import SQLiteTaskStore
 
 ConfigDecoder = Callable[[JsonObject], EvolutionConfig]
+TaskConfigDecoder = Callable[[TaskRecord, JsonObject], EvolutionConfig]
+AsyncLoopFactory = Callable[[EvolutionConfig, JsonObject], Awaitable[EvolutionLoop]]
 InputGuard = Callable[[EvolutionConfig, JsonObject], None]
 IncumbentFactory = Callable[[EvolutionConfig, JsonObject], CandidateNode]
 EvaluatorFactory = Callable[[EvolutionConfig, JsonObject], CandidateEvaluator]
@@ -58,7 +60,9 @@ class ExperimentHost:
         *,
         root: Path,
         tasks: SQLiteTaskStore,
-        decode_config: ConfigDecoder,
+        decode_config: ConfigDecoder | None = None,
+        decode_task_config: TaskConfigDecoder | None = None,
+        prepare_loop: AsyncLoopFactory | None = None,
         helper: HostExperimentHelperPort | None = None,
         input_guard: InputGuard | None = None,
         incumbent_factory: IncumbentFactory | None = None,
@@ -70,10 +74,14 @@ class ExperimentHost:
         evaluation_budget_factory: BudgetEstimateFactory | None = None,
         after_run: AfterRunCallback | None = None,
     ) -> None:
+        if decode_config is None and decode_task_config is None:
+            raise ValueError("ExperimentHost requires decode_config or decode_task_config")
         self.root = root
         self.tasks = tasks
         self.checkpoints = SQLiteExperimentStore(root / "experiments.sqlite3")
         self.decode_config = decode_config
+        self.decode_task_config = decode_task_config
+        self.prepare_loop = prepare_loop
         self.helper: HostExperimentHelperPort = helper or HostExperimentHelper()
         self.input_guard = input_guard
         self.incumbent_factory = incumbent_factory
@@ -84,6 +92,12 @@ class ExperimentHost:
         self.mutation_budget_factory = mutation_budget_factory
         self.evaluation_budget_factory = evaluation_budget_factory
         self.after_run = after_run
+
+    def _decode(self, head: TaskRecord, task_input: JsonObject) -> EvolutionConfig:
+        if self.decode_task_config is not None:
+            return self.decode_task_config(head, task_input)
+        assert self.decode_config is not None
+        return self.decode_config(task_input)
 
     def save(self, checkpoint: EvolutionCheckpoint, *, fence_token: int) -> None:
         self.checkpoints.save(checkpoint, fence_token=fence_token)
@@ -109,7 +123,7 @@ class ExperimentHost:
                 return checkpoint.model_copy(update={"experiment": exp})
             return checkpoint
         task_input = self.tasks.get_task_input(experiment_id)
-        config = self.decode_config(task_input)
+        config = self._decode(head, task_input)
         return self.helper.queued_checkpoint(config, head)
 
     def queue_or_replay(
@@ -129,14 +143,18 @@ class ExperimentHost:
         task_id: str,
         *,
         poll_seconds: float = 0.05,
-        timeout_seconds: float = 60.0,
+        timeout_seconds: float | None = 60.0,
     ) -> TaskRecord:
-        deadline = asyncio.get_running_loop().time() + timeout_seconds
+        deadline = (
+            asyncio.get_running_loop().time() + timeout_seconds
+            if timeout_seconds is not None
+            else None
+        )
         while True:
             head = self.tasks.get_task_head(task_id)
             if head.status in ("succeeded", "failed", "cancelled"):
                 return head
-            if asyncio.get_running_loop().time() >= deadline:
+            if deadline is not None and asyncio.get_running_loop().time() >= deadline:
                 raise TimeoutError(f"Task {task_id!r} did not reach terminal state in time")
             await asyncio.sleep(poll_seconds)
 
@@ -152,8 +170,9 @@ class ExperimentHost:
         mutator: MutationOperator | None = None,
         mutation_budget: BudgetUsage | None = None,
         evaluation_budget: BudgetUsage | None = None,
+        check_input: bool = True,
     ) -> EvolutionLoop:
-        if self.input_guard is not None:
+        if check_input and self.input_guard is not None:
             self.input_guard(config, task_input)
         inc = incumbent or (
             self.incumbent_factory(config, task_input) if self.incumbent_factory else None
@@ -178,10 +197,9 @@ class ExperimentHost:
             if self.evaluation_budget_factory
             else usage(evaluations=1)
         )
-        if inc is None or ev is None or cd is None or ar is None or mt is None:
+        if inc is None or ev is None or cd is None or mt is None:
             raise ValueError(
-                "ExperimentHost.create_loop requires incumbent, evaluator, "
-                "codec, archive, and mutator"
+                "ExperimentHost.create_loop requires incumbent, evaluator, codec, and mutator"
             )
         return EvolutionLoop(
             config=config,
@@ -197,8 +215,14 @@ class ExperimentHost:
 
     async def execute(self, ctx: RunContextProtocol) -> RunOutcome:
         task_input = self.tasks.get_task_input(ctx.lease.task_id)
-        config = self.decode_config(task_input)
-        loop = self.create_loop(config, task_input)
+        head = self.tasks.get_task_head(ctx.lease.task_id)
+        config = self._decode(head, task_input)
+        if self.prepare_loop is not None:
+            if self.input_guard is not None:
+                self.input_guard(config, task_input)
+            loop = await self.prepare_loop(config, task_input)
+        else:
+            loop = self.create_loop(config, task_input)
         outcome = await loop.execute(ctx)
         if self.after_run is not None:
             cp = self.checkpoints.load(config.experiment_id)
