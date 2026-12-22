@@ -20,6 +20,9 @@ function live(id: string, load: () => Promise<{ default: ComponentType }>) {
 
 // Explicit chunks let each page load only the fixture it demonstrates.
 const demos: Record<string, ComponentType> = {
+  'fe.work-dispatch-tree': live('fe.work-dispatch-tree', () => import('../../../../examples/fe.work-dispatch-tree/App')),
+  'fe.collapsible-split': live('fe.collapsible-split', () => import('../../../../examples/fe.collapsible-split/App')),
+  'fe.scope-policy-matrix': live('fe.scope-policy-matrix', () => import('../../../../examples/fe.scope-policy-matrix/App')),
   'fe.model-role-matrix': live('fe.model-role-matrix', () => import('../../../../examples/fe.model-role-matrix/App')),
   'fe.provider-manager': live('fe.provider-manager', () => import('../../../../examples/fe.provider-manager/App')),
   'fe.provider-config-form': live('fe.provider-config-form', () => import('../../../../examples/fe.provider-config-form/App')),

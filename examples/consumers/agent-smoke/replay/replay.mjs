@@ -85,8 +85,8 @@ async function run() {
       assert.equal(JSON.parse(alias).baseUrl, server.baseUrl + '/v/' + version + '/')
       const index = JSON.parse(alias)
       assert.equal(index.release, version)
-      assert.equal(index.items.filter(item => item.layer === 'frontend').length, 52)
-      for (const id of ['fe.layout', 'fe.bottom-sheet', 'fe.chip-bar', 'fe.showcase-stage', 'fe.domain-bar', 'fe.model-picker', 'fe.provider-manager', 'fe.provider-config-form', 'fe.provider-connection-tester', 'fe.model-role-matrix']) assert.ok(index.items.some(item => item.id === id))
+      assert.equal(index.items.filter(item => item.layer === 'frontend').length, 55)
+      for (const id of ['fe.work-dispatch-tree', 'fe.collapsible-split', 'fe.scope-policy-matrix', 'fe.layout', 'fe.bottom-sheet', 'fe.chip-bar', 'fe.showcase-stage', 'fe.domain-bar', 'fe.model-picker', 'fe.provider-manager', 'fe.provider-config-form', 'fe.provider-connection-tester', 'fe.model-role-matrix']) assert.ok(index.items.some(item => item.id === id))
       assert.equal(index.items.filter(item => item.layer === 'backend').length, 6)
       assert.deepEqual(new Set(index.items.map(item => item.package)), new Set([
         '@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace', '@ancrel/client-core', '@ancrel/math',

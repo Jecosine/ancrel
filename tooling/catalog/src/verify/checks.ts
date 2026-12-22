@@ -103,6 +103,13 @@ export function checkCatalogMinimums(version: string, descriptors: readonly Pick
     assert(descriptors.some(d => d.layer === 'backend' && d.id === 'be.research-workflow'),
       'Missing published backend descriptor: be.research-workflow')
   }
+  if (atLeast(0, 11, 0)) {
+    assert(frontend >= 55, 'Expected at least 55 public frontend items')
+    assert(ids.size >= 61, 'Expected at least 61 public items')
+    for (const id of ['fe.work-dispatch-tree', 'fe.collapsible-split', 'fe.scope-policy-matrix']) {
+      assert(descriptors.some(d => d.layer === 'frontend' && d.id === id), 'Missing published frontend descriptor: ' + id)
+    }
+  }
 }
 
 export async function checks(site = siteRoot, root = repoRoot, allowMachineOnly = false) {

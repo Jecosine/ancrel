@@ -4,7 +4,7 @@ status: archived
 
 # ADR 0001 · Static documentation
 
-**Accepted under D2.** The Ancrel documentation app uses Fumadocs Core for headless navigation and content, fumadocs-mdx for authoring, and the Next.js App Router with `output: 'export'`. Pre-rendered pages and interactive examples share the released React packages. A versioned export serves readers and agents over ordinary HTTP on a local or internal host.
+**Accepted.** The Ancrel documentation app uses Fumadocs Core for headless navigation and content, fumadocs-mdx for authoring, and the Next.js App Router with `output: 'export'`. Pre-rendered pages and interactive examples share the released React packages. A versioned export serves readers and agents over ordinary HTTP on a local or internal host.
 
 The registry compiler produces Markdown, JSON and discovery files from the same release model. The static host supplies their MIME types. M3 implements the site, and M4 assembles the versioned site under `/v/<release>/`.
 

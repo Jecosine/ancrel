@@ -1,0 +1,34 @@
+---
+title: 工作调度树 · WorkDispatchTree
+description: 用紧凑侧栏树、详细层级树和宽屏执行追踪面板展示同一份调度快照。
+---
+
+# 工作调度树 · WorkDispatchTree
+
+从 `@ancrel/workspace` 导入 `WorkDispatchTree`、`LiveStepTicker`、`ExecutionTracePanel` 和 `TraceTimeline`。它们共享同一套 `WorkGroup` / `WorkTraceNode` 数据，不包含网络请求、状态轮询或本地存储。
+
+<Demo id="fe.work-dispatch-tree" />
+
+<Gallery item="fe.work-dispatch-tree" />
+
+## 紧凑侧栏
+
+`variant="compact"` 只展示分组与任务节点。运行中或等待确认的任务默认展开，展开后只显示一行 `LiveStepTicker` 播报当前步骤，不会把历史子步骤逐行铺开。没有标题或提示时，行高为零。`elapsedMs` 由调用方传入，组件本身不会自行计时。
+
+通过 `onOpenDetail` 可以在每条进度行右侧提供查看完整链路的入口，按钮文字用 `openDetailLabel` 指定。任务行、分组标题与单行标题都使用省略号，不会在 310–350px 的侧栏里横向溢出。
+
+## 详细层级与追踪面板
+
+`variant="detailed"` 展开任务后会渲染完整子节点，包括工具名、耗时与嵌套分组。节点是否可展开由是否存在子节点或当前步骤决定。
+
+宽屏使用 `ExecutionTracePanel`：左侧是可选择的多跳树，右侧展示选中节点的参数、目标、阶段、结果或错误，底部是 `TraceTimeline`。时间线按相对起止位置排布进度条，并始终在条旁显示可读的时长文字。`renderIcon`、`renderNodeMeta`、`renderStage`、`renderDetail` 与 `emptyState` 槽位可用于替换内容。
+
+## 状态与键盘
+
+状态同时以细线图标和文字呈现。`LiveStepTicker` 的可视文字即时更新，读屏播报区按 `announceIntervalMs`（默认 500 毫秒）节流，并在 `prefers-reduced-motion` 下停止旋转。
+
+树使用标准的 `tree` / `treeitem` / `group` 语义，配合 roving `tabIndex`。方向键上下移动，右键展开或进入子节点，左键收起或返回父节点，Home 和 End 跳到首尾，Enter 与空格触发选中或展开。只读或外部控制的展开状态可分别通过 `expandedIds`、`defaultExpandedIds` 和 `onExpandedChange` 管理。
+
+<Props item="fe.work-dispatch-tree" />
+
+<StateMatrix item="fe.work-dispatch-tree" />

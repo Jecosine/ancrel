@@ -45,6 +45,9 @@ export const getExample = cache((id: string) => {
 })
 
 const displayNames: Record<string, string> = {
+  'fe.work-dispatch-tree': 'WorkDispatchTree',
+  'fe.collapsible-split': 'CollapsibleSplit',
+  'fe.scope-policy-matrix': 'ScopePolicyMatrix',
   'fe.bottom-sheet': 'Bottom Sheet',
   'fe.chip-bar': 'Chip Bar',
   'fe.overlay': 'Overlay',

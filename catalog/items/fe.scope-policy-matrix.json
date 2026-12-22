@@ -1,0 +1,39 @@
+{
+  "id": "fe.scope-policy-matrix",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Hierarchical scope matrix with inherited or overridden subscription tiers, paired with a recent-event policy resolution list.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "ScopePolicyMatrix"
+  },
+  "constraints": [
+    "Pass tiers, labels and defaultPolicy from the caller; the component never evaluates events or performs network requests.",
+    "Supply onOverrideChange to enable editing and onResetOverride to offer the reset-to-inherited action.",
+    "Use PolicyResolutionList alongside the matrix when callers want to preview matched rules and outcomes."
+  ],
+  "antiPatterns": [
+    "Baking fixed notification tier ids or labels into the component instead of passing tier options.",
+    "Storing overrides or expansion state in localStorage inside the component."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.scope-policy-matrix/App.tsx",
+      "fixture": "examples/fe.scope-policy-matrix/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/scope-policy-matrix.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

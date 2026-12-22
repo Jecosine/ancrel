@@ -1,0 +1,34 @@
+---
+title: 可折叠分栏 · CollapsibleSplit
+description: 沿一个方向排布两个面板，支持从标题栏折叠、拖拽或键盘调整，并在折叠后让兄弟面板占满剩余空间。
+---
+
+# 可折叠分栏 · CollapsibleSplit
+
+从 `@ancrel/ui` 导入 `CollapsibleSplit`。需要记住尺寸与折叠状态时，从 `@ancrel/workspace` 导入 `PersistedCollapsibleSplit`，它会沿用现有 `ResizableSplit` 的 `SplitStorage` 存储适配器和 `ac:split:v1:` 命名空间。原有的 `ResizableSplit` 固定三栏用法保持不变。
+
+<Demo id="fe.collapsible-split" />
+
+<Gallery item="fe.collapsible-split" />
+
+## 折叠与空间分配
+
+点击标题栏里的真实按钮即可折叠对应面板。折叠只隐藏内容区，标题栏仍保留为紧凑条，方便再次展开；兄弟面板会自动占满剩余空间。任一面板折叠时分隔条会隐藏并移出 Tab 顺序，双方重新展开后恢复，并沿用上次大小重新夹紧到当前边界。
+
+`orientation="horizontal"` 左右并排，`orientation="vertical"` 上下堆叠。三栏及以上布局由嵌套两个两面板实例组合，不在单个实例里实现三栏以上布局引擎。如果内容区里当前持有焦点，而面板被折叠或收到受控的折叠状态，焦点会回到对应的标题栏按钮。
+
+## 拖拽与键盘
+
+分隔条具有 `role="separator"` 与当前实际有效的 `aria-valuenow`、`aria-valuemin`、`aria-valuemax`。左右并排时方向键按左右轴向调整 16 像素，按住 Shift 调整 48 像素；上下堆叠时改用上下方向键。Home 和 End 跳到有效边界，Enter、0 或双击恢复默认尺寸。
+
+指针拖动过程中只预览布局，松开、取消、失去捕获或窗口失焦时提交一次。容器尺寸变化时会重新计算有效边界，在空间不足时按比例放宽最小尺寸，避免面板重叠或产生滚动溢出。
+
+## 持久化
+
+`PersistedCollapsibleSplit` 在服务端渲染和首次客户端渲染使用默认值，挂载后再读取保存的尺寸与折叠状态。只有提交、键盘调整、重置与折叠切换会写入存储；重置会写入空值，让之后修改默认值可以生效。传入 `storage={null}` 可关闭持久化，或注入自定义 `SplitStorage`。
+
+`collapseMode="container"` 在容器实测尺寸放不下两个最小尺寸时，会把两个面板按文档顺序堆叠并隐藏分隔条；默认 `none` 由宿主自行决定折叠策略。
+
+<Props item="fe.collapsible-split" />
+
+<StateMatrix item="fe.collapsible-split" />

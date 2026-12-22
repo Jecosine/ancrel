@@ -60,3 +60,6 @@ export { ChipBar } from './chip-bar/index.js'
 export * from './code-block/index.js'
 export * from './split-button/index.js'
 export * from './steps/index.js'
+
+export type * from './collapsible-split/types.js'
+export { CollapsibleSplit, computeCollapsibleSplitLayout } from './collapsible-split/index.js'

@@ -12,12 +12,14 @@
 `types`
 
 ```ts
+import { CollapsibleSplitProps } from '@ancrel/ui';
 import type { Density } from '@ancrel/tokens';
 import { JSX } from 'react/jsx-runtime';
 import * as React_2 from 'react';
 import type { ReactElement } from 'react';
 import type { ReactNode } from 'react';
 import type { Ref } from 'react';
+import type { Status } from '@ancrel/ui';
 import type { Theme } from '@ancrel/tokens';
 import { Tone } from '@ancrel/ui';
 export declare const ActivityRail: React_2.ForwardRefExoticComponent<ActivityRailProps & React_2.RefAttributes<HTMLElement>>;
@@ -145,6 +147,27 @@ export declare interface DomainBarProps {
     actions?: React_2.ReactNode;
     'aria-label'?: string;
 }
+export declare function ExecutionTracePanel({ label, nodes, selectedId, defaultSelectedId, onSelect, expandedIds, defaultExpandedIds, onExpandedChange, showTimeline, renderIcon, renderNodeMeta, renderStage, renderDetail, emptyState, className, }: ExecutionTracePanelProps): JSX.Element;
+export declare interface ExecutionTracePanelProps {
+    label: string;
+    nodes: readonly WorkTraceNode[];
+    selectedId?: string | null;
+    defaultSelectedId?: string | null;
+    onSelect?(id: string): void;
+    expandedIds?: readonly string[];
+    defaultExpandedIds?: readonly string[];
+    onExpandedChange?(id: string, open: boolean): void;
+    showTimeline?: boolean;
+    renderIcon?(node: {
+        kind: string;
+        status: WorkStatus;
+    }): ReactNode;
+    renderNodeMeta?(node: WorkTraceNode): ReactNode;
+    renderStage?(stage: WorkStage, node: WorkTraceNode): ReactNode;
+    renderDetail?(node: WorkTraceNode): ReactNode;
+    emptyState?: ReactNode;
+    className?: string;
+}
 export declare const FilterBar: React_2.ForwardRefExoticComponent<FilterBarProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface FilterBarProps {
     value: string;
@@ -158,6 +181,19 @@ export declare interface FilterBarProps {
     narrowMode?: 'wrap' | 'sheet';
     activeChips?: ReactNode;
     filterButtonLabel?: string;
+}
+export declare function formatDuration(ms: number | undefined): string;
+export declare function formatResolutionTime(at: string | number): string;
+export declare function LiveStepTicker({ status, label, elapsedMs, hint, onOpenDetail, openDetailLabel, announceIntervalMs, className, }: LiveStepTickerProps): JSX.Element | null;
+export declare interface LiveStepTickerProps {
+    status: WorkStatus;
+    label?: ReactNode;
+    elapsedMs?: number;
+    hint?: ReactNode;
+    onOpenDetail?: () => void;
+    openDetailLabel?: string;
+    announceIntervalMs?: number;
+    className?: string;
 }
 export declare interface MetadataItem {
     id: string;
@@ -236,6 +272,38 @@ export declare interface PaginationState {
     pageIndex: number;
     pageSize: number;
 }
+export declare const PersistedCollapsibleSplit: React_2.ForwardRefExoticComponent<PersistedCollapsibleSplitProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface PersistedCollapsibleSplitProps extends CollapsibleSplitProps {
+    persistKey?: string;
+    storage?: SplitStorage | null;
+}
+export declare interface PolicyResolutionEvent {
+    id: string;
+    at: string | number;
+    scopeId: string;
+    scopePath: ReactNode;
+    eventKind: string;
+    summary?: ReactNode;
+    outcome: string;
+    outcomeLabel: ReactNode;
+    outcomeTone?: Tone;
+    matchedRule?: ReactNode;
+    detail?: ReactNode;
+}
+export declare function PolicyResolutionList({ label, events, emptyState, className, }: PolicyResolutionListProps): JSX.Element;
+export declare interface PolicyResolutionListProps {
+    label: string;
+    events: readonly PolicyResolutionEvent[];
+    emptyState?: ReactNode;
+    className?: string;
+}
+export declare interface PolicyTierOption<T extends string = string> {
+    id: T;
+    label: ReactNode;
+    description?: ReactNode;
+    icon?: ReactNode;
+    tone?: Tone;
+}
 export declare const ResizableSplit: React_2.ForwardRefExoticComponent<ResizableSplitProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface ResizableSplitLabels {
     leftHandle: string;
@@ -266,6 +334,65 @@ export declare interface ResizeHandleProps {
     onCommit(next: number): void;
     onReset(): void;
 }
+export declare function ScopePolicyMatrix<T extends string = string>({ label, scopeNodes, tiers, defaultPolicy, overrides, onOverrideChange, onResetOverride, expandedIds, defaultExpandedIds, onExpandedChange, variant, filter, actions, renderIcon, renderRowActions, labels: labelOverrides, emptyState, className, }: ScopePolicyMatrixProps<T>): JSX.Element;
+export declare interface ScopePolicyMatrixLabels {
+    scopeColumn: string;
+    subscribedColumn: string;
+    tierColumn: string;
+    sourceColumn: string;
+    actionsColumn: string;
+    defaultScope: string;
+    subscribe: string;
+    tier: string;
+    override: string;
+    inherited: string;
+    from: string;
+    defaultSource: string;
+    reset: string;
+    resetToInherited: string;
+    expand: string;
+    collapse: string;
+    empty: string;
+}
+export declare interface ScopePolicyMatrixProps<T extends string = string> {
+    label: string;
+    scopeNodes: readonly ScopePolicyNode<T>[];
+    tiers: readonly PolicyTierOption<T>[];
+    defaultPolicy?: {
+        subscribed: boolean;
+        tier: T;
+    };
+    overrides?: Readonly<Record<string, ScopePolicyOverride<T>>>;
+    onOverrideChange?(scopeId: string, next: ScopePolicyOverride<T>): void;
+    onResetOverride?(scopeId: string): void;
+    expandedIds?: readonly string[];
+    defaultExpandedIds?: readonly string[];
+    onExpandedChange?(id: string, open: boolean): void;
+    variant?: 'compact' | 'detailed';
+    filter?: ReactNode;
+    actions?: ReactNode;
+    renderIcon?(node: ScopePolicyNode<T>): ReactNode;
+    renderRowActions?(node: ScopePolicyNode<T>): ReactNode;
+    labels?: Partial<ScopePolicyMatrixLabels>;
+    emptyState?: ReactNode;
+    className?: string;
+}
+export declare interface ScopePolicyNode<T extends string = string> {
+    id: string;
+    kind: string;
+    label: ReactNode;
+    meta?: ReactNode;
+    status?: {
+        status: Status;
+        label: string;
+    };
+    disabled?: boolean;
+    children?: readonly ScopePolicyNode<T>[];
+}
+export declare interface ScopePolicyOverride<T extends string = string> {
+    subscribed?: boolean;
+    tier?: T;
+}
 export declare interface ScrollSpyOptions {
     items: readonly PageOutlineItem[];
     scrollRoot?: React_2.RefObject<HTMLElement | null>;
@@ -291,6 +418,14 @@ export declare interface StaleSafeLoader<Query, Result> {
     load(query: Query): Promise<Result | undefined>;
     cancel(): void;
 }
+export declare function TraceTimeline({ nodes, label, selectedId, onSelect, className, }: TraceTimelineProps): JSX.Element | null;
+export declare interface TraceTimelineProps {
+    nodes: readonly WorkTraceNode[];
+    label?: string;
+    selectedId?: string | null;
+    onSelect?(id: string): void;
+    className?: string;
+}
 export declare const UnifiedDiffBlock: React_2.ForwardRefExoticComponent<UnifiedDiffBlockProps & React_2.RefAttributes<HTMLPreElement>>;
 export declare interface UnifiedDiffBlockProps {
     diff: string;
@@ -306,6 +441,44 @@ export declare interface UnifiedDiffLine {
     text: string;
 }
 export declare function useScrollSpy({ items, scrollRoot, offset }: ScrollSpyOptions): string | undefined;
+export declare function WorkDispatchTree({ label, groups, expandedIds, defaultExpandedIds, activeId, variant, onExpandedChange, onSelect, onOpenDetail, renderIcon, emptyState, openDetailLabel, className, }: WorkDispatchTreeProps): JSX.Element;
+export declare interface WorkDispatchTreeProps {
+    label: string;
+    groups: readonly WorkGroup[];
+    expandedIds?: readonly string[];
+    defaultExpandedIds?: readonly string[];
+    activeId?: string | null;
+    variant?: 'compact' | 'detailed';
+    onExpandedChange?(id: string, open: boolean): void;
+    onSelect?(id: string): void;
+    onOpenDetail?(id: string): void;
+    renderIcon?(node: {
+        kind: string;
+        status: WorkStatus;
+    }): ReactNode;
+    emptyState?: ReactNode;
+    openDetailLabel?: string;
+    className?: string;
+}
+export declare interface WorkGroup {
+    id: string;
+    label: ReactNode;
+    kind?: string;
+    icon?: ReactNode;
+    summary?: WorkGroupSummary;
+    nodes: readonly WorkTraceNode[];
+}
+export declare interface WorkGroupSummary {
+    running?: number;
+    waitingConfirm?: number;
+    total?: number;
+}
+export declare interface WorkLiveStep {
+    id: string;
+    status: WorkStatus;
+    label: ReactNode;
+    startedAt?: number;
+}
 export declare const WorkspaceShell: React_2.ForwardRefExoticComponent<WorkspaceShellProps & React_2.RefAttributes<HTMLDivElement>>;
 export declare interface WorkspaceShellProps {
     preset?: ShellLayout;
@@ -339,6 +512,37 @@ export declare interface WorkspaceShellProps {
         hideInspector: string;
     }>;
     className?: string;
+}
+export declare interface WorkStage {
+    id: string;
+    label: ReactNode;
+    status: WorkStatus;
+    startedAt?: number;
+    endedAt?: number;
+    durationMs?: number;
+}
+export declare type WorkStatus = 'queued' | 'running' | 'waiting_confirm' | 'done' | 'error' | 'cancelled';
+export declare interface WorkTarget {
+    id: string;
+    label: ReactNode;
+    value: ReactNode;
+}
+export declare interface WorkTraceNode {
+    id: string;
+    kind: string;
+    title: ReactNode;
+    status: WorkStatus;
+    liveStep?: WorkLiveStep;
+    tool?: string;
+    params?: Record<string, unknown> | ReactNode;
+    target?: readonly WorkTarget[];
+    stages?: readonly WorkStage[];
+    startedAt?: number;
+    endedAt?: number;
+    durationMs?: number;
+    result?: ReactNode;
+    error?: ReactNode;
+    children?: readonly WorkTraceNode[];
 }
 export {};
 ```

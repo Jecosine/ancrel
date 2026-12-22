@@ -4,30 +4,12 @@ import { useContainerSize } from '../narrow.js'
 import { ResizeHandle } from './handle.js'
 import type { ResizableSplitProps, SideConfig, SplitStorage } from './types.js'
 import { computeEffectiveWidths } from './widths.js'
+import { createLocalStorageSplitStorage, localStorageSplitStorage } from './storage.js'
 
-export { ResizeHandle, computeEffectiveWidths }
-
-export function createLocalStorageSplitStorage(namespace = 'ac:split:v1:'): SplitStorage {
-  return {
-    read(key) {
-      try {
-        return globalThis.localStorage.getItem(namespace + key)
-      } catch {
-        return null
-      }
-    },
-    write(key, value) {
-      try {
-        globalThis.localStorage.setItem(namespace + key, value)
-      } catch {
-        // The mounted split retains its in-memory preference.
-      }
-    },
-  }
-}
+export { ResizeHandle, computeEffectiveWidths, createLocalStorageSplitStorage }
 
 type Side = 'left' | 'right'
-const localStorageAdapter = createLocalStorageSplitStorage()
+const localStorageAdapter = localStorageSplitStorage
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect
 const fallbackLeft = { defaultWidth: 264, minWidth: 140, maxWidth: Number.MAX_SAFE_INTEGER }
 const fallbackRight = { defaultWidth: 480, minWidth: 160, maxWidth: Number.MAX_SAFE_INTEGER }

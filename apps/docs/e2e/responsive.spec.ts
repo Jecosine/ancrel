@@ -81,7 +81,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
     const batchSize = 12
     for (let start = 0; start < pages.length; start += batchSize) test('fits and audits pages from ' + start, async ({ page }) => {
       test.setTimeout(180000)
-      expect(components).toHaveLength(52)
+      expect(components).toHaveLength(55)
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
@@ -447,4 +447,55 @@ async function checkFocusRings(page: Page, browserName: string, theme: 'dark' | 
       expect(edges, selector + ' forced colors ' + forcedColors).toEqual([true, true, true, true])
     }
   }
+}
+
+for (const width of [330, 1280]) for (const theme of ['dark', 'light'] as const) {
+  test.describe('workbench keyboard and accessibility ' + width + ' ' + theme, () => {
+    test.use({ viewport: { width, height: 900 }, colorScheme: theme })
+    for (const density of ['compact', 'comfortable']) test(density, async ({ page }) => {
+      test.setTimeout(90000)
+      for (const slug of ['work-dispatch-tree', 'collapsible-split', 'scope-policy-matrix']) {
+        if (density === 'compact') {
+          const docs = 'docs/frontend/' + slug + '/'
+          await page.goto(docs)
+          await expect(page.locator('.ac-docs-example[data-stage]')).toHaveAttribute('data-demo-ready', '')
+          await audit(page, docs, runAxe())
+        }
+        const route = 'playground/fe.' + slug + '/?theme=' + theme + '&density=' + density
+        await page.goto(route)
+        await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
+        const preview = page.locator('[data-example="fe.' + slug + '"]').first()
+        await expect(preview).toHaveAttribute('data-theme', theme)
+        await expect(preview).toHaveAttribute('data-density', density)
+        await audit(page, route, runAxe())
+        if (slug === 'work-dispatch-tree') {
+          const tree = preview.getByRole('tree', { name: 'Dispatch preview' })
+          const task = tree.getByRole('treeitem', { name: /Plan release notes/ })
+          await task.press('ArrowLeft')
+          await expect(task).toHaveAttribute('aria-expanded', 'false')
+          await task.press('ArrowRight')
+          await expect(task).toHaveAttribute('aria-expanded', 'true')
+          await task.press('ArrowDown')
+          await expect(tree.getByRole('treeitem', { name: /Publish snapshot/ })).toBeFocused()
+        } else if (slug === 'collapsible-split') {
+          const separator = preview.getByRole('separator', { name: 'Resize sample panes' })
+          await separator.press('Home')
+          await expect(separator).toHaveAttribute('aria-valuenow', (await separator.getAttribute('aria-valuemin'))!)
+          const toggle = preview.getByRole('button', { name: 'Outline' })
+          await toggle.press('Enter')
+          await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+          await expect(separator).toBeHidden()
+          await toggle.press('Space')
+          await expect(separator).toBeVisible()
+        } else {
+          const name = /Local host.*Atlas console.*Build triage/
+          const subscribe = preview.getByRole('checkbox', { name })
+          await expect(subscribe).toBeChecked()
+          await subscribe.press('Space')
+          await expect(subscribe).not.toBeChecked()
+          await expect(preview.getByRole('combobox', { name })).toBeDisabled()
+        }
+      }
+    })
+  })
 }
