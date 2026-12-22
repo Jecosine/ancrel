@@ -1,0 +1,115 @@
+.ac-CollapsibleExample {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.ac-CollapsibleExample-readout {
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  color: var(--ac-sys-ink-muted);
+  white-space: nowrap;
+}
+
+.ac-CollapsibleExample-workbench {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: calc(var(--ac-sys-size-row) * 9);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-panel);
+}
+
+.ac-CollapsibleExample-pane {
+  min-inline-size: 0;
+}
+
+.ac-CollapsibleExample-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.ac-CollapsibleExample-row {
+  min-inline-size: 0;
+  padding-block: var(--ac-sys-space-hair);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+}
+
+.ac-CollapsibleExample-file {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ac-sys-type-family-mono);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-CollapsibleExample-meta {
+  flex: none;
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: calc(var(--ac-sys-type-meta-size) - var(--ac-sys-space-hair));
+  color: var(--ac-sys-ink-muted);
+  white-space: nowrap;
+}
+
+.ac-CollapsibleExample-heading {
+  margin: 0;
+  font-size: var(--ac-sys-type-heading-3-size);
+  font-weight: var(--ac-sys-type-heading-3-weight);
+  line-height: var(--ac-sys-type-heading-3-lineHeight);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-CollapsibleExample-body {
+  margin: 0;
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-ui-lineHeight);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-CollapsibleExample-code {
+  margin: 0;
+  padding: var(--ac-sys-space-snug);
+  border-radius: var(--ac-sys-radius-md);
+  background-color: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-secondary);
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-code-size);
+  line-height: var(--ac-sys-type-code-lineHeight);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ac-CollapsibleExample-sidebar {
+  box-sizing: border-box;
+  inline-size: min(100%, calc(var(--ac-sys-size-row) * 8.25));
+  min-inline-size: 0;
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-panel);
+  background-color: var(--ac-sys-surface-panel);
+  overflow: hidden;
+}
+
+.ac-CollapsibleExample-sidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ac-sys-space-snug);
+  min-inline-size: 0;
+  padding: var(--ac-sys-space-snug) var(--ac-sys-space-inset);
+  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+}
+
+.ac-CollapsibleExample-sidebarTitle {
+  font-size: var(--ac-sys-type-label-size);
+  font-weight: var(--ac-sys-type-label-weight);
+  line-height: var(--ac-sys-type-label-lineHeight);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-CollapsibleExample-sidebarSplit {
+  block-size: calc(var(--ac-sys-size-row) * 10.5);
+}

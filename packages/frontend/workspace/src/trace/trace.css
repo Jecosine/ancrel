@@ -1,0 +1,823 @@
+/* WorkDispatchTree, LiveStepTicker, ExecutionTracePanel and TraceTimeline.
+   Status is always carried by a thin-stroke glyph plus a visible text label, never by
+   colour alone. Guide lines are decorative hairlines. Everything sizes from tokens. */
+.ac-WorkDispatchTree,
+.ac-LiveStepTicker,
+.ac-ExecutionTracePanel,
+.ac-TraceTimeline {
+  box-sizing: border-box;
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--ac-sys-ink-primary);
+  background-color: var(--ac-sys-surface-panel);
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  font-weight: var(--ac-sys-type-ui-weight);
+  line-height: var(--ac-sys-type-ui-lineHeight);
+  overflow-wrap: anywhere;
+}
+
+
+/* ------------------------------------------------------------ status glyph */
+
+.ac-WorkStatusGlyph {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  block-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-WorkStatusGlyph-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.ac-WorkStatusGlyph[data-status="running"] {
+  color: var(--ac-sys-status-info-fg);
+  animation: ac-trace-spin var(--ac-sys-motion-slow) linear infinite;
+}
+
+.ac-WorkStatusGlyph[data-status="waiting_confirm"] { color: var(--ac-sys-status-warning-fg); }
+.ac-WorkStatusGlyph[data-status="done"] { color: var(--ac-sys-status-success-fg); }
+.ac-WorkStatusGlyph[data-status="error"] { color: var(--ac-sys-status-danger-fg); }
+
+@keyframes ac-trace-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ac-TraceChevron {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* ------------------------------------------------------------ WorkDispatchTree */
+
+.ac-WorkDispatchTree {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ac-sys-space-snug);
+  padding: var(--ac-sys-space-inset);
+  border-radius: var(--ac-sys-radius-panel);
+}
+
+.ac-WorkDispatchTree-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--ac-sys-space-hair) / 2);
+  min-inline-size: 0;
+}
+
+.ac-WorkDispatchTree-groupHeader {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+  min-inline-size: 0;
+  min-block-size: var(--ac-sys-size-controlSm);
+  padding-inline: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+}
+
+.ac-WorkDispatchTree-groupIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  block-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-WorkDispatchTree-groupLabel {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ac-sys-type-label-size);
+  font-weight: var(--ac-sys-type-label-weight);
+  line-height: var(--ac-sys-type-label-lineHeight);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-WorkDispatchTree-groupKind {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: calc(var(--ac-sys-type-meta-size) - var(--ac-sys-space-hair));
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-WorkDispatchTree-summary {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+  margin-inline-start: auto;
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: calc(var(--ac-sys-type-meta-size) - var(--ac-sys-space-hair));
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  font-variant-numeric: var(--ac-sys-type-numeric);
+  color: var(--ac-sys-ink-muted);
+  white-space: nowrap;
+}
+
+.ac-WorkDispatchTree-count[data-status="running"] { color: var(--ac-sys-status-info-fg); }
+.ac-WorkDispatchTree-count[data-status="waiting_confirm"] { color: var(--ac-sys-status-warning-fg); }
+
+.ac-WorkDispatchTree-list {
+  box-sizing: border-box;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--ac-sys-space-hair) / 2);
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+/* Nested branches use a 1px guide aligned to the parent's icon axis, like NavTree. */
+.ac-WorkDispatchTree-list--nested {
+  position: relative;
+  margin-block-start: calc(var(--ac-sys-space-hair) / 2);
+  margin-block-end: var(--ac-sys-space-tight);
+  margin-inline-start: calc(var(--ac-sys-space-snug) + (var(--ac-sys-size-icon) / 2));
+  padding-inline-start: calc(var(--ac-sys-space-snug) + var(--ac-sys-space-tight));
+}
+
+.ac-WorkDispatchTree-list--nested::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: calc(var(--ac-sys-space-tight) - (var(--ac-sys-space-hair) / 2));
+  inline-size: calc(var(--ac-sys-space-hair) / 2);
+  background-color: var(--ac-sys-border-hairline);
+}
+
+.ac-WorkDispatchTree-item {
+  box-sizing: border-box;
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  border-radius: var(--ac-sys-radius-md);
+  outline: none;
+}
+
+.ac-WorkDispatchTree-item:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+}
+
+.ac-WorkDispatchTree-row,
+.ac-ExecutionTracePanel-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+  min-inline-size: 0;
+  min-block-size: var(--ac-sys-size-control);
+  padding-block: calc(var(--ac-sys-space-tight) - (var(--ac-sys-space-hair) / 2));
+  padding-inline: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair)) var(--ac-sys-space-snug);
+  border-radius: var(--ac-sys-radius-md);
+  color: var(--ac-sys-ink-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.ac-WorkDispatchTree-row:is(:hover, [data-state="hover"]),
+.ac-ExecutionTracePanel-row:is(:hover, [data-state="hover"]) {
+  background-color: color-mix(in srgb, var(--ac-sys-ink-primary) 5%, transparent);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-WorkDispatchTree-item--selected > .ac-WorkDispatchTree-row,
+.ac-WorkDispatchTree-row[data-selected="true"],
+.ac-ExecutionTracePanel-row[data-selected="true"] {
+  background-color: var(--ac-sys-action-selected);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-WorkDispatchTree-chevron,
+.ac-WorkDispatchTree-icon,
+.ac-ExecutionTracePanel-chevron,
+.ac-ExecutionTracePanel-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  block-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-WorkDispatchTree-chevron {
+  transition-property: transform;
+  transition-duration: var(--ac-sys-motion-normal);
+  transition-timing-function: var(--ac-sys-motion-easing);
+}
+
+.ac-WorkDispatchTree-chevron[data-open="true"],
+.ac-ExecutionTracePanel-chevron[data-open="true"] {
+  transform: rotate(90deg);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-WorkDispatchTree-title,
+.ac-ExecutionTracePanel-rowTitle {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-WorkDispatchTree-tool,
+.ac-ExecutionTracePanel-tool {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-WorkDispatchTree-duration,
+.ac-ExecutionTracePanel-duration,
+.ac-LiveStepTicker-elapsed,
+.ac-ExecutionTracePanel-detailDuration,
+.ac-ExecutionTracePanel-stageDuration,
+.ac-TraceTimeline-duration {
+  flex: none;
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  font-variant-numeric: var(--ac-sys-type-numeric);
+  color: var(--ac-sys-ink-secondary);
+  white-space: nowrap;
+}
+
+.ac-WorkDispatchTree-status,
+.ac-ExecutionTracePanel-status,
+.ac-TraceTimeline-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ac-sys-space-tight) / 2);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  color: var(--ac-sys-ink-muted);
+  white-space: nowrap;
+}
+
+.ac-WorkDispatchTree-status[data-status="running"],
+.ac-ExecutionTracePanel-status[data-status="running"],
+.ac-TraceTimeline-status[data-status="running"] { color: var(--ac-sys-status-info-fg); }
+
+.ac-WorkDispatchTree-status[data-status="waiting_confirm"],
+.ac-ExecutionTracePanel-status[data-status="waiting_confirm"],
+.ac-TraceTimeline-status[data-status="waiting_confirm"] { color: var(--ac-sys-status-warning-fg); }
+
+.ac-WorkDispatchTree-status[data-status="done"],
+.ac-ExecutionTracePanel-status[data-status="done"],
+.ac-TraceTimeline-status[data-status="done"] { color: var(--ac-sys-status-success-fg); }
+
+.ac-WorkDispatchTree-status[data-status="error"],
+.ac-ExecutionTracePanel-status[data-status="error"],
+.ac-TraceTimeline-status[data-status="error"] { color: var(--ac-sys-status-danger-fg); }
+
+.ac-WorkDispatchTree-expanded {
+  min-inline-size: 0;
+  padding-block: calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-space-tight);
+  padding-inline: calc(var(--ac-sys-space-snug) + var(--ac-sys-size-icon)) var(--ac-sys-space-tight);
+}
+
+.ac-WorkDispatchTree-empty,
+.ac-ExecutionTracePanel-empty {
+  padding: var(--ac-sys-space-inset);
+}
+
+/* ------------------------------------------------------------ LiveStepTicker */
+
+.ac-LiveStepTicker {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+  min-inline-size: 0;
+  min-block-size: var(--ac-sys-size-controlSm);
+  padding-inline: var(--ac-sys-space-snug);
+  border-radius: var(--ac-sys-radius-md);
+  background-color: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-secondary);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+}
+
+.ac-LiveStepTicker-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-LiveStepTicker-hint {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-LiveStepTicker-detail {
+  box-sizing: border-box;
+  appearance: none;
+  flex: none;
+  margin: 0;
+  border: 0;
+  padding: 0 var(--ac-sys-space-tight);
+  min-block-size: var(--ac-sys-size-controlSm);
+  border-radius: var(--ac-sys-radius-control);
+  background: transparent;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  font-weight: var(--ac-sys-type-label-weight);
+  color: var(--ac-sys-ink-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ac-LiveStepTicker-detail:is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-action-hover);
+}
+
+.ac-LiveStepTicker-detail:is(:active, [data-state="active"]) {
+  background-color: var(--ac-sys-action-pressed);
+}
+
+.ac-LiveStepTicker-detail:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+.ac-LiveStepTicker-live {
+  position: absolute;
+  inline-size: calc(var(--ac-sys-space-hair) / 2);
+  block-size: calc(var(--ac-sys-space-hair) / 2);
+  margin: calc(var(--ac-sys-space-hair) / -2);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ ExecutionTracePanel */
+
+.ac-ExecutionTracePanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  border-radius: var(--ac-sys-radius-panel);
+  overflow: hidden;
+  container: ac-trace-panel / inline-size;
+}
+
+.ac-ExecutionTracePanel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.ac-ExecutionTracePanel-tree {
+  container: ac-trace-tree / inline-size;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  border-inline-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+}
+
+.ac-ExecutionTracePanel-treeBody {
+  padding: var(--ac-sys-space-tight);
+  min-inline-size: 0;
+}
+
+.ac-ExecutionTracePanel-list {
+  box-sizing: border-box;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--ac-sys-space-hair) / 2);
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.ac-ExecutionTracePanel-list--nested {
+  position: relative;
+  margin-block-start: calc(var(--ac-sys-space-hair) / 2);
+  margin-block-end: var(--ac-sys-space-tight);
+  margin-inline-start: calc(var(--ac-sys-space-snug) + (var(--ac-sys-size-icon) / 2));
+  padding-inline-start: calc(var(--ac-sys-space-snug) + var(--ac-sys-space-tight));
+}
+
+.ac-ExecutionTracePanel-list--nested::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: calc(var(--ac-sys-space-tight) - (var(--ac-sys-space-hair) / 2));
+  inline-size: calc(var(--ac-sys-space-hair) / 2);
+  background-color: var(--ac-sys-border-hairline);
+}
+
+.ac-ExecutionTracePanel-item {
+  box-sizing: border-box;
+  display: block;
+  min-inline-size: 0;
+  border-radius: var(--ac-sys-radius-md);
+  outline: none;
+}
+
+.ac-ExecutionTracePanel-item:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+}
+
+.ac-ExecutionTracePanel-row {
+  cursor: pointer;
+}
+
+.ac-ExecutionTracePanel-chevron {
+  cursor: pointer;
+}
+
+.ac-ExecutionTracePanel-kindBadge {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* In a narrow tree column the detail pane already shows the tool name. */
+@container ac-trace-tree (inline-size < 28rem) {
+  .ac-ExecutionTracePanel-tool { display: none; }
+}
+
+.ac-ExecutionTracePanel-detail {
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--ac-sys-space-inset);
+  background-color: var(--ac-sys-surface-panel);
+}
+
+.ac-ExecutionTracePanel-placeholder {
+  margin: 0;
+  color: var(--ac-sys-ink-muted);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+}
+
+.ac-ExecutionTracePanel-detailBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ac-sys-space-snug);
+  min-inline-size: 0;
+}
+
+.ac-ExecutionTracePanel-detailHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+  min-inline-size: 0;
+}
+
+.ac-ExecutionTracePanel-detailTitle {
+  margin: 0;
+  font-size: var(--ac-sys-type-body-size);
+  line-height: var(--ac-sys-type-body-lineHeight);
+  font-weight: var(--ac-sys-type-heading-3-weight);
+  color: var(--ac-sys-ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.ac-ExecutionTracePanel-facts {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--ac-sys-space-tight) var(--ac-sys-space-inset);
+  margin: 0;
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+}
+
+.ac-ExecutionTracePanel-factLabel { color: var(--ac-sys-ink-muted); }
+
+.ac-ExecutionTracePanel-factValue {
+  margin: 0;
+  color: var(--ac-sys-ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.ac-ExecutionTracePanel-mono {
+  font-family: var(--ac-sys-type-family-mono);
+  font-variant-numeric: var(--ac-sys-type-numeric);
+}
+
+.ac-ExecutionTracePanel-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ac-sys-space-tight);
+  min-inline-size: 0;
+  padding-block-start: var(--ac-sys-space-snug);
+  border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+}
+
+.ac-ExecutionTracePanel-sectionTitle {
+  margin: 0;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-label-size);
+  font-weight: var(--ac-sys-type-label-weight);
+  line-height: var(--ac-sys-type-label-lineHeight);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-ExecutionTracePanel-code {
+  margin: 0;
+  padding: var(--ac-sys-space-snug);
+  border-radius: var(--ac-sys-radius-md);
+  background-color: var(--ac-sys-surface-sunken);
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-code-size);
+  line-height: var(--ac-sys-type-code-lineHeight);
+  color: var(--ac-sys-ink-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+
+.ac-ExecutionTracePanel-value {
+  min-inline-size: 0;
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  color: var(--ac-sys-ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ac-ExecutionTracePanel-error {
+  padding: var(--ac-sys-space-snug);
+  border-radius: var(--ac-sys-radius-md);
+  color: var(--ac-sys-status-danger-fg);
+  background-color: var(--ac-sys-status-danger-bg);
+}
+
+.ac-ExecutionTracePanel-stages {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ac-sys-space-hair);
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.ac-ExecutionTracePanel-stage {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+  min-inline-size: 0;
+  min-block-size: var(--ac-sys-size-controlSm);
+  padding-block: calc(var(--ac-sys-space-tight) - (var(--ac-sys-space-hair) / 2));
+  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+}
+
+.ac-ExecutionTracePanel-stage:last-child { border-block-end: 0; }
+
+.ac-ExecutionTracePanel-stageLabel {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-ExecutionTracePanel-stageStatus {
+  flex: none;
+  color: var(--ac-sys-ink-muted);
+  white-space: nowrap;
+}
+
+.ac-ExecutionTracePanel-stage[data-status="done"] .ac-ExecutionTracePanel-stageStatus { color: var(--ac-sys-status-success-fg); }
+.ac-ExecutionTracePanel-stage[data-status="error"] .ac-ExecutionTracePanel-stageStatus { color: var(--ac-sys-status-danger-fg); }
+.ac-ExecutionTracePanel-stage[data-status="waiting_confirm"] .ac-ExecutionTracePanel-stageStatus { color: var(--ac-sys-status-warning-fg); }
+.ac-ExecutionTracePanel-stage[data-status="queued"] .ac-ExecutionTracePanel-stageStatus,
+.ac-ExecutionTracePanel-stage[data-status="cancelled"] .ac-ExecutionTracePanel-stageStatus { color: var(--ac-sys-ink-muted); }
+.ac-ExecutionTracePanel-stage[data-status="running"] .ac-ExecutionTracePanel-stageStatus { color: var(--ac-sys-status-info-fg); }
+
+.ac-ExecutionTracePanel-timeline {
+  border-block-start: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+}
+
+@container ac-trace-panel (inline-size < 45rem) {
+  .ac-ExecutionTracePanel-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-ExecutionTracePanel-tree {
+    border-inline-end: 0;
+    border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+  }
+}
+
+/* ------------------------------------------------------------ TraceTimeline */
+
+.ac-TraceTimeline {
+  --ac-private-trace-start: 0%;
+  --ac-private-trace-size: 0%;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--ac-sys-space-snug) var(--ac-sys-space-inset) var(--ac-sys-space-inset);
+}
+
+.ac-TraceTimeline-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ac-sys-space-hair);
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.ac-TraceTimeline-item { min-inline-size: 0; }
+
+.ac-TraceTimeline-row {
+  box-sizing: border-box;
+  appearance: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  inline-size: 100%;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) auto auto;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+  min-block-size: var(--ac-sys-size-controlSm);
+  padding-inline: var(--ac-sys-space-tight);
+  border-radius: var(--ac-sys-radius-md);
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  color: var(--ac-sys-ink-secondary);
+  text-align: start;
+}
+
+.ac-TraceTimeline-row--interactive { cursor: pointer; }
+
+.ac-TraceTimeline-row--interactive:is(:hover, [data-state="hover"]) {
+  background-color: color-mix(in srgb, var(--ac-sys-ink-primary) 5%, transparent);
+}
+
+.ac-TraceTimeline-row--interactive[data-selected="true"] {
+  background-color: var(--ac-sys-action-selected);
+}
+
+.ac-TraceTimeline-row--interactive:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+.ac-TraceTimeline-title {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-TraceTimeline-track {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  block-size: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+  border-radius: var(--ac-sys-radius-pill);
+  background-color: var(--ac-sys-surface-sunken);
+  overflow: hidden;
+}
+
+.ac-TraceTimeline-bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--ac-private-trace-start, 0%);
+  inline-size: var(--ac-private-trace-size, 0%);
+  border-radius: var(--ac-sys-radius-pill);
+  background-color: var(--ac-sys-ink-muted);
+}
+
+.ac-TraceTimeline-bar[data-status="running"] { background-color: var(--ac-sys-status-info-fg); }
+.ac-TraceTimeline-bar[data-status="waiting_confirm"] { background-color: var(--ac-sys-status-warning-fg); }
+.ac-TraceTimeline-bar[data-status="done"] { background-color: var(--ac-sys-status-success-fg); }
+.ac-TraceTimeline-bar[data-status="error"] { background-color: var(--ac-sys-status-danger-fg); }
+
+@container ac-trace-panel (inline-size < 480px) {
+  .ac-TraceTimeline-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--ac-sys-space-hair);
+  }
+
+  .ac-TraceTimeline-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .ac-TraceTimeline-duration { grid-column: 2; grid-row: 1; }
+  .ac-TraceTimeline-status { grid-column: 1 / -1; grid-row: 3; }
+}
+
+/* ------------------------------------------------------------ touch */
+:is([data-ac-touch="on"], [data-density="touch"]) :is(
+  .ac-WorkDispatchTree-row,
+  .ac-ExecutionTracePanel-row,
+  .ac-TraceTimeline-row,
+  .ac-LiveStepTicker-detail
+) {
+  min-block-size: var(--ac-sys-size-hitTarget);
+}
+
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-LiveStepTicker-detail {
+  min-inline-size: var(--ac-sys-size-hitTarget);
+}
+
+@media (pointer: coarse) {
+  .ac-WorkDispatchTree-row,
+  .ac-ExecutionTracePanel-row,
+  .ac-TraceTimeline-row,
+  .ac-LiveStepTicker-detail {
+    min-block-size: var(--ac-sys-size-hitTarget);
+  }
+
+  .ac-LiveStepTicker-detail {
+    min-inline-size: var(--ac-sys-size-hitTarget);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-WorkStatusGlyph[data-status="running"] { animation: none; }
+
+  .ac-WorkDispatchTree-chevron {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ac-WorkDispatchTree-item:is(:focus-visible, [data-state="focus"]),
+  .ac-ExecutionTracePanel-item:is(:focus-visible, [data-state="focus"]),
+  .ac-TraceTimeline-row--interactive:is(:focus-visible, [data-state="focus"]),
+  .ac-LiveStepTicker-detail:is(:focus-visible, [data-state="focus"]) {
+    box-shadow: none;
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) * -1);
+  }
+
+  .ac-WorkDispatchTree-list--nested::before,
+  .ac-ExecutionTracePanel-list--nested::before {
+    background-color: CanvasText;
+  }
+
+  .ac-TraceTimeline-bar {
+    border: calc(var(--ac-sys-space-hair) / 2) solid CanvasText;
+  }
+
+  .ac-LiveStepTicker {
+    border: calc(var(--ac-sys-space-hair) / 2) solid CanvasText;
+  }
+
+  .ac-WorkDispatchTree-item--selected > .ac-WorkDispatchTree-row,
+  .ac-ExecutionTracePanel-row[data-selected="true"],
+  .ac-TraceTimeline-row--interactive[data-selected="true"] {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) * -1);
+  }
+}

@@ -122,6 +122,37 @@ export declare interface CodeBlockProps extends ClipboardOptions {
     errorLabel?: string;
     children?: React_2.ReactNode;
 }
+export declare const CollapsibleSplit: React_2.ForwardRefExoticComponent<CollapsibleSplitProps & React_2.RefAttributes<HTMLDivElement>>;
+export declare interface CollapsibleSplitHeaderRenderProps {
+    pane: SplitPane;
+    collapsed: boolean;
+    toggle(): void;
+    controlsId: string;
+    titleId: string;
+}
+export declare interface CollapsibleSplitProps {
+    label?: string;
+    orientation?: SplitOrientation;
+    panes: readonly [
+        SplitPane,
+        SplitPane
+    ];
+    sizes?: SplitSizes;
+    defaultSizes?: SplitSizes;
+    collapsed?: SplitCollapsed;
+    defaultCollapsed?: SplitCollapsed;
+    onSizeChange?(sizes: SplitSizes): void;
+    onCollapsedChange?(id: SplitPaneKey, collapsed: boolean): void;
+    onReset?(): void;
+    renderHeader?(props: CollapsibleSplitHeaderRenderProps): ReactNode;
+    collapseMode?: 'none' | 'container';
+    separatorLabel?: string;
+    className?: string;
+}
+export declare function computeCollapsibleSplitLayout(available: number, requestedFirst: number, panes: readonly [
+    SplitPane,
+    SplitPane
+], requestedSecond?: number): Layout;
 export declare type ControlSize = 'sm' | 'md';
 export declare const CopyButton: React_2.ForwardRefExoticComponent<CopyButtonProps & React_2.RefAttributes<HTMLButtonElement>>;
 export declare interface CopyButtonProps extends ClipboardOptions {
@@ -244,6 +275,12 @@ export declare function LayerStack({ children }: LayerStackProps): React_2.React
 export declare interface LayerStackProps {
     children: ReactNode;
 }
+declare interface Layout {
+    first: number;
+    second: number;
+    min: number;
+    max: number;
+}
 export declare type LayoutAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
 export declare type LayoutAs = 'div' | 'span' | 'section' | 'article' | 'aside' | 'header' | 'footer' | 'form' | 'fieldset' | 'nav' | 'ul' | 'ol' | 'li';
 export declare type LayoutGap = 'none' | 'hair' | 'tight' | 'snug' | 'inset' | 'gap' | 'section';
@@ -343,6 +380,29 @@ export declare interface SplitButtonProps extends Omit<ButtonProps, 'loading'> {
     items: readonly SplitButtonItem[];
     busy?: boolean;
     menuLabel?: string;
+}
+export declare interface SplitCollapsed {
+    first?: boolean;
+    second?: boolean;
+}
+export declare type SplitOrientation = 'horizontal' | 'vertical';
+export declare interface SplitPane {
+    id: string;
+    title: ReactNode;
+    meta?: ReactNode;
+    icon?: ReactNode;
+    actions?: ReactNode;
+    collapsible?: boolean;
+    defaultCollapsed?: boolean;
+    defaultSize?: number;
+    minSize?: number;
+    maxSize?: number;
+    children: ReactNode;
+}
+export declare type SplitPaneKey = 'first' | 'second';
+export declare interface SplitSizes {
+    first: number;
+    second: number;
 }
 export declare const Stack: React_2.ForwardRefExoticComponent<StackProps & React_2.RefAttributes<HTMLElement>>;
 export declare interface StackProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {

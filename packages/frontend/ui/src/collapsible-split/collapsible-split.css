@@ -1,0 +1,333 @@
+/* CollapsibleSplit: two panes along one axis with a header toggle per pane and an
+   overlay separator. Collapsed panes keep their header strip; the sibling grows to take
+   the remaining space. Dimensions come from the L0 control and split tokens. */
+.ac-CollapsibleSplit {
+  --ac-private-split-first: 0px;
+  box-sizing: border-box;
+  font: inherit;
+  margin: 0;
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.ac-CollapsibleSplit[data-orientation="vertical"] { flex-direction: column; }
+
+.ac-CollapsibleSplit-pane {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+/* Both axes fix the first pane and let the second absorb the remainder. */
+.ac-CollapsibleSplit > .ac-CollapsibleSplit-pane[data-pane="first"] {
+  flex: 0 0 var(--ac-private-split-first);
+}
+
+.ac-CollapsibleSplit > .ac-CollapsibleSplit-pane[data-pane="second"] {
+  flex: 1 1 0;
+}
+
+.ac-CollapsibleSplit > .ac-CollapsibleSplit-pane[data-collapsed="true"] {
+  flex: 0 0 auto;
+}
+
+/* A collapsed sibling hands the whole axis to the remaining open pane. */
+.ac-CollapsibleSplit[data-second="collapsed"] > .ac-CollapsibleSplit-pane[data-pane="first"]:not([data-collapsed="true"]),
+.ac-CollapsibleSplit[data-first="collapsed"] > .ac-CollapsibleSplit-pane[data-pane="second"]:not([data-collapsed="true"]) {
+  flex: 1 1 auto;
+}
+
+.ac-CollapsibleSplit[data-stacked="true"] {
+  flex-direction: column;
+}
+
+.ac-CollapsibleSplit[data-stacked="true"] > .ac-CollapsibleSplit-pane {
+  flex: 0 0 auto;
+}
+
+/* Header: the title is the toggle; meta and actions sit beside it, never nested in it. */
+.ac-CollapsibleSplit-header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--ac-sys-space-tight);
+  flex: none;
+  min-inline-size: 0;
+  min-block-size: var(--ac-sys-size-control);
+  padding-inline: var(--ac-sys-space-tight);
+  color: var(--ac-sys-ink-secondary);
+  background-color: var(--ac-sys-surface-panel);
+  border-block-end: calc(var(--ac-sys-space-hair) / 2) solid var(--ac-sys-border-hairline);
+}
+
+.ac-CollapsibleSplit-toggle {
+  box-sizing: border-box;
+  appearance: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  min-block-size: var(--ac-sys-size-control);
+  padding: 0 var(--ac-sys-space-tight);
+  border-radius: var(--ac-sys-radius-control);
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-ui-size);
+  font-weight: var(--ac-sys-type-label-weight);
+  line-height: var(--ac-sys-type-ui-lineHeight);
+  text-align: start;
+  color: var(--ac-sys-ink-primary);
+  cursor: pointer;
+}
+
+.ac-CollapsibleSplit-toggle--static { cursor: default; }
+
+.ac-CollapsibleSplit-toggle:not(.ac-CollapsibleSplit-toggle--static):is(:hover, [data-state="hover"]) {
+  background-color: var(--ac-sys-action-hover);
+}
+
+.ac-CollapsibleSplit-toggle:not(.ac-CollapsibleSplit-toggle--static):is(:active, [data-state="active"]) {
+  background-color: var(--ac-sys-action-pressed);
+}
+
+.ac-CollapsibleSplit-toggle:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+.ac-CollapsibleSplit-chevron,
+.ac-CollapsibleSplit-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  block-size: calc(var(--ac-sys-size-icon) - var(--ac-sys-space-hair));
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-CollapsibleSplit-chevron {
+  transition-property: transform;
+  transition-duration: var(--ac-sys-motion-normal);
+  transition-timing-function: var(--ac-sys-motion-easing);
+}
+
+/* Horizontal: first pane opens to the left, second to the right. Vertical: up and down. */
+.ac-CollapsibleSplit-pane[data-pane="first"] .ac-CollapsibleSplit-chevron { transform: rotate(180deg); }
+.ac-CollapsibleSplit-pane[data-pane="first"][data-collapsed="true"] .ac-CollapsibleSplit-chevron { transform: rotate(0deg); }
+.ac-CollapsibleSplit-pane[data-pane="second"][data-collapsed="true"] .ac-CollapsibleSplit-chevron { transform: rotate(180deg); }
+.ac-CollapsibleSplit[data-orientation="vertical"] .ac-CollapsibleSplit-pane[data-pane="first"]:not([data-collapsed="true"]) .ac-CollapsibleSplit-chevron { transform: rotate(-90deg); }
+.ac-CollapsibleSplit[data-orientation="vertical"] .ac-CollapsibleSplit-pane[data-pane="first"][data-collapsed="true"] .ac-CollapsibleSplit-chevron { transform: rotate(90deg); }
+.ac-CollapsibleSplit[data-orientation="vertical"] .ac-CollapsibleSplit-pane[data-pane="second"]:not([data-collapsed="true"]) .ac-CollapsibleSplit-chevron { transform: rotate(90deg); }
+.ac-CollapsibleSplit[data-orientation="vertical"] .ac-CollapsibleSplit-pane[data-pane="second"][data-collapsed="true"] .ac-CollapsibleSplit-chevron { transform: rotate(-90deg); }
+
+.ac-CollapsibleSplit-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-CollapsibleSplit-meta {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: var(--ac-sys-type-meta-size);
+  line-height: var(--ac-sys-type-meta-lineHeight);
+  font-variant-numeric: var(--ac-sys-type-numeric);
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-CollapsibleSplit-actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-sys-space-tight);
+  margin-inline-start: auto;
+}
+
+/* Collapsed horizontal panes shrink to a narrow strip; the title stays for the accessible name. */
+.ac-CollapsibleSplit[data-orientation="horizontal"] > .ac-CollapsibleSplit-pane[data-collapsed="true"] {
+  inline-size: var(--ac-sys-size-control);
+}
+
+.ac-CollapsibleSplit[data-orientation="horizontal"] > .ac-CollapsibleSplit-pane[data-collapsed="true"] > .ac-CollapsibleSplit-header {
+  flex-direction: column;
+  align-items: center;
+  block-size: 100%;
+  padding-inline: 0;
+  padding-block: var(--ac-sys-space-tight);
+  border-block-end: 0;
+}
+
+.ac-CollapsibleSplit[data-orientation="horizontal"] > .ac-CollapsibleSplit-pane[data-collapsed="true"] .ac-CollapsibleSplit-toggle {
+  inline-size: var(--ac-sys-size-control);
+  min-inline-size: var(--ac-sys-size-control);
+  justify-content: center;
+  padding: 0;
+}
+
+.ac-CollapsibleSplit[data-orientation="horizontal"] > .ac-CollapsibleSplit-pane[data-collapsed="true"] .ac-CollapsibleSplit-title {
+  position: absolute;
+  inline-size: calc(var(--ac-sys-space-hair) / 2);
+  block-size: calc(var(--ac-sys-space-hair) / 2);
+  margin: calc(var(--ac-sys-space-hair) / -2);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ac-CollapsibleSplit[data-orientation="horizontal"] > .ac-CollapsibleSplit-pane[data-collapsed="true"] :is(.ac-CollapsibleSplit-meta, .ac-CollapsibleSplit-actions) {
+  display: none;
+}
+
+.ac-CollapsibleSplit-content {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--ac-sys-space-inset);
+  color: var(--ac-sys-ink-primary);
+  background-color: var(--ac-sys-surface-panel);
+}
+
+.ac-CollapsibleSplit-content[hidden] { display: none; }
+
+/* Separator overlays the pane edge like ResizableSplit's handle: hairline at rest,
+   stronger line on hover or keyboard focus. */
+.ac-CollapsibleSplit-separator {
+  box-sizing: border-box;
+  flex: 0 0 var(--ac-comp-split-handle-hitArea);
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  z-index: var(--ac-sys-layer-base);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.ac-CollapsibleSplit-separator[hidden] { display: none; }
+
+.ac-CollapsibleSplit[data-orientation="horizontal"] > .ac-CollapsibleSplit-separator {
+  margin-inline: calc(var(--ac-comp-split-handle-hitArea) * -0.5);
+}
+
+.ac-CollapsibleSplit[data-orientation="vertical"] > .ac-CollapsibleSplit-separator {
+  flex-direction: column;
+  align-items: stretch;
+  margin-block: calc(var(--ac-comp-split-handle-hitArea) * -0.5);
+  cursor: row-resize;
+}
+
+.ac-CollapsibleSplit-separator::before {
+  content: "";
+  inline-size: var(--ac-comp-split-handle-size);
+  background-color: var(--ac-sys-border-hairline);
+  transition: background-color var(--ac-sys-motion-fast) var(--ac-sys-motion-easing);
+}
+
+.ac-CollapsibleSplit[data-orientation="vertical"] > .ac-CollapsibleSplit-separator::before {
+  inline-size: auto;
+  block-size: var(--ac-comp-split-handle-size);
+}
+
+.ac-CollapsibleSplit-separator:is(:hover, [data-state="hover"])::before {
+  background-color: var(--ac-sys-border-default);
+}
+
+.ac-CollapsibleSplit-separator:is(:active, [data-state="active"])::before,
+.ac-CollapsibleSplit-separator:is(:focus-visible, [data-state="focus"])::before {
+  background-color: var(--ac-sys-ink-muted);
+}
+
+.ac-CollapsibleSplit-separator:is(:focus-visible, [data-state="focus"]) {
+  box-shadow:
+    inset 0 0 0 calc(var(--ac-sys-space-hair) / 2) var(--ac-sys-action-focus),
+    inset 0 0 0 calc(var(--ac-sys-space-hair) * 1.5) var(--ac-sys-action-focusRing);
+  outline: none;
+}
+
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-CollapsibleSplit-toggle {
+  min-inline-size: var(--ac-sys-size-hitTarget);
+  min-block-size: var(--ac-sys-size-hitTarget);
+}
+
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-CollapsibleSplit[data-orientation="horizontal"] > .ac-CollapsibleSplit-pane[data-collapsed="true"] {
+  inline-size: var(--ac-sys-size-hitTarget);
+}
+
+:is([data-ac-touch="on"], [data-density="touch"]) .ac-CollapsibleSplit[data-orientation="horizontal"] > .ac-CollapsibleSplit-pane[data-collapsed="true"] .ac-CollapsibleSplit-toggle {
+  inline-size: var(--ac-sys-size-hitTarget);
+  min-inline-size: var(--ac-sys-size-hitTarget);
+}
+
+@media (pointer: coarse) {
+  .ac-CollapsibleSplit-toggle {
+    min-inline-size: var(--ac-sys-size-hitTarget);
+    min-block-size: var(--ac-sys-size-hitTarget);
+  }
+
+  .ac-CollapsibleSplit > .ac-CollapsibleSplit-pane[data-pane="first"] > .ac-CollapsibleSplit-header {
+    min-block-size: var(--ac-sys-size-hitTarget);
+  }
+
+  .ac-CollapsibleSplit[data-orientation="horizontal"] > .ac-CollapsibleSplit-pane[data-collapsed="true"] {
+    inline-size: var(--ac-sys-size-hitTarget);
+  }
+
+  .ac-CollapsibleSplit[data-orientation="horizontal"] > .ac-CollapsibleSplit-pane[data-collapsed="true"] .ac-CollapsibleSplit-toggle {
+    inline-size: var(--ac-sys-size-hitTarget);
+    min-inline-size: var(--ac-sys-size-hitTarget);
+  }
+
+  .ac-CollapsibleSplit-separator {
+    min-inline-size: var(--ac-sys-size-hitTarget);
+    min-block-size: var(--ac-sys-size-hitTarget);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-CollapsibleSplit-chevron,
+  .ac-CollapsibleSplit-separator::before {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ac-CollapsibleSplit-separator::before {
+    border-inline-start: var(--ac-comp-split-handle-size) solid currentColor;
+  }
+
+  .ac-CollapsibleSplit[data-orientation="vertical"] > .ac-CollapsibleSplit-separator::before {
+    border-inline-start: 0;
+    border-block-start: var(--ac-comp-split-handle-size) solid currentColor;
+  }
+
+  .ac-CollapsibleSplit-separator:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) * -1);
+  }
+
+  .ac-CollapsibleSplit-toggle:is(:focus-visible, [data-state="focus"]) {
+    outline: calc(var(--ac-sys-space-hair) / 2) solid Highlight;
+    outline-offset: calc(var(--ac-sys-space-hair) * -1);
+  }
+}

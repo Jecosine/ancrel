@@ -12,3 +12,6 @@
 @import './page-outline/page-outline.css';
 @import './metadata-strip/metadata-strip.css';
 @import './showcase/showcase.css';
+
+@import './trace/trace.css';
+@import './scope-policy/scope-policy.css';

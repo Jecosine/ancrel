@@ -1,0 +1,39 @@
+{
+  "id": "fe.collapsible-split",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Two-pane split along one axis whose panes collapse from their headers and resize by pointer or keyboard while a sibling fills the space.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "CollapsibleSplit"
+  },
+  "constraints": [
+    "Compose three or more panes by nesting two-pane CollapsibleSplit instances; keep ResizableSplit for fixed left, center and right workbenches.",
+    "Supply a unique label and separatorLabel when multiple splits can appear in the same view.",
+    "Use PersistedCollapsibleSplit from @ancrel/workspace when sizes and collapse state should be stored per persistKey."
+  ],
+  "antiPatterns": [
+    "Writing to storage on every pointer move instead of on commit.",
+    "Using viewport width to switch touch target sizes; rely on pointer coarse or data-ac-touch."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.collapsible-split/App.tsx",
+      "fixture": "examples/fe.collapsible-split/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/collapsible-split.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

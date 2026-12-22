@@ -79,6 +79,9 @@ const fixtures: Record<string, Control[]> = {
   'fe.resizable-split': [toggle('rightPane', true)],
   'fe.tokens': [choice('token', 'sys.action.accent', ['sys.action.accent', 'sys.surface.chrome', 'sys.status.success.fg'])],
   'fe.ime': [choice('shortcut', 'enter', ['enter', 'mod-enter'])],
+  'fe.work-dispatch-tree': [choice('variant', 'compact', ['compact', 'detailed'])],
+  'fe.collapsible-split': [choice('orientation', 'horizontal', ['horizontal', 'vertical'])],
+  'fe.scope-policy-matrix': [choice('variant', 'detailed', ['compact', 'detailed'])],
 }
 
 export function sampleControls(id: string, editable: string[]) {

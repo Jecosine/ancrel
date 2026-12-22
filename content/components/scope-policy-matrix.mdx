@@ -1,0 +1,32 @@
+---
+title: 作用域策略矩阵 · ScopePolicyMatrix
+description: 按主机、工作区、会话层级展示继承与覆盖后的有效策略，并配合近期事件的策略解析预览。
+---
+
+# 作用域策略矩阵 · ScopePolicyMatrix
+
+从 `@ancrel/workspace` 导入 `ScopePolicyMatrix` 和 `PolicyResolutionList`。档位、标签、默认策略与覆盖数据全部由调用方传入；组件不执行事件评估、网络请求或本地持久化，也不改动 `ModelRoleMatrix` 的现有接口。
+
+<Demo id="fe.scope-policy-matrix" />
+
+<Gallery item="fe.scope-policy-matrix" />
+
+## 继承与覆盖
+
+每行的有效策略取路径上最近一层显式覆盖值，未设置覆盖的字段沿父级路径继承，最终回到 `defaultPolicy`。修改父级只影响没有显式覆盖的后代，子级自己的覆盖会保留。`onOverrideChange` 一次回传合并后的 `{ subscribed, tier }`，`onResetOverride` 清除当前行的覆盖并回到继承状态。
+
+行内会明确说明来源：有自身覆盖的行显示覆盖徽标；其余行在行内写明继承自哪个祖先或全局默认。订阅关闭时档位选择会禁用，但仍显示当前继承到的有效档位。`scopeNodes`（作用域树）与 `overrides` 都是受控数据，`expandedIds` 可控制展开层级。
+
+## 紧凑与详细两种形态
+
+`variant="detailed"` 使用带表头的语义表格展示作用域、订阅、档位、来源与操作列，顶部列出只读的全局默认行。容器宽度不足时，矩阵会自动切换为紧凑行布局，而不是按视口宽度判断。`variant="compact"` 适合 310–350px 面板：每行包含层级缩进的作用域标题、状态徽标、覆盖或继承说明，以及订阅复选框、档位选择和重置按钮，窄容器内不会出现横向滚动。
+
+`filter` 与 `actions` 槽位用于放置事件类型筛选、全局暂停或批量展开等控件。每个复选框与下拉框的可访问名称都包含完整作用域路径；`labels` 可覆盖列标题、默认来源与操作文案，方便本地化。
+
+## 解析预览
+
+`PolicyResolutionList` 按稳定键展示传入的事件记录、命中的规则文本与结果徽标。结果同时使用文字与徽标表达，时间在没有自定义格式时按 UTC 显示。事件列表为空时显示 `emptyState`。
+
+<Props item="fe.scope-policy-matrix" />
+
+<StateMatrix item="fe.scope-policy-matrix" />

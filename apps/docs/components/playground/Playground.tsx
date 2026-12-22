@@ -44,6 +44,9 @@ import { Sample as TooltipSample } from './samples/tooltip'
 import { Sample as TranscriptSample } from './samples/transcript'
 import { Sample as UnifiedDiffBlockSample } from './samples/unified-diff-block'
 import { Sample as WorkspaceShellSample } from './samples/workspace-shell'
+import { Sample as WorkDispatchTreeSample } from './samples/work-dispatch-tree'
+import { Sample as CollapsibleSplitSample } from './samples/collapsible-split'
+import { Sample as ScopePolicyMatrixSample } from './samples/scope-policy-matrix'
 import { Sample as CodeBlockSample } from './samples/code-block'
 import { Sample as SplitButtonSample } from './samples/split-button'
 import { Sample as StepsSample } from './samples/steps'
@@ -106,6 +109,9 @@ const samples = {
   'fe.transcript': TranscriptSample,
   'fe.unified-diff-block': UnifiedDiffBlockSample,
   'fe.workspace-shell': WorkspaceShellSample,
+  'fe.work-dispatch-tree': WorkDispatchTreeSample,
+  'fe.collapsible-split': CollapsibleSplitSample,
+  'fe.scope-policy-matrix': ScopePolicyMatrixSample,
 }
 const tokens = ['@ancrel/tokens/css']
 const ui = [...tokens, '@ancrel/ui/styles.css']
@@ -163,6 +169,9 @@ const sampleStyles: Record<keyof typeof samples, string[]> = {
   'fe.transcript': workspace,
   'fe.unified-diff-block': workspace,
   'fe.workspace-shell': workspace,
+  'fe.work-dispatch-tree': workspace,
+  'fe.collapsible-split': ui,
+  'fe.scope-policy-matrix': workspace,
 }
 
 const Playground = createContext<{

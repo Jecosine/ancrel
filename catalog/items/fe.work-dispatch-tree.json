@@ -1,0 +1,39 @@
+{
+  "id": "fe.work-dispatch-tree",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Hierarchical dispatch tree with a compact live step ticker, a detailed hop tree and an execution trace panel with a duration timeline.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/workspace"
+  },
+  "api": {
+    "importPath": "@ancrel/workspace",
+    "symbol": "WorkDispatchTree"
+  },
+  "constraints": [
+    "Normalize caller data into WorkGroup and WorkTraceNode snapshots; the component has no transport, polling or persistence.",
+    "Supply an onOpenDetail handler when the compact ticker should expose its detail action.",
+    "Load @ancrel/tokens/css, @ancrel/ui/styles.css and @ancrel/workspace/styles.css before rendering."
+  ],
+  "antiPatterns": [
+    "Hardcoding application-specific status, tool or stage names into the data snapshot.",
+    "Rendering child step lists in compact sidebar mode instead of switching to the detailed variant or ExecutionTracePanel."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.work-dispatch-tree/App.tsx",
+      "fixture": "examples/fe.work-dispatch-tree/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/work-dispatch-tree.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}
