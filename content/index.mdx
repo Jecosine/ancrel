@@ -19,9 +19,9 @@ uv run ancrel-prompt-studio serve
 
 ## 前端组件与工作台
 
-当前目录共有 57 个条目，包含 52 项前端基础模块与组件，以及 5 个用于任务运行与方案演进的 Python 包。前端从 `@ancrel/tokens@0.5.0`、`@ancrel/ui@0.6.0` 和 `@ancrel/workspace@0.7.0` 开始。
+当前目录共有 58 个条目，包含 52 项前端基础模块与组件，以及 6 个用于任务运行、研究工作流与方案演进的 Python 包。前端从 `@ancrel/tokens@0.5.0`、`@ancrel/ui@0.6.0` 和 `@ancrel/workspace@0.7.0` 开始。
 
-v0.9.0 可以分别调整外观、间距和强调色。试试[工程工作台](/docs/recipes/engineering-workbench/)、[设备设置面板](/docs/recipes/settings-device-panel/)、[助手侧边栏](/docs/recipes/companion-sidebar/)和[教学卡片](/docs/recipes/editorial-teaching-card/)，选好样式后即可复制示例代码。[查看升级指南](/docs/guides/architecture/)
+v0.10.0 新增实验性研究工作流引擎与共享宿主组合层 `be.research-workflow`，前端继续支持分别调整外观、间距和强调色。试试[工程工作台](/docs/recipes/engineering-workbench/)、[设备设置面板](/docs/recipes/settings-device-panel/)、[助手侧边栏](/docs/recipes/companion-sidebar/)和[教学卡片](/docs/recipes/editorial-teaching-card/)，选好样式后即可复制示例代码。[查看升级指南](/docs/guides/architecture/)
 
 从 `@ancrel/workspace/model` 接入模型设置。给下一条消息选模型用 [ModelPicker](/docs/frontend/model-picker/)，按写作、评审等用途分配模型用 [ModelRoleMatrix](/docs/frontend/model-role-matrix/)。[ProviderManager](/docs/frontend/provider-manager/) 管理多个服务商，内含 [ProviderConfigForm](/docs/frontend/provider-config-form/) 和 [ProviderConnectionTester](/docs/frontend/provider-connection-tester/)。前后端共用[公开记录格式](/schemas/model-provider.v1.json)。
 
@@ -38,7 +38,7 @@ v0.9.0 可以分别调整外观、间距和强调色。试试[工程工作台](/
 
 ![图 1：人和 Agent 如何通过 Ancrel 审核、评估和发布改动](/diagrams/rsi/01-rsi-architecture-overview.svg)
 
-五个 Python 包可以搭配使用。任务运行时负责恢复中断的任务，RSI 内核保存草稿、测试证据和审批记录。进化引擎在相同预算下比较多种改法，再用搜索期间看不到的样本做盲测。[任务运行时](/docs/backend/task-runtime/) · [RSI 内核](/docs/backend/rsi-kernel/) · [进化引擎](/docs/backend/rsi-evolution/)
+六个 Python 包可以搭配使用。任务运行时负责恢复中断的任务，RSI 内核保存草稿、测试证据和审批记录。进化引擎在相同预算下比较多种改法，再用搜索期间看不到的样本做盲测。研究工作流引擎（`experimental`）提供预算账本、引用锚点失效追踪、偏好路由与共享宿主组合。[任务运行时](/docs/backend/task-runtime/) · [RSI 内核](/docs/backend/rsi-kernel/) · [进化引擎](/docs/backend/rsi-evolution/) · [研究工作流引擎](/docs/backend/research-workflow/)
 
 从提示词入手，可以在 Prompt Studio 中比较四种生成策略。做组合优化时，可以用求解器示例运行一批合成排程，先检查作业和机器容量，再比较解的质量、耗时和内存。[Prompt Studio](/docs/backend/rsi-studio-template/) · [求解器骨架](/docs/backend/rsi-solver-starter/)
 

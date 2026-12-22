@@ -14,8 +14,8 @@ const descriptors: Descriptor[] = readdirSync(directory).filter(file => file.end
   return item
 })
 
-it('validates all 57 source descriptors and the runnable frontend entries', () => {
-  expect(descriptors).toHaveLength(57)
+it('validates all 58 source descriptors and the runnable frontend entries', () => {
+  expect(descriptors).toHaveLength(58)
   const frontend = descriptors.filter(item => item.layer === 'frontend')
   expect(frontend).toHaveLength(52)
   for (const item of frontend) {

@@ -18,11 +18,11 @@ description: 为应用选择与锁文件版本一致的 Ancrel 组件、设计�
 
 ## 模型与服务商
 
-从 `@ancrel/workspace/model` 按需导入 ModelPicker、ProviderConnectionTester、ProviderConfigForm、ProviderManager 或 ModelRoleMatrix。另加载 `@ancrel/workspace/model/styles.css`。按 [公开记录格式](https://ancrel.prts.dev/v/0.9.0/schemas/model-provider.v1.json) 校验公开记录，Python 使用 `ancrel_rsi_evolution.model_provider`。由宿主注入传输层，密钥只通过 BindDraft 在测试或保存时读取一次。不要将密钥写入配置、日志或本地存储。
+从 `@ancrel/workspace/model` 按需导入 ModelPicker、ProviderConnectionTester、ProviderConfigForm、ProviderManager 或 ModelRoleMatrix。另加载 `@ancrel/workspace/model/styles.css`。按 [公开记录格式](https://ancrel.prts.dev/v/0.10.0/schemas/model-provider.v1.json) 校验公开记录，Python 使用 `ancrel_rsi_evolution.model_provider`。由宿主注入传输层，密钥只通过 BindDraft 在测试或保存时读取一次。不要将密钥写入配置、日志或本地存储。
 
 ## 选择条目
 
-v0.9.0 目录包含 52 项前端组件与原语（`fe.*`）和 5 项后端运行时与演化模块（`be.*`），共 57 项。`@ancrel/tokens` 使用 `0.5.0`，`@ancrel/ui` 使用 `0.6.0`，`@ancrel/workspace` 使用 `0.7.0`，`@ancrel/client-core` 使用 `0.2.1`，`@ancrel/math` 使用 `0.2.3`。如果页面需要显示公式，可选用 `fe.math`。从 `@ancrel/math` 导入 `MathExpr` 和 `validateLatex`，并加载 `@ancrel/math/styles.css`。字体随包提供。
+v0.10.0 目录包含 52 项前端组件与原语（`fe.*`）和 6 项后端运行时与演化模块（`be.*`），共 58 项。`@ancrel/tokens` 使用 `0.5.0`，`@ancrel/ui` 使用 `0.6.0`，`@ancrel/workspace` 使用 `0.7.0`，`@ancrel/client-core` 使用 `0.2.1`，`@ancrel/math` 使用 `0.2.3`。如果页面需要显示公式，可选用 `fe.math`。从 `@ancrel/math` 导入 `MathExpr` 和 `validateLatex`，并加载 `@ancrel/math/styles.css`。字体随包提供。
 
 1. 从应用的 `.ancrel.json` 读取 `origin`（或 `catalogBase`）和 `release`。从 `pnpm-lock.yaml` 读取当前项目实际使用的 npm 版本，或从 `uv.lock` 读取当前环境的 Python 包版本。核对配置指定的版本。同一目录可以收录不同版本的包，保留项目指定的版本。
 2. 获取 `<catalogBase>/v/<release>/registry.json`，核对索引中的 `release` 和 `baseUrl`。按功能、所在层、包名和稳定性选择条目。机器查询使用索引和条目接口，概览见同一版本的 `llms.txt`。
@@ -37,6 +37,7 @@ v0.9.0 目录包含 52 项前端组件与原语（`fe.*`）和 5 项后端运行
 | `be.task-runtime` | 恢复单机任务，按游标续读事件流。 |
 | `be.rsi-kernel` | 按修订版本关联草稿、评估、审批和可恢复的写入。外部读写期间释放数据库写锁。要求容器隔离时，容器不可用便停止执行。 |
 | `be.rsi-evolution` | 在预算内搜索，先检查硬约束，再评估候选。通过盲测比较结果，用 Pareto 前沿或 MAP-Elites 网格保留候选。 |
+| `be.research-workflow` | 在单一 WAL 事务内管理研究预算账本、审批失效、引用锚点追踪、偏好路由与共享宿主组合层（`experimental`）。 |
 | `be.rsi-studio-template` | 通过 HTTP 或命令行运行提示词实验，在封存的合成样本上比较四种策略。 |
 | `be.rsi-solver-starter` | 调整合成排程示例和独立的可行性检查，也可通过命令行接入 Rust 或 C++ 求解器。 |
 
