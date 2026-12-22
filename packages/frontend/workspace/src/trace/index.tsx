@@ -889,4 +889,3 @@ export function ExecutionTracePanel({
     </section>
   )
 }
-
