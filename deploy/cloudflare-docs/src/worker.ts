@@ -1,3 +1,5 @@
+import { aliases } from './aliases.ts'
+
 interface Fetcher {
   fetch(request: Request): Promise<Response>
 }
@@ -114,7 +116,8 @@ export default {
     const markdown = rawPath && prefersMarkdown(request.headers.get('Accept') ?? '')
     const resource = path === '/releases.json' ? '/api/v1/catalog/releases.json'
       : rawPath ? (markdown ? rawPath : prefix + local) : path
-    const assetRequest = resource === path ? request : new Request(origin + resource + search, request)
+    const target = aliases.get(resource) ?? resource
+    const assetRequest = target === path ? request : new Request(origin + target + search, request)
     const response = await ASSETS.fetch(assetRequest)
     if (response.status >= 400) return response
 

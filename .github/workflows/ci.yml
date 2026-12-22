@@ -210,6 +210,8 @@ jobs:
       - run: pnpm --filter @ancrel/catalog verify:release
       - run: pnpm --filter @ancrel/cloudflare-docs test
       - run: node tooling/lint/leak/scan.mjs
+      - name: Verify Cloudflare asset staging against all release paths
+        run: node --experimental-strip-types deploy/cloudflare-docs/stage.mjs
       - name: Bundle the verified site, test inputs and static export
         run: |
           tar -cf "$RUNNER_TEMP/site-bundle.tar" .release/site ".release/$ANCREL_RELEASE" apps/docs/out

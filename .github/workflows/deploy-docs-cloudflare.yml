@@ -25,6 +25,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # Include the pinned release tags for a cold archive.
+      - name: Keep the published catalog source when deploying Worker-only fixes
+        if: github.ref_type != 'tag'
+        run: |
+          tag="refs/tags/v$(jq -er '.release' tooling/catalog/release.json)"
+          if git show-ref --verify --quiet "$tag"; then
+            git merge-base --is-ancestor "$tag" HEAD
+            git checkout --detach "$tag"
+            git restore --source="$GITHUB_SHA" --worktree -- deploy/cloudflare-docs
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -102,9 +111,11 @@ jobs:
       - run: pnpm verify:release
       - run: pnpm --filter @ancrel/cloudflare-docs typecheck
       - run: pnpm --filter @ancrel/cloudflare-docs test
+      - name: Stage and verify the deduplicated upload
+        run: node --experimental-strip-types deploy/cloudflare-docs/stage.mjs
       - name: Deploy verified site
         id: deploy
-        working-directory: deploy/cloudflare-docs
+        working-directory: .release/cloudflare/deploy/cloudflare-docs
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

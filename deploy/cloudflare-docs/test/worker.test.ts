@@ -1,3 +1,4 @@
+import { aliases } from '../src/aliases.ts'
 import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
@@ -253,5 +254,25 @@ test('rejects unsupported verbs, unlisted fixtures, missing versions and unsafe 
   for (const path of ['/registry/be.example-queue.json', version + '/docs/backend/example-queue/',
     '/v/9.9.9/docs/backend/rsi-kernel/', '/docs/%2e%2e%2fregistry.json', '/docs/%5Cindex.html', '/docs/%00', '/docs/%ZZ']) {
     assert.equal((await get(path, 'text/markdown')).status, 404, path)
+  }
+})
+
+test('serves aliased Next payloads without redirecting or crossing release boundaries', async () => {
+  const path = version + '/docs/catalog/__next._index.txt'
+  const target = version + '/__next._index.txt'
+  aliases.set(path, target)
+  try {
+    const response = await get(path + '?_rsc=abc')
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('Content-Type'), 'text/plain; charset=utf-8')
+    assert.equal(response.headers.get('Cache-Control'), immutable)
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(siteRoot + target))
+    assert.equal(reads.at(-1), target)
+    const head = await get(path, '*/*', 'HEAD')
+    assert.equal(head.status, 200)
+    assert.equal(head.body, null)
+    assert.equal((await get('/v/9.9.9/docs/catalog/__next._index.txt')).status, 404)
+  } finally {
+    aliases.delete(path)
   }
 })

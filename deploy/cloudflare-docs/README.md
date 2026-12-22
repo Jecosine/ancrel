@@ -46,3 +46,15 @@ curl -i -H 'Accept: text/markdown' http://localhost:8787/docs/guides/rsi-archite
 组装器以一次目录切换发布 `/v/<版本>/`、`/api/v1/catalog/r/<版本>/` 和合并的 `/api/v1/catalog/releases.json`。脚本通过本地 Worker 逐版检查首页、Button 页的 HTML 和 Markdown、注册表、发布清单及 CLI 文件，校验 HTTP 状态、摘要和最新版本。下次发布前，将上个线上版本的标签提交、原始站点地址、发布清单摘要和静态树摘要追加到清单。静态树摘要是 `digest(JSON.stringify([...await fileHashes(directory)]))`，工具函数来自 `tooling/catalog/dist/publish/files.js`。
 
 快照的内容保护独立于浏览器缓存期限。为避免旧页面被浏览器锁定一年，根别名及所有 HTML、Markdown、JSON（含 `+json`）响应使用 `public, max-age=300`。仅 `/v/<版本>/` 下的其他静态资源（包括带哈希的 JS、CSS、字体和图片）使用 `public, max-age=31536000, immutable`。
+
+## 上传文件与原始快照
+
+当目录版本已打标签时，主分支部署从该标签构建站点，只从触发部署的提交读取 `deploy/cloudflare-docs`。这样单独修复 Worker 时，发布清单的 `sourceSha` 和各版本文件保持不变。
+
+完成上述构建和校验后，可在仓库根目录预演上传。脚本将独立副本写到 `.release/cloudflare/`，保留 `.release/site/` 原件。同一版本中 SHA-256 相同的 Next.js 导航文件（`__next.*.txt`）只上传一份。Worker 在内部查表读取原始字节，浏览器仍可用原网址请求。脚本在上传前逐一核对原始路径和摘要。
+
+```sh
+node --experimental-strip-types deploy/cloudflare-docs/stage.mjs
+cd .release/cloudflare/deploy/cloudflare-docs
+npx --yes wrangler@4 deploy --dry-run
+```
