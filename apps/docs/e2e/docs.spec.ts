@@ -255,7 +255,7 @@ test('filters the catalog by URL and updates the query in place', async ({ page 
   await page.getByLabel('Find an item').fill('Resize')
   await page.reload()
   await expect(page.getByLabel('Find an item')).toHaveValue('Resize')
-  await expect(page.getByRole('table').getByRole('link')).toHaveText('ResizableSplit')
+  await expect(page.getByRole('table').getByRole('link')).toHaveText(['CollapsibleSplit', 'ResizableSplit'])
 })
 
 test('filters the catalog to the published backend items', async ({ page }) => {

@@ -223,6 +223,7 @@ function StateMatrix() {
     rows.flatMap(row => fields.find(field => field.name === name)!.options!.map(value => ({ ...row, [name]: value }))), [{}])
   // A second copy of an entire workspace would duplicate named landmarks.
   // Only tabulate actual variants and stateful control props.
+  if (id === 'fe.scope-policy-matrix') return null
   if (!axes.length && !fields.some(field => field.name === 'disabled')) return null
   const interactive = ['fe.button', 'fe.icon-button', 'fe.select', 'fe.segmented-control', 'fe.slider', 'fe.checkbox', 'fe.field', 'fe.activity-rail',
     'fe.ime', 'fe.resizable-split', 'fe.workspace-shell'].includes(id)

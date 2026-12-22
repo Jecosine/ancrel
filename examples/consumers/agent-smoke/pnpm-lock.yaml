@@ -91,7 +91,7 @@ packages:
     version: 0.5.0
 
   '@ancrel/ui@file:artifacts/ancrel-ui-0.7.0.tgz':
-    resolution: {integrity: sha512-YJaGFzmf977v8grFqVttOLQ5Sb92a+urEuXHG1wMBK5LIPbos+TTADoAoNZXRO7cl5xoAnvSVgUTaqSY4dqAug==, tarball: file:artifacts/ancrel-ui-0.7.0.tgz}
+    resolution: {integrity: sha512-DEh0d3sR8sS7M/gbhxeUhMOIZzis744YmsLLT797EyDXgXV4ImBvGCAyJrKYZ8tv2STfzS4+0xk6dHbuD92aZw==, tarball: file:artifacts/ancrel-ui-0.7.0.tgz}
     version: 0.6.0
     peerDependencies:
       '@ancrel/tokens': ~0.5.0
@@ -99,7 +99,7 @@ packages:
       react-dom: ^18.3.0 || ^19.0.0
 
   '@ancrel/workspace@file:artifacts/ancrel-workspace-0.8.0.tgz':
-    resolution: {integrity: sha512-wX5m90SmAMGfrTEAT7oH03kPQYCXT2Ni0w167Y/tFuOzRwQ1GoQr5ebUgT+KBCvCWbRw0ab6HsD5+TGDp1NdFg==, tarball: file:artifacts/ancrel-workspace-0.8.0.tgz}
+    resolution: {integrity: sha512-8olKqsZ5O5kBGBMYUxcT9E9Z4N4HkSH+R1XhhHKqpQGDGeE7mmite3Dr0Foyi+baksab7o9Vn7eMWCDPUd+lIw==, tarball: file:artifacts/ancrel-workspace-0.8.0.tgz}
     version: 0.7.0
     peerDependencies:
       '@ancrel/tokens': ~0.5.0

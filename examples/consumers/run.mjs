@@ -222,11 +222,13 @@ function checkWorkspaceSize(directory) {
     }
     return bundle
   }
-  const rootBundle = measure('root', 'export * from "@ancrel/workspace"', 73663)
+  const rootBundle = measure('root', 'export * from "@ancrel/workspace"', 113532)
   assert.doesNotMatch(rootBundle.toString(), /ac-ChoiceGroup|ac-SegmentedControl|ac-Slider/)
   measure('markdown', 'import { SimpleMarkdown } from "@ancrel/workspace/markdown"; ' +
     'export function Article({text}) { return <SimpleMarkdown source={text}/> }', 7548)
-  measure('styles.css', '@import "@ancrel/workspace/styles.css";', 42525)
+  measure('styles.css', '@import "@ancrel/workspace/styles.css";', 76365)
+  const composer = measure('composer', 'export {ChatComposer} from "@ancrel/workspace"')
+  assert.doesNotMatch(composer.toString(), /ac-CollapsibleSplit|ac-WorkDispatchTree|ac-ScopePolicyMatrix|ac-ExecutionTracePanel/)
   const model = measure('model', 'export * from "@ancrel/workspace/model"')
   const picker = measure('picker', 'export {ModelPicker} from "@ancrel/workspace/model"')
   assert.ok(picker.length < model.length)

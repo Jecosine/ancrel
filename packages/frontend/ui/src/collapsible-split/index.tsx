@@ -114,7 +114,7 @@ function ChevronIcon() {
   )
 }
 
-export const CollapsibleSplit = React.forwardRef<HTMLDivElement, CollapsibleSplitProps>(function CollapsibleSplit(
+export const CollapsibleSplit = /* @__PURE__ */ React.forwardRef<HTMLDivElement, CollapsibleSplitProps>(function CollapsibleSplit(
   {
     label,
     orientation = 'horizontal',
@@ -400,4 +400,3 @@ export const CollapsibleSplit = React.forwardRef<HTMLDivElement, CollapsibleSpli
     </div>
   )
 })
-CollapsibleSplit.displayName = 'CollapsibleSplit'

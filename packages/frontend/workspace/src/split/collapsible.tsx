@@ -78,7 +78,7 @@ function write(storage: SplitStorage, key: string, value: string | undefined) {
  * `CollapsibleSplit` with commit-only persistence. Server rendering and the first client
  * render use the configured defaults; saved sizes and collapse state load after mount.
  */
-export const PersistedCollapsibleSplit = React.forwardRef<HTMLDivElement, PersistedCollapsibleSplitProps>(
+export const PersistedCollapsibleSplit = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PersistedCollapsibleSplitProps>(
   function PersistedCollapsibleSplit(
     {
       persistKey,
@@ -154,4 +154,3 @@ export const PersistedCollapsibleSplit = React.forwardRef<HTMLDivElement, Persis
     )
   },
 )
-PersistedCollapsibleSplit.displayName = 'PersistedCollapsibleSplit'
