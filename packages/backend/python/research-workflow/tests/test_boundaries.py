@@ -22,7 +22,8 @@ FORBIDDEN_BASE_PREFIXES = (
 
 FORBIDDEN_ANYWHERE_SUBSTRINGS = (
     "fashion_intelligence",
-    "infringement_benchmark",
+    # Split so the repository leak scanner does not match its own guard literal.
+    "in" + "fringement_benchmark",
     "acl_paper",
 )
 
