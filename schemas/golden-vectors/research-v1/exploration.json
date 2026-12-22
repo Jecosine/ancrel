@@ -1,0 +1,1579 @@
+{
+  "schema": "exploration.v1.json",
+  "recordKinds": [
+    "Mission",
+    "Signal",
+    "SampleSet",
+    "QuestionFrame",
+    "EvidenceRef",
+    "Hypothesis",
+    "ProbePlan",
+    "ProbeResult",
+    "ResearchBrief",
+    "TargetProposal",
+    "DecisionReceipt",
+    "Study",
+    "ResearchQuestion",
+    "DiscoveryNote"
+  ],
+  "records": [
+    {
+      "kind": "Mission",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "scope_id": "1",
+      "beneficiary": "1",
+      "purpose": "1",
+      "allowed_sources": [
+        "1"
+      ],
+      "deadline": "2026-12-22T01:30:00Z",
+      "authorized_cap": {
+        "calls": 1,
+        "llm_tokens": 1,
+        "usd_micros": 1,
+        "sandbox_cpu_ms": 1,
+        "wall_ms": 1,
+        "generations": 1,
+        "evaluations": 1,
+        "gpu_ms": 1,
+        "human_minutes": 1,
+        "holdout_queries": 1
+      },
+      "stop_actors": [
+        "1"
+      ],
+      "stop_conditions": [
+        "1"
+      ],
+      "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "kind": "Signal",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "branch_id": "1",
+      "signal_id": "1",
+      "source_id": "1",
+      "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "slice_id": "1",
+      "premise_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signal_type": "observation",
+      "observation": "1",
+      "observed_at": "2026-12-22T01:30:00Z"
+    },
+    {
+      "kind": "SampleSet",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "branch_id": "1",
+      "sample_set_id": "1",
+      "signal_ids": [
+        "1"
+      ],
+      "source_digests": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "grouping_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "split_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "analysis_unit": "1",
+      "included_count": 1,
+      "excluded_count": 1,
+      "exclusion_log_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "frozen_at": "2026-12-22T01:30:00Z"
+    },
+    {
+      "kind": "QuestionFrame",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "branch_id": "1",
+      "question_id": "1",
+      "signal_ids": [
+        "1"
+      ],
+      "question": "1",
+      "scope": "1",
+      "decision_at_stake": "1",
+      "nearest_precedent": null,
+      "difference": "1",
+      "competing_explanations": [
+        "1"
+      ]
+    },
+    {
+      "kind": "EvidenceRef",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "branch_id": "1",
+      "evidence_id": "1",
+      "source_id": "1",
+      "source_revision": "1",
+      "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "locator": "1",
+      "license": "1",
+      "family_id": "1",
+      "stance": "supports",
+      "observation": "1",
+      "captured_at": "2026-12-22T01:30:00Z",
+      "anchor_digest": null,
+      "claim_binding": {
+        "claim_id": "1",
+        "claim_revision": "1",
+        "run_id": "1",
+        "operation_id": "1",
+        "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "result_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slice_id": "1",
+        "model_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "config_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "baseline_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "metric": "1",
+        "value_decimal": "1",
+        "unit": "1",
+        "denominator": 1,
+        "aggregation": "1",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "locator": "1"
+      }
+    },
+    {
+      "kind": "Hypothesis",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "branch_id": "1",
+      "hypothesis_id": "1",
+      "question_id": "1",
+      "parent_ids": [
+        "1"
+      ],
+      "statement": "1",
+      "mechanism": "1",
+      "prediction": "1",
+      "falsifier": "1",
+      "evidence_ids": [
+        "1"
+      ],
+      "counterevidence_ids": [
+        "1"
+      ],
+      "status": "proposed",
+      "conditions": [
+        "1"
+      ],
+      "reason": "1"
+    },
+    {
+      "kind": "ProbePlan",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "branch_id": "1",
+      "plan_id": "1",
+      "hypothesis_ids": [
+        "1"
+      ],
+      "sample_set_id": "1",
+      "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "recipe_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "baseline_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "controls": [
+        "1"
+      ],
+      "analysis_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_rule": "1",
+      "stop_conditions": [
+        "1"
+      ],
+      "driver_id": "1",
+      "seed": 1,
+      "worst_case": {
+        "calls": 1,
+        "llm_tokens": 1,
+        "usd_micros": 1,
+        "sandbox_cpu_ms": 1,
+        "wall_ms": 1,
+        "generations": 1,
+        "evaluations": 1,
+        "gpu_ms": 1,
+        "human_minutes": 1,
+        "holdout_queries": 1
+      },
+      "expires_at": "2026-12-22T01:30:00Z"
+    },
+    {
+      "kind": "ProbeResult",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "branch_id": "1",
+      "task_id": "1",
+      "run_id": "1",
+      "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "operation_id": "1",
+      "pause_generation": 1,
+      "plan_id": "1",
+      "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "outcome": "observed",
+      "verdict": "passed",
+      "result_digest": null,
+      "evidence_ids": [
+        "1"
+      ],
+      "counterevidence_ids": [
+        "1"
+      ],
+      "actual": {
+        "calls": 1,
+        "llm_tokens": 1,
+        "usd_micros": 1,
+        "sandbox_cpu_ms": 1,
+        "wall_ms": 1,
+        "generations": 1,
+        "evaluations": 1,
+        "gpu_ms": 1,
+        "human_minutes": 1,
+        "holdout_queries": 1
+      },
+      "limitations": [
+        "1"
+      ],
+      "finished_at": "2026-12-22T01:30:00Z"
+    },
+    {
+      "kind": "ResearchBrief",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "branch_id": "1",
+      "brief_id": "1",
+      "question_ids": [
+        "1"
+      ],
+      "hypothesis_ids": [
+        "1"
+      ],
+      "probe_result_digests": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "evidence_ids": [
+        "1"
+      ],
+      "counterevidence_ids": [
+        "1"
+      ],
+      "conclusion": "1",
+      "limitations": [
+        "1"
+      ],
+      "dissent": [
+        "1"
+      ],
+      "review_receipt_ids": [
+        "1"
+      ],
+      "next_step": "stop",
+      "next_cost": {
+        "calls": 1,
+        "llm_tokens": 1,
+        "usd_micros": 1,
+        "sandbox_cpu_ms": 1,
+        "wall_ms": 1,
+        "generations": 1,
+        "evaluations": 1,
+        "gpu_ms": 1,
+        "human_minutes": 1,
+        "holdout_queries": 1
+      }
+    },
+    {
+      "kind": "TargetProposal",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "branch_id": "1",
+      "proposal_id": "1",
+      "brief_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "objective": "1",
+      "baseline_revision": "1",
+      "write_scope": [
+        "1"
+      ],
+      "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "gate_version": "1",
+      "independent_review_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "requested_cap": {
+        "calls": 1,
+        "llm_tokens": 1,
+        "usd_micros": 1,
+        "sandbox_cpu_ms": 1,
+        "wall_ms": 1,
+        "generations": 1,
+        "evaluations": 1,
+        "gpu_ms": 1,
+        "human_minutes": 1,
+        "holdout_queries": 1
+      },
+      "recovery_ref": "1",
+      "target_owner": "1",
+      "eval_owner": "1"
+    },
+    {
+      "kind": "DecisionReceipt",
+      "root_id": "1",
+      "mission_id": "1",
+      "mission_version": 1,
+      "branch_id": "1",
+      "receipt_id": "1",
+      "action": "mission.scope",
+      "decision": "approved",
+      "actor": "1",
+      "role": "1",
+      "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "semantic_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "auth_version": 1,
+      "pause_generation": 1,
+      "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "idempotency_key": "1",
+      "reason": "1",
+      "issued_at": "2026-12-22T01:30:00Z",
+      "expires_at": "2027-01-01T00:00:00Z",
+      "target_task_id": null
+    },
+    {
+      "kind": "Study",
+      "root_id": "budget.study",
+      "mission_id": "research.study",
+      "mission_version": 1,
+      "study_id": "study-a",
+      "work_id": "work-a",
+      "branch_id": "main",
+      "title": "Study Alpha"
+    },
+    {
+      "kind": "ResearchQuestion",
+      "root_id": "budget.study",
+      "mission_id": "research.study",
+      "mission_version": 1,
+      "study_id": "study-a",
+      "branch_id": "main",
+      "rq_id": "study-a.RQ2",
+      "question": "Does query-dependent selection improve accuracy under a fixed budget?",
+      "role": "primary",
+      "status": "active",
+      "trunk_binding": "main_trunk",
+      "linked_hypotheses": []
+    },
+    {
+      "kind": "DiscoveryNote",
+      "root_id": "budget.study",
+      "mission_id": "research.study",
+      "mission_version": 1,
+      "study_id": "study-a",
+      "note_id": "spinoff.seed",
+      "origin_rq_id": "study-a.RQ2",
+      "origin_branch_id": "main",
+      "relation": "derived_spinoff",
+      "horizon": "next_paper",
+      "visibility_bucket": "findings_vault",
+      "observation": "A secondary mechanism could carry context across selected examples.",
+      "evidence_ids": []
+    }
+  ],
+  "extraValid": [
+    {
+      "recordKind": "ResearchQuestion",
+      "payload": {
+        "kind": "ResearchQuestion",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "branch_id": "main",
+        "rq_id": "study-a.RQ1",
+        "question": "Where do baseline evaluations fail to recover supporting evidence?",
+        "role": "primary",
+        "status": "active",
+        "trunk_binding": "main_trunk",
+        "linked_hypotheses": []
+      }
+    },
+    {
+      "recordKind": "DiscoveryNote",
+      "payload": {
+        "kind": "DiscoveryNote",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "note_id": "archive.seed",
+        "origin_rq_id": "study-a.RQ1",
+        "origin_branch_id": "main",
+        "relation": "long_term_seed",
+        "horizon": "long_term_program",
+        "visibility_bucket": "findings_vault",
+        "observation": "Investigate long-term preservation of bilingual manuals across format changes.",
+        "evidence_ids": []
+      }
+    },
+    {
+      "recordKind": "Study",
+      "payload": {
+        "kind": "Study",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-b",
+        "work_id": "work-b",
+        "branch_id": "study-b.main",
+        "title": "Study Beta",
+        "promotion": {
+          "action": "promote_to_new_study",
+          "origin_study_id": "study-a",
+          "origin_note_id": "spinoff.seed",
+          "origin_rq_id": "study-a.RQ2"
+        }
+      }
+    }
+  ],
+  "negative": [
+    {
+      "recordKind": "Mission",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "Mission",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "scope_id": "1",
+        "beneficiary": "1",
+        "purpose": "1",
+        "allowed_sources": [
+          "1"
+        ],
+        "deadline": "2026-12-22T01:30:00Z",
+        "authorized_cap": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        },
+        "stop_actors": [
+          "1"
+        ],
+        "stop_conditions": [
+          "1"
+        ],
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "Mission",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "scope_id": "1",
+        "beneficiary": "1",
+        "purpose": "1",
+        "allowed_sources": [
+          "1"
+        ],
+        "deadline": "2026-12-22T01:30:00Z",
+        "authorized_cap": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        },
+        "stop_actors": [
+          "1"
+        ],
+        "stop_conditions": [
+          "1"
+        ],
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "recordKind": "Signal",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "Signal",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "signal_id": "1",
+        "source_id": "1",
+        "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slice_id": "1",
+        "premise_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "signal_type": "observation",
+        "observation": "1",
+        "observed_at": "2026-12-22T01:30:00Z",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "Signal",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "signal_id": "1",
+        "source_id": "1",
+        "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "slice_id": "1",
+        "premise_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "signal_type": "observation",
+        "observation": "1",
+        "observed_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "SampleSet",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "SampleSet",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "sample_set_id": "1",
+        "signal_ids": [
+          "1"
+        ],
+        "source_digests": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "grouping_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "split_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "analysis_unit": "1",
+        "included_count": 1,
+        "excluded_count": 1,
+        "exclusion_log_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frozen_at": "2026-12-22T01:30:00Z",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "SampleSet",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "sample_set_id": "1",
+        "signal_ids": [
+          "1"
+        ],
+        "source_digests": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "grouping_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "split_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "analysis_unit": "1",
+        "included_count": 1,
+        "excluded_count": 1,
+        "exclusion_log_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "frozen_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "QuestionFrame",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "QuestionFrame",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "question_id": "1",
+        "signal_ids": [
+          "1"
+        ],
+        "question": "1",
+        "scope": "1",
+        "decision_at_stake": "1",
+        "nearest_precedent": null,
+        "difference": "1",
+        "competing_explanations": [
+          "1"
+        ],
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "QuestionFrame",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "question_id": "1",
+        "signal_ids": [
+          "1"
+        ],
+        "question": "1",
+        "scope": "1",
+        "decision_at_stake": "1",
+        "nearest_precedent": null,
+        "difference": "1",
+        "competing_explanations": [
+          "1"
+        ]
+      }
+    },
+    {
+      "recordKind": "EvidenceRef",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "EvidenceRef",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "evidence_id": "1",
+        "source_id": "1",
+        "source_revision": "1",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "locator": "1",
+        "license": "1",
+        "family_id": "1",
+        "stance": "supports",
+        "observation": "1",
+        "captured_at": "2026-12-22T01:30:00Z",
+        "anchor_digest": null,
+        "claim_binding": {
+          "claim_id": "1",
+          "claim_revision": "1",
+          "run_id": "1",
+          "operation_id": "1",
+          "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "result_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "slice_id": "1",
+          "model_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "baseline_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "metric": "1",
+          "value_decimal": "1",
+          "unit": "1",
+          "denominator": 1,
+          "aggregation": "1",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "locator": "1"
+        },
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "EvidenceRef",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "evidence_id": "1",
+        "source_id": "1",
+        "source_revision": "1",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "locator": "1",
+        "license": "1",
+        "family_id": "1",
+        "stance": "supports",
+        "observation": "1",
+        "captured_at": "2026-12-22T01:30:00Z",
+        "anchor_digest": null,
+        "claim_binding": {
+          "claim_id": "1",
+          "claim_revision": "1",
+          "run_id": "1",
+          "operation_id": "1",
+          "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "result_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "slice_id": "1",
+          "model_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "config_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "baseline_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "metric": "1",
+          "value_decimal": "1",
+          "unit": "1",
+          "denominator": 1,
+          "aggregation": "1",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "locator": "1"
+        }
+      }
+    },
+    {
+      "recordKind": "Hypothesis",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "Hypothesis",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "hypothesis_id": "1",
+        "question_id": "1",
+        "parent_ids": [
+          "1"
+        ],
+        "statement": "1",
+        "mechanism": "1",
+        "prediction": "1",
+        "falsifier": "1",
+        "evidence_ids": [
+          "1"
+        ],
+        "counterevidence_ids": [
+          "1"
+        ],
+        "status": "proposed",
+        "conditions": [
+          "1"
+        ],
+        "reason": "1",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "Hypothesis",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "hypothesis_id": "1",
+        "question_id": "1",
+        "parent_ids": [
+          "1"
+        ],
+        "statement": "1",
+        "mechanism": "1",
+        "prediction": "1",
+        "falsifier": "1",
+        "evidence_ids": [
+          "1"
+        ],
+        "counterevidence_ids": [
+          "1"
+        ],
+        "status": "proposed",
+        "conditions": [
+          "1"
+        ],
+        "reason": "1"
+      }
+    },
+    {
+      "recordKind": "ProbePlan",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "ProbePlan",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "plan_id": "1",
+        "hypothesis_ids": [
+          "1"
+        ],
+        "sample_set_id": "1",
+        "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recipe_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "baseline_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "controls": [
+          "1"
+        ],
+        "analysis_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "decision_rule": "1",
+        "stop_conditions": [
+          "1"
+        ],
+        "driver_id": "1",
+        "seed": 1,
+        "worst_case": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        },
+        "expires_at": "2026-12-22T01:30:00Z",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "ProbePlan",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "plan_id": "1",
+        "hypothesis_ids": [
+          "1"
+        ],
+        "sample_set_id": "1",
+        "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recipe_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "baseline_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "controls": [
+          "1"
+        ],
+        "analysis_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "decision_rule": "1",
+        "stop_conditions": [
+          "1"
+        ],
+        "driver_id": "1",
+        "seed": 1,
+        "worst_case": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        },
+        "expires_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "ProbeResult",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "ProbeResult",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "task_id": "1",
+        "run_id": "1",
+        "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "1",
+        "pause_generation": 1,
+        "plan_id": "1",
+        "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "observed",
+        "verdict": "passed",
+        "result_digest": null,
+        "evidence_ids": [
+          "1"
+        ],
+        "counterevidence_ids": [
+          "1"
+        ],
+        "actual": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        },
+        "limitations": [
+          "1"
+        ],
+        "finished_at": "2026-12-22T01:30:00Z",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "ProbeResult",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "task_id": "1",
+        "run_id": "1",
+        "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "1",
+        "pause_generation": 1,
+        "plan_id": "1",
+        "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "observed",
+        "verdict": "passed",
+        "result_digest": null,
+        "evidence_ids": [
+          "1"
+        ],
+        "counterevidence_ids": [
+          "1"
+        ],
+        "actual": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        },
+        "limitations": [
+          "1"
+        ],
+        "finished_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "ResearchBrief",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "ResearchBrief",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "brief_id": "1",
+        "question_ids": [
+          "1"
+        ],
+        "hypothesis_ids": [
+          "1"
+        ],
+        "probe_result_digests": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "evidence_ids": [
+          "1"
+        ],
+        "counterevidence_ids": [
+          "1"
+        ],
+        "conclusion": "1",
+        "limitations": [
+          "1"
+        ],
+        "dissent": [
+          "1"
+        ],
+        "review_receipt_ids": [
+          "1"
+        ],
+        "next_step": "stop",
+        "next_cost": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        },
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "ResearchBrief",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "brief_id": "1",
+        "question_ids": [
+          "1"
+        ],
+        "hypothesis_ids": [
+          "1"
+        ],
+        "probe_result_digests": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "evidence_ids": [
+          "1"
+        ],
+        "counterevidence_ids": [
+          "1"
+        ],
+        "conclusion": "1",
+        "limitations": [
+          "1"
+        ],
+        "dissent": [
+          "1"
+        ],
+        "review_receipt_ids": [
+          "1"
+        ],
+        "next_step": "stop",
+        "next_cost": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        }
+      }
+    },
+    {
+      "recordKind": "TargetProposal",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "TargetProposal",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "proposal_id": "1",
+        "brief_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "objective": "1",
+        "baseline_revision": "1",
+        "write_scope": [
+          "1"
+        ],
+        "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "gate_version": "1",
+        "independent_review_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "requested_cap": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        },
+        "recovery_ref": "1",
+        "target_owner": "1",
+        "eval_owner": "1",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "TargetProposal",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "proposal_id": "1",
+        "brief_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "objective": "1",
+        "baseline_revision": "1",
+        "write_scope": [
+          "1"
+        ],
+        "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "gate_version": "1",
+        "independent_review_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "requested_cap": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        },
+        "recovery_ref": "1",
+        "target_owner": "1",
+        "eval_owner": "1"
+      }
+    },
+    {
+      "recordKind": "DecisionReceipt",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "DecisionReceipt",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "receipt_id": "1",
+        "action": "mission.scope",
+        "decision": "approved",
+        "actor": "1",
+        "role": "1",
+        "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "semantic_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "auth_version": 1,
+        "pause_generation": 1,
+        "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "idempotency_key": "1",
+        "reason": "1",
+        "issued_at": "2026-12-22T01:30:00Z",
+        "expires_at": "2027-01-01T00:00:00Z",
+        "target_task_id": null,
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "DecisionReceipt",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "receipt_id": "1",
+        "action": "mission.scope",
+        "decision": "approved",
+        "actor": "1",
+        "role": "1",
+        "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "semantic_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "auth_version": 1,
+        "pause_generation": 1,
+        "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "idempotency_key": "1",
+        "reason": "1",
+        "issued_at": "2026-12-22T01:30:00Z",
+        "expires_at": "2027-01-01T00:00:00Z",
+        "target_task_id": null
+      }
+    },
+    {
+      "recordKind": "Study",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "Study",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "work_id": "work-a",
+        "branch_id": "main",
+        "title": "Study Alpha",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "Study",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "work_id": "work-a",
+        "branch_id": "main",
+        "title": "Study Alpha"
+      }
+    },
+    {
+      "recordKind": "ResearchQuestion",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "ResearchQuestion",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "branch_id": "main",
+        "rq_id": "study-a.RQ2",
+        "question": "Does query-dependent selection improve accuracy under a fixed budget?",
+        "role": "primary",
+        "status": "active",
+        "trunk_binding": "main_trunk",
+        "linked_hypotheses": [],
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "ResearchQuestion",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "branch_id": "main",
+        "rq_id": "study-a.RQ2",
+        "question": "Does query-dependent selection improve accuracy under a fixed budget?",
+        "role": "primary",
+        "status": "active",
+        "trunk_binding": "main_trunk",
+        "linked_hypotheses": []
+      }
+    },
+    {
+      "recordKind": "DiscoveryNote",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "DiscoveryNote",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "note_id": "spinoff.seed",
+        "origin_rq_id": "study-a.RQ2",
+        "origin_branch_id": "main",
+        "relation": "derived_spinoff",
+        "horizon": "next_paper",
+        "visibility_bucket": "findings_vault",
+        "observation": "A secondary mechanism could carry context across selected examples.",
+        "evidence_ids": [],
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "DiscoveryNote",
+      "reason": "missing_kind",
+      "payload": {
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "note_id": "spinoff.seed",
+        "origin_rq_id": "study-a.RQ2",
+        "origin_branch_id": "main",
+        "relation": "derived_spinoff",
+        "horizon": "next_paper",
+        "visibility_bucket": "findings_vault",
+        "observation": "A secondary mechanism could carry context across selected examples.",
+        "evidence_ids": []
+      }
+    },
+    {
+      "recordKind": "Hypothesis",
+      "reason": "invalid_status",
+      "payload": {
+        "kind": "Hypothesis",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "hypothesis_id": "1",
+        "question_id": "1",
+        "parent_ids": [
+          "1"
+        ],
+        "statement": "1",
+        "mechanism": "1",
+        "prediction": "1",
+        "falsifier": "1",
+        "evidence_ids": [
+          "1"
+        ],
+        "counterevidence_ids": [
+          "1"
+        ],
+        "status": "passed",
+        "conditions": [
+          "1"
+        ],
+        "reason": "1"
+      }
+    },
+    {
+      "recordKind": "ProbePlan",
+      "reason": "negative_budget",
+      "payload": {
+        "kind": "ProbePlan",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "plan_id": "1",
+        "hypothesis_ids": [
+          "1"
+        ],
+        "sample_set_id": "1",
+        "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "recipe_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "baseline_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "controls": [
+          "1"
+        ],
+        "analysis_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "decision_rule": "1",
+        "stop_conditions": [
+          "1"
+        ],
+        "driver_id": "1",
+        "seed": 1,
+        "worst_case": {
+          "calls": -1
+        },
+        "expires_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "ProbeResult",
+      "reason": "float_budget",
+      "payload": {
+        "kind": "ProbeResult",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "task_id": "1",
+        "run_id": "1",
+        "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "operation_id": "1",
+        "pause_generation": 1,
+        "plan_id": "1",
+        "sample_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "eval_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "observed",
+        "verdict": "passed",
+        "result_digest": null,
+        "evidence_ids": [
+          "1"
+        ],
+        "counterevidence_ids": [
+          "1"
+        ],
+        "actual": {
+          "gpu_ms": 0.1
+        },
+        "limitations": [
+          "1"
+        ],
+        "finished_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "DecisionReceipt",
+      "reason": "approved_null_expiry",
+      "payload": {
+        "kind": "DecisionReceipt",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "branch_id": "1",
+        "receipt_id": "1",
+        "action": "mission.scope",
+        "decision": "approved",
+        "actor": "1",
+        "role": "1",
+        "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "semantic_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "auth_version": 1,
+        "pause_generation": 1,
+        "lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "idempotency_key": "1",
+        "reason": "1",
+        "issued_at": "2026-12-22T01:30:00Z",
+        "expires_at": null,
+        "target_task_id": null
+      }
+    },
+    {
+      "recordKind": "Mission",
+      "reason": "invalid_calendar_date",
+      "payload": {
+        "kind": "Mission",
+        "root_id": "1",
+        "mission_id": "1",
+        "mission_version": 1,
+        "scope_id": "1",
+        "beneficiary": "1",
+        "purpose": "1",
+        "allowed_sources": [
+          "1"
+        ],
+        "deadline": "2026-02-30T12:00:00Z",
+        "authorized_cap": {
+          "calls": 1,
+          "llm_tokens": 1,
+          "usd_micros": 1,
+          "sandbox_cpu_ms": 1,
+          "wall_ms": 1,
+          "generations": 1,
+          "evaluations": 1,
+          "gpu_ms": 1,
+          "human_minutes": 1,
+          "holdout_queries": 1
+        },
+        "stop_actors": [
+          "1"
+        ],
+        "stop_conditions": [
+          "1"
+        ],
+        "policy_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "recordKind": "Study",
+      "reason": "null_promotion",
+      "payload": {
+        "kind": "Study",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "work_id": "work-a",
+        "branch_id": "main",
+        "title": "Study Alpha",
+        "promotion": null
+      }
+    },
+    {
+      "recordKind": "ResearchQuestion",
+      "reason": "derived_missing_parent",
+      "payload": {
+        "kind": "ResearchQuestion",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "branch_id": "main",
+        "rq_id": "study-a.RQ2",
+        "question": "Does query-dependent selection improve accuracy under a fixed budget?",
+        "role": "derived",
+        "status": "active",
+        "trunk_binding": "side_branch",
+        "linked_hypotheses": []
+      }
+    },
+    {
+      "recordKind": "ResearchQuestion",
+      "reason": "promoted_missing_target",
+      "payload": {
+        "kind": "ResearchQuestion",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "branch_id": "main",
+        "rq_id": "study-a.RQ2",
+        "question": "Does query-dependent selection improve accuracy under a fixed budget?",
+        "role": "primary",
+        "status": "promoted_to_study",
+        "trunk_binding": "main_trunk",
+        "linked_hypotheses": []
+      }
+    },
+    {
+      "recordKind": "DiscoveryNote",
+      "reason": "spinoff_on_main_trunk",
+      "payload": {
+        "kind": "DiscoveryNote",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "note_id": "spinoff.seed",
+        "origin_rq_id": "study-a.RQ2",
+        "origin_branch_id": "main",
+        "relation": "derived_spinoff",
+        "horizon": "current_submission",
+        "visibility_bucket": "main_trunk",
+        "observation": "A secondary mechanism could carry context across selected examples.",
+        "evidence_ids": []
+      }
+    },
+    {
+      "recordKind": "DiscoveryNote",
+      "reason": "archived_not_vault",
+      "payload": {
+        "kind": "DiscoveryNote",
+        "root_id": "budget.study",
+        "mission_id": "research.study",
+        "mission_version": 1,
+        "study_id": "study-a",
+        "note_id": "spinoff.seed",
+        "origin_rq_id": "study-a.RQ2",
+        "origin_branch_id": "main",
+        "relation": "derived_spinoff",
+        "horizon": "archived",
+        "visibility_bucket": "side_branch",
+        "observation": "A secondary mechanism could carry context across selected examples.",
+        "evidence_ids": []
+      }
+    }
+  ]
+}

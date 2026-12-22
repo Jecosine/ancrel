@@ -1,0 +1,943 @@
+{
+  "schema": "ref-bundle.v1.json",
+  "recordKinds": [
+    "RefAnchor",
+    "RefBundle"
+  ],
+  "records": [
+    {
+      "kind": "RefAnchor",
+      "scope_id": "project",
+      "work_id": "study-alpha",
+      "display_label": "Methods ¶2",
+      "target_kind": "prose",
+      "target_id": "methods.en",
+      "revision_id": "r3",
+      "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "location": [
+        "methods",
+        "p2",
+        0,
+        3
+      ],
+      "language": "en",
+      "cell": null,
+      "bilingual_pair": {
+        "pair_id": "p",
+        "peer_target_id": "methods.zh",
+        "peer_revision_id": "r2",
+        "peer_language": "zh",
+        "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "peer_location": [
+          "methods",
+          "p2",
+          0,
+          2
+        ],
+        "peer_quote": "潮湿"
+      },
+      "exact_quote": "wet",
+      "fingerprint": {
+        "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+        "prefix": "",
+        "suffix": " conditions"
+      },
+      "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+      "short_hash": "7b9cd5fd5e59"
+    },
+    {
+      "kind": "RefBundle",
+      "scope_id": "project",
+      "work_id": "study-alpha",
+      "branch_id": "b",
+      "bundle_id": "bundle",
+      "version": 1,
+      "previous_digest": null,
+      "anchors": [
+        {
+          "kind": "RefAnchor",
+          "scope_id": "project",
+          "work_id": "study-alpha",
+          "display_label": "Methods ¶2",
+          "target_kind": "prose",
+          "target_id": "methods.en",
+          "revision_id": "r3",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "location": [
+            "methods",
+            "p2",
+            0,
+            3
+          ],
+          "language": "en",
+          "cell": null,
+          "bilingual_pair": {
+            "pair_id": "p",
+            "peer_target_id": "methods.zh",
+            "peer_revision_id": "r2",
+            "peer_language": "zh",
+            "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "peer_location": [
+              "methods",
+              "p2",
+              0,
+              2
+            ],
+            "peer_quote": "潮湿"
+          },
+          "exact_quote": "wet",
+          "fingerprint": {
+            "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+            "prefix": "",
+            "suffix": " conditions"
+          },
+          "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+          "short_hash": "7b9cd5fd5e59"
+        },
+        {
+          "kind": "RefAnchor",
+          "scope_id": "project",
+          "work_id": "study-alpha",
+          "display_label": "Methods ¶2",
+          "target_kind": "cell",
+          "target_id": "methods.en",
+          "revision_id": "r3",
+          "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "location": [
+            "methods",
+            "p2",
+            0,
+            3
+          ],
+          "language": "en",
+          "cell": {
+            "row_id": "r1",
+            "column_id": "accuracy"
+          },
+          "bilingual_pair": null,
+          "exact_quote": "3.2",
+          "fingerprint": {
+            "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "normalized_quote_digest": "5d74655fe90d54aee44f49342aa4c91dda08384f5a755f4fe1b6398bf63089f1",
+            "prefix": "",
+            "suffix": ""
+          },
+          "anchor_digest": "446faf197fd0999e600c35997e8a2b1a78d2104720f2c7c96f19d48ad21c7f60",
+          "short_hash": "446faf197fd0"
+        }
+      ],
+      "revision_comment": "Check the denominator.",
+      "author": "reviewer",
+      "status": "open",
+      "updated_at": "2026-12-22T01:30:00Z"
+    }
+  ],
+  "extraValid": [
+    {
+      "recordKind": "RefAnchor",
+      "payload": {
+        "kind": "RefAnchor",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "display_label": "Methods ¶2",
+        "target_kind": "figure",
+        "target_id": "methods.en",
+        "revision_id": "r3",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": [
+          "methods",
+          "p2",
+          0,
+          3
+        ],
+        "language": "en",
+        "cell": null,
+        "bilingual_pair": null,
+        "exact_quote": "wet",
+        "fingerprint": {
+          "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+          "prefix": "",
+          "suffix": ""
+        },
+        "anchor_digest": "ccbba2f9f7ea02667585701329fbd31ddcacb35fcc9fa00d8f8205174f04a014",
+        "short_hash": "ccbba2f9f7ea"
+      }
+    },
+    {
+      "recordKind": "RefAnchor",
+      "payload": {
+        "kind": "RefAnchor",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "display_label": "Methods ¶2",
+        "target_kind": "table",
+        "target_id": "methods.en",
+        "revision_id": "r3",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": [
+          "methods",
+          "p2",
+          0,
+          3
+        ],
+        "language": "en",
+        "cell": null,
+        "bilingual_pair": null,
+        "exact_quote": "wet",
+        "fingerprint": {
+          "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+          "prefix": "",
+          "suffix": ""
+        },
+        "anchor_digest": "54a7a5ca7b31ce27f69009891446e5d9f7bb213f038455f8efdb9996bc68c916",
+        "short_hash": "54a7a5ca7b31"
+      }
+    },
+    {
+      "recordKind": "RefAnchor",
+      "payload": {
+        "kind": "RefAnchor",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "display_label": "Methods ¶2",
+        "target_kind": "experiment",
+        "target_id": "methods.en",
+        "revision_id": "r3",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": [
+          "methods",
+          "p2",
+          0,
+          3
+        ],
+        "language": "en",
+        "cell": null,
+        "bilingual_pair": null,
+        "exact_quote": "wet",
+        "fingerprint": {
+          "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+          "prefix": "",
+          "suffix": ""
+        },
+        "anchor_digest": "cd1fdc7197feda90efefd91256e56e70c434fdfca523637fb5474ed906a2e35e",
+        "short_hash": "cd1fdc7197fe"
+      }
+    },
+    {
+      "recordKind": "RefAnchor",
+      "payload": {
+        "kind": "RefAnchor",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "display_label": "Methods ¶2",
+        "target_kind": "claim",
+        "target_id": "methods.en",
+        "revision_id": "r3",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": [
+          "methods",
+          "p2",
+          0,
+          3
+        ],
+        "language": "en",
+        "cell": null,
+        "bilingual_pair": null,
+        "exact_quote": "wet",
+        "fingerprint": {
+          "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+          "prefix": "",
+          "suffix": ""
+        },
+        "anchor_digest": "c9d8ba891b6d513aac3e05124e3e96d202b57c4850fb57ebfec018a1ff6b4775",
+        "short_hash": "c9d8ba891b6d"
+      }
+    },
+    {
+      "recordKind": "RefAnchor",
+      "payload": {
+        "kind": "RefAnchor",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "display_label": "Methods ¶2",
+        "target_kind": "branch",
+        "target_id": "methods.en",
+        "revision_id": "r3",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": [
+          "methods",
+          "p2",
+          0,
+          3
+        ],
+        "language": "en",
+        "cell": null,
+        "bilingual_pair": null,
+        "exact_quote": "wet",
+        "fingerprint": {
+          "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+          "prefix": "",
+          "suffix": ""
+        },
+        "anchor_digest": "683d26895b3190c728781895415f6b9887751080820d1b6c1dd5caeda813c2bf",
+        "short_hash": "683d26895b31"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "recordKind": "RefAnchor",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "RefAnchor",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "display_label": "Methods ¶2",
+        "target_kind": "prose",
+        "target_id": "methods.en",
+        "revision_id": "r3",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": [
+          "methods",
+          "p2",
+          0,
+          3
+        ],
+        "language": "en",
+        "cell": null,
+        "bilingual_pair": {
+          "pair_id": "p",
+          "peer_target_id": "methods.zh",
+          "peer_revision_id": "r2",
+          "peer_language": "zh",
+          "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "peer_location": [
+            "methods",
+            "p2",
+            0,
+            2
+          ],
+          "peer_quote": "潮湿"
+        },
+        "exact_quote": "wet",
+        "fingerprint": {
+          "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+          "prefix": "",
+          "suffix": " conditions"
+        },
+        "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+        "short_hash": "7b9cd5fd5e59",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "RefAnchor",
+      "reason": "missing_kind",
+      "payload": {
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "display_label": "Methods ¶2",
+        "target_kind": "prose",
+        "target_id": "methods.en",
+        "revision_id": "r3",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": [
+          "methods",
+          "p2",
+          0,
+          3
+        ],
+        "language": "en",
+        "cell": null,
+        "bilingual_pair": {
+          "pair_id": "p",
+          "peer_target_id": "methods.zh",
+          "peer_revision_id": "r2",
+          "peer_language": "zh",
+          "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "peer_location": [
+            "methods",
+            "p2",
+            0,
+            2
+          ],
+          "peer_quote": "潮湿"
+        },
+        "exact_quote": "wet",
+        "fingerprint": {
+          "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+          "prefix": "",
+          "suffix": " conditions"
+        },
+        "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+        "short_hash": "7b9cd5fd5e59"
+      }
+    },
+    {
+      "recordKind": "RefBundle",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "RefBundle",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "branch_id": "b",
+        "bundle_id": "bundle",
+        "version": 1,
+        "previous_digest": null,
+        "anchors": [
+          {
+            "kind": "RefAnchor",
+            "scope_id": "project",
+            "work_id": "study-alpha",
+            "display_label": "Methods ¶2",
+            "target_kind": "prose",
+            "target_id": "methods.en",
+            "revision_id": "r3",
+            "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "location": [
+              "methods",
+              "p2",
+              0,
+              3
+            ],
+            "language": "en",
+            "cell": null,
+            "bilingual_pair": {
+              "pair_id": "p",
+              "peer_target_id": "methods.zh",
+              "peer_revision_id": "r2",
+              "peer_language": "zh",
+              "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "peer_location": [
+                "methods",
+                "p2",
+                0,
+                2
+              ],
+              "peer_quote": "潮湿"
+            },
+            "exact_quote": "wet",
+            "fingerprint": {
+              "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+              "prefix": "",
+              "suffix": " conditions"
+            },
+            "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+            "short_hash": "7b9cd5fd5e59"
+          },
+          {
+            "kind": "RefAnchor",
+            "scope_id": "project",
+            "work_id": "study-alpha",
+            "display_label": "Methods ¶2",
+            "target_kind": "cell",
+            "target_id": "methods.en",
+            "revision_id": "r3",
+            "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "location": [
+              "methods",
+              "p2",
+              0,
+              3
+            ],
+            "language": "en",
+            "cell": {
+              "row_id": "r1",
+              "column_id": "accuracy"
+            },
+            "bilingual_pair": null,
+            "exact_quote": "3.2",
+            "fingerprint": {
+              "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "normalized_quote_digest": "5d74655fe90d54aee44f49342aa4c91dda08384f5a755f4fe1b6398bf63089f1",
+              "prefix": "",
+              "suffix": ""
+            },
+            "anchor_digest": "446faf197fd0999e600c35997e8a2b1a78d2104720f2c7c96f19d48ad21c7f60",
+            "short_hash": "446faf197fd0"
+          }
+        ],
+        "revision_comment": "Check the denominator.",
+        "author": "reviewer",
+        "status": "open",
+        "updated_at": "2026-12-22T01:30:00Z",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "RefBundle",
+      "reason": "missing_kind",
+      "payload": {
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "branch_id": "b",
+        "bundle_id": "bundle",
+        "version": 1,
+        "previous_digest": null,
+        "anchors": [
+          {
+            "kind": "RefAnchor",
+            "scope_id": "project",
+            "work_id": "study-alpha",
+            "display_label": "Methods ¶2",
+            "target_kind": "prose",
+            "target_id": "methods.en",
+            "revision_id": "r3",
+            "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "location": [
+              "methods",
+              "p2",
+              0,
+              3
+            ],
+            "language": "en",
+            "cell": null,
+            "bilingual_pair": {
+              "pair_id": "p",
+              "peer_target_id": "methods.zh",
+              "peer_revision_id": "r2",
+              "peer_language": "zh",
+              "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "peer_location": [
+                "methods",
+                "p2",
+                0,
+                2
+              ],
+              "peer_quote": "潮湿"
+            },
+            "exact_quote": "wet",
+            "fingerprint": {
+              "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+              "prefix": "",
+              "suffix": " conditions"
+            },
+            "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+            "short_hash": "7b9cd5fd5e59"
+          },
+          {
+            "kind": "RefAnchor",
+            "scope_id": "project",
+            "work_id": "study-alpha",
+            "display_label": "Methods ¶2",
+            "target_kind": "cell",
+            "target_id": "methods.en",
+            "revision_id": "r3",
+            "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "location": [
+              "methods",
+              "p2",
+              0,
+              3
+            ],
+            "language": "en",
+            "cell": {
+              "row_id": "r1",
+              "column_id": "accuracy"
+            },
+            "bilingual_pair": null,
+            "exact_quote": "3.2",
+            "fingerprint": {
+              "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "normalized_quote_digest": "5d74655fe90d54aee44f49342aa4c91dda08384f5a755f4fe1b6398bf63089f1",
+              "prefix": "",
+              "suffix": ""
+            },
+            "anchor_digest": "446faf197fd0999e600c35997e8a2b1a78d2104720f2c7c96f19d48ad21c7f60",
+            "short_hash": "446faf197fd0"
+          }
+        ],
+        "revision_comment": "Check the denominator.",
+        "author": "reviewer",
+        "status": "open",
+        "updated_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "RefAnchor",
+      "reason": "short_location_tuple",
+      "payload": {
+        "kind": "RefAnchor",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "display_label": "Methods ¶2",
+        "target_kind": "prose",
+        "target_id": "methods.en",
+        "revision_id": "r3",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": [
+          "a",
+          "b",
+          2
+        ],
+        "language": "en",
+        "cell": null,
+        "bilingual_pair": {
+          "pair_id": "p",
+          "peer_target_id": "methods.zh",
+          "peer_revision_id": "r2",
+          "peer_language": "zh",
+          "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "peer_location": [
+            "methods",
+            "p2",
+            0,
+            2
+          ],
+          "peer_quote": "潮湿"
+        },
+        "exact_quote": "wet",
+        "fingerprint": {
+          "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+          "prefix": "",
+          "suffix": " conditions"
+        },
+        "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+        "short_hash": "7b9cd5fd5e59"
+      }
+    },
+    {
+      "recordKind": "RefAnchor",
+      "reason": "cell_missing_coords",
+      "payload": {
+        "kind": "RefAnchor",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "display_label": "Methods ¶2",
+        "target_kind": "cell",
+        "target_id": "methods.en",
+        "revision_id": "r3",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": [
+          "methods",
+          "p2",
+          0,
+          3
+        ],
+        "language": "en",
+        "cell": null,
+        "bilingual_pair": {
+          "pair_id": "p",
+          "peer_target_id": "methods.zh",
+          "peer_revision_id": "r2",
+          "peer_language": "zh",
+          "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "peer_location": [
+            "methods",
+            "p2",
+            0,
+            2
+          ],
+          "peer_quote": "潮湿"
+        },
+        "exact_quote": "wet",
+        "fingerprint": {
+          "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+          "prefix": "",
+          "suffix": " conditions"
+        },
+        "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+        "short_hash": "7b9cd5fd5e59"
+      }
+    },
+    {
+      "recordKind": "RefAnchor",
+      "reason": "non_hex_short_hash",
+      "payload": {
+        "kind": "RefAnchor",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "display_label": "Methods ¶2",
+        "target_kind": "prose",
+        "target_id": "methods.en",
+        "revision_id": "r3",
+        "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "location": [
+          "methods",
+          "p2",
+          0,
+          3
+        ],
+        "language": "en",
+        "cell": null,
+        "bilingual_pair": {
+          "pair_id": "p",
+          "peer_target_id": "methods.zh",
+          "peer_revision_id": "r2",
+          "peer_language": "zh",
+          "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "peer_location": [
+            "methods",
+            "p2",
+            0,
+            2
+          ],
+          "peer_quote": "潮湿"
+        },
+        "exact_quote": "wet",
+        "fingerprint": {
+          "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+          "prefix": "",
+          "suffix": " conditions"
+        },
+        "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+        "short_hash": "zzzzzzzzzzzz"
+      }
+    },
+    {
+      "recordKind": "RefBundle",
+      "reason": "empty_anchors",
+      "payload": {
+        "kind": "RefBundle",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "branch_id": "b",
+        "bundle_id": "bundle",
+        "version": 1,
+        "previous_digest": null,
+        "anchors": [],
+        "revision_comment": "Check the denominator.",
+        "author": "reviewer",
+        "status": "open",
+        "updated_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "RefBundle",
+      "reason": "duplicate_anchors",
+      "payload": {
+        "kind": "RefBundle",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "branch_id": "b",
+        "bundle_id": "bundle",
+        "version": 1,
+        "previous_digest": null,
+        "anchors": [
+          {
+            "kind": "RefAnchor",
+            "scope_id": "project",
+            "work_id": "study-alpha",
+            "display_label": "Methods ¶2",
+            "target_kind": "prose",
+            "target_id": "methods.en",
+            "revision_id": "r3",
+            "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "location": [
+              "methods",
+              "p2",
+              0,
+              3
+            ],
+            "language": "en",
+            "cell": null,
+            "bilingual_pair": {
+              "pair_id": "p",
+              "peer_target_id": "methods.zh",
+              "peer_revision_id": "r2",
+              "peer_language": "zh",
+              "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "peer_location": [
+                "methods",
+                "p2",
+                0,
+                2
+              ],
+              "peer_quote": "潮湿"
+            },
+            "exact_quote": "wet",
+            "fingerprint": {
+              "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+              "prefix": "",
+              "suffix": " conditions"
+            },
+            "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+            "short_hash": "7b9cd5fd5e59"
+          },
+          {
+            "kind": "RefAnchor",
+            "scope_id": "project",
+            "work_id": "study-alpha",
+            "display_label": "Methods ¶2",
+            "target_kind": "prose",
+            "target_id": "methods.en",
+            "revision_id": "r3",
+            "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "location": [
+              "methods",
+              "p2",
+              0,
+              3
+            ],
+            "language": "en",
+            "cell": null,
+            "bilingual_pair": {
+              "pair_id": "p",
+              "peer_target_id": "methods.zh",
+              "peer_revision_id": "r2",
+              "peer_language": "zh",
+              "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "peer_location": [
+                "methods",
+                "p2",
+                0,
+                2
+              ],
+              "peer_quote": "潮湿"
+            },
+            "exact_quote": "wet",
+            "fingerprint": {
+              "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+              "prefix": "",
+              "suffix": " conditions"
+            },
+            "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+            "short_hash": "7b9cd5fd5e59"
+          }
+        ],
+        "revision_comment": "Check the denominator.",
+        "author": "reviewer",
+        "status": "open",
+        "updated_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "RefBundle",
+      "reason": "blank_comment",
+      "payload": {
+        "kind": "RefBundle",
+        "scope_id": "project",
+        "work_id": "study-alpha",
+        "branch_id": "b",
+        "bundle_id": "bundle",
+        "version": 1,
+        "previous_digest": null,
+        "anchors": [
+          {
+            "kind": "RefAnchor",
+            "scope_id": "project",
+            "work_id": "study-alpha",
+            "display_label": "Methods ¶2",
+            "target_kind": "prose",
+            "target_id": "methods.en",
+            "revision_id": "r3",
+            "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "location": [
+              "methods",
+              "p2",
+              0,
+              3
+            ],
+            "language": "en",
+            "cell": null,
+            "bilingual_pair": {
+              "pair_id": "p",
+              "peer_target_id": "methods.zh",
+              "peer_revision_id": "r2",
+              "peer_language": "zh",
+              "peer_projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "peer_location": [
+                "methods",
+                "p2",
+                0,
+                2
+              ],
+              "peer_quote": "潮湿"
+            },
+            "exact_quote": "wet",
+            "fingerprint": {
+              "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "normalized_quote_digest": "cd55da56813b72de8ebfee96051d8a23556d56aa336e012a539999d5b202c569",
+              "prefix": "",
+              "suffix": " conditions"
+            },
+            "anchor_digest": "7b9cd5fd5e59aa9d028ba28fbf9b3191378597a8df0e8bdd49ca15844b7bf9ab",
+            "short_hash": "7b9cd5fd5e59"
+          },
+          {
+            "kind": "RefAnchor",
+            "scope_id": "project",
+            "work_id": "study-alpha",
+            "display_label": "Methods ¶2",
+            "target_kind": "cell",
+            "target_id": "methods.en",
+            "revision_id": "r3",
+            "artifact_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "projection_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "location": [
+              "methods",
+              "p2",
+              0,
+              3
+            ],
+            "language": "en",
+            "cell": {
+              "row_id": "r1",
+              "column_id": "accuracy"
+            },
+            "bilingual_pair": null,
+            "exact_quote": "3.2",
+            "fingerprint": {
+              "section_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "normalized_quote_digest": "5d74655fe90d54aee44f49342aa4c91dda08384f5a755f4fe1b6398bf63089f1",
+              "prefix": "",
+              "suffix": ""
+            },
+            "anchor_digest": "446faf197fd0999e600c35997e8a2b1a78d2104720f2c7c96f19d48ad21c7f60",
+            "short_hash": "446faf197fd0"
+          }
+        ],
+        "revision_comment": "   ",
+        "author": "reviewer",
+        "status": "open",
+        "updated_at": "2026-12-22T01:30:00Z"
+      }
+    }
+  ],
+  "digestVectors": [
+    {
+      "value": "潮湿",
+      "sha256": "58f811378ee46abfda83ef9e88ef2367b690e98be57e0f7c44ef0ab0a0ff6165"
+    },
+    {
+      "value": "大引用 · Section 4",
+      "sha256": "51967cd3ba3aeb93d77c104cee7e272aa52d1d3c8fb11b8377932f3e36dc6887"
+    }
+  ]
+}

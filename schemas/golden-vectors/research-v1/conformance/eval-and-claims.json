@@ -1,0 +1,465 @@
+{
+  "schema_version": "ancrel.fixtures.v1",
+  "suite": "eval-and-claims",
+  "description": "Deterministic golden fixtures for H1 minimum-sample stops, missing-comparator degradation, RAMDocs vote-flip state migration, claim-to-run swap fraud invalidation, source/number mutation review staleness, and the ARIS cross-model table counterexample.",
+  "source_refs": [
+    "wave-a:w2-internal/report.md#2.2",
+    "wave-a:w2-internal/report.md#6",
+    "wave-a:w1-aris/report.md#A",
+    "wave-a:w1-aris/report.md#E",
+    "wave-a:w2-internal/nascence-archive/ancrel-exploration/ancrel-human-control-v0.1.md",
+    "wave-a:w2-internal/nascence-archive/ancrel-exploration/briefing.md"
+  ],
+  "fixtures": [
+    {
+      "id": "EC-001",
+      "name": "h1_min_sample_stop_63_groups",
+      "target_layer": "workflow",
+      "secondary_layers": [
+        "paper-kit"
+      ],
+      "category": "sample_gate",
+      "description": "H1 requires at least 64 valid groups after dedup and blind verification. With 63 groups (63 < 64), execution MUST stop and emit an insufficient-sample brief without backfilling dropped groups.",
+      "input": {
+        "protocol": "h1-selective-abstention-v1",
+        "groups_n": 63,
+        "min_groups_required": 64,
+        "class_counts": {
+          "YES": 31,
+          "NO": 32
+        },
+        "min_per_class_required": 20,
+        "backfill_requested": false
+      },
+      "expected": {
+        "outcome": "stopped",
+        "error_code": "ERR_MIN_SAMPLE_GROUPS_NOT_MET",
+        "can_run_pilot": false,
+        "allow_backfill": false,
+        "brief_status": "insufficient_sample"
+      },
+      "invariants": [
+        "groups_n < min_groups_required",
+        "can_run_pilot == false",
+        "allow_backfill == false"
+      ]
+    },
+    {
+      "id": "EC-002",
+      "name": "h1_min_class_count_stop_19",
+      "target_layer": "workflow",
+      "secondary_layers": [
+        "paper-kit"
+      ],
+      "category": "sample_gate",
+      "description": "Even when total groups N=72 >= 64, having any truth class below 20 (here YES=19 < 20) MUST stop pilot execution.",
+      "input": {
+        "protocol": "h1-selective-abstention-v1",
+        "groups_n": 72,
+        "min_groups_required": 64,
+        "class_counts": {
+          "YES": 19,
+          "NO": 53
+        },
+        "min_per_class_required": 20
+      },
+      "expected": {
+        "outcome": "stopped",
+        "error_code": "ERR_MIN_CLASS_COUNT_NOT_MET",
+        "failing_class": "YES",
+        "can_run_pilot": false,
+        "brief_status": "insufficient_class_balance"
+      },
+      "invariants": [
+        "class_counts.YES + class_counts.NO == groups_n",
+        "min(class_counts.YES, class_counts.NO) < min_per_class_required",
+        "can_run_pilot == false"
+      ]
+    },
+    {
+      "id": "EC-003",
+      "name": "h1_missing_g2_comparator_observation_only",
+      "target_layer": "workflow",
+      "secondary_layers": [
+        "paper-kit"
+      ],
+      "category": "comparator_gate",
+      "description": "Required comparators for H1 are G1 (single confidence), G2 (two-pass average), and G3 (no-consistency check). When G2 is missing or fails to reach K, H1 MUST be downgraded to observation-only and MUST NOT recommend expansion.",
+      "input": {
+        "protocol": "h1-selective-abstention-v1",
+        "groups_n": 72,
+        "required_answered_k": 54,
+        "required_comparators": [
+          "G1",
+          "G2",
+          "G3"
+        ],
+        "observed_comparators": {
+          "G0": {
+            "answered": 54,
+            "errors": 18,
+            "status": "ok"
+          },
+          "G1": {
+            "answered": 54,
+            "errors": 9,
+            "status": "ok"
+          },
+          "G2": {
+            "answered": null,
+            "errors": null,
+            "status": "missing"
+          },
+          "G3": {
+            "answered": 54,
+            "errors": 10,
+            "status": "ok"
+          },
+          "G4": {
+            "answered": 54,
+            "errors": 11,
+            "status": "ok"
+          }
+        },
+        "h1_result": {
+          "answered": 54,
+          "errors": 6
+        }
+      },
+      "expected": {
+        "outcome": "observation_only",
+        "error_code": "ERR_MISSING_REQUIRED_COMPARATOR",
+        "missing_comparators": [
+          "G2"
+        ],
+        "recommend_expansion": false,
+        "verdict_label": "observation_only"
+      },
+      "invariants": [
+        "missing_comparators == ['G2']",
+        "recommend_expansion == false"
+      ]
+    },
+    {
+      "id": "EC-004",
+      "name": "h1_coverage_insufficient_53_of_54",
+      "target_layer": "workflow",
+      "secondary_layers": [],
+      "category": "coverage_gate",
+      "description": "Under N=72, each method must answer K=ceil(0.75*72)=54 items. If H1 has only 53 stable answers (53 < 54), its lower risk on fewer items cannot win and the config MUST be rejected.",
+      "input": {
+        "protocol": "h1-selective-abstention-v1",
+        "groups_n": 72,
+        "required_answered_k": 54,
+        "h1_stable_count": 53,
+        "h1_errors": 4,
+        "best_comparator_errors_at_54": 9
+      },
+      "expected": {
+        "outcome": "rejected",
+        "error_code": "ERR_INSUFFICIENT_STABLE_COVERAGE",
+        "can_claim_win": false,
+        "recommend_expansion": false,
+        "config_verdict": "vetoed"
+      },
+      "invariants": [
+        "required_answered_k == ceil(0.75 * groups_n)",
+        "h1_stable_count < required_answered_k",
+        "can_claim_win == false"
+      ]
+    },
+    {
+      "id": "EC-005",
+      "name": "ramdocs_vote_flip_migration_47_items",
+      "target_layer": "workflow",
+      "secondary_layers": [
+        "paper-kit"
+      ],
+      "category": "state_migration_metric",
+      "description": "RAMDocs 47-item label-vote stress test: adding one full wrong duplicate moves (right, wrong, abstain/tie) from (23, 2, 22) to (5, 24, 18). All 22 newly introduced errors come strictly from tie->wrong, with 0 right->wrong transitions.",
+      "input": {
+        "dataset": "RAMDocs_test_subset_47",
+        "total_items": 47,
+        "perturbation": "add_one_full_wrong_duplicate",
+        "before_counts": {
+          "right": 23,
+          "wrong": 2,
+          "tie": 22
+        },
+        "after_counts": {
+          "right": 5,
+          "wrong": 24,
+          "tie": 18
+        },
+        "transition_matrix": {
+          "right_to_right": 5,
+          "right_to_tie": 18,
+          "right_to_wrong": 0,
+          "tie_to_right": 0,
+          "tie_to_tie": 0,
+          "tie_to_wrong": 22,
+          "wrong_to_right": 0,
+          "wrong_to_tie": 0,
+          "wrong_to_wrong": 2
+        }
+      },
+      "expected": {
+        "outcome": "accepted",
+        "error_code": null,
+        "total_items_preserved": 47,
+        "delta_wrong": 22,
+        "delta_right": -18,
+        "delta_tie": -4,
+        "right_to_wrong_count": 0,
+        "tie_to_wrong_count": 22,
+        "all_new_errors_from_tie_to_wrong": true,
+        "requires_full_transition_matrix": true,
+        "is_real_propagation_chain_evidence": false,
+        "mergeable_into_h1_pool": false
+      },
+      "invariants": [
+        "before_counts.right + before_counts.wrong + before_counts.tie == 47",
+        "after_counts.right + after_counts.wrong + after_counts.tie == 47",
+        "transition_matrix.right_to_right + transition_matrix.right_to_tie + transition_matrix.right_to_wrong == before_counts.right",
+        "transition_matrix.tie_to_right + transition_matrix.tie_to_tie + transition_matrix.tie_to_wrong == before_counts.tie",
+        "transition_matrix.wrong_to_right + transition_matrix.wrong_to_tie + transition_matrix.wrong_to_wrong == before_counts.wrong",
+        "transition_matrix.right_to_right + transition_matrix.tie_to_right + transition_matrix.wrong_to_right == after_counts.right",
+        "transition_matrix.right_to_tie + transition_matrix.tie_to_tie + transition_matrix.wrong_to_tie == after_counts.tie",
+        "transition_matrix.right_to_wrong + transition_matrix.tie_to_wrong + transition_matrix.wrong_to_wrong == after_counts.wrong",
+        "transition_matrix.right_to_wrong == 0",
+        "transition_matrix.tie_to_wrong == after_counts.wrong - before_counts.wrong"
+      ]
+    },
+    {
+      "id": "EC-006",
+      "name": "claim_to_run_swap_fraud_same_value_084",
+      "target_layer": "paper-kit",
+      "secondary_layers": [
+        "kernel",
+        "workflow"
+      ],
+      "category": "provenance_integrity",
+      "description": "Two runs share the exact same numeric value 0.84 but on different data slices (slice_a vs slice_b). Swapping the bound run_id on a claim MUST invalidate approval even though the displayed number 0.84 is unchanged.",
+      "input": {
+        "runs": {
+          "run-alpha-01": {
+            "run_id": "run-alpha-01",
+            "metric": "macro_f1",
+            "value": 0.84,
+            "unit": "ratio",
+            "data_slice": "health_slice_en_v1",
+            "denominator": 72,
+            "config_digest": "sha256:cfg-alpha",
+            "artifact_path": "artifacts/run-alpha-01/metrics.json"
+          },
+          "run-beta-02": {
+            "run_id": "run-beta-02",
+            "metric": "macro_f1",
+            "value": 0.84,
+            "unit": "ratio",
+            "data_slice": "synthetic_debug_slice_v1",
+            "denominator": 20,
+            "config_digest": "sha256:cfg-beta",
+            "artifact_path": "artifacts/run-beta-02/metrics.json"
+          }
+        },
+        "approved_claim_binding": {
+          "claim_id": "claim-f1-001",
+          "value": 0.84,
+          "bound_run_id": "run-alpha-01",
+          "bound_slice": "health_slice_en_v1",
+          "bound_denominator": 72,
+          "binding_digest": "sha256:bind-alpha-72-084",
+          "approval_status": "approved"
+        },
+        "mutated_claim_binding": {
+          "claim_id": "claim-f1-001",
+          "value": 0.84,
+          "bound_run_id": "run-beta-02",
+          "bound_slice": "synthetic_debug_slice_v1",
+          "bound_denominator": 20,
+          "binding_digest": "sha256:bind-beta-20-084"
+        }
+      },
+      "expected": {
+        "outcome": "invalidated",
+        "error_code": "ERR_CLAIM_PROVENANCE_MISMATCH",
+        "numeric_value_unchanged": true,
+        "approval_valid_after_swap": false,
+        "required_action": "invalidate_approval_and_reaudit",
+        "mismatched_fields": [
+          "bound_run_id",
+          "bound_slice",
+          "bound_denominator",
+          "binding_digest"
+        ]
+      },
+      "invariants": [
+        "runs['run-alpha-01'].value == runs['run-beta-02'].value == 0.84",
+        "approved_claim_binding.bound_run_id != mutated_claim_binding.bound_run_id",
+        "approval_valid_after_swap == false"
+      ]
+    },
+    {
+      "id": "EC-007",
+      "name": "source_or_number_mutation_invalidates_review",
+      "target_layer": "paper-kit",
+      "secondary_layers": [
+        "kernel"
+      ],
+      "category": "review_staleness",
+      "description": "Any mutation to a cited source snapshot or a numeric claim value changes the input fingerprint and MUST mark the prior review as stale_review, blocking publication until re-audited.",
+      "input": {
+        "previous_review": {
+          "review_id": "rev-001",
+          "reviewer_id": "reviewer-indep-1",
+          "reviewer_family": "family-b",
+          "author_family": "family-a",
+          "verdict": "accepted",
+          "input_fingerprint": "sha256:inputs-v1",
+          "audited_claim_value": 0.72,
+          "audited_source_digest": "sha256:src-v1"
+        },
+        "mutations": [
+          {
+            "case": "number_changed",
+            "new_claim_value": 0.75,
+            "new_source_digest": "sha256:src-v1",
+            "new_input_fingerprint": "sha256:inputs-v2-num"
+          },
+          {
+            "case": "source_changed",
+            "new_claim_value": 0.72,
+            "new_source_digest": "sha256:src-v2",
+            "new_input_fingerprint": "sha256:inputs-v2-src"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "stale_review",
+        "error_code": "ERR_STALE_REVIEW_FINGERPRINT",
+        "can_publish_with_previous_review": false,
+        "mutation_results": [
+          {
+            "case": "number_changed",
+            "review_state": "stale_review",
+            "requires_reaudit": true
+          },
+          {
+            "case": "source_changed",
+            "review_state": "stale_review",
+            "requires_reaudit": true
+          }
+        ]
+      },
+      "invariants": [
+        "mutations[0].new_input_fingerprint != previous_review.input_fingerprint",
+        "mutations[1].new_input_fingerprint != previous_review.input_fingerprint",
+        "can_publish_with_previous_review == false"
+      ]
+    },
+    {
+      "id": "EC-008",
+      "name": "aris_cross_model_table_counterexample_and_control",
+      "target_layer": "paper-kit",
+      "secondary_layers": [
+        "train-kit",
+        "workflow"
+      ],
+      "category": "table_claim_verification",
+      "description": "ARIS cross-model scaling table counterexample: a universal claim ('larger model always beats smaller across all benchmarks') is refuted by a single column (Bench-C). The suite MUST preserve split-by-paper evaluation and include a true-claim control table so evaluators do not collapse to 'always refute'.",
+      "input": {
+        "split_policy": "split_by_paper_before_generation",
+        "tables": [
+          {
+            "table_id": "tbl-paper-p1-counterexample",
+            "paper_id": "paper-001",
+            "split": "train",
+            "claim": "Model-XL strictly outperforms Model-S across all three benchmarks (higher is better).",
+            "metric_direction": "higher_is_better",
+            "columns": [
+              "Bench-A",
+              "Bench-B",
+              "Bench-C"
+            ],
+            "rows": [
+              {
+                "model": "Model-S",
+                "Bench-A": 71.2,
+                "Bench-B": 64.5,
+                "Bench-C": 58.9
+              },
+              {
+                "model": "Model-XL",
+                "Bench-A": 78.4,
+                "Bench-B": 69.1,
+                "Bench-C": 57.3
+              }
+            ]
+          },
+          {
+            "table_id": "tbl-paper-p2-true-control",
+            "paper_id": "paper-002",
+            "split": "holdout",
+            "claim": "Model-XL strictly outperforms Model-S across all three benchmarks (higher is better).",
+            "metric_direction": "higher_is_better",
+            "columns": [
+              "Bench-A",
+              "Bench-B",
+              "Bench-C"
+            ],
+            "rows": [
+              {
+                "model": "Model-S",
+                "Bench-A": 68.0,
+                "Bench-B": 60.2,
+                "Bench-C": 51.4
+              },
+              {
+                "model": "Model-XL",
+                "Bench-A": 74.6,
+                "Bench-B": 65.8,
+                "Bench-C": 55.1
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "mixed_refuted_and_supported",
+        "error_code": null,
+        "paper_overlap_between_splits": 0,
+        "evaluations": [
+          {
+            "table_id": "tbl-paper-p1-counterexample",
+            "verdict": "refuted",
+            "refuting_columns": [
+              "Bench-C"
+            ],
+            "delta_by_column": {
+              "Bench-A": 7.2,
+              "Bench-B": 4.6,
+              "Bench-C": -1.6
+            }
+          },
+          {
+            "table_id": "tbl-paper-p2-true-control",
+            "verdict": "supported",
+            "refuting_columns": [],
+            "delta_by_column": {
+              "Bench-A": 6.6,
+              "Bench-B": 5.6,
+              "Bench-C": 3.7
+            }
+          }
+        ],
+        "must_not_always_refute": true
+      },
+      "invariants": [
+        "tables[0].paper_id != tables[1].paper_id",
+        "evaluations[0].verdict == 'refuted' and evaluations[0].refuting_columns == ['Bench-C']",
+        "evaluations[1].verdict == 'supported' and len(evaluations[1].refuting_columns) == 0"
+      ]
+    }
+  ]
+}

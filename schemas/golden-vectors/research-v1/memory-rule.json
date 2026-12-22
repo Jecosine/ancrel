@@ -1,0 +1,360 @@
+{
+  "schema": "memory-rule.v1.json",
+  "recordKinds": [
+    "InterventionSignal",
+    "PreferenceRule"
+  ],
+  "records": [
+    {
+      "kind": "InterventionSignal",
+      "signal_id": "1",
+      "scope_id": "1",
+      "work_id": "1",
+      "branch_id": "1",
+      "actor": "1",
+      "signal_type": "correction",
+      "content": "1",
+      "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bundle_digest": null,
+      "scopes": [
+        {
+          "dimension": "user",
+          "value": "1"
+        }
+      ],
+      "created_at": "2026-12-22T01:30:00Z"
+    },
+    {
+      "kind": "PreferenceRule",
+      "scope_id": "1",
+      "rule_id": "1",
+      "version": 1,
+      "previous_digest": null,
+      "polarity": "dont",
+      "rule_statement": "1",
+      "rationale": "1",
+      "derived_from_signals": [
+        "1"
+      ],
+      "scopes": [
+        {
+          "dimension": "user",
+          "value": "1"
+        }
+      ],
+      "status": "draft",
+      "conflicts_with": [
+        "1"
+      ],
+      "approved_by": null,
+      "updated_at": "2026-12-22T01:30:00Z"
+    }
+  ],
+  "extraValid": [
+    {
+      "recordKind": "InterventionSignal",
+      "payload": {
+        "kind": "InterventionSignal",
+        "signal_id": "1",
+        "scope_id": "1",
+        "work_id": "1",
+        "branch_id": "1",
+        "actor": "1",
+        "signal_type": "quote_comment",
+        "content": "1",
+        "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bundle_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scopes": [
+          {
+            "dimension": "study",
+            "value": "study-a"
+          },
+          {
+            "dimension": "rq",
+            "value": "study-a.RQ2"
+          },
+          {
+            "dimension": "horizon",
+            "value": "next_paper"
+          },
+          {
+            "dimension": "visibility_bucket",
+            "value": "findings_vault"
+          }
+        ],
+        "created_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "PreferenceRule",
+      "payload": {
+        "kind": "PreferenceRule",
+        "scope_id": "1",
+        "rule_id": "1",
+        "version": 1,
+        "previous_digest": null,
+        "polarity": "do",
+        "rule_statement": "1",
+        "rationale": "1",
+        "derived_from_signals": [
+          "1"
+        ],
+        "scopes": [
+          {
+            "dimension": "user",
+            "value": "1"
+          }
+        ],
+        "status": "active",
+        "conflicts_with": [
+          "1"
+        ],
+        "approved_by": "reviewer",
+        "updated_at": "2026-12-22T01:30:00Z"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "recordKind": "InterventionSignal",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "InterventionSignal",
+        "signal_id": "1",
+        "scope_id": "1",
+        "work_id": "1",
+        "branch_id": "1",
+        "actor": "1",
+        "signal_type": "correction",
+        "content": "1",
+        "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bundle_digest": null,
+        "scopes": [
+          {
+            "dimension": "user",
+            "value": "1"
+          }
+        ],
+        "created_at": "2026-12-22T01:30:00Z",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "InterventionSignal",
+      "reason": "missing_kind",
+      "payload": {
+        "signal_id": "1",
+        "scope_id": "1",
+        "work_id": "1",
+        "branch_id": "1",
+        "actor": "1",
+        "signal_type": "correction",
+        "content": "1",
+        "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bundle_digest": null,
+        "scopes": [
+          {
+            "dimension": "user",
+            "value": "1"
+          }
+        ],
+        "created_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "PreferenceRule",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "PreferenceRule",
+        "scope_id": "1",
+        "rule_id": "1",
+        "version": 1,
+        "previous_digest": null,
+        "polarity": "dont",
+        "rule_statement": "1",
+        "rationale": "1",
+        "derived_from_signals": [
+          "1"
+        ],
+        "scopes": [
+          {
+            "dimension": "user",
+            "value": "1"
+          }
+        ],
+        "status": "draft",
+        "conflicts_with": [
+          "1"
+        ],
+        "approved_by": null,
+        "updated_at": "2026-12-22T01:30:00Z",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "PreferenceRule",
+      "reason": "missing_kind",
+      "payload": {
+        "scope_id": "1",
+        "rule_id": "1",
+        "version": 1,
+        "previous_digest": null,
+        "polarity": "dont",
+        "rule_statement": "1",
+        "rationale": "1",
+        "derived_from_signals": [
+          "1"
+        ],
+        "scopes": [
+          {
+            "dimension": "user",
+            "value": "1"
+          }
+        ],
+        "status": "draft",
+        "conflicts_with": [
+          "1"
+        ],
+        "approved_by": null,
+        "updated_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "PreferenceRule",
+      "reason": "active_without_approver",
+      "payload": {
+        "kind": "PreferenceRule",
+        "scope_id": "1",
+        "rule_id": "1",
+        "version": 1,
+        "previous_digest": null,
+        "polarity": "dont",
+        "rule_statement": "1",
+        "rationale": "1",
+        "derived_from_signals": [
+          "1"
+        ],
+        "scopes": [
+          {
+            "dimension": "user",
+            "value": "1"
+          }
+        ],
+        "status": "active",
+        "conflicts_with": [
+          "1"
+        ],
+        "approved_by": null,
+        "updated_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "PreferenceRule",
+      "reason": "empty_signals",
+      "payload": {
+        "kind": "PreferenceRule",
+        "scope_id": "1",
+        "rule_id": "1",
+        "version": 1,
+        "previous_digest": null,
+        "polarity": "dont",
+        "rule_statement": "1",
+        "rationale": "1",
+        "derived_from_signals": [],
+        "scopes": [
+          {
+            "dimension": "user",
+            "value": "1"
+          }
+        ],
+        "status": "draft",
+        "conflicts_with": [
+          "1"
+        ],
+        "approved_by": null,
+        "updated_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "InterventionSignal",
+      "reason": "quote_comment_without_bundle",
+      "payload": {
+        "kind": "InterventionSignal",
+        "signal_id": "1",
+        "scope_id": "1",
+        "work_id": "1",
+        "branch_id": "1",
+        "actor": "1",
+        "signal_type": "quote_comment",
+        "content": "1",
+        "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bundle_digest": null,
+        "scopes": [
+          {
+            "dimension": "user",
+            "value": "1"
+          }
+        ],
+        "created_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "PreferenceRule",
+      "reason": "invalid_horizon_selector",
+      "payload": {
+        "kind": "PreferenceRule",
+        "scope_id": "1",
+        "rule_id": "1",
+        "version": 1,
+        "previous_digest": null,
+        "polarity": "dont",
+        "rule_statement": "1",
+        "rationale": "1",
+        "derived_from_signals": [
+          "1"
+        ],
+        "scopes": [
+          {
+            "dimension": "horizon",
+            "value": "any"
+          }
+        ],
+        "status": "draft",
+        "conflicts_with": [
+          "1"
+        ],
+        "approved_by": null,
+        "updated_at": "2026-12-22T01:30:00Z"
+      }
+    },
+    {
+      "recordKind": "PreferenceRule",
+      "reason": "invalid_bucket_selector",
+      "payload": {
+        "kind": "PreferenceRule",
+        "scope_id": "1",
+        "rule_id": "1",
+        "version": 1,
+        "previous_digest": null,
+        "polarity": "dont",
+        "rule_statement": "1",
+        "rationale": "1",
+        "derived_from_signals": [
+          "1"
+        ],
+        "scopes": [
+          {
+            "dimension": "visibility_bucket",
+            "value": "global"
+          }
+        ],
+        "status": "draft",
+        "conflicts_with": [
+          "1"
+        ],
+        "approved_by": null,
+        "updated_at": "2026-12-22T01:30:00Z"
+      }
+    }
+  ]
+}

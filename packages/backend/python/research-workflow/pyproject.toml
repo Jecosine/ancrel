@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ancrel-research-workflow"
+version = "0.1.0"
+description = "Domain-agnostic research workflow engine, contracts, ledger, ref resolution, preference routing, and shared host composition for Ancrel."
+requires-python = ">=3.12"
+dependencies = [
+    "ancrel-task-runtime>=0.4.0,<0.5",
+    "ancrel-rsi-kernel>=0.4.0,<0.5",
+    "pydantic>=2.10,<3",
+    "jsonschema[format]>=4.23,<5",
+]
+
+[project.optional-dependencies]
+evolution = [
+    "ancrel-rsi-evolution>=0.5.0,<0.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ancrel_research_workflow"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"../../../../schemas/exploration.v1.json" = "ancrel_research_workflow/schemas/exploration.v1.json"
+"../../../../schemas/composition-lock.v1.json" = "ancrel_research_workflow/schemas/composition-lock.v1.json"
+"../../../../schemas/ref-bundle.v1.json" = "ancrel_research_workflow/schemas/ref-bundle.v1.json"
+"../../../../schemas/memory-rule.v1.json" = "ancrel_research_workflow/schemas/memory-rule.v1.json"

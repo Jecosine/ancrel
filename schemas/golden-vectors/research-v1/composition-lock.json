@@ -1,0 +1,1280 @@
+{
+  "schema": "composition-lock.v1.json",
+  "recordKinds": [
+    "KitManifest",
+    "CompositionLock",
+    "RunPin"
+  ],
+  "records": [
+    {
+      "kind": "KitManifest",
+      "kit": {
+        "id": "ancrel-example-kit",
+        "version": "1.0.0"
+      },
+      "workflow": {
+        "id": "ancrel-research-workflow",
+        "version": "0.1.0"
+      },
+      "policy": {
+        "id": "review",
+        "version": "1.0.0"
+      },
+      "skill": {
+        "id": "research-skill",
+        "version": "1.0.0"
+      },
+      "allow": [
+        "read.approved",
+        "draft.local",
+        "brief.emit",
+        "ref.quote",
+        "ref.bundle"
+      ],
+      "optional": [
+        "memory.read",
+        "memory.propose",
+        "probe.run",
+        "proposal.submit"
+      ],
+      "requires": {
+        "kernel": {
+          "min_inclusive": "0.4.0",
+          "max_exclusive": "0.5.0"
+        },
+        "wire": [
+          {
+            "id": "cli-envelope",
+            "major": 1
+          },
+          {
+            "id": "exploration",
+            "major": 1
+          },
+          {
+            "id": "composition-lock",
+            "major": 1
+          },
+          {
+            "id": "ref-bundle",
+            "major": 1
+          },
+          {
+            "id": "memory-rule",
+            "major": 1
+          }
+        ],
+        "spi": [
+          {
+            "id": "workflow",
+            "major": 1
+          },
+          {
+            "id": "ref",
+            "major": 1
+          },
+          {
+            "id": "preference",
+            "major": 1
+          },
+          {
+            "id": "driver",
+            "major": 1
+          },
+          {
+            "id": "ledger",
+            "major": 1
+          }
+        ]
+      },
+      "drivers": [
+        {
+          "slot": "source",
+          "component": {
+            "id": "local.snapshot",
+            "version": "1.0.0"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "CompositionLock",
+      "manifest_digest": "d9a265ec6d6bcb81a9a6d97c1fc834e937971c6d7a134194f54413067b32e25b",
+      "allow": [
+        "read.approved",
+        "draft.local",
+        "brief.emit",
+        "ref.quote",
+        "ref.bundle"
+      ],
+      "optional": [
+        "memory.read",
+        "memory.propose",
+        "probe.run",
+        "proposal.submit"
+      ],
+      "kit": {
+        "id": "ancrel-example-kit",
+        "version": "1.0.0",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "workflow": {
+        "id": "ancrel-research-workflow",
+        "version": "0.1.0",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "policy": {
+        "id": "review",
+        "version": "1.0.0",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "skill": {
+        "id": "research-skill",
+        "version": "1.0.0",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "kernel": {
+        "id": "ancrel-rsi-kernel",
+        "version": "0.4.0",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "task_runtime": {
+        "id": "ancrel-task-runtime",
+        "version": "0.4.0",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "environment_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "drivers": [
+        {
+          "slot": "source",
+          "component": {
+            "id": "local.snapshot",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      ],
+      "compatibility": {
+        "kernel": {
+          "min_inclusive": "0.4.0",
+          "max_exclusive": "0.5.0"
+        },
+        "workflow": {
+          "min_inclusive": "0.1.0",
+          "max_exclusive": "0.2.0"
+        },
+        "matrix_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "wire": [
+          {
+            "id": "cli-envelope",
+            "major": 1
+          },
+          {
+            "id": "exploration",
+            "major": 1
+          },
+          {
+            "id": "composition-lock",
+            "major": 1
+          },
+          {
+            "id": "ref-bundle",
+            "major": 1
+          },
+          {
+            "id": "memory-rule",
+            "major": 1
+          }
+        ],
+        "spi": [
+          {
+            "id": "workflow",
+            "major": 1
+          },
+          {
+            "id": "ref",
+            "major": 1
+          },
+          {
+            "id": "preference",
+            "major": 1
+          },
+          {
+            "id": "driver",
+            "major": 1
+          },
+          {
+            "id": "ledger",
+            "major": 1
+          }
+        ]
+      },
+      "wire": [
+        {
+          "id": "cli-envelope",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "exploration",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "composition-lock",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "ref-bundle",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "memory-rule",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "spi": [
+        {
+          "id": "workflow",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "ref",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "preference",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "driver",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "ledger",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "kind": "RunPin",
+      "scope_id": "project",
+      "task_id": "t",
+      "run_id": "r",
+      "pinned_at": "2026-12-22T01:30:00Z",
+      "lock_digest": "403ca271520cae07e706dec3cd645a27710ab8a5fc00fd53979c35cd94cb2720",
+      "manifest_digest": "d9a265ec6d6bcb81a9a6d97c1fc834e937971c6d7a134194f54413067b32e25b"
+    }
+  ],
+  "extraValid": [],
+  "negative": [
+    {
+      "recordKind": "KitManifest",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "KitManifest",
+        "kit": {
+          "id": "ancrel-example-kit",
+          "version": "1.0.0"
+        },
+        "workflow": {
+          "id": "ancrel-research-workflow",
+          "version": "0.1.0"
+        },
+        "policy": {
+          "id": "review",
+          "version": "1.0.0"
+        },
+        "skill": {
+          "id": "research-skill",
+          "version": "1.0.0"
+        },
+        "allow": [
+          "read.approved",
+          "draft.local",
+          "brief.emit",
+          "ref.quote",
+          "ref.bundle"
+        ],
+        "optional": [
+          "memory.read",
+          "memory.propose",
+          "probe.run",
+          "proposal.submit"
+        ],
+        "requires": {
+          "kernel": {
+            "min_inclusive": "0.4.0",
+            "max_exclusive": "0.5.0"
+          },
+          "wire": [
+            {
+              "id": "cli-envelope",
+              "major": 1
+            },
+            {
+              "id": "exploration",
+              "major": 1
+            },
+            {
+              "id": "composition-lock",
+              "major": 1
+            },
+            {
+              "id": "ref-bundle",
+              "major": 1
+            },
+            {
+              "id": "memory-rule",
+              "major": 1
+            }
+          ],
+          "spi": [
+            {
+              "id": "workflow",
+              "major": 1
+            },
+            {
+              "id": "ref",
+              "major": 1
+            },
+            {
+              "id": "preference",
+              "major": 1
+            },
+            {
+              "id": "driver",
+              "major": 1
+            },
+            {
+              "id": "ledger",
+              "major": 1
+            }
+          ]
+        },
+        "drivers": [
+          {
+            "slot": "source",
+            "component": {
+              "id": "local.snapshot",
+              "version": "1.0.0"
+            }
+          }
+        ],
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "KitManifest",
+      "reason": "missing_kind",
+      "payload": {
+        "kit": {
+          "id": "ancrel-example-kit",
+          "version": "1.0.0"
+        },
+        "workflow": {
+          "id": "ancrel-research-workflow",
+          "version": "0.1.0"
+        },
+        "policy": {
+          "id": "review",
+          "version": "1.0.0"
+        },
+        "skill": {
+          "id": "research-skill",
+          "version": "1.0.0"
+        },
+        "allow": [
+          "read.approved",
+          "draft.local",
+          "brief.emit",
+          "ref.quote",
+          "ref.bundle"
+        ],
+        "optional": [
+          "memory.read",
+          "memory.propose",
+          "probe.run",
+          "proposal.submit"
+        ],
+        "requires": {
+          "kernel": {
+            "min_inclusive": "0.4.0",
+            "max_exclusive": "0.5.0"
+          },
+          "wire": [
+            {
+              "id": "cli-envelope",
+              "major": 1
+            },
+            {
+              "id": "exploration",
+              "major": 1
+            },
+            {
+              "id": "composition-lock",
+              "major": 1
+            },
+            {
+              "id": "ref-bundle",
+              "major": 1
+            },
+            {
+              "id": "memory-rule",
+              "major": 1
+            }
+          ],
+          "spi": [
+            {
+              "id": "workflow",
+              "major": 1
+            },
+            {
+              "id": "ref",
+              "major": 1
+            },
+            {
+              "id": "preference",
+              "major": 1
+            },
+            {
+              "id": "driver",
+              "major": 1
+            },
+            {
+              "id": "ledger",
+              "major": 1
+            }
+          ]
+        },
+        "drivers": [
+          {
+            "slot": "source",
+            "component": {
+              "id": "local.snapshot",
+              "version": "1.0.0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "recordKind": "CompositionLock",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "CompositionLock",
+        "manifest_digest": "d9a265ec6d6bcb81a9a6d97c1fc834e937971c6d7a134194f54413067b32e25b",
+        "allow": [
+          "read.approved",
+          "draft.local",
+          "brief.emit",
+          "ref.quote",
+          "ref.bundle"
+        ],
+        "optional": [
+          "memory.read",
+          "memory.propose",
+          "probe.run",
+          "proposal.submit"
+        ],
+        "kit": {
+          "id": "ancrel-example-kit",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "workflow": {
+          "id": "ancrel-research-workflow",
+          "version": "0.1.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "policy": {
+          "id": "review",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "skill": {
+          "id": "research-skill",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "kernel": {
+          "id": "ancrel-rsi-kernel",
+          "version": "0.4.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "task_runtime": {
+          "id": "ancrel-task-runtime",
+          "version": "0.4.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "environment_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "drivers": [
+          {
+            "slot": "source",
+            "component": {
+              "id": "local.snapshot",
+              "version": "1.0.0",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ],
+        "compatibility": {
+          "kernel": {
+            "min_inclusive": "0.4.0",
+            "max_exclusive": "0.5.0"
+          },
+          "workflow": {
+            "min_inclusive": "0.1.0",
+            "max_exclusive": "0.2.0"
+          },
+          "matrix_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "wire": [
+            {
+              "id": "cli-envelope",
+              "major": 1
+            },
+            {
+              "id": "exploration",
+              "major": 1
+            },
+            {
+              "id": "composition-lock",
+              "major": 1
+            },
+            {
+              "id": "ref-bundle",
+              "major": 1
+            },
+            {
+              "id": "memory-rule",
+              "major": 1
+            }
+          ],
+          "spi": [
+            {
+              "id": "workflow",
+              "major": 1
+            },
+            {
+              "id": "ref",
+              "major": 1
+            },
+            {
+              "id": "preference",
+              "major": 1
+            },
+            {
+              "id": "driver",
+              "major": 1
+            },
+            {
+              "id": "ledger",
+              "major": 1
+            }
+          ]
+        },
+        "wire": [
+          {
+            "id": "cli-envelope",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "exploration",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "composition-lock",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ref-bundle",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "memory-rule",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "spi": [
+          {
+            "id": "workflow",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ref",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "preference",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "driver",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ledger",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "CompositionLock",
+      "reason": "missing_kind",
+      "payload": {
+        "manifest_digest": "d9a265ec6d6bcb81a9a6d97c1fc834e937971c6d7a134194f54413067b32e25b",
+        "allow": [
+          "read.approved",
+          "draft.local",
+          "brief.emit",
+          "ref.quote",
+          "ref.bundle"
+        ],
+        "optional": [
+          "memory.read",
+          "memory.propose",
+          "probe.run",
+          "proposal.submit"
+        ],
+        "kit": {
+          "id": "ancrel-example-kit",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "workflow": {
+          "id": "ancrel-research-workflow",
+          "version": "0.1.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "policy": {
+          "id": "review",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "skill": {
+          "id": "research-skill",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "kernel": {
+          "id": "ancrel-rsi-kernel",
+          "version": "0.4.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "task_runtime": {
+          "id": "ancrel-task-runtime",
+          "version": "0.4.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "environment_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "drivers": [
+          {
+            "slot": "source",
+            "component": {
+              "id": "local.snapshot",
+              "version": "1.0.0",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ],
+        "compatibility": {
+          "kernel": {
+            "min_inclusive": "0.4.0",
+            "max_exclusive": "0.5.0"
+          },
+          "workflow": {
+            "min_inclusive": "0.1.0",
+            "max_exclusive": "0.2.0"
+          },
+          "matrix_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "wire": [
+            {
+              "id": "cli-envelope",
+              "major": 1
+            },
+            {
+              "id": "exploration",
+              "major": 1
+            },
+            {
+              "id": "composition-lock",
+              "major": 1
+            },
+            {
+              "id": "ref-bundle",
+              "major": 1
+            },
+            {
+              "id": "memory-rule",
+              "major": 1
+            }
+          ],
+          "spi": [
+            {
+              "id": "workflow",
+              "major": 1
+            },
+            {
+              "id": "ref",
+              "major": 1
+            },
+            {
+              "id": "preference",
+              "major": 1
+            },
+            {
+              "id": "driver",
+              "major": 1
+            },
+            {
+              "id": "ledger",
+              "major": 1
+            }
+          ]
+        },
+        "wire": [
+          {
+            "id": "cli-envelope",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "exploration",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "composition-lock",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ref-bundle",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "memory-rule",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "spi": [
+          {
+            "id": "workflow",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ref",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "preference",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "driver",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ledger",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "recordKind": "RunPin",
+      "reason": "unknown_field",
+      "payload": {
+        "kind": "RunPin",
+        "scope_id": "project",
+        "task_id": "t",
+        "run_id": "r",
+        "pinned_at": "2026-12-22T01:30:00Z",
+        "lock_digest": "403ca271520cae07e706dec3cd645a27710ab8a5fc00fd53979c35cd94cb2720",
+        "manifest_digest": "d9a265ec6d6bcb81a9a6d97c1fc834e937971c6d7a134194f54413067b32e25b",
+        "extra_unknown": true
+      }
+    },
+    {
+      "recordKind": "RunPin",
+      "reason": "missing_kind",
+      "payload": {
+        "scope_id": "project",
+        "task_id": "t",
+        "run_id": "r",
+        "pinned_at": "2026-12-22T01:30:00Z",
+        "lock_digest": "403ca271520cae07e706dec3cd645a27710ab8a5fc00fd53979c35cd94cb2720",
+        "manifest_digest": "d9a265ec6d6bcb81a9a6d97c1fc834e937971c6d7a134194f54413067b32e25b"
+      }
+    },
+    {
+      "recordKind": "KitManifest",
+      "reason": "forbidden_release_publish",
+      "payload": {
+        "kind": "KitManifest",
+        "kit": {
+          "id": "ancrel-example-kit",
+          "version": "1.0.0"
+        },
+        "workflow": {
+          "id": "ancrel-research-workflow",
+          "version": "0.1.0"
+        },
+        "policy": {
+          "id": "review",
+          "version": "1.0.0"
+        },
+        "skill": {
+          "id": "research-skill",
+          "version": "1.0.0"
+        },
+        "allow": [
+          "release.publish"
+        ],
+        "optional": [
+          "memory.read",
+          "memory.propose",
+          "probe.run",
+          "proposal.submit"
+        ],
+        "requires": {
+          "kernel": {
+            "min_inclusive": "0.4.0",
+            "max_exclusive": "0.5.0"
+          },
+          "wire": [
+            {
+              "id": "cli-envelope",
+              "major": 1
+            },
+            {
+              "id": "exploration",
+              "major": 1
+            },
+            {
+              "id": "composition-lock",
+              "major": 1
+            },
+            {
+              "id": "ref-bundle",
+              "major": 1
+            },
+            {
+              "id": "memory-rule",
+              "major": 1
+            }
+          ],
+          "spi": [
+            {
+              "id": "workflow",
+              "major": 1
+            },
+            {
+              "id": "ref",
+              "major": 1
+            },
+            {
+              "id": "preference",
+              "major": 1
+            },
+            {
+              "id": "driver",
+              "major": 1
+            },
+            {
+              "id": "ledger",
+              "major": 1
+            }
+          ]
+        },
+        "drivers": [
+          {
+            "slot": "source",
+            "component": {
+              "id": "local.snapshot",
+              "version": "1.0.0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "recordKind": "CompositionLock",
+      "reason": "wildcard_capability",
+      "payload": {
+        "kind": "CompositionLock",
+        "manifest_digest": "d9a265ec6d6bcb81a9a6d97c1fc834e937971c6d7a134194f54413067b32e25b",
+        "allow": [
+          "read.approved",
+          "draft.local",
+          "brief.emit",
+          "ref.quote",
+          "ref.bundle"
+        ],
+        "optional": [
+          "*"
+        ],
+        "kit": {
+          "id": "ancrel-example-kit",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "workflow": {
+          "id": "ancrel-research-workflow",
+          "version": "0.1.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "policy": {
+          "id": "review",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "skill": {
+          "id": "research-skill",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "kernel": {
+          "id": "ancrel-rsi-kernel",
+          "version": "0.4.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "task_runtime": {
+          "id": "ancrel-task-runtime",
+          "version": "0.4.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "environment_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "drivers": [
+          {
+            "slot": "source",
+            "component": {
+              "id": "local.snapshot",
+              "version": "1.0.0",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ],
+        "compatibility": {
+          "kernel": {
+            "min_inclusive": "0.4.0",
+            "max_exclusive": "0.5.0"
+          },
+          "workflow": {
+            "min_inclusive": "0.1.0",
+            "max_exclusive": "0.2.0"
+          },
+          "matrix_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "wire": [
+            {
+              "id": "cli-envelope",
+              "major": 1
+            },
+            {
+              "id": "exploration",
+              "major": 1
+            },
+            {
+              "id": "composition-lock",
+              "major": 1
+            },
+            {
+              "id": "ref-bundle",
+              "major": 1
+            },
+            {
+              "id": "memory-rule",
+              "major": 1
+            }
+          ],
+          "spi": [
+            {
+              "id": "workflow",
+              "major": 1
+            },
+            {
+              "id": "ref",
+              "major": 1
+            },
+            {
+              "id": "preference",
+              "major": 1
+            },
+            {
+              "id": "driver",
+              "major": 1
+            },
+            {
+              "id": "ledger",
+              "major": 1
+            }
+          ]
+        },
+        "wire": [
+          {
+            "id": "cli-envelope",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "exploration",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "composition-lock",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ref-bundle",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "memory-rule",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "spi": [
+          {
+            "id": "workflow",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ref",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "preference",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "driver",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ledger",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "recordKind": "CompositionLock",
+      "reason": "kernel_missing_digest",
+      "payload": {
+        "kind": "CompositionLock",
+        "manifest_digest": "d9a265ec6d6bcb81a9a6d97c1fc834e937971c6d7a134194f54413067b32e25b",
+        "allow": [
+          "read.approved",
+          "draft.local",
+          "brief.emit",
+          "ref.quote",
+          "ref.bundle"
+        ],
+        "optional": [
+          "memory.read",
+          "memory.propose",
+          "probe.run",
+          "proposal.submit"
+        ],
+        "kit": {
+          "id": "ancrel-example-kit",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "workflow": {
+          "id": "ancrel-research-workflow",
+          "version": "0.1.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "policy": {
+          "id": "review",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "skill": {
+          "id": "research-skill",
+          "version": "1.0.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "kernel": {
+          "id": "kernel",
+          "version": "1.0.0"
+        },
+        "task_runtime": {
+          "id": "ancrel-task-runtime",
+          "version": "0.4.0",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "environment_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "drivers": [
+          {
+            "slot": "source",
+            "component": {
+              "id": "local.snapshot",
+              "version": "1.0.0",
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ],
+        "compatibility": {
+          "kernel": {
+            "min_inclusive": "0.4.0",
+            "max_exclusive": "0.5.0"
+          },
+          "workflow": {
+            "min_inclusive": "0.1.0",
+            "max_exclusive": "0.2.0"
+          },
+          "matrix_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "wire": [
+            {
+              "id": "cli-envelope",
+              "major": 1
+            },
+            {
+              "id": "exploration",
+              "major": 1
+            },
+            {
+              "id": "composition-lock",
+              "major": 1
+            },
+            {
+              "id": "ref-bundle",
+              "major": 1
+            },
+            {
+              "id": "memory-rule",
+              "major": 1
+            }
+          ],
+          "spi": [
+            {
+              "id": "workflow",
+              "major": 1
+            },
+            {
+              "id": "ref",
+              "major": 1
+            },
+            {
+              "id": "preference",
+              "major": 1
+            },
+            {
+              "id": "driver",
+              "major": 1
+            },
+            {
+              "id": "ledger",
+              "major": 1
+            }
+          ]
+        },
+        "wire": [
+          {
+            "id": "cli-envelope",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "exploration",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "composition-lock",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ref-bundle",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "memory-rule",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "spi": [
+          {
+            "id": "workflow",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ref",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "preference",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "driver",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "id": "ledger",
+            "version": "1.0.0",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "recordKind": "RunPin",
+      "reason": "short_lock_digest",
+      "payload": {
+        "kind": "RunPin",
+        "scope_id": "project",
+        "task_id": "t",
+        "run_id": "r",
+        "pinned_at": "2026-12-22T01:30:00Z",
+        "lock_digest": "1234",
+        "manifest_digest": "d9a265ec6d6bcb81a9a6d97c1fc834e937971c6d7a134194f54413067b32e25b"
+      }
+    }
+  ]
+}

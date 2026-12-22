@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ref-bundle.v1.json",
+  "description": "A quote binds one projection and optionally its translated counterpart. A bundle carries the exact anchor snapshots for offline review.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/RefAnchor"
+    },
+    {
+      "$ref": "#/$defs/RefBundle"
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@-]*$"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "RefAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "scope_id",
+        "work_id",
+        "anchor_digest",
+        "short_hash",
+        "display_label",
+        "target_kind",
+        "target_id",
+        "revision_id",
+        "artifact_digest",
+        "projection_digest",
+        "location",
+        "cell",
+        "language",
+        "bilingual_pair",
+        "exact_quote",
+        "fingerprint"
+      ],
+      "properties": {
+        "kind": {
+          "const": "RefAnchor"
+        },
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "work_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "anchor_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "short_hash": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 12,
+          "pattern": "^[0-9a-f]{12}$"
+        },
+        "display_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72,
+          "pattern": "\\S"
+        },
+        "target_kind": {
+          "type": "string",
+          "enum": [
+            "prose",
+            "figure",
+            "table",
+            "cell",
+            "experiment",
+            "claim",
+            "branch"
+          ]
+        },
+        "target_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "revision_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "artifact_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "projection_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "location": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          ],
+          "minItems": 4,
+          "maxItems": 4,
+          "items": false,
+          "description": "[section_id, block_id, start, end) in the frozen target projection. Offsets count Unicode scalar values."
+        },
+        "cell": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "row_id",
+                "column_id"
+              ],
+              "properties": {
+                "row_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "column_id": {
+                  "$ref": "#/$defs/Id"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "language": {
+          "$ref": "#/$defs/Id"
+        },
+        "bilingual_pair": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pair_id",
+                "peer_target_id",
+                "peer_revision_id",
+                "peer_language",
+                "peer_projection_digest",
+                "peer_location",
+                "peer_quote"
+              ],
+              "properties": {
+                "pair_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "peer_target_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "peer_revision_id": {
+                  "$ref": "#/$defs/Id"
+                },
+                "peer_language": {
+                  "$ref": "#/$defs/Id"
+                },
+                "peer_projection_digest": {
+                  "$ref": "#/$defs/Digest"
+                },
+                "peer_location": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "$ref": "#/$defs/Id"
+                    },
+                    {
+                      "$ref": "#/$defs/Id"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  ],
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": false,
+                  "description": "[section_id, block_id, start, end) in the frozen target projection. Offsets count Unicode scalar values."
+                },
+                "peer_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8192,
+                  "pattern": "\\S"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exact_quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "pattern": "\\S"
+        },
+        "fingerprint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "section_digest",
+            "normalized_quote_digest",
+            "prefix",
+            "suffix"
+          ],
+          "properties": {
+            "section_digest": {
+              "$ref": "#/$defs/Digest"
+            },
+            "normalized_quote_digest": {
+              "$ref": "#/$defs/Digest"
+            },
+            "prefix": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "suffix": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "target_kind": {
+            "const": "cell"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "cell": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "cell": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "RefBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "scope_id",
+        "work_id",
+        "branch_id",
+        "bundle_id",
+        "version",
+        "previous_digest",
+        "anchors",
+        "revision_comment",
+        "author",
+        "status",
+        "updated_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "RefBundle"
+        },
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "work_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "bundle_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "previous_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RefAnchor"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "revision_comment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "pattern": "\\S"
+        },
+        "author": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "sent",
+            "resolved",
+            "stale"
+          ]
+        },
+        "updated_at": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    }
+  }
+}

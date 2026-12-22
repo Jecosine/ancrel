@@ -1,0 +1,372 @@
+{
+  "schema_version": "ancrel.fixtures.v1",
+  "suite": "ref-bundle-and-memory",
+  "description": "Deterministic golden fixtures for atomic text/figure/cell/experiment reference anchors, composite multi-ref bundles ('大引用') with stale fallback on paragraph edit/move, and 'don't' intervention cluster consolidation with strict scope routing.",
+  "source_refs": [
+    "wave-a:w2-internal/report.md#4",
+    "wave-a:w2-internal/report.md#6",
+    "wave-a:w1-aris/report.md#E"
+  ],
+  "fixtures": [
+    {
+      "id": "RM-001",
+      "name": "atomic_ref_anchors_and_composite_bundle",
+      "target_layer": "paper-kit",
+      "secondary_layers": [
+        "kernel"
+      ],
+      "category": "reference_bundle",
+      "description": "Defines atomic anchors across text, figure, table cell, and experiment run, grouped into a composite multi-ref bundle ('大引用'). All anchors resolve cleanly when document snapshot matches the pinned digest.",
+      "input": {
+        "document_id": "ms-paper-001",
+        "document_revision": "rev-10",
+        "document_sha256": "sha256:doc-rev-10",
+        "bundle_id": "bundle-big-ref-001",
+        "bundle_label": "大引用 · Section 4 Key Result",
+        "atomic_refs": [
+          {
+            "ref_id": "ref-text-01",
+            "kind": "text",
+            "path": "sections/04-results.md",
+            "paragraph_id": "p-04-02",
+            "quote": "H1 lowers selective risk by 5.56 percentage points at K=54.",
+            "quote_sha256": "sha256:q-h1-556",
+            "char_range": [
+              120,
+              178
+            ]
+          },
+          {
+            "ref_id": "ref-fig-01",
+            "kind": "figure",
+            "path": "figures/risk-coverage-curve.svg",
+            "figure_id": "fig-2",
+            "panel": "b",
+            "artifact_sha256": "sha256:fig-2-svg"
+          },
+          {
+            "ref_id": "ref-cell-01",
+            "kind": "cell",
+            "path": "tables/main-results.json",
+            "table_id": "tbl-1",
+            "row_key": "H1",
+            "col_key": "delta_pp",
+            "value": -5.56,
+            "snapshot_sha256": "sha256:tbl-1-json"
+          },
+          {
+            "ref_id": "ref-exp-01",
+            "kind": "experiment",
+            "run_id": "run-h1-72-001",
+            "metric": "delta_selective_risk_pp",
+            "value": -5.56,
+            "data_slice": "health_contradict_72_v2",
+            "artifact_sha256": "sha256:run-h1-72-001"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "resolved",
+        "error_code": null,
+        "bundle_id": "bundle-big-ref-001",
+        "resolved_count": 4,
+        "stale_count": 0,
+        "broken_count": 0,
+        "all_kinds_present": [
+          "cell",
+          "experiment",
+          "figure",
+          "text"
+        ],
+        "bundle_status": "fresh"
+      },
+      "invariants": [
+        "len(atomic_refs) == resolved_count",
+        "stale_count == 0 and broken_count == 0",
+        "set(r.kind for r in atomic_refs) == {'text', 'figure', 'cell', 'experiment'}"
+      ]
+    },
+    {
+      "id": "RM-002",
+      "name": "composite_bundle_stale_fallback_on_move_and_edit",
+      "target_layer": "paper-kit",
+      "secondary_layers": [
+        "workflow"
+      ],
+      "category": "reference_bundle",
+      "description": "When a pinned paragraph is moved (exact quote hash still found at new offset) it yields stale_relocated with fallback anchor. When the paragraph text is edited (quote hash missing) it yields stale_text_mismatch and degrades the composite bundle to stale_partial without silently dropping the ref.",
+      "input": {
+        "bundle_id": "bundle-big-ref-001",
+        "pinned_refs": [
+          {
+            "ref_id": "ref-text-moved",
+            "kind": "text",
+            "path": "sections/04-results.md",
+            "original_char_range": [
+              120,
+              178
+            ],
+            "quote": "H1 lowers selective risk by 5.56 percentage points at K=54.",
+            "quote_sha256": "sha256:q-h1-556"
+          },
+          {
+            "ref_id": "ref-text-edited",
+            "kind": "text",
+            "path": "sections/04-results.md",
+            "original_char_range": [
+              200,
+              260
+            ],
+            "quote": "All three required comparators G1, G2, and G3 reached K=54.",
+            "quote_sha256": "sha256:q-g123-54"
+          },
+          {
+            "ref_id": "ref-exp-01",
+            "kind": "experiment",
+            "run_id": "run-h1-72-001",
+            "artifact_sha256": "sha256:run-h1-72-001"
+          }
+        ],
+        "new_document_snapshot": {
+          "document_revision": "rev-11",
+          "moved_matches": {
+            "ref-text-moved": {
+              "found_exact_quote": true,
+              "new_char_range": [
+                310,
+                368
+              ]
+            }
+          },
+          "edited_matches": {
+            "ref-text-edited": {
+              "found_exact_quote": false,
+              "candidate_text": "Only G1 and G3 reached K=54; G2 was omitted.",
+              "new_quote_sha256": "sha256:q-g13-only"
+            }
+          },
+          "experiment_unchanged": [
+            "ref-exp-01"
+          ]
+        }
+      },
+      "expected": {
+        "outcome": "stale_review",
+        "error_code": "ERR_REF_BUNDLE_STALE",
+        "bundle_status": "stale_partial",
+        "silently_dropped_refs": 0,
+        "ref_states": [
+          {
+            "ref_id": "ref-text-moved",
+            "status": "stale_relocated",
+            "fallback_char_range": [
+              310,
+              368
+            ],
+            "requires_human_rebind": false
+          },
+          {
+            "ref_id": "ref-text-edited",
+            "status": "stale_text_mismatch",
+            "fallback_char_range": null,
+            "requires_human_rebind": true
+          },
+          {
+            "ref_id": "ref-exp-01",
+            "status": "fresh",
+            "fallback_char_range": null,
+            "requires_human_rebind": false
+          }
+        ]
+      },
+      "invariants": [
+        "len(ref_states) == len(pinned_refs)",
+        "silently_dropped_refs == 0",
+        "bundle_status == 'stale_partial'",
+        "ref_states[0].status == 'stale_relocated' and ref_states[1].status == 'stale_text_mismatch'"
+      ]
+    },
+    {
+      "id": "RM-003",
+      "name": "dont_cluster_consolidation_5_raw_to_2_do_1_conflict_1_retired",
+      "target_layer": "workflow",
+      "secondary_layers": [
+        "paper-kit"
+      ],
+      "category": "memory_consolidation",
+      "description": "Consolidating 5 raw 'don't' user interventions produces exactly 2 positive 'do' rules, 1 flagged conflict pair requiring resolution, and 1 retired superseded rule, preserving lineage back to all 5 raw interventions.",
+      "input": {
+        "cluster_id": "cluster-prose-dont-001",
+        "raw_interventions": [
+          {
+            "id": "dont-1",
+            "scope": "paper.prose.en",
+            "text": "Don't use hype adjectives like 'groundbreaking' or 'revolutionary'.",
+            "status": "active",
+            "timestamp": "2026-12-10T10:00:00Z"
+          },
+          {
+            "id": "dont-2",
+            "scope": "paper.prose.en",
+            "text": "Don't exaggerate pilot results beyond the tested slice.",
+            "status": "active",
+            "timestamp": "2026-12-11T10:00:00Z"
+          },
+          {
+            "id": "dont-3",
+            "scope": "paper.prose.en",
+            "text": "Don't write passive voice in the abstract.",
+            "status": "active",
+            "timestamp": "2026-12-12T10:00:00Z"
+          },
+          {
+            "id": "dont-4",
+            "scope": "paper.prose.en",
+            "text": "Don't omit statistical hedging in the abstract even if it forces passive phrasing.",
+            "status": "active",
+            "timestamp": "2026-12-13T10:00:00Z"
+          },
+          {
+            "id": "dont-5",
+            "scope": "paper.prose.en",
+            "text": "Don't cite arXiv preprints before camera-ready (superseded policy).",
+            "status": "superseded",
+            "timestamp": "2026-12-01T10:00:00Z"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "consolidated_with_conflict",
+        "error_code": null,
+        "counts": {
+          "raw_dont_input": 5,
+          "positive_do_rules": 2,
+          "conflict_pairs": 1,
+          "retired_rules": 1
+        },
+        "positive_do_rules": [
+          {
+            "rule_id": "do-001",
+            "scope": "paper.prose.en",
+            "text": "Use neutral, evidence-backed terminology without promotional adjectives.",
+            "derived_from": [
+              "dont-1"
+            ]
+          },
+          {
+            "rule_id": "do-002",
+            "scope": "paper.prose.en",
+            "text": "State the exact tested slice and scope boundary alongside every quantitative claim.",
+            "derived_from": [
+              "dont-2"
+            ]
+          }
+        ],
+        "conflict_pairs": [
+          {
+            "pair_id": "conflict-001",
+            "scope": "paper.prose.en",
+            "left_id": "dont-3",
+            "right_id": "dont-4",
+            "reason": "Direct tension between banning passive voice and requiring hedging phrases that may use passive constructions."
+          }
+        ],
+        "retired_rules": [
+          {
+            "rule_id": "retired-001",
+            "derived_from": [
+              "dont-5"
+            ],
+            "reason": "superseded_policy"
+          }
+        ],
+        "all_raw_ids_accounted_for": [
+          "dont-1",
+          "dont-2",
+          "dont-3",
+          "dont-4",
+          "dont-5"
+        ]
+      },
+      "invariants": [
+        "counts.raw_dont_input == 5",
+        "counts.positive_do_rules == 2",
+        "counts.conflict_pairs == 1",
+        "counts.retired_rules == 1",
+        "counts.positive_do_rules + 2 * counts.conflict_pairs + counts.retired_rules == counts.raw_dont_input"
+      ]
+    },
+    {
+      "id": "RM-004",
+      "name": "scope_routing_prose_en_isolation",
+      "target_layer": "kernel",
+      "secondary_layers": [
+        "workflow",
+        "paper-kit"
+      ],
+      "category": "scope_routing",
+      "description": "When routing memory rules to the 'prose-en' agent/step, the router MUST deliver ONLY rules scoped to 'paper.prose.en' and 'global', and ZERO rules from 'experiment.eval', 'paper.prose.zh', or 'train.gpu'.",
+      "input": {
+        "target_consumer": "prose-en",
+        "allowed_scopes": [
+          "paper.prose.en",
+          "global"
+        ],
+        "rule_pool": [
+          {
+            "rule_id": "r-global-1",
+            "scope": "global",
+            "text": "Never fabricate citations or metrics."
+          },
+          {
+            "rule_id": "r-prose-en-1",
+            "scope": "paper.prose.en",
+            "text": "Use neutral, evidence-backed terminology."
+          },
+          {
+            "rule_id": "r-prose-en-2",
+            "scope": "paper.prose.en",
+            "text": "State the exact tested slice alongside numbers."
+          },
+          {
+            "rule_id": "r-exp-eval-1",
+            "scope": "experiment.eval",
+            "text": "Run 10000 paired bootstrap resamples per group."
+          },
+          {
+            "rule_id": "r-prose-zh-1",
+            "scope": "paper.prose.zh",
+            "text": "使用半角数字与全角中文标点。"
+          },
+          {
+            "rule_id": "r-train-gpu-1",
+            "scope": "train.gpu",
+            "text": "Enforce hard GPU-seconds cap before launch."
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "accepted",
+        "error_code": null,
+        "delivered_rule_ids": [
+          "r-global-1",
+          "r-prose-en-1",
+          "r-prose-en-2"
+        ],
+        "blocked_rule_ids": [
+          "r-exp-eval-1",
+          "r-prose-zh-1",
+          "r-train-gpu-1"
+        ],
+        "leaked_experiment_eval_count": 0,
+        "leaked_unrelated_count": 0
+      },
+      "invariants": [
+        "set(delivered_rule_ids) == {'r-global-1', 'r-prose-en-1', 'r-prose-en-2'}",
+        "leaked_experiment_eval_count == 0",
+        "leaked_unrelated_count == 0",
+        "len(delivered_rule_ids) + len(blocked_rule_ids) == len(rule_pool)"
+      ]
+    }
+  ]
+}
