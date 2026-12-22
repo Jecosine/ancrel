@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "composition-lock.v1.json",
+  "description": "KitManifest declares requirements. CompositionLock is content-addressed outside its body. RunPin binds that digest immutably to each task attempt.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/KitManifest"
+    },
+    {
+      "$ref": "#/$defs/CompositionLock"
+    },
+    {
+      "$ref": "#/$defs/RunPin"
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@-]*$"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "Version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"
+    },
+    "Window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_inclusive",
+        "max_exclusive"
+      ],
+      "properties": {
+        "min_inclusive": {
+          "$ref": "#/$defs/Version"
+        },
+        "max_exclusive": {
+          "$ref": "#/$defs/Version"
+        }
+      }
+    },
+    "Interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "major"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "major": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "Component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/Version"
+        }
+      }
+    },
+    "Driver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "component"
+      ],
+      "properties": {
+        "slot": {
+          "$ref": "#/$defs/Id"
+        },
+        "component": {
+          "$ref": "#/$defs/Component"
+        }
+      }
+    },
+    "Pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/Version"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kernel",
+        "workflow",
+        "wire",
+        "spi",
+        "matrix_digest"
+      ],
+      "properties": {
+        "kernel": {
+          "$ref": "#/$defs/Window"
+        },
+        "workflow": {
+          "$ref": "#/$defs/Window"
+        },
+        "wire": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interface"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "spi": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interface"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "matrix_digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "KitManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "kit",
+        "requires",
+        "workflow",
+        "policy",
+        "skill",
+        "drivers",
+        "allow",
+        "optional"
+      ],
+      "properties": {
+        "kind": {
+          "const": "KitManifest"
+        },
+        "kit": {
+          "$ref": "#/$defs/Component"
+        },
+        "requires": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kernel",
+            "wire",
+            "spi"
+          ],
+          "properties": {
+            "kernel": {
+              "$ref": "#/$defs/Window"
+            },
+            "wire": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Interface"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "spi": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Interface"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        "workflow": {
+          "$ref": "#/$defs/Component"
+        },
+        "policy": {
+          "$ref": "#/$defs/Component"
+        },
+        "skill": {
+          "$ref": "#/$defs/Component"
+        },
+        "drivers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Driver"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "read.approved",
+              "draft.local",
+              "brief.emit",
+              "ref.quote",
+              "ref.bundle",
+              "memory.read",
+              "memory.propose",
+              "probe.run",
+              "proposal.submit"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "optional": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "read.approved",
+              "draft.local",
+              "brief.emit",
+              "ref.quote",
+              "ref.bundle",
+              "memory.read",
+              "memory.propose",
+              "probe.run",
+              "proposal.submit"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      }
+    },
+    "CompositionLock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "manifest_digest",
+        "kit",
+        "kernel",
+        "task_runtime",
+        "workflow",
+        "policy",
+        "skill",
+        "wire",
+        "spi",
+        "drivers",
+        "environment_digest",
+        "compatibility",
+        "allow",
+        "optional"
+      ],
+      "properties": {
+        "kind": {
+          "const": "CompositionLock"
+        },
+        "manifest_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "kit": {
+          "$ref": "#/$defs/Pin"
+        },
+        "kernel": {
+          "$ref": "#/$defs/Pin"
+        },
+        "task_runtime": {
+          "$ref": "#/$defs/Pin"
+        },
+        "workflow": {
+          "$ref": "#/$defs/Pin"
+        },
+        "policy": {
+          "$ref": "#/$defs/Pin"
+        },
+        "skill": {
+          "$ref": "#/$defs/Pin"
+        },
+        "wire": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pin"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "spi": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pin"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "drivers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "slot",
+              "component"
+            ],
+            "properties": {
+              "slot": {
+                "$ref": "#/$defs/Id"
+              },
+              "component": {
+                "$ref": "#/$defs/Pin"
+              }
+            }
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "environment_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "compatibility": {
+          "$ref": "#/$defs/Compatibility"
+        },
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "read.approved",
+              "draft.local",
+              "brief.emit",
+              "ref.quote",
+              "ref.bundle",
+              "memory.read",
+              "memory.propose",
+              "probe.run",
+              "proposal.submit"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "optional": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "read.approved",
+              "draft.local",
+              "brief.emit",
+              "ref.quote",
+              "ref.bundle",
+              "memory.read",
+              "memory.propose",
+              "probe.run",
+              "proposal.submit"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      }
+    },
+    "RunPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "scope_id",
+        "task_id",
+        "run_id",
+        "manifest_digest",
+        "lock_digest",
+        "pinned_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "RunPin"
+        },
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "manifest_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "lock_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "pinned_at": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "be.research-workflow",
+  "ecosystem": "pypi",
+  "language": "python",
+  "name": "ancrel-research-workflow",
+  "version": "0.1.0",
+  "entrypoint": "ancrel_research_workflow",
+  "contractRef": "/schemas/exploration.v1.json",
+  "testCommand": "uv run pytest research-workflow/tests"
+}

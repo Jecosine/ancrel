@@ -78,8 +78,8 @@ it('lists the published IDs and applies all filters', async () => {
   const filtered = await run('list', '--layer', 'frontend', '--kind', 'react-component', '--tag', 'typescript', '--query', 'fe.button', ...dirArgs)
   expect(filtered.data.items).toMatchObject([{ id: 'fe.button', package: '@ancrel/ui', exportPath: '@ancrel/ui' }])
   expect((await run('list', '--layer', 'backend', ...dirArgs)).data.items).toMatchObject([
-    { id: 'be.rsi-evolution' }, { id: 'be.rsi-kernel' }, { id: 'be.rsi-solver-starter' },
-    { id: 'be.rsi-studio-template' }, { id: 'be.task-runtime' },
+    { id: 'be.research-workflow' }, { id: 'be.rsi-evolution' }, { id: 'be.rsi-kernel' },
+    { id: 'be.rsi-solver-starter' }, { id: 'be.rsi-studio-template' }, { id: 'be.task-runtime' },
   ])
 })
 it('shows the API, token and example contracts and suggests nearby IDs', async () => {

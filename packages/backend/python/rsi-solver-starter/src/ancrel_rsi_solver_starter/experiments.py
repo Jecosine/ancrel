@@ -6,18 +6,19 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
+from ancrel_research_workflow.experiments import ExperimentHost
 from ancrel_rsi_evolution.archive import LineageParetoArchive
 from ancrel_rsi_evolution.budget import usage
 from ancrel_rsi_evolution.code_mutators import ParameterTuningMutator, ProfileGuidedCodeMutator
 from ancrel_rsi_evolution.code_ontology import ScopedCodeOntologyAdapter
-from ancrel_rsi_evolution.harness import FairBudgetBenchmarkHarness
 from ancrel_rsi_evolution.holdout import SealedProcessHoldoutEvaluator
-from ancrel_rsi_evolution.loop import EvolutionLoop, SQLiteExperimentStore, evaluated_candidate
+from ancrel_rsi_evolution.loop import EvolutionLoop, evaluated_candidate
 from ancrel_rsi_evolution.models import (
     BehaviorAxisSpec,
     BudgetLimits,
     CandidateEvaluation,
     CandidateNode,
+    EvolutionCheckpoint,
     EvolutionConfig,
     MapElitesConfig,
     ModelRequest,
@@ -33,7 +34,7 @@ from ancrel_rsi_evolution.ports import (
     SealedHoldoutEvaluator,
 )
 from ancrel_rsi_evolution.providers import OfflineStubProvider
-from ancrel_rsi_kernel.errors import DeliveryUnknownError, SandboxCapabilityUnavailableError
+from ancrel_rsi_kernel.errors import SandboxCapabilityUnavailableError
 from ancrel_rsi_kernel.models import CommandContext
 from ancrel_rsi_kernel.storage import RecordNotFoundError, canonical, digest
 from ancrel_task_runtime.models import (
@@ -41,11 +42,10 @@ from ancrel_task_runtime.models import (
     IdempotencyContext,
     JsonObject,
     RunOutcome,
-    TaskReceipt,
+    TaskRecord,
 )
 from ancrel_task_runtime.ports import RunContextProtocol
 from ancrel_task_runtime.sqlite_store import SQLiteTaskStore
-from ancrel_task_runtime.sse import stream_task_events
 from pydantic import NonNegativeInt
 
 from .cascade import SolverEvaluation
@@ -141,12 +141,32 @@ class Experiments:
         receipts: BaselineReceipts | None,
     ) -> None:
         self.tasks, self.codec, self.evaluation, self.revision = tasks, codec, evaluation, revision
-        self.archive, self.helper, self.provider, self.judge = archive, helper, provider, judge
+        self.archive, self.provider, self.judge = archive, provider, judge
         self.comparison_observations = comparison_observations
         self.receipts = receipts
         self.mutator = mutator
-        self.store = SQLiteExperimentStore(root / "experiments.sqlite3")
+        self.experiment_host = ExperimentHost(
+            root=root,
+            tasks=tasks,
+            decode_task_config=self._decode_task_config,
+            helper=helper,
+            prepare_loop=self._prepare_loop,
+            after_run=self._remember_checkpoint_baseline,
+        )
+        self.helper = self.experiment_host.helper
+        self.store = self.experiment_host.checkpoints
         self.dev_suite = "solver-dev-" + digest((DEV / "cases.jsonl").read_bytes())
+
+    def _decode_task_config(self, head: TaskRecord, task_input: JsonObject) -> EvolutionConfig:
+        return Options.model_validate(task_input["options"]).config(
+            head.task_id, str(task_input["revision"])
+        )
+
+    async def _prepare_loop(
+        self, config: EvolutionConfig, task_input: JsonObject
+    ) -> EvolutionLoop:
+        options = Options.model_validate(task_input["options"])
+        return await self.loop(config.experiment_id, str(task_input["revision"]), options)
 
     def offline(self, request: ModelRequest, rng: random.Random) -> JsonObject:
         bundle = self.codec.ontology.normalize(
@@ -169,7 +189,7 @@ class Experiments:
                 use_recorded_timing=self.provider is not None
                 and not isinstance(self.provider, OfflineStubProvider),
             )
-        check = self.store.load(key)
+        check = self.experiment_host.load_raw(key)
         if check:
             incumbent = next(n for n in check.nodes if n.candidate_id == config.incumbent_id)
         else:
@@ -202,13 +222,13 @@ class Experiments:
                 mutator = operator(provider, ontology=self.codec.scoped)
             else:
                 mutator = ReflectiveDiffMutator(provider, max_tokens=4096)
-        return EvolutionLoop(
-            config=config,
+        return self.experiment_host.create_loop(
+            config,
+            {},
             incumbent=incumbent,
-            codec=self.codec,
             evaluator=evaluator,
+            codec=self.codec,
             archive=archive,
-            store=self.store,
             mutator=mutator,
             mutation_budget=(
                 usage(wall=15, generations=1)
@@ -219,19 +239,24 @@ class Experiments:
         )
 
     async def execute(self, ctx: RunContextProtocol) -> RunOutcome:
-        options = Options.model_validate(ctx.payload["options"])
-        loop = await self.loop(ctx.lease.task_id, str(ctx.payload["revision"]), options)
-        outcome = await loop.execute(ctx)
-        self.remember_baseline(loop)
-        return outcome
+        return await self.experiment_host.execute(ctx)
+
+    def _remember_checkpoint_baseline(
+        self, config: EvolutionConfig, checkpoint: EvolutionCheckpoint
+    ) -> None:
+        node = next(
+            (n for n in checkpoint.nodes if n.candidate_id == config.incumbent_id), None
+        )
+        if node is not None:
+            self._remember_node(config.base_revision, config.seed, node)
 
     def remember_baseline(self, loop: EvolutionLoop) -> None:
-        node = loop.incumbent
+        self._remember_node(loop.config.base_revision, loop.config.seed, loop.incumbent)
+
+    def _remember_node(self, base_revision: str, seed: int, node: CandidateNode) -> None:
         if self.receipts and node.eval_run_id and node.metrics:
             self.receipts.remember(
-                self.receipts.key(
-                    loop.config.base_revision, node.artifact_sha256, loop.config.seed
-                ),
+                self.receipts.key(base_revision, node.artifact_sha256, seed),
                 CandidateEvaluation(
                     eval_run_id=node.eval_run_id,
                     verdict=node.verdict,
@@ -257,15 +282,9 @@ class Experiments:
             raise SandboxCapabilityUnavailableError("Configure a MAP-Elites archive factory")
         key = self.key(ctx, body)
         if replay:
-            record = self.tasks.get_receipt(key)
-            if self.helper:
-                receipt = self.helper.replay_receipt(record)
-            elif record:
-                receipt = TaskReceipt.model_validate(record.response_body)
-            else:
-                raise DeliveryUnknownError("No committed experiment receipt")
+            receipt = self.experiment_host.replay_receipt(key)
         else:
-            receipt = self.tasks.create_task(
+            receipt = self.experiment_host.queue_or_replay(
                 CreateTaskRequest(
                     scope_id=SCOPE,
                     task_type=self.task_type,
@@ -273,22 +292,17 @@ class Experiments:
                     created_by=ctx.actor,
                     trace_id=ctx.trace_id,
                 ),
-                key,
+                idempotency=key,
             )
         if options.wait:
-            async for _ in stream_task_events(self.tasks, receipt.task_id, poll_seconds=0.1):
-                pass
+            await self.experiment_host.wait_terminal(
+                receipt.task_id, poll_seconds=0.1, timeout_seconds=None
+            )
         return self.status(receipt.task_id)
 
     def status(self, key: str) -> JsonObject:
         task = self.tasks.get_task_head(key)
-        check = self.store.load(key)
-        if check is None and self.helper:
-            payload = self.tasks.get_task_input(key)
-            config = Options.model_validate(payload["options"]).config(
-                key, str(payload["revision"])
-            )
-            check = self.helper.queued_checkpoint(config, task)
+        check = self.experiment_host.load(key)
         result: JsonObject = (
             check.experiment.model_dump(mode="json")
             if check
@@ -299,21 +313,17 @@ class Experiments:
         return result
 
     def winner(self, key: str) -> CandidateNode:
-        check = self.store.load(key)
+        check = self.experiment_host.load_raw(key)
         if check is None or check.experiment.status not in ("succeeded", "budget_exhausted"):
             raise RecordNotFoundError("Experiment has no frozen winner")
-        winner = (
-            self.helper.summarize_arm("reflective_evolution", check).winner_candidate_id
-            if self.helper
-            else check.experiment.best_candidate_id
-        )
+        winner = self.helper.summarize_arm("reflective_evolution", check).winner_candidate_id
         for node in check.nodes:
             if node.candidate_id == winner and node.verdict == "passed":
                 return node
         raise RecordNotFoundError("No feasible development winner")
 
     def inspect(self, key: str, view: str) -> JsonObject:
-        check = self.store.load(key)
+        check = self.experiment_host.load_raw(key)
         if not check or not check.experiment.archive_snapshot:
             self.tasks.get_task_head(key)
             return {"nodes": [], "cells": {}, "frontier_ids": []}
@@ -386,7 +396,12 @@ class Experiments:
             if self.archive and options.archive == "map_elites":
                 grid = MapElitesConfig(axes=(GRID.axes[1],), fitness_axes=(GRID.fitness_axes[0],))
                 loop.archive = self.archive(key, grid)
-        result = await FairBudgetBenchmarkHarness(
-            loop, self.judge(key, options.seed), objective="optimality_gap"
-        ).run_blind_test(comparison_id=key, dev_suite_id=self.dev_suite, holdout_window_id=WINDOW)
+        result = await self.experiment_host.compare(
+            loop=loop,
+            judge=self.judge(key, options.seed),
+            objective="optimality_gap",
+            comparison_id=key,
+            dev_suite_id=self.dev_suite,
+            holdout_window_id=WINDOW,
+        )
         return result.model_dump(mode="json")

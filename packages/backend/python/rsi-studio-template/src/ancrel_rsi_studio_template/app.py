@@ -1,6 +1,5 @@
 """Loopback HTTP host and same-process MCP bridge for the prompt adapters."""
 
-import asyncio
 import os
 import re
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -196,6 +195,7 @@ def create_app(
                 sealed_dir
                 or (Path(value) if (value := os.getenv("PROMPT_STUDIO_SEALED_DIR")) else None),
                 judge_prefix,
+                owns_store=owned,
             )
             handler = durable
     if event_log is None or notifier is None:
@@ -217,18 +217,12 @@ def create_app(
         if durable is None:
             yield
             return
-        stop = asyncio.Event()
         try:
-            durable.startup()
-            worker = asyncio.create_task(durable.runner.serve_forever(stop))
-            try:
-                yield
-            finally:
-                stop.set()
-                await worker
+            await durable.worker.start()
+            yield
         finally:
-            if owned:
-                durable.store.close()
+            await durable.worker.stop()
+            durable.worker.close()
 
     app = FastAPI(title="Prompt Studio", version=__version__, lifespan=lifespan)
     app.state.command_handler = commands

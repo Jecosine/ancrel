@@ -120,7 +120,7 @@ jobs:
           cache-dependency-glob: packages/backend/python/uv.lock
       - run: uv sync --locked
       - run: uv run ruff check .
-      - run: MYPYPATH=task-runtime/src:rsi-kernel/src:rsi-evolution/src:rsi-studio-template/src:rsi-solver-starter/src uv run mypy --strict task-runtime/src rsi-kernel/src rsi-evolution/src rsi-studio-template/src rsi-solver-starter/src
+      - run: MYPYPATH=task-runtime/src:rsi-kernel/src:rsi-evolution/src:research-workflow/src:rsi-studio-template/src:rsi-solver-starter/src uv run mypy --strict task-runtime/src rsi-kernel/src rsi-evolution/src research-workflow/src rsi-studio-template/src rsi-solver-starter/src
       - name: Verify Docker isolation and resource limits
         run: |
           docker info > /dev/null
@@ -133,6 +133,7 @@ jobs:
           uv run python -m ancrel_task_runtime.export
           uv run python -m ancrel_rsi_kernel.export > rsi-kernel/ancrel.export.json
           uv run python -m ancrel_rsi_evolution.export > rsi-evolution/ancrel.export.json
+          uv run python -m ancrel_research_workflow.export > research-workflow/ancrel.export.json
           uv run python -m ancrel_rsi_solver_starter.export
           uv run python -m ancrel_rsi_studio_template.export
           uv run python -c '
@@ -142,7 +143,7 @@ jobs:
               project = tomllib.loads(export.with_name("pyproject.toml").read_text())["project"]
               assert (native["name"], native["version"]) == (project["name"], project["version"]), export'
           git diff --exit-code -- '*/ancrel.export.json'
-          for member in task-runtime rsi-kernel rsi-evolution rsi-studio-template rsi-solver-starter; do
+          for member in task-runtime rsi-kernel rsi-evolution research-workflow rsi-studio-template rsi-solver-starter; do
             uv build --wheel --package "ancrel-$member" --out-dir "$member/dist"
           done
       - uses: actions/setup-node@v4

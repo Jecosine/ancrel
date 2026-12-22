@@ -1,0 +1,1826 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "exploration.v1.json",
+  "description": "Immutable research records. All references denote immutable revisions in one authorized scope. The full plan digest is external to ProbePlan.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Mission"
+    },
+    {
+      "$ref": "#/$defs/Signal"
+    },
+    {
+      "$ref": "#/$defs/SampleSet"
+    },
+    {
+      "$ref": "#/$defs/QuestionFrame"
+    },
+    {
+      "$ref": "#/$defs/EvidenceRef"
+    },
+    {
+      "$ref": "#/$defs/Hypothesis"
+    },
+    {
+      "$ref": "#/$defs/ProbePlan"
+    },
+    {
+      "$ref": "#/$defs/ProbeResult"
+    },
+    {
+      "$ref": "#/$defs/ResearchBrief"
+    },
+    {
+      "$ref": "#/$defs/TargetProposal"
+    },
+    {
+      "$ref": "#/$defs/DecisionReceipt"
+    },
+    {
+      "$ref": "#/$defs/Study"
+    },
+    {
+      "$ref": "#/$defs/ResearchQuestion"
+    },
+    {
+      "$ref": "#/$defs/DiscoveryNote"
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@-]*$"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "Budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "llm_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "usd_micros": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sandbox_cpu_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "generations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "evaluations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "gpu_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "human_minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "holdout_queries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "minProperties": 1,
+      "description": "Sparse fixed-unit vector. Omitted cap or request dimensions are zero. Final actuals explicitly cover every reserved dimension."
+    },
+    "ClaimBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "claim_revision",
+        "run_id",
+        "operation_id",
+        "lock_digest",
+        "result_digest",
+        "sample_digest",
+        "eval_digest",
+        "slice_id",
+        "model_digest",
+        "config_digest",
+        "baseline_digest",
+        "metric",
+        "value_decimal",
+        "unit",
+        "denominator",
+        "aggregation",
+        "artifact_digest",
+        "locator"
+      ],
+      "properties": {
+        "claim_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "claim_revision": {
+          "$ref": "#/$defs/Id"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "lock_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "result_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "sample_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "eval_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "slice_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "model_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "config_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "baseline_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "metric": {
+          "$ref": "#/$defs/Id"
+        },
+        "value_decimal": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)([.][0-9]+)?$"
+        },
+        "unit": {
+          "$ref": "#/$defs/Id"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "aggregation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "\\S"
+        },
+        "artifact_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "Mission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "scope_id",
+        "beneficiary",
+        "purpose",
+        "allowed_sources",
+        "deadline",
+        "authorized_cap",
+        "stop_actors",
+        "stop_conditions",
+        "policy_digest"
+      ],
+      "properties": {
+        "kind": {
+          "const": "Mission"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "beneficiary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "allowed_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "deadline": {
+          "$ref": "#/$defs/Time"
+        },
+        "authorized_cap": {
+          "$ref": "#/$defs/Budget"
+        },
+        "stop_actors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "stop_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "branch_id",
+        "signal_id",
+        "source_id",
+        "source_digest",
+        "slice_id",
+        "premise_digest",
+        "signal_type",
+        "observation",
+        "observed_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "Signal"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "signal_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "slice_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "premise_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "signal_type": {
+          "type": "string",
+          "enum": [
+            "observation",
+            "failure",
+            "missing_data",
+            "measurement_fault",
+            "review"
+          ]
+        },
+        "observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    },
+    "SampleSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "branch_id",
+        "sample_set_id",
+        "signal_ids",
+        "source_digests",
+        "manifest_digest",
+        "grouping_digest",
+        "split_digest",
+        "analysis_unit",
+        "included_count",
+        "excluded_count",
+        "exclusion_log_digest",
+        "frozen_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "SampleSet"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "sample_set_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "signal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "source_digests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Digest"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "manifest_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "grouping_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "split_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "analysis_unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "\\S"
+        },
+        "included_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "excluded_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exclusion_log_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "frozen_at": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    },
+    "QuestionFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "branch_id",
+        "question_id",
+        "signal_ids",
+        "question",
+        "scope",
+        "decision_at_stake",
+        "nearest_precedent",
+        "difference",
+        "competing_explanations"
+      ],
+      "properties": {
+        "kind": {
+          "const": "QuestionFrame"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "question_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "signal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "decision_at_stake": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "nearest_precedent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "difference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "competing_explanations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "EvidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "branch_id",
+        "evidence_id",
+        "source_id",
+        "source_revision",
+        "artifact_digest",
+        "locator",
+        "license",
+        "family_id",
+        "stance",
+        "observation",
+        "captured_at",
+        "anchor_digest",
+        "claim_binding"
+      ],
+      "properties": {
+        "kind": {
+          "const": "EvidenceRef"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "source_revision": {
+          "$ref": "#/$defs/Id"
+        },
+        "artifact_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "\\S"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "\\S"
+        },
+        "family_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "stance": {
+          "type": "string",
+          "enum": [
+            "supports",
+            "challenges",
+            "context"
+          ]
+        },
+        "observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "captured_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "anchor_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "claim_binding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClaimBinding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "branch_id",
+        "hypothesis_id",
+        "question_id",
+        "parent_ids",
+        "statement",
+        "mechanism",
+        "prediction",
+        "falsifier",
+        "evidence_ids",
+        "counterevidence_ids",
+        "status",
+        "conditions",
+        "reason"
+      ],
+      "properties": {
+        "kind": {
+          "const": "Hypothesis"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "hypothesis_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "question_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "parent_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "mechanism": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "prediction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "falsifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "counterevidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "probing",
+            "supported",
+            "conditional",
+            "falsified",
+            "paused",
+            "promoted"
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "ProbePlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "branch_id",
+        "plan_id",
+        "hypothesis_ids",
+        "sample_set_id",
+        "sample_digest",
+        "eval_digest",
+        "policy_digest",
+        "recipe_digest",
+        "baseline_digest",
+        "controls",
+        "analysis_digest",
+        "decision_rule",
+        "stop_conditions",
+        "driver_id",
+        "seed",
+        "worst_case",
+        "expires_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ProbePlan"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "plan_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "hypothesis_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "sample_set_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "sample_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "eval_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "recipe_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "baseline_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "analysis_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "decision_rule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "stop_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "driver_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "worst_case": {
+          "$ref": "#/$defs/Budget"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    },
+    "ProbeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "branch_id",
+        "task_id",
+        "run_id",
+        "lock_digest",
+        "operation_id",
+        "pause_generation",
+        "plan_id",
+        "sample_digest",
+        "eval_digest",
+        "policy_digest",
+        "plan_digest",
+        "outcome",
+        "verdict",
+        "result_digest",
+        "evidence_ids",
+        "counterevidence_ids",
+        "actual",
+        "limitations",
+        "finished_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ProbeResult"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "lock_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "pause_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "plan_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "sample_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "eval_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "plan_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "invalid",
+            "inconclusive",
+            "supported",
+            "conditional",
+            "falsified"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "not_evaluated",
+            "untrusted"
+          ]
+        },
+        "result_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "counterevidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "actual": {
+          "$ref": "#/$defs/Budget"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "finished_at": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    },
+    "ResearchBrief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "branch_id",
+        "brief_id",
+        "question_ids",
+        "hypothesis_ids",
+        "probe_result_digests",
+        "evidence_ids",
+        "counterevidence_ids",
+        "conclusion",
+        "limitations",
+        "dissent",
+        "review_receipt_ids",
+        "next_step",
+        "next_cost"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ResearchBrief"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "brief_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "question_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "hypothesis_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "probe_result_digests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Digest"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "counterevidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "conclusion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "dissent": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "review_receipt_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "next_step": {
+          "type": "string",
+          "enum": [
+            "stop",
+            "collect",
+            "probe",
+            "review",
+            "propose"
+          ]
+        },
+        "next_cost": {
+          "$ref": "#/$defs/Budget"
+        }
+      }
+    },
+    "TargetProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "branch_id",
+        "proposal_id",
+        "brief_digest",
+        "objective",
+        "baseline_revision",
+        "write_scope",
+        "sample_digest",
+        "eval_digest",
+        "policy_digest",
+        "plan_digest",
+        "gate_version",
+        "independent_review_digest",
+        "requested_cap",
+        "recovery_ref",
+        "target_owner",
+        "eval_owner"
+      ],
+      "properties": {
+        "kind": {
+          "const": "TargetProposal"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "proposal_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "brief_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "baseline_revision": {
+          "$ref": "#/$defs/Id"
+        },
+        "write_scope": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "sample_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "eval_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "plan_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "gate_version": {
+          "$ref": "#/$defs/Id"
+        },
+        "independent_review_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "requested_cap": {
+          "$ref": "#/$defs/Budget"
+        },
+        "recovery_ref": {
+          "$ref": "#/$defs/Id"
+        },
+        "target_owner": {
+          "$ref": "#/$defs/Id"
+        },
+        "eval_owner": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "DecisionReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "branch_id",
+        "receipt_id",
+        "action",
+        "decision",
+        "actor",
+        "role",
+        "subject_digest",
+        "semantic_digest",
+        "auth_version",
+        "pause_generation",
+        "lock_digest",
+        "idempotency_key",
+        "reason",
+        "issued_at",
+        "expires_at",
+        "target_task_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "DecisionReceipt"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "receipt_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "mission.scope",
+            "probe.run",
+            "review",
+            "proposal.submit",
+            "pause",
+            "resume",
+            "revise",
+            "promote_to_new_study"
+          ]
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected",
+            "deferred",
+            "accepted",
+            "applied"
+          ]
+        },
+        "actor": {
+          "$ref": "#/$defs/Id"
+        },
+        "role": {
+          "$ref": "#/$defs/Id"
+        },
+        "subject_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "semantic_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "auth_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "pause_generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lock_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Id"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/Time"
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_task_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "approved"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expires_at": {
+                "$ref": "#/$defs/Time"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "accepted"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "action": {
+                "const": "proposal.submit"
+              },
+              "target_task_id": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "target_task_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "StudyPromotion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "origin_study_id",
+        "origin_note_id",
+        "origin_rq_id"
+      ],
+      "properties": {
+        "action": {
+          "const": "promote_to_new_study"
+        },
+        "origin_study_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "origin_note_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "origin_rq_id": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "study_id",
+        "work_id",
+        "branch_id",
+        "title"
+      ],
+      "properties": {
+        "kind": {
+          "const": "Study"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "study_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "work_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "promotion": {
+          "$ref": "#/$defs/StudyPromotion"
+        }
+      },
+      "description": "One work and trunk branch. Membership is indexed by ResearchQuestion.study_id. Only a promoted study carries a promotion edge to an immutable vault note."
+    },
+    "ResearchQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "study_id",
+        "branch_id",
+        "rq_id",
+        "question",
+        "role",
+        "status",
+        "trunk_binding",
+        "linked_hypotheses"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ResearchQuestion"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "study_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "rq_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "parent_rq_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "supporting",
+            "derived"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "paused",
+            "answered",
+            "parked",
+            "promoted_to_study"
+          ]
+        },
+        "trunk_binding": {
+          "type": "string",
+          "enum": [
+            "main_trunk",
+            "side_branch"
+          ]
+        },
+        "linked_hypotheses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "uniqueItems": true
+        },
+        "promoted_study_id": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "description": "Study-level question. Derived questions require a parent in the source study. Hypothesis IDs link to probe-level QuestionFrames indirectly.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "derived"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parent_rq_id": {
+                "$ref": "#/$defs/Id"
+              },
+              "trunk_binding": {
+                "const": "side_branch"
+              }
+            },
+            "required": [
+              "parent_rq_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "promoted_to_study"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "promoted_study_id": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "required": [
+              "promoted_study_id"
+            ]
+          },
+          "else": {
+            "properties": {
+              "promoted_study_id": false
+            }
+          }
+        }
+      ]
+    },
+    "DiscoveryNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_id",
+        "mission_id",
+        "mission_version",
+        "study_id",
+        "note_id",
+        "origin_rq_id",
+        "origin_branch_id",
+        "relation",
+        "horizon",
+        "visibility_bucket",
+        "observation",
+        "evidence_ids"
+      ],
+      "properties": {
+        "kind": {
+          "const": "DiscoveryNote"
+        },
+        "root_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "mission_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "study_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "note_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "origin_rq_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "origin_branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "origin_run_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "relation": {
+          "type": "string",
+          "enum": [
+            "supports_trunk",
+            "derived_spinoff",
+            "tangential",
+            "prerequisite",
+            "long_term_seed",
+            "negative_result"
+          ]
+        },
+        "horizon": {
+          "type": "string",
+          "enum": [
+            "current_submission",
+            "next_paper",
+            "long_term_program",
+            "archived"
+          ]
+        },
+        "visibility_bucket": {
+          "type": "string",
+          "enum": [
+            "main_trunk",
+            "side_branch",
+            "findings_vault"
+          ]
+        },
+        "observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "description": "One observation and its relation to the originating question. Empty evidence is permitted for leads. An origin run identifies provenance only.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "visibility_bucket": {
+                "const": "main_trunk"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "horizon": {
+                "const": "current_submission"
+              },
+              "relation": {
+                "type": "string",
+                "enum": [
+                  "supports_trunk",
+                  "prerequisite",
+                  "negative_result"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "long_term_seed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "visibility_bucket": {
+                "const": "findings_vault"
+              },
+              "horizon": {
+                "type": "string",
+                "enum": [
+                  "long_term_program",
+                  "archived"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "horizon": {
+                "const": "archived"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "visibility_bucket": {
+                "const": "findings_vault"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

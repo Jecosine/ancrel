@@ -1,15 +1,15 @@
 ---
 title: 为什么可以信任一个发布版本
-description: 用不可变的 0.9.0 快照核对组件接口、示例、设计令牌和后端契约。
+description: 用不可变的 0.10.0 快照核对组件接口、示例、设计令牌和后端契约。
 ---
 
 # 为什么可以信任一个发布版本
 
-如果开发者查到的按钮属性和 Agent 读到的不一样，先看看两者是否在读同一个版本。Ancrel 将文档、示例源码、接口清单和设计值一起发布到固定地址。**当前目录包含 52 项前端组件与原语和 5 项后端运行时与演化模块，共 57 项。**
+如果开发者查到的按钮属性和 Agent 读到的不一样，先看看两者是否在读同一个版本。Ancrel 将文档、示例源码、接口清单和设计值一起发布到固定地址。**当前目录包含 52 项前端组件与原语和 6 项后端运行时与演化模块，共 58 项。**
 
 ## 给人和 Agent 固定同一个地址
 
-在 [0.9.0 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.9.0/`；包的安装版本以该条目的 `package.version` 为准。
+在 [0.10.0 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.10.0/`；包的安装版本以该条目的 `package.version` 为准。
 
 每个版本都有 [发布清单](/release.json)，记录源提交和清单所列文件的字节数、SHA-256 指纹。下载后重新计算指纹就能核对内容；发布校验还会重复构建并逐文件比对。同一版本的内容一经发布就固定下来。站点切换当前版本时会整体切换入口，也可以把入口切回之前的快照。
 
@@ -18,7 +18,15 @@ description: 用不可变的 0.9.0 快照核对组件接口、示例、设计令
 - **做 React 工作台。** 先在应用入口加载 `@ancrel/tokens` 的样式，再加载 `@ancrel/ui` 和所用的 `@ancrel/workspace` 样式。UI 提供控件，workspace 用这些控件组合出分栏、差异视图等部件。[按技术栈接入](/docs/start/vite-tailwind-v3/)
 - **只读接口和事件流。** `@ancrel/client-core@0.2.1` 提供 HTTP 与可续传的服务端事件（SSE）客户端，可以独立于 React 使用。[客户端参考](/docs/frontend/client-core/)
 - **显示数学公式。** 需要公式时再安装 `@ancrel/math@0.2.3`。用 `validateLatex` 检查表达式，用 `MathExpr` 显示公式。字体随包提供，离线也能使用。[数学公式](/docs/frontend/math/)
-- **运行后端任务。** 0.9.0 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估和发布结果。[后端快速上手](/docs/start/prompt-studio/)
+- **运行后端任务。** 0.10.0 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估、研究引用和发布结果。[后端快速上手](/docs/start/prompt-studio/)
+
+## v0.10.0 升级指南
+
+0.10.0 新增实验性后端包 `ancrel-research-workflow`（`0.1.0`，目录条目 [`be.research-workflow`](/docs/backend/research-workflow/)），并提供四组 v1 JSON Schema：[exploration.v1.json](/schemas/exploration.v1.json)、[composition-lock.v1.json](/schemas/composition-lock.v1.json)、[ref-bundle.v1.json](/schemas/ref-bundle.v1.json) 和 [memory-rule.v1.json](/schemas/memory-rule.v1.json)。
+
+前端包与既有 Python 核心包版本保持不变：`@ancrel/tokens@0.5.0`、`@ancrel/ui@0.6.0`、`@ancrel/workspace@0.7.0`、`@ancrel/client-core@0.2.1`、`@ancrel/math@0.2.3`。只需要基础工作流引擎时安装 `ancrel-research-workflow>=0.1.0,<0.2`；需要 `ExperimentHost` 时安装可选扩展 `ancrel-research-workflow[evolution]>=0.1.0,<0.2`。
+
+Prompt Studio 与 Solver Starter 内部已迁移到共享的 `HostServices`、`WorkerHost` 与 `ExperimentHost`，外部 CLI 和 HTTP 契约保持兼容。运行 `uv sync --locked` 后即可离线体验新示例。
 
 ## v0.9.0 升级指南
 
@@ -135,7 +143,7 @@ export function Panel({ side = 'right', ...rest }: Omit<DrawerProps, 'title'>) {
 
 任务运行时负责单机任务恢复。RSI 内核在外部写回期间释放数据库写锁；要求容器强隔离时，运行器不可用便拒绝执行。进化引擎按预算筛选候选，先校验硬约束，再比较开发集表现，最后做封存盲测。Pareto 前沿记录多项指标之间的取舍，MAP-Elites 网格保留不同类型的解。[内核](/docs/backend/rsi-kernel/) · [多目标进化引擎](/docs/backend/rsi-evolution/)
 
-Prompt Studio 是轻量的提示词示例。求解器骨架提供合成组合优化算例，用相同的评审流程检查排程，也支持通过命令行接入 Rust 或 C++ 程序。[Prompt Studio](/docs/backend/rsi-studio-template/) · [求解器骨架](/docs/backend/rsi-solver-starter/)
+Prompt Studio 是轻量的提示词示例。求解器骨架提供合成组合优化算例，用相同的评审流程检查排程，也支持通过命令行接入 Rust 或 C++ 程序。研究工作流引擎在单一 WAL 事务内管理预算账本、引用锚点失效追踪、偏好路由和共享宿主组合。[Prompt Studio](/docs/backend/rsi-studio-template/) · [求解器骨架](/docs/backend/rsi-solver-starter/) · [研究工作流引擎](/docs/backend/research-workflow/)
 
 ## 不远的将来
 

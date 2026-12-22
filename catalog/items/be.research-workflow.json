@@ -1,0 +1,35 @@
+{
+  "id": "be.research-workflow",
+  "kind": "library",
+  "layer": "backend",
+  "language": "python",
+  "owner": "backend-infra",
+  "summary": "提供领域无关的研究工作流引擎、根预算账本、引用锚点失效追踪、偏好路由与共享单节点宿主组合层。",
+  "stability": "experimental",
+  "unlisted": false,
+  "package": {
+    "ecosystem": "pypi",
+    "name": "ancrel-research-workflow"
+  },
+  "constraints": [
+    "基础安装不引入 FastAPI、进化搜索或模型供应商 SDK；宿主集成通过 [evolution] 可选依赖启用。",
+    "所有状态变更与预算预留须在同一 tasks.sqlite3 单写者事务内提交，外部执行与发布审批保持分离。"
+  ],
+  "antiPatterns": [
+    "在跨文件事务之间预先校验租约或静默重绑过期引用锚点。",
+    "把草稿偏好规则直接生效而不经过显式人工激活。"
+  ],
+  "examples": [
+    {
+      "id": "offline-workflow",
+      "entry": "examples/be.research-workflow/walkthrough.py",
+      "fixture": "examples/be.research-workflow/",
+      "command": "uv run --project packages/backend/python python examples/be.research-workflow/walkthrough.py"
+    }
+  ],
+  "docs": "content/backend/research-workflow.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "ancrel"
+  }
+}

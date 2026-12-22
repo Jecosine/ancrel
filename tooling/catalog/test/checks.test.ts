@@ -73,7 +73,7 @@ it.each(['0.8.0', '0.9.0-rc.1'])('requires layout and 49 frontend entries in %s'
   expect(() => checkCatalogMinimums(version, [...withModels, frontend('fe.layout')])).not.toThrow()
 })
 
-it.each(['0.9.0', '1.0.0'])('requires all three controls and 52 frontend entries in %s', version => {
+it.each(['0.9.0', '0.10.0-rc.1'])('requires all three controls and 52 frontend entries in %s', version => {
   const controls = ['fe.segmented-control', 'fe.choice-group', 'fe.slider']
   const expanded = [...withModels, frontend('fe.layout'), ...controls.map(id => frontend(id))]
   expect(() => checkCatalogMinimums(version, expanded)).not.toThrow()
@@ -81,4 +81,12 @@ it.each(['0.9.0', '1.0.0'])('requires all three controls and 52 frontend entries
   for (const id of controls) {
     expect(() => checkCatalogMinimums(version, expanded.map(d => d.id === id ? frontend('fe.other') : d))).toThrow(id)
   }
+})
+
+it.each(['0.10.0', '1.0.0'])('requires research-workflow and 6 backend entries in %s', version => {
+  const v090 = [...withModels, frontend('fe.layout'), frontend('fe.segmented-control'),
+    frontend('fe.choice-group'), frontend('fe.slider')]
+  expect(() => checkCatalogMinimums(version, v090)).toThrow(/six public backend/)
+  expect(() => checkCatalogMinimums(version, [...v090, backend('be.other')])).toThrow(/be\.research-workflow/)
+  expect(() => checkCatalogMinimums(version, [...v090, backend('be.research-workflow')])).not.toThrow()
 })

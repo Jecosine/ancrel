@@ -14,6 +14,7 @@ const aliases = {
   'be.task-runtime': '任务运行时 租约 cursor resume task runtime',
   'be.rsi-kernel': '内核 审批 写回 RSI kernel',
   'be.rsi-evolution': '进化引擎 盲测 预算 Pareto MAP-Elites',
+  'be.research-workflow': '研究工作流 引用锚点 偏好路由 预算账本 审批 research workflow ledger',
   'be.rsi-solver-starter': '求解器 排程 组合优化 Solver Starter',
   'be.rsi-studio-template': '工作室模板 提示词 Prompt Studio template',
   'fe.activity-rail': '活动栏 导航栏', 'fe.badge': '徽标 标签', 'fe.button': '按钮',

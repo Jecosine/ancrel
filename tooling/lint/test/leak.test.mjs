@@ -25,6 +25,8 @@ test('scan nested distributables and releases, including chunk boundaries and pa
     '.release/tarballs/mixed.tgz': gzipSync('FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\ninfringement'),
     'packages/backend/python/rsi-evolution/src/source.py': 'jws/evolution',
     'packages/backend/python/rsi-solver-starter/src/source.py': 'jws/solver',
+    'packages/backend/python/research-workflow/src/source.py': 'jws/workflow',
+    'examples/be.research-workflow/walkthrough.py': 'jws/workflow-example',
     'examples/be.rsi-solver-starter/native_cli_wrapper/bridge.rs': 'jws/native',
   }
   for (const [file, contents] of Object.entries(files)) {
@@ -32,7 +34,7 @@ test('scan nested distributables and releases, including chunk boundaries and pa
     await writeFile(join(dir, file), contents)
   }
   const results = await scan(dir)
-  assert.deepEqual(results.map(hit => hit.marker).sort(), [home, 'infringement', 'jws/', 'jws/', 'jws/', 'jws/', 'rule-studio', 'rule_studio_'])
+  assert.deepEqual(results.map(hit => hit.marker).sort(), [home, 'infringement', 'jws/', 'jws/', 'jws/', 'jws/', 'jws/', 'jws/', 'rule-studio', 'rule_studio_'])
   assert.ok(results.every(hit => hit.ruleId === 'ac/no-source-leak'))
 })
 

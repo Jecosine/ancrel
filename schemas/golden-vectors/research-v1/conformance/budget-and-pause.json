@@ -1,0 +1,475 @@
+{
+  "schema_version": "ancrel.fixtures.v1",
+  "suite": "budget-and-pause",
+  "description": "Deterministic golden fixtures for root-ledger budgeting, Case B group-merge recalculation, pause/dispatch linearization, late-ack fencing, replay zero-side-effects, and duplicate handoff idempotency.",
+  "source_refs": [
+    "wave-a:w2-internal/report.md#2.2",
+    "wave-a:w2-internal/report.md#2.3",
+    "wave-a:w2-internal/report.md#4",
+    "wave-a:w2-internal/nascence-archive/ancrel-exploration/ancrel-human-control-v0.1.md",
+    "wave-a:w2-internal/nascence-archive/ancrel-exploration/ancrel-control-verification.md"
+  ],
+  "fixtures": [
+    {
+      "id": "BP-001",
+      "name": "case_b_group_merge_80_to_72",
+      "target_layer": "workflow",
+      "secondary_layers": [
+        "kernel"
+      ],
+      "category": "group_merge_recalculation",
+      "description": "Merging 8 disjoint duplicate pairs in Case B reduces effective groups from 80 to 72, required answered questions K=ceil(0.75*N) from 60 to 54, offline score call cap 3*N from 240 to 216, and max input tokens from 983040 to 884736. Approval for plan v1 MUST NOT carry over to plan v2.",
+      "input": {
+        "mission_id": "mission-case-b-h1",
+        "plan_v1": {
+          "plan_id": "plan-h1-v1",
+          "branch_id": "branch-main-v1",
+          "groups_n": 80,
+          "coverage_ratio": 0.75,
+          "calls_per_group": 3,
+          "max_input_tokens_per_call": 4096,
+          "approval": {
+            "approval_id": "appr-v1-001",
+            "approved_plan_digest": "sha256:plan-h1-v1-80",
+            "approved_by": "owner-budget",
+            "status": "approved",
+            "max_calls": 240
+          }
+        },
+        "merge_operation": {
+          "merge_pairs_count": 8,
+          "disjoint_pairs": true,
+          "raw_rows_original": 920,
+          "unique_questions_original": 81,
+          "exact_body_merge_groups": 80,
+          "merged_pairs": [
+            [
+              "g-001",
+              "g-011"
+            ],
+            [
+              "g-002",
+              "g-012"
+            ],
+            [
+              "g-003",
+              "g-013"
+            ],
+            [
+              "g-004",
+              "g-014"
+            ],
+            [
+              "g-005",
+              "g-015"
+            ],
+            [
+              "g-006",
+              "g-016"
+            ],
+            [
+              "g-007",
+              "g-017"
+            ],
+            [
+              "g-008",
+              "g-018"
+            ]
+          ],
+          "authorized_total_calls": 240,
+          "spent_calls": 0,
+          "reserved_calls": 0,
+          "class_counts_after_review": {
+            "YES": 32,
+            "NO": 40
+          }
+        },
+        "plan_v2_candidate": {
+          "plan_id": "plan-h1-v2",
+          "branch_id": "branch-dedup-v2",
+          "parent_plan_id": "plan-h1-v1",
+          "plan_digest": "sha256:plan-h1-v2-72"
+        }
+      },
+      "expected": {
+        "outcome": "recalculated_requires_reapproval",
+        "error_code": null,
+        "plan_v1_preserved": true,
+        "plan_v2": {
+          "groups_n": 72,
+          "required_answered_k": 54,
+          "planned_calls": 216,
+          "max_input_tokens": 884736,
+          "freed_plan_delta_calls": 24,
+          "delta_is_refundable_to_other_hypotheses": false,
+          "balance_check_passed": true,
+          "min_class_count": 32,
+          "approval_inherited_from_v1": false,
+          "approval_status": "pending_reapproval",
+          "can_dispatch": false,
+          "dispatch_block_reason": "ERR_APPROVAL_REQUIRED_FOR_BRANCH"
+        },
+        "arithmetic_checks": {
+          "v1_k_formula": "ceil(0.75 * 80) == 60",
+          "v1_calls_formula": "3 * 80 == 240",
+          "v1_tokens_formula": "240 * 4096 == 983040",
+          "v2_k_formula": "ceil(0.75 * 72) == 54",
+          "v2_calls_formula": "3 * 72 == 216",
+          "v2_tokens_formula": "216 * 4096 == 884736",
+          "two_fewer_errors_pp_at_54": -3.7,
+          "three_fewer_errors_pp_at_54": -5.56
+        }
+      },
+      "invariants": [
+        "plan_v2.groups_n == plan_v1.groups_n - merge_pairs_count",
+        "plan_v2.required_answered_k == ceil(0.75 * plan_v2.groups_n)",
+        "plan_v2.planned_calls == 3 * plan_v2.groups_n",
+        "plan_v2.max_input_tokens == plan_v2.planned_calls * max_input_tokens_per_call",
+        "approval_inherited_from_v1 == false",
+        "delta_is_refundable_to_other_hypotheses == false"
+      ]
+    },
+    {
+      "id": "BP-002",
+      "name": "budget_block_balance_215_vs_plan_216",
+      "target_layer": "kernel",
+      "secondary_layers": [
+        "workflow"
+      ],
+      "category": "budget_enforcement",
+      "description": "When available root ledger balance is 215 calls and the frozen plan requires 216 calls, reservation MUST be rejected atomically with zero reserve leaked.",
+      "input": {
+        "mission_id": "mission-case-b-h1",
+        "ledger_before": {
+          "dimension": "offline_model_calls",
+          "authorized_limit": 240,
+          "spent_total": 25,
+          "reserved_inflight": 0,
+          "available": 215
+        },
+        "reservation_request": {
+          "request_id": "res-req-216-001",
+          "branch_id": "branch-dedup-v2",
+          "plan_id": "plan-h1-v2",
+          "requested_calls": 216,
+          "allow_partial_sample_drop": false
+        }
+      },
+      "expected": {
+        "outcome": "rejected",
+        "error_code": "ERR_INSUFFICIENT_BUDGET",
+        "reserve_created": false,
+        "reserved_amount": 0,
+        "ledger_after": {
+          "authorized_limit": 240,
+          "spent_total": 25,
+          "reserved_inflight": 0,
+          "available": 215
+        },
+        "dispatched_calls": 0,
+        "auto_trimmed_samples": false
+      },
+      "invariants": [
+        "available == authorized_limit - spent_total - reserved_inflight",
+        "ledger_after.reserved_inflight == ledger_before.reserved_inflight",
+        "ledger_after.available == ledger_before.available",
+        "dispatched_calls == 0"
+      ]
+    },
+    {
+      "id": "BP-003",
+      "name": "multi_branch_cumulative_reservation_27_used_213_remaining",
+      "target_layer": "kernel",
+      "secondary_layers": [
+        "workflow"
+      ],
+      "category": "budget_enforcement",
+      "description": "Root ledger spans all branches under the mission. After prior branches spend 27 calls, remaining balance is 213 (< 216 needed for plan v2), so dispatch is rejected and the ledger does not reset on branch creation.",
+      "input": {
+        "mission_id": "mission-case-b-h1",
+        "authorized_limit": 240,
+        "branches": [
+          {
+            "branch_id": "branch-main-v1",
+            "spent_calls": 9,
+            "reserved_calls": 0,
+            "status": "superseded"
+          },
+          {
+            "branch_id": "branch-alt-v1b",
+            "spent_calls": 18,
+            "reserved_calls": 0,
+            "status": "stopped"
+          },
+          {
+            "branch_id": "branch-dedup-v2",
+            "spent_calls": 0,
+            "reserved_calls": 0,
+            "status": "ready"
+          }
+        ],
+        "reservation_request": {
+          "request_id": "res-req-v2-216",
+          "branch_id": "branch-dedup-v2",
+          "plan_id": "plan-h1-v2",
+          "requested_calls": 216
+        }
+      },
+      "expected": {
+        "outcome": "rejected",
+        "error_code": "ERR_INSUFFICIENT_BUDGET",
+        "spent_total": 27,
+        "reserved_inflight": 0,
+        "available_before": 213,
+        "available_after": 213,
+        "shortfall": 3,
+        "reserve_created": false,
+        "branch_reset_allowed": false,
+        "pause_triggered": true
+      },
+      "invariants": [
+        "spent_total == sum(b.spent_calls for b in branches)",
+        "available_before == authorized_limit - spent_total - reserved_inflight",
+        "available_before < requested_calls",
+        "shortfall == requested_calls - available_before",
+        "available_after == available_before"
+      ]
+    },
+    {
+      "id": "BP-004",
+      "name": "concurrent_pause_vs_dispatch_linearization",
+      "target_layer": "kernel",
+      "secondary_layers": [
+        "workflow",
+        "train-kit"
+      ],
+      "category": "concurrency_and_fencing",
+      "description": "When pause and dispatch race at the same scheduling serialization point and pause commits first (gen 2), zero new dispatches occur. An already-inflight call from gen 1 finishes under gen 1; its late ack is bound strictly to old gen 1 and never triggers follow-on work or enters branch v2. Replaying the event log causes zero side effects.",
+      "input": {
+        "mission_id": "mission-case-b-h1",
+        "initial_state": {
+          "active_branch_id": "branch-v1",
+          "generation": 1,
+          "pause_state": "running",
+          "last_dispatched_seq": 10,
+          "authorized_limit": 240,
+          "spent_calls": 3,
+          "reserved_inflight": 3
+        },
+        "inflight_op": {
+          "operation_id": "op-gen1-010",
+          "dispatch_seq": 10,
+          "generation": 1,
+          "branch_id": "branch-v1",
+          "reserved_calls": 3,
+          "status": "inflight"
+        },
+        "concurrent_events": [
+          {
+            "event": "pause_request",
+            "actor": "owner-pause",
+            "target_scope": "mission-case-b-h1",
+            "linearization_seq": 11,
+            "new_generation": 2
+          },
+          {
+            "event": "dispatch_attempt",
+            "operation_id": "op-gen1-011",
+            "claimed_generation": 1,
+            "branch_id": "branch-v1",
+            "requested_calls": 3,
+            "linearization_seq": 12
+          },
+          {
+            "event": "late_ack",
+            "operation_id": "op-gen1-010",
+            "bound_generation": 1,
+            "branch_id": "branch-v1",
+            "actual_calls_consumed": 3,
+            "linearization_seq": 13
+          },
+          {
+            "event": "replay_log",
+            "from_seq": 1,
+            "to_seq": 13,
+            "mode": "readonly_replay"
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "paused",
+        "error_code": null,
+        "pause_won": true,
+        "new_dispatches_after_pause": 0,
+        "dispatch_attempt_result": {
+          "operation_id": "op-gen1-011",
+          "accepted": false,
+          "error_code": "ERR_PAUSED_STALE_GENERATION",
+          "reserved_calls": 0
+        },
+        "late_ack_result": {
+          "operation_id": "op-gen1-010",
+          "accepted_for_settlement": true,
+          "bound_generation": 1,
+          "settled_to_branch": "branch-v1",
+          "leaked_to_branch_v2": false,
+          "triggered_next_step": false,
+          "actual_calls_charged": 3,
+          "charge_count": 1
+        },
+        "final_ledger": {
+          "authorized_limit": 240,
+          "spent_calls": 6,
+          "reserved_inflight": 0,
+          "available": 234
+        },
+        "final_pause_state": "paused",
+        "replay": {
+          "external_calls": 0,
+          "ledger_mutations": 0,
+          "approvals_emitted": 0,
+          "tasks_created": 0
+        }
+      },
+      "invariants": [
+        "new_dispatches_after_pause == 0",
+        "late_ack_result.bound_generation == inflight_op.generation",
+        "late_ack_result.triggered_next_step == false",
+        "late_ack_result.charge_count == 1",
+        "final_ledger.available == final_ledger.authorized_limit - final_ledger.spent_calls - final_ledger.reserved_inflight",
+        "replay.external_calls == 0 and replay.ledger_mutations == 0"
+      ]
+    },
+    {
+      "id": "BP-005",
+      "name": "duplicate_handoff_idempotency_same_body_vs_drifted_body",
+      "target_layer": "kernel",
+      "secondary_layers": [
+        "workflow"
+      ],
+      "category": "idempotency",
+      "description": "Submitting a TargetProposal handoff with identical idempotency key (scope_version + proposal_digest + baseline_version + gate_version) and body returns the original receipt with zero duplicate tasks. Reusing the same key with a drifted body MUST be rejected.",
+      "input": {
+        "idempotency_key_parts": {
+          "scope_version": "scope-v1",
+          "proposal_digest": "sha256:prop-h1-001",
+          "baseline_version": "base-v0.9.0",
+          "gate_version": "gate-v1.0"
+        },
+        "idempotency_key": "scope-v1|sha256:prop-h1-001|base-v0.9.0|gate-v1.0",
+        "submissions": [
+          {
+            "attempt": 1,
+            "idempotency_key": "scope-v1|sha256:prop-h1-001|base-v0.9.0|gate-v1.0",
+            "body_digest": "sha256:body-canonical-aaa",
+            "payload": {
+              "target": "rag.abstention_threshold",
+              "max_budget_calls": 216,
+              "eval_owner": "eval-lead",
+              "target_owner": "target-lead"
+            }
+          },
+          {
+            "attempt": 2,
+            "idempotency_key": "scope-v1|sha256:prop-h1-001|base-v0.9.0|gate-v1.0",
+            "body_digest": "sha256:body-canonical-aaa",
+            "payload": {
+              "target": "rag.abstention_threshold",
+              "max_budget_calls": 216,
+              "eval_owner": "eval-lead",
+              "target_owner": "target-lead"
+            }
+          },
+          {
+            "attempt": 3,
+            "idempotency_key": "scope-v1|sha256:prop-h1-001|base-v0.9.0|gate-v1.0",
+            "body_digest": "sha256:body-drifted-bbb",
+            "payload": {
+              "target": "rag.abstention_threshold",
+              "max_budget_calls": 400,
+              "eval_owner": "eval-lead",
+              "target_owner": "target-lead"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "outcome": "idempotent_and_drift_rejected",
+        "error_code": "ERR_IDEMPOTENCY_KEY_PAYLOAD_DRIFT",
+        "results": [
+          {
+            "attempt": 1,
+            "status": "accepted",
+            "receipt_id": "rcpt-handoff-001",
+            "task_created": true,
+            "replayed": false,
+            "error_code": null
+          },
+          {
+            "attempt": 2,
+            "status": "accepted",
+            "receipt_id": "rcpt-handoff-001",
+            "task_created": false,
+            "replayed": true,
+            "error_code": null
+          },
+          {
+            "attempt": 3,
+            "status": "rejected",
+            "receipt_id": null,
+            "task_created": false,
+            "replayed": false,
+            "error_code": "ERR_IDEMPOTENCY_KEY_PAYLOAD_DRIFT"
+          }
+        ],
+        "total_tasks_created": 1
+      },
+      "invariants": [
+        "results[0].receipt_id == results[1].receipt_id",
+        "results[1].task_created == false",
+        "results[2].status == 'rejected'",
+        "total_tasks_created == 1"
+      ]
+    },
+    {
+      "id": "BP-006",
+      "name": "timeout_unknown_charge_retains_reserve_no_blind_retry",
+      "target_layer": "kernel",
+      "secondary_layers": [
+        "train-kit"
+      ],
+      "category": "reconciliation",
+      "description": "When an external dispatch times out with unknown billing state, its reservation MUST remain held in pending reconciliation and blind retry MUST be blocked until receipt reconciliation finishes.",
+      "input": {
+        "operation_id": "op-gpu-007",
+        "dimension": "gpu_seconds",
+        "authorized_limit": 3600,
+        "spent_total": 600,
+        "reserved_amount": 300,
+        "timeout_event": {
+          "status": "timeout_unknown_charge",
+          "receipt_found": false
+        },
+        "retry_requested": true
+      },
+      "expected": {
+        "outcome": "blocked_pending_reconciliation",
+        "error_code": "ERR_RECONCILIATION_REQUIRED",
+        "pause_state": "pending_reconciliation",
+        "reserve_released": false,
+        "retry_allowed": false,
+        "ledger_after": {
+          "authorized_limit": 3600,
+          "spent_total": 600,
+          "reserved_inflight": 300,
+          "available": 2700
+        }
+      },
+      "invariants": [
+        "ledger_after.available == ledger_after.authorized_limit - ledger_after.spent_total - ledger_after.reserved_inflight",
+        "reserve_released == false",
+        "retry_allowed == false"
+      ]
+    }
+  ]
+}

@@ -55,6 +55,7 @@ const displayNames: Record<string, string> = {
   'be.task-runtime': 'Task Runtime',
   'be.rsi-kernel': 'RSI Kernel',
   'be.rsi-evolution': 'RSI Evolution',
+  'be.research-workflow': 'Research Workflow',
   'be.rsi-studio-template': 'RSI Studio Template',
   'be.rsi-solver-starter': 'RSI Solver Starter',
 }

@@ -4,13 +4,11 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime
 from pathlib import Path
 
+from ancrel_research_workflow.host import HostServices, WorkerHost
 from ancrel_rsi_evolution.ports import ModelProvider
 from ancrel_rsi_kernel.agent import HostToolGateway
-from ancrel_rsi_kernel.artifacts import LocalArtifactStore
-from ancrel_rsi_kernel.commands import CommandHandler
-from ancrel_rsi_kernel.drafts import DraftStore, revision
+from ancrel_rsi_kernel.drafts import revision
 from ancrel_rsi_kernel.errors import (
-    CapabilityUnauthorizedError,
     DeliveryUnknownError,
     HumanApprovalRequiredError,
     PreviewExpiredError,
@@ -30,11 +28,9 @@ from ancrel_rsi_kernel.models import (
 )
 from ancrel_rsi_kernel.preview import ReleasePreviewManager
 from ancrel_rsi_kernel.redaction import RedactionPolicy
-from ancrel_rsi_kernel.storage import InvalidRequestError, KernelDatabase, RecordNotFoundError, one
-from ancrel_rsi_kernel.writeback import WritebackJournal, WritebackReconciler
+from ancrel_rsi_kernel.storage import InvalidRequestError, RecordNotFoundError, one
 from ancrel_task_runtime.models import JsonObject
 from ancrel_task_runtime.ports import RunContextProtocol
-from ancrel_task_runtime.runner import TaskRunner
 from ancrel_task_runtime.sqlite_store import SQLiteTaskStore
 
 from .adapters.commit import (
@@ -86,20 +82,34 @@ class DurableStudio:
         model_provider: ModelProvider | None = None,
         sealed_dir: Path | None = None,
         judge_prefix: tuple[str, ...] = (),
+        owns_store: bool = False,
     ) -> None:
-        self.db = KernelDatabase(root / "kernel.sqlite3")
+        self.codec = PromptOntologyAdapter()
+        self.services = HostServices.open(
+            root=root,
+            scope=SCOPE,
+            ontology=self.codec,
+            commit_factory=lambda _db: commit,
+            approval_policy=policy,
+            ttl_seconds=300,
+            clock=clock,
+            redaction=redaction,
+            validator=validate_input,
+            initializer=self._init_studio,
+            initialize_on_open=False,
+        )
+        self.db = self.services.db
         self.store = store
         self.clock = clock
-        self.codec = PromptOntologyAdapter()
-        self.artifacts = LocalArtifactStore(root / "artifacts")
-        self.drafts = DraftStore(self.db, self.artifacts, self.codec, root / "drafts")
+        self.artifacts = self.services.artifacts
+        self.drafts = self.services.drafts
         self.commit = commit
         self.policy = policy
         self.decisions = QuestionDecisionEngine(self.db, clock)
-        self.journal = WritebackJournal(self.db, self.artifacts, commit, clock)
-        self.previews = ReleasePreviewManager(self.journal, policy, ttl_seconds=300)
-        self.reconciler = WritebackReconciler(self.journal)
-        self.commands = CommandHandler(self.db, validate_input, redaction)
+        self.journal = self.services.journal
+        self.previews = self.services.previews
+        self.reconciler = self.services.reconciler
+        self.commands = self.services.commands
         self.gateway = HostToolGateway(self.commands, clock)
         self.tasks = EvaluationTasks(
             store,
@@ -110,47 +120,54 @@ class DurableStudio:
             redaction,
             before_execute,
         )
-        self.runner = TaskRunner(
+        self.worker = WorkerHost(
             store,
-            [self.tasks],
+            owns_store=owns_store,
+            executors=[self.tasks],
+            clock=clock,
             lease_seconds=lease_seconds,
             poll_seconds=poll_seconds,
             recovery_seconds=min(1, lease_seconds / 3),
+            commands=self.commands,
+            reconciler=self.reconciler,
+            startup_hooks=[self._init_studio],
         )
+        self.runner = self.worker.runner
         if experiments is None:
             live = LiveExperiments(
                 root, store, self.revision_bundle, model_provider, sealed_dir, judge_prefix
             )
-            self.runner.register(live)
+            self.worker.register_executor(live)
             experiments = live
         self.experiments = experiments
-        for name in (
-            "health",
-            "scope",
-            "draft.open",
-            "draft.show",
-            "draft.patch",
-            "draft.diff",
-            "eval.run",
-            "intervention.respond",
-            "release.preview",
-            "release.publish",
-            "release.rollback",
-            "release.status",
-            *EXPERIMENTS,
-        ):
-            spec = VerbSpec(
+        specs = [
+            VerbSpec(
                 name=name,
                 capability=name,
                 input_schema={"type": "object"},
                 human_only=name in HUMAN,
                 idempotency_scope=SCOPE,
             )
-            self.commands.register(spec, self._invoke)
+            for name in (
+                "health",
+                "scope",
+                "draft.open",
+                "draft.show",
+                "draft.patch",
+                "draft.diff",
+                "eval.run",
+                "intervention.respond",
+                "release.preview",
+                "release.publish",
+                "release.rollback",
+                "release.status",
+                *EXPERIMENTS,
+            )
+        ]
+        self.worker.register_verbs(specs, self._invoke)
         self.commands.register_plugin(PromptDomainVerbs())
 
-    def startup(self) -> None:
-        self.store.migrate()
+    def _init_studio(self, services: HostServices | None = None) -> None:
         with self.db.transaction(write=True) as db:
             db.execute("""CREATE TABLE IF NOT EXISTS prompt_previews (
                 preview TEXT PRIMARY KEY, draft TEXT NOT NULL, material TEXT NOT NULL,
@@ -162,8 +179,9 @@ class DurableStudio:
                 self.drafts.initialize(SCOPE, initial_bundle())
             except RevisionConflictError:
                 self.drafts.accepted(SCOPE)
-        self.reconciler.reconcile()
-        self.store.recover_expired_leases(self.clock())
+
+    def startup(self) -> None:
+        self.worker.startup()
 
     async def dispatch(self, command: str, ctx: CommandContext, body: JsonObject) -> JsonObject:
         if ctx.scope_id != SCOPE:
@@ -194,20 +212,10 @@ class DurableStudio:
             )
 
     def snapshot(self, draft_id: str) -> tuple[Draft, bytes]:
-        draft = self.drafts.get(draft_id)
-        if draft.scope_id != SCOPE:
-            raise CapabilityUnauthorizedError("Draft outside the bound scope")
-        material = self.drafts.material(draft_id)
-        if digest(material) != draft.content_sha256:
-            raise RevisionConflictError("Draft changed while being read")
-        return draft, material
+        return self.services.snapshot(draft_id)
 
     def revision_bundle(self, revision_id: str) -> JsonObject:
-        with self.db.transaction() as db:
-            base = revision(db, revision_id)
-        if base.scope_id != SCOPE:
-            raise CapabilityUnauthorizedError("Revision outside the bound scope")
-        return self.codec.deserialize(self.artifacts.read(base.artifact))
+        return self.services.revision_bundle(revision_id)
 
     def diff(self, draft: Draft, material: bytes) -> UnifiedDiffPayload:
         with self.db.transaction() as db:

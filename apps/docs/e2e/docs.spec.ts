@@ -261,7 +261,7 @@ test('filters the catalog by URL and updates the query in place', async ({ page 
 test('filters the catalog to the published backend items', async ({ page }) => {
   await page.goto('docs/catalog/?layer=backend')
   const links = page.getByRole('table').getByRole('link')
-  await expect(links).toHaveText(['RSI Evolution', 'RSI Kernel', 'RSI Solver Starter', 'RSI Studio Template', 'Task Runtime'])
+  await expect(links).toHaveText(['Research Workflow', 'RSI Evolution', 'RSI Kernel', 'RSI Solver Starter', 'RSI Studio Template', 'Task Runtime'])
 })
 
 test('preserves the catalog query and fragment through the public redirect', async ({ page, baseURL }) => {
@@ -278,7 +278,7 @@ test('lists frontend playgrounds and backend contracts at the public playground 
   await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(items.filter(item => item.layer === 'frontend').length)
   const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
   const links = section.getByRole('link')
-  expect(items).toHaveLength(57)
+  expect(items).toHaveLength(58)
   await expect(links).toHaveCount(items.filter(item => item.layer === 'backend').length)
   for (const [id, name] of [
     ['task-runtime', 'Task Runtime'],
@@ -286,6 +286,7 @@ test('lists frontend playgrounds and backend contracts at the public playground 
     ['rsi-studio-template', 'RSI Studio Template'],
     ['rsi-evolution', 'RSI Evolution'],
     ['rsi-solver-starter', 'RSI Solver Starter'],
+    ['research-workflow', 'Research Workflow'],
   ] as const) {
     await expect(section.getByRole('link', { name, exact: true })).toHaveAttribute('href', '/v/' + release + '/docs/backend/' + id + '/')
   }
@@ -658,7 +659,7 @@ test('offers selectable and linked recovery paths and copies non-item metadata',
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect.poll(read).toContain('Registry: ' + baseURL + 'registry.json\n\n')
-  await expect.poll(read).toMatch(/52 项前端组件与原语和 5 项后端运行时与演化模块，共 57 项/)
+  await expect.poll(read).toMatch(/52 项前端组件与原语和 6 项后端运行时与演化模块，共 58 项/)
 })
 
 test('persists the 390px viewport per stage while preserving page preferences', async ({ page }) => {

@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memory-rule.v1.json",
+  "description": "Versioned, scope-limited preferences. Human activation is separate from capturing an intervention. Scope selectors are conjunctive.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/InterventionSignal"
+    },
+    {
+      "$ref": "#/$defs/PreferenceRule"
+    }
+  ],
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@-]*$"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "ScopeSelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dimension",
+        "value"
+      ],
+      "properties": {
+        "dimension": {
+          "type": "string",
+          "enum": [
+            "user",
+            "project",
+            "kit",
+            "work",
+            "branch",
+            "section",
+            "language",
+            "task_type",
+            "venue",
+            "study",
+            "rq",
+            "horizon",
+            "visibility_bucket"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "dimension": {
+                "const": "horizon"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "current_submission",
+                  "next_paper",
+                  "long_term_program",
+                  "archived"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "dimension": {
+                "const": "visibility_bucket"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "main_trunk",
+                  "side_branch",
+                  "findings_vault"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "InterventionSignal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "signal_id",
+        "scope_id",
+        "work_id",
+        "branch_id",
+        "actor",
+        "signal_type",
+        "content",
+        "source_digest",
+        "bundle_digest",
+        "scopes",
+        "created_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "InterventionSignal"
+        },
+        "signal_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "work_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "branch_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "actor": {
+          "$ref": "#/$defs/Id"
+        },
+        "signal_type": {
+          "type": "string",
+          "enum": [
+            "correction",
+            "rejection",
+            "approval",
+            "edit",
+            "quote_comment"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "pattern": "\\S"
+        },
+        "source_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "bundle_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScopeSelector"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "created_at": {
+          "$ref": "#/$defs/Time"
+        }
+      },
+      "if": {
+        "properties": {
+          "signal_type": {
+            "const": "quote_comment"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bundle_digest": {
+            "$ref": "#/$defs/Digest"
+          }
+        }
+      },
+      "description": "Resolve source_digest through the host dependency graph, including originating DiscoveryNotes. Selectors cannot widen inherited restrictions."
+    },
+    "PreferenceRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "scope_id",
+        "rule_id",
+        "version",
+        "previous_digest",
+        "polarity",
+        "rule_statement",
+        "rationale",
+        "derived_from_signals",
+        "scopes",
+        "status",
+        "conflicts_with",
+        "approved_by",
+        "updated_at"
+      ],
+      "properties": {
+        "kind": {
+          "const": "PreferenceRule"
+        },
+        "scope_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "rule_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "previous_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "polarity": {
+          "type": "string",
+          "enum": [
+            "dont",
+            "do",
+            "constraint"
+          ]
+        },
+        "rule_statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "\\S"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "derived_from_signals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScopeSelector"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "active",
+            "paused",
+            "retired"
+          ]
+        },
+        "conflicts_with": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "approved_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updated_at": {
+          "$ref": "#/$defs/Time"
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approved_by": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      },
+      "description": "The host checks every signal's transitive sources before retrieval or routing. Unknown lineage fails closed even if scopes match."
+    }
+  }
+}

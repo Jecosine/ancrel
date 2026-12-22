@@ -5,14 +5,14 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from ancrel_research_workflow.host import HostServices
 from ancrel_rsi_evolution.models import (
     CASCADE_TIER_ORDER,
     CascadeEvaluationResult,
     FrozenHoldoutRequest,
 )
 from ancrel_rsi_evolution.ports import SealedHoldoutEvaluator
-from ancrel_rsi_kernel.artifacts import LocalArtifactStore
-from ancrel_rsi_kernel.drafts import DraftStore, append_revision, head, revision
+from ancrel_rsi_kernel.drafts import append_revision, head, revision
 from ancrel_rsi_kernel.errors import (
     RevisionConflictError,
     UnverifiedReleaseBlockedError,
@@ -26,9 +26,7 @@ from ancrel_rsi_kernel.models import (
     InternalRollback,
     ReleaseRecord,
 )
-from ancrel_rsi_kernel.preview import ReleasePreviewManager
-from ancrel_rsi_kernel.storage import InvalidRequestError, KernelDatabase, new_id, one
-from ancrel_rsi_kernel.writeback import WritebackJournal, WritebackReconciler
+from ancrel_rsi_kernel.storage import InvalidRequestError, new_id, one
 from ancrel_task_runtime.models import JsonObject
 
 from .cascade import SolverEvaluation
@@ -54,17 +52,6 @@ class Host:
         evaluate: Callable[[int, SealedHoldoutEvaluator | None], SolverEvaluation],
     ) -> None:
         self.codec, self.execution, self.evaluate = codec, execution, evaluate
-        self.db = KernelDatabase(root / "kernel.sqlite3")
-        self.artifacts = LocalArtifactStore(root / "artifacts")
-        self.drafts = DraftStore(self.db, self.artifacts, codec.ontology, root / "drafts")
-        with self.db.transaction(write=True) as db:
-            db.execute(
-                "CREATE TABLE IF NOT EXISTS solver_records(kind TEXT, id TEXT, body TEXT, "
-                "PRIMARY KEY(kind,id))"
-            )
-            if not db.execute("SELECT 1 FROM scopes WHERE scope=?", (SCOPE,)).fetchone():
-                ref = self.artifacts.put(codec.ontology.serialize(codec.baseline))
-                append_revision(db, SCOPE, None, ref)
         self.gate = EvalGate(tier_order=CASCADE_TIER_ORDER)
         policy = VersionedApprovalPolicy(
             ApprovalPolicyConfig(
@@ -75,17 +62,39 @@ class Host:
             ),
             tier_order=self.gate.tier_order,
         )
-        self.journal = WritebackJournal(self.db, self.artifacts, PublishedBundles(self.db))
-        self.previews = ReleasePreviewManager(
-            self.journal, policy, ttl_seconds=600, tier_order=self.gate.tier_order
+        self.services = HostServices.open(
+            root=root,
+            scope=SCOPE,
+            ontology=codec.ontology,
+            commit_factory=PublishedBundles,
+            approval_policy=policy,
+            tier_order=self.gate.tier_order,
+            ttl_seconds=600,
+            validator=lambda schema, value: None,
+            initializer=self._init_solver,
         )
-        WritebackReconciler(self.journal).reconcile()
+        self.db = self.services.db
+        self.artifacts = self.services.artifacts
+        self.drafts = self.services.drafts
+        self.journal = self.services.journal
+        self.previews = self.services.previews
+        self.reconciler = self.services.reconciler
+        self.commands = self.services.commands
+        self.reconciler.reconcile()
         self.experiments: Experiments
 
+    def _init_solver(self, services: HostServices) -> None:
+        with services.db.transaction(write=True) as db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS solver_records(kind TEXT, id TEXT, body TEXT, "
+                "PRIMARY KEY(kind,id))"
+            )
+            if not db.execute("SELECT 1 FROM scopes WHERE scope=?", (SCOPE,)).fetchone():
+                ref = services.artifacts.put(self.codec.ontology.serialize(self.codec.baseline))
+                append_revision(db, SCOPE, None, ref)
+
     def revision(self, key: str) -> JsonObject:
-        with self.db.transaction() as db:
-            ref = revision(db, key).artifact
-        return self.codec.ontology.deserialize(self.artifacts.read(ref))
+        return self.services.revision_bundle(key)
 
     def record(self, kind: str, key: str, value: dict[str, Any]) -> None:
         with self.db.transaction(write=True) as db:
