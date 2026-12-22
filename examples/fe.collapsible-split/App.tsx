@@ -130,7 +130,12 @@ const scenarios = [
 ] as const
 export type Scenario = (typeof scenarios)[number]['id']
 
-export default function App({ initialScenario = 'workbench' }: { initialScenario?: Scenario } = {}) {
+export default function App({ initialScenario = 'workbench', context = '' }: { initialScenario?: Scenario; context?: string } = {}) {
+  function namedPanes(panes: readonly [SplitPane, SplitPane]): readonly [SplitPane, SplitPane] {
+    if (!context) return panes
+    const named = (pane: SplitPane) => ({ ...pane, title: <>{pane.title}<span className="ac-CollapsibleExample-context"> · {context}</span></> })
+    return [named(panes[0]), named(panes[1])]
+  }
   const [scenario, setScenario] = useState<Scenario>(initialScenario)
   const [committed, setCommitted] = useState<SplitSizes | null>(null)
   return (
@@ -158,7 +163,7 @@ export default function App({ initialScenario = 'workbench' }: { initialScenario
           className="ac-CollapsibleExample-workbench"
           label="Editor and preview"
           orientation="horizontal"
-          panes={workbenchPanes}
+          panes={namedPanes(workbenchPanes)}
           defaultSizes={{ first: 260, second: 460 }}
           persistKey="collapsible-split-example"
           separatorLabel="Resize editor panes"
@@ -175,7 +180,7 @@ export default function App({ initialScenario = 'workbench' }: { initialScenario
             className="ac-CollapsibleExample-sidebarSplit"
             label="Sidebar panels"
             orientation="vertical"
-            panes={sidebarPanes}
+            panes={namedPanes(sidebarPanes)}
             defaultSizes={{ first: 190, second: 200 }}
             separatorLabel="Resize sidebar panels"
             onSizeChange={setCommitted}

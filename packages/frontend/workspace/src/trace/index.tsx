@@ -686,7 +686,7 @@ function TraceDetail({
         </dl>
       )}
       {node.params != null && (
-        <section className="ac-ExecutionTracePanel-section" aria-label="Parameters">
+        <section className="ac-ExecutionTracePanel-section">
           <h4 className="ac-ExecutionTracePanel-sectionTitle">Parameters</h4>
           {isRecord(node.params)
             ? <pre className="ac-ExecutionTracePanel-code" tabIndex={0}>{JSON.stringify(node.params, null, 2)}</pre>
@@ -694,7 +694,7 @@ function TraceDetail({
         </section>
       )}
       {node.stages?.length ? (
-        <section className="ac-ExecutionTracePanel-section" aria-label="Stages">
+        <section className="ac-ExecutionTracePanel-section">
           <h4 className="ac-ExecutionTracePanel-sectionTitle">Stages</h4>
           <ol className="ac-ExecutionTracePanel-stages">
             {node.stages.map(stage => {
@@ -718,13 +718,13 @@ function TraceDetail({
         </section>
       ) : null}
       {node.result != null && (
-        <section className="ac-ExecutionTracePanel-section" aria-label="Result">
+        <section className="ac-ExecutionTracePanel-section">
           <h4 className="ac-ExecutionTracePanel-sectionTitle">Result</h4>
           <div className="ac-ExecutionTracePanel-value">{node.result}</div>
         </section>
       )}
       {node.error != null && (
-        <section className="ac-ExecutionTracePanel-section" data-status="error" aria-label="Error">
+        <section className="ac-ExecutionTracePanel-section" data-status="error">
           <h4 className="ac-ExecutionTracePanel-sectionTitle">Error</h4>
           <div className="ac-ExecutionTracePanel-value ac-ExecutionTracePanel-error">{node.error}</div>
         </section>
@@ -867,13 +867,13 @@ export function ExecutionTracePanel({
                 </ul>
               </div>
             </div>
-            <aside className="ac-ExecutionTracePanel-detail" aria-label={`${label} detail`}>
+            <div role="group" className="ac-ExecutionTracePanel-detail" aria-label={`${label} detail`}>
               {selectedNode
                 ? renderDetail
                   ? renderDetail(selectedNode)
                   : <TraceDetail node={selectedNode} renderStage={renderStage} />
                 : <p className="ac-ExecutionTracePanel-placeholder">Select a step to inspect its detail.</p>}
-            </aside>
+            </div>
           </div>
           {showTimeline && (
             <TraceTimeline

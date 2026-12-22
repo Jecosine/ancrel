@@ -135,7 +135,7 @@ const scenarios = [
 ] as const
 export type Scenario = (typeof scenarios)[number]['id']
 
-export default function App({ initialScenario = 'workbench' }: { initialScenario?: Scenario } = {}) {
+export default function App({ initialScenario = 'workbench', context = '' }: { initialScenario?: Scenario; context?: string } = {}) {
   const [scenario, setScenario] = useState<Scenario>(initialScenario)
   const [overrides, setOverrides] = useState<Record<string, ScopePolicyOverride<Tier>>>({
     'ws-console': { subscribed: true, tier: 'attention' },
@@ -259,7 +259,7 @@ export default function App({ initialScenario = 'workbench' }: { initialScenario
           <div className="ac-ScopeExample-resolutions">
             <h3 className="ac-ScopeExample-sectionLabel">Recent events and resolved policy</h3>
             <PolicyResolutionList
-              label="Recent events and resolved policy"
+              label={context ? context + ' recent events and resolved policy' : 'Recent events and resolved policy'}
               events={visibleEvents}
             />
           </div>

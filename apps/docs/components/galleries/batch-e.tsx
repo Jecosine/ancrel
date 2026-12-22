@@ -14,10 +14,10 @@ export function WorkDispatchTreeGallery() {
     >
       <Stack gap="section">
         <GalleryPreview id="fe.work-dispatch-tree.sidebar" title="Compact sidebar · 330px" defaultDensity="compact">
-          <WorkDispatchApp initialScenario="sidebar" />
+          <WorkDispatchApp initialScenario="sidebar" context="Sidebar" />
         </GalleryPreview>
         <GalleryPreview id="fe.work-dispatch-tree.trace" title="Execution trace workbench">
-          <WorkDispatchApp initialScenario="trace" />
+          <WorkDispatchApp initialScenario="trace" context="Workbench" />
         </GalleryPreview>
       </Stack>
     </ShowcaseSection>
@@ -32,10 +32,10 @@ export function CollapsibleSplitGallery() {
     >
       <Stack gap="section">
         <GalleryPreview id="fe.collapsible-split.workbench" title="Horizontal workbench · persisted">
-          <CollapsibleSplitApp initialScenario="workbench" />
+          <CollapsibleSplitApp initialScenario="workbench" context="Workbench" />
         </GalleryPreview>
         <GalleryPreview id="fe.collapsible-split.sidebar" title="Vertical sidebar · 330px" defaultDensity="compact">
-          <CollapsibleSplitApp initialScenario="sidebar" />
+          <CollapsibleSplitApp initialScenario="sidebar" context="Sidebar" />
         </GalleryPreview>
       </Stack>
     </ShowcaseSection>
@@ -50,10 +50,10 @@ export function ScopePolicyMatrixGallery() {
     >
       <Stack gap="section">
         <GalleryPreview id="fe.scope-policy-matrix.workbench" title="Detailed matrix and resolution preview">
-          <ScopePolicyApp initialScenario="workbench" />
+          <ScopePolicyApp initialScenario="workbench" context="Workbench" />
         </GalleryPreview>
         <GalleryPreview id="fe.scope-policy-matrix.sidebar" title="Compact sidebar · 330px" defaultDensity="compact">
-          <ScopePolicyApp initialScenario="sidebar" />
+          <ScopePolicyApp initialScenario="sidebar" context="Sidebar" />
         </GalleryPreview>
       </Stack>
     </ShowcaseSection>

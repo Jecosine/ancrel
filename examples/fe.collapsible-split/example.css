@@ -113,3 +113,9 @@
 .ac-CollapsibleExample-sidebarSplit {
   block-size: calc(var(--ac-sys-size-row) * 10.5);
 }
+
+.ac-CollapsibleExample-context {
+  position: absolute;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

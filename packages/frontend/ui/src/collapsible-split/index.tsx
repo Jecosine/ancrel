@@ -357,6 +357,7 @@ export const CollapsibleSplit = /* @__PURE__ */ React.forwardRef<HTMLDivElement,
           role={renderHeader ? 'region' : undefined}
           aria-labelledby={renderHeader ? titleId : undefined}
           className="ac-CollapsibleSplit-content"
+          tabIndex={collapsedPane ? -1 : 0}
           hidden={collapsedPane}
         >
           {pane.children}

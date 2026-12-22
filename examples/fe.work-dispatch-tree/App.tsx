@@ -162,7 +162,7 @@ const scenarios = [
 ] as const
 export type Scenario = (typeof scenarios)[number]['id']
 
-export default function App({ initialScenario = 'trace' }: { initialScenario?: Scenario } = {}) {
+export default function App({ initialScenario = 'trace', context = '' }: { initialScenario?: Scenario; context?: string } = {}) {
   const [scenario, setScenario] = useState<Scenario>(initialScenario)
   const [active, setActive] = useState<string | null>('task-plan')
   const [opened, setOpened] = useState<string | null>(null)
@@ -215,7 +215,7 @@ export default function App({ initialScenario = 'trace' }: { initialScenario?: S
       )}
       {scenario === 'trace' && (
         <ExecutionTracePanel
-          label="Execution trace"
+          label={context ? context + ' execution trace' : 'Execution trace'}
           nodes={traceNodes}
           defaultSelectedId="tool-search"
         />

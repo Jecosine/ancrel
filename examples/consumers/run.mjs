@@ -222,7 +222,7 @@ function checkWorkspaceSize(directory) {
     }
     return bundle
   }
-  const rootBundle = measure('root', 'export * from "@ancrel/workspace"', 113532)
+  const rootBundle = measure('root', 'export * from "@ancrel/workspace"', 113468)
   assert.doesNotMatch(rootBundle.toString(), /ac-ChoiceGroup|ac-SegmentedControl|ac-Slider/)
   measure('markdown', 'import { SimpleMarkdown } from "@ancrel/workspace/markdown"; ' +
     'export function Article({text}) { return <SimpleMarkdown source={text}/> }', 7548)
