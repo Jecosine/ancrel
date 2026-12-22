@@ -278,7 +278,7 @@ test('lists frontend playgrounds and backend contracts at the public playground 
   await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(items.filter(item => item.layer === 'frontend').length)
   const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
   const links = section.getByRole('link')
-  expect(items).toHaveLength(58)
+  expect(items).toHaveLength(61)
   await expect(links).toHaveCount(items.filter(item => item.layer === 'backend').length)
   for (const [id, name] of [
     ['task-runtime', 'Task Runtime'],
@@ -590,7 +590,7 @@ test('pastes native page copies over a CodeBlock sentinel, during and after pref
   const route = 'docs/frontend/code-block/'
   const raw = await (await request.get('raw/frontend/code-block.md')).text()
   const header = ['Ancrel release: ' + release, 'Page: ' + baseURL + route, 'Item: fe.code-block',
-    'Package: @ancrel/ui@0.6.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
+    'Package: @ancrel/ui@0.7.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
   let releaseRequest!: () => void
   const pending = new Promise<void>(resolve => { releaseRequest = resolve })
   let requests = 0
@@ -659,7 +659,7 @@ test('offers selectable and linked recovery paths and copies non-item metadata',
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect.poll(read).toContain('Registry: ' + baseURL + 'registry.json\n\n')
-  await expect.poll(read).toMatch(/52 项前端组件与原语和 6 项后端运行时与演化模块，共 58 项/)
+  await expect.poll(read).toMatch(/55 项前端组件与原语和 6 项后端运行时与演化模块，共 61 项/)
 })
 
 test('persists the 390px viewport per stage while preserving page preferences', async ({ page }) => {
