@@ -590,7 +590,7 @@ test('pastes native page copies over a CodeBlock sentinel, during and after pref
   const route = 'docs/frontend/code-block/'
   const raw = await (await request.get('raw/frontend/code-block.md')).text()
   const header = ['Ancrel release: ' + release, 'Page: ' + baseURL + route, 'Item: fe.code-block',
-    'Package: @ancrel/ui@0.7.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
+    'Package: @ancrel/ui@0.9.0', 'Registry: ' + baseURL + 'registry/fe.code-block.json'].join('\n')
   let releaseRequest!: () => void
   const pending = new Promise<void>(resolve => { releaseRequest = resolve })
   let requests = 0
@@ -659,7 +659,7 @@ test('offers selectable and linked recovery paths and copies non-item metadata',
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect.poll(read).toContain('Registry: ' + baseURL + 'registry.json\n\n')
-  await expect.poll(read).toMatch(/55 项前端组件与原语和 6 项后端运行时与演化模块，共 61 项/)
+  await expect.poll(read).toMatch(/56 项前端组件与原语和 6 项后端运行时与演化模块，共 62 项/)
 })
 
 test('persists the 390px viewport per stage while preserving page preferences', async ({ page }) => {

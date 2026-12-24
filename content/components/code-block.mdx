@@ -17,7 +17,7 @@ description: 展示可复制的命令或源码，让高亮、行号与复制内�
 import { CodeBlock } from '@ancrel/ui'
 
 export function Install() {
-  const command = 'pnpm add -E @ancrel/tokens@0.5.0 @ancrel/ui@0.7.0'
+  const command = 'pnpm add -E @ancrel/tokens@0.9.0 @ancrel/ui@0.9.0'
   return <CodeBlock code={command} language="sh" tone="contrast"
     copyLabel="复制命令" copiedLabel="已复制" errorLabel="复制失败，请手动选择命令">
     <pre><code><span aria-hidden="true">$ </span>{command}</code></pre>

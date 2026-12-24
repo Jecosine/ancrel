@@ -64,6 +64,12 @@ const history = [{
   origin: 'https://ancrel.prts.dev',
   manifest: 'a9aa124ce2b0da4396ec34116156e9468ad0aeb3d6a6da2454b5b0d30af2e0ac',
   tree: 'aa52227a8184bd82981965541d1657f746991a8ce9bb9b0f75f55eca034cbe0c',
+}, {
+  version: '0.11.0',
+  commit: '4fb81d1f2432ccf344e2b78d05a18d806b70164c',
+  origin: 'https://ancrel.prts.dev',
+  manifest: '7d9575e88ed049fd9b52a71a718e4e6cefafe331e2ca24b5b4c7a946af55d0ae',
+  tree: '7b8cd8ebc4fa682afbde691d3652e3af07286a6842520c079252763a6ed3ed51',
 }]
 const { values } = parseArgs({ options: { deployed: { type: 'string' } } })
 const current = releaseVersion()
