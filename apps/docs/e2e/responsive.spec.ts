@@ -81,7 +81,7 @@ for (const viewport of viewports) for (const theme of ['dark', 'light'] as const
     const batchSize = 12
     for (let start = 0; start < pages.length; start += batchSize) test('fits and audits pages from ' + start, async ({ page }) => {
       test.setTimeout(180000)
-      expect(components).toHaveLength(55)
+      expect(components).toHaveLength(56)
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
