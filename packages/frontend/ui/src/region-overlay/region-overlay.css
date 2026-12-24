@@ -1,0 +1,45 @@
+.ac-RegionOverlay {
+  pointer-events: none;
+  fill: none;
+  stroke: var(--ac-sys-ink-primary);
+  stroke-width: var(--ac-sys-space-hair);
+  stroke-linejoin: round;
+}
+
+.ac-RegionOverlayEdge {
+  stroke: var(--ac-sys-ink-inverse);
+  stroke-width: var(--ac-sys-space-tight);
+}
+
+.ac-RegionOverlay [data-mark="inset-zoom"] {
+  stroke-dasharray: 8 5;
+}
+
+.ac-RegionOverlay [data-mark="pair-link"] {
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+
+.ac-RegionOverlayBadge {
+  fill: var(--ac-sys-ink-primary);
+  stroke: var(--ac-sys-ink-inverse);
+}
+
+.ac-RegionOverlayLabel {
+  fill: var(--ac-sys-ink-inverse);
+  stroke: none;
+  font-family: var(--ac-sys-type-family-sans);
+  font-size: var(--ac-sys-type-body-size);
+  font-weight: var(--ac-sys-type-heading-1-weight);
+}
+
+@media (forced-colors: active) {
+  .ac-RegionOverlay {
+    forced-color-adjust: none;
+    stroke: CanvasText;
+  }
+
+  .ac-RegionOverlayEdge { stroke: Canvas; }
+  .ac-RegionOverlayBadge { fill: CanvasText; stroke: Canvas; }
+  .ac-RegionOverlayLabel { fill: Canvas; }
+}

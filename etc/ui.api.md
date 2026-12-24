@@ -316,6 +316,34 @@ export declare interface ProgressProps {
     indeterminate?: boolean;
     className?: string;
 }
+export declare type RegionMark = {
+    type: 'bbox';
+    rect: RegionRect;
+} | {
+    type: 'inset-zoom';
+    window: RegionRect;
+} | {
+    type: 'callout';
+    anchor: RegionPoint;
+    label: string;
+} | {
+    type: 'pair-link';
+    from: RegionPoint;
+    to: RegionPoint;
+};
+export declare function RegionOverlay({ marks, clip }: RegionOverlayProps): JSX.Element;
+export declare interface RegionOverlayProps {
+    marks: readonly RegionMark[];
+    clip: RegionRect;
+}
+export declare interface RegionPoint {
+    x: number;
+    y: number;
+}
+export declare interface RegionRect extends RegionPoint {
+    w: number;
+    h: number;
+}
 export declare const SafeImage: React_2.ForwardRefExoticComponent<SafeImageProps & React_2.RefAttributes<HTMLImageElement>>;
 export declare interface SafeImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'onError' | 'style'> {
     alt: string;

@@ -1,0 +1,38 @@
+{
+  "id": "fe.region-overlay",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Draw clipped boxes, callouts, links and zoom boundaries inside a host SVG.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/ui"
+  },
+  "api": {
+    "importPath": "@ancrel/ui",
+    "symbol": "RegionOverlay"
+  },
+  "constraints": [
+    "Project all marks into the same SVG user coordinates as the clip rectangle.",
+    "Provide alternative text and interactions on the host. Hide marks and affected links when an image fails."
+  ],
+  "antiPatterns": [
+    "Passing normalized image coordinates directly to a pixel-based SVG.",
+    "Using a boundary to imply that the image has already been magnified."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.region-overlay/App.tsx",
+      "fixture": "examples/fe.region-overlay/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/components/region-overlay.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "Ancrel"
+  }
+}

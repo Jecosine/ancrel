@@ -29,6 +29,7 @@ import { Sample as OverlaySample } from './samples/overlay'
 import { Sample as PopoverSample } from './samples/popover'
 import { Sample as ProgressSample } from './samples/progress'
 import { Sample as ResizableSplitSample } from './samples/resizable-split'
+import { Sample as RegionOverlaySample } from './samples/region-overlay'
 import { Sample as SafeImageSample } from './samples/safe-image'
 import { Sample as SegmentedControlSample } from './samples/segmented-control'
 import { Sample as ChoiceGroupSample } from './samples/choice-group'
@@ -94,6 +95,7 @@ const samples = {
   'fe.popover': PopoverSample,
   'fe.progress': ProgressSample,
   'fe.resizable-split': ResizableSplitSample,
+  'fe.region-overlay': RegionOverlaySample,
   'fe.safe-image': SafeImageSample,
   'fe.segmented-control': SegmentedControlSample,
   'fe.choice-group': ChoiceGroupSample,
@@ -150,6 +152,7 @@ const sampleStyles: Record<keyof typeof samples, string[]> = {
   'fe.popover': ui,
   'fe.progress': ui,
   'fe.resizable-split': workspace,
+  'fe.region-overlay': ui,
   'fe.safe-image': ui,
   'fe.segmented-control': ui,
   'fe.choice-group': ui,

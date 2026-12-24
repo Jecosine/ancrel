@@ -1,4 +1,17 @@
 {
+  "A3": [
+    ".changeset/{config.json,region-overlay.md}",
+    "packages/frontend/{ui,workspace,math}/package.json",
+    "packages/frontend/ui/src/{index.ts,styles.css,region-overlay/**}",
+    "etc/ui.api.md",
+    "catalog/items/fe.region-overlay.json",
+    "content/components/region-overlay.mdx",
+    "examples/fe.region-overlay/**",
+    "apps/docs/components/{content/LiveDemo.tsx,galleries/batch-e.tsx,playground/Playground.tsx,playground/settings.ts,playground/samples/region-overlay.tsx}",
+    "apps/docs/scripts/search-index.mjs",
+    "apps/docs/e2e/geometry.spec.ts",
+    "tooling/lint/ownership/ownership.json"
+  ],
   "A1-A2": [
     "schemas/{snapshot-ref,check-receipt,region-snapshot}.v1.json",
     "schemas/golden-vectors/research-v1/{snapshot-ref.json,check-receipt.json,region-snapshot.json,lines.json,a.pbm,b.pbm,result.txt}",

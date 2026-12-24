@@ -1,0 +1,61 @@
+---
+title: 区域标注
+description: 在图片上叠加区域框、编号、对应连线和放大范围。
+---
+
+# 区域标注
+
+沿点线从 ① 找到 ②，可以对照两张图中的同一处峰顶。实线框圈出标注区域，外侧虚线框表示准备放大的范围。缩窄窗口后，两图改为上下排列，编号仍跟随各自的峰顶。
+
+<Demo id="fe.region-overlay" />
+
+## 让标注跟随图片
+
+将 `RegionOverlay` 放在页面提供的 `<svg>` 内。先用 `@ancrel/client-core/snapshots` 的 `projectPoint` 把原图上的点换算到这张 SVG 的坐标系。图片缩放、裁剪或换栏后，重新计算这些坐标。
+
+```tsx
+import { RegionOverlay, type RegionMark } from '@ancrel/ui'
+
+const panel = { x: 0, y: 0, w: 320, h: 240 }
+const projected: RegionMark[] = [
+  { type: 'bbox', rect: { x: 80, y: 60, w: 96, h: 72 } },
+  { type: 'callout', anchor: { x: 80, y: 60 }, label: '1' },
+]
+
+<svg viewBox="0 0 320 240" aria-hidden="true">
+  <RegionOverlay marks={projected} clip={panel} />
+</svg>
+```
+
+标注按数组顺序绘制。先画连线和边界，最后放编号，避免遮住文字。
+
+| 标记 | 位置 | 用途 |
+| --- | --- | --- |
+| `bbox` | `rect` | 用实线圈出区域 |
+| `callout` | `anchor` | 在锚点居中显示短编号 `label` |
+| `pair-link` | `from` 和 `to` | 用点线连接两个端点 |
+| `inset-zoom` | `window` | 用虚线画出放大范围，放大图由页面另行提供 |
+
+点用 `{ x, y }` 表示。矩形用 `{ x, y, w, h }` 表示左上角和宽高。`clip` 只裁掉范围外的图形，保留原始坐标。每张图单独裁剪，跨图连线放在覆盖两图的标注层中。锚点靠近边界时给编号留出空间。
+
+## 灰度与高对比度
+
+去掉颜色后，仍可按线形和编号辨认标注。开启系统强制颜色时，线条和编号采用系统文字色与画布色。
+
+<Gallery item="fe.region-overlay" />
+
+## 图片加载与无障碍
+
+用 `SafeImage` 的 `alt` 说明图片内容和编号的含义。等图片加载成功再显示该图的标注。任一图片加载失败时，隐藏对应标注和跨图连线，保留另一张图的标注。
+
+标注组对读屏软件隐藏，不接收指针事件，也不进入键盘焦点顺序。由页面提供图注、点击、键盘操作、缩放与导出。使用多个独立的 React 根时，为每个根设置不同的 `identifierPrefix`。
+
+## 设计令牌
+
+<TokenRef path="sys.ink.primary" />
+
+## 接口
+
+<Props item="fe.region-overlay" />
+
+<StateMatrix item="fe.region-overlay" />
