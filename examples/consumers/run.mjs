@@ -37,11 +37,15 @@ async function pack() {
     const archive = join(destination, 'ancrel-' + name + '-' + manifest.version + '.tgz')
     tarballs[manifest.name] = 'file:' + archive
     run(root, 'exec', 'publint', archive)
+    if (name === 'client-core') {
+      execFileSync(process.execPath, [join(fixtures, 'snapshots/run.mjs'), archive], { stdio: 'inherit' })
+    }
     // Match the published JS contract: ESM packages plus the dual-format v3 preset.
-    run(root, 'exec', 'attw', '--pack', archive, '--profile', 'esm-only', '--entrypoints',
-      '.', ...(name === 'workspace' ? Object.keys(manifest.exports).filter(key => key.startsWith('./') && !key.endsWith('.css')) : []))
+    run(root, 'exec', 'attw', archive, '--profile', 'esm-only', '--entrypoints',
+      '.', ...(name === 'client-core' ? ['./snapshots'] : []),
+      ...(name === 'workspace' ? Object.keys(manifest.exports).filter(key => key.startsWith('./') && !key.endsWith('.css')) : []))
     if (name === 'tokens') {
-      run(root, 'exec', 'attw', '--pack', archive, '--profile', 'node16', '--entrypoints', './tailwind-v3')
+      run(root, 'exec', 'attw', archive, '--profile', 'node16', '--entrypoints', './tailwind-v3')
     }
   }
   return tarballs

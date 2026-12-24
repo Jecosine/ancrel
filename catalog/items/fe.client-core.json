@@ -4,7 +4,7 @@
   "layer": "frontend",
   "language": "typescript",
   "owner": "frontend-infra",
-  "summary": "Read HTTP responses, resume a GET event feed by cursor, or submit a single POST command and stream its result.",
+  "summary": "Read HTTP responses, resume GET events, stream POST results and project versioned image regions.",
   "stability": "experimental",
   "package": {
     "ecosystem": "npm",
@@ -26,6 +26,7 @@
     ]
   },
   "constraints": [
+    "Import geometry from @ancrel/client-core/snapshots and validate records with the three offline schemas first.",
     "Supply a completion predicate for application-specific terminal frames.",
     "Choose the GET cursor commit and unexpected EOF policies to match the server protocol.",
     "Use a Fetch-compatible runtime with Web Streams and UTF-8 decoding."

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "snapshot-ref.v1.json",
+  "$ref": "#/$defs/SnapshotRef",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@-]*$(?![\\s\\S])",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "maxLength": 64
+    },
+    "Time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-5][0-9]Z$",
+      "maxLength": 20,
+      "format": "date-time"
+    },
+    "Text": {
+      "type": "string",
+      "pattern": "\\S",
+      "not": {
+        "pattern": "\\u0000|<[/!?A-Za-z][^>]*>"
+      }
+    },
+    "Label": {
+      "type": "string",
+      "pattern": "^v[1-9][0-9]*$(?![\\s\\S])"
+    },
+    "Display": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version_label", "recorded_at", "title", "caption"],
+      "properties": {
+        "version_label": { "$ref": "#/$defs/Label" },
+        "recorded_at": { "$ref": "#/$defs/Time" },
+        "title": { "$ref": "#/$defs/Text" },
+        "caption": { "$ref": "#/$defs/Text" }
+      }
+    },
+    "Pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "scope_id", "object_kind", "object_id", "version", "content_digest"],
+      "properties": {
+        "provider": { "$ref": "#/$defs/Id" },
+        "scope_id": { "$ref": "#/$defs/Id" },
+        "object_kind": { "$ref": "#/$defs/Id" },
+        "object_id": { "$ref": "#/$defs/Id" },
+        "version": { "$ref": "#/$defs/Id" },
+        "content_digest": { "$ref": "#/$defs/Digest" }
+      }
+    },
+    "Input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["edge", "role", "pin"],
+      "properties": {
+        "edge": {
+          "enum": ["derived-from", "uses", "renders"]
+        },
+        "role": { "$ref": "#/$defs/Id" },
+        "pin": { "$ref": "#/$defs/Pin" }
+      }
+    },
+    "SnapshotRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "target", "purpose", "version_label", "recorded_at", "title", "caption", "inputs"],
+      "properties": {
+        "schemaVersion": { "const": "ancrel.snapshot-ref.v1" },
+        "target": { "$ref": "#/$defs/Pin" },
+        "purpose": { "$ref": "#/$defs/Id" },
+        "version_label": { "$ref": "#/$defs/Display/properties/version_label" },
+        "recorded_at": { "$ref": "#/$defs/Display/properties/recorded_at" },
+        "title": { "$ref": "#/$defs/Display/properties/title" },
+        "caption": { "$ref": "#/$defs/Display/properties/caption" },
+        "inputs": {
+          "type": "array",
+          "minItems": 0,
+          "items": { "$ref": "#/$defs/Input" }
+        }
+      }
+    }
+  }
+}

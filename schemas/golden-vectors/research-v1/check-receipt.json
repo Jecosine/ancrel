@@ -1,0 +1,207 @@
+{
+  "schema": "check-receipt.v1.json",
+  "recordKinds": [
+    "CheckReceipt"
+  ],
+  "records": [
+    {
+      "schemaVersion": "ancrel.check-receipt.v1",
+      "target": {
+        "provider": "studio",
+        "scope_id": "demo",
+        "object_kind": "manifest",
+        "object_id": "demo",
+        "version": "r1",
+        "content_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "purpose": "preview",
+      "stage": "draft",
+      "round_key": "first",
+      "key": "coverage",
+      "manifest_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "artifact_digests": {
+        "lines": "155a22322f1c2caa91114e86230376985e7454f161709590027694826a623e33",
+        "score": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+      },
+      "checked_at": "2026-12-24T00:00:00Z",
+      "status": "pass",
+      "complete": true,
+      "summary": "已核对。",
+      "location": 1
+    }
+  ],
+  "extraValid": [
+    {
+      "recordKind": "CheckReceipt",
+      "payload": {
+        "schemaVersion": "ancrel.check-receipt.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "manifest",
+          "object_id": "demo",
+          "version": "r1",
+          "content_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "purpose": "preview",
+        "stage": "draft",
+        "round_key": "first",
+        "key": "coverage",
+        "manifest_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "artifact_digests": {
+          "lines": "155a22322f1c2caa91114e86230376985e7454f161709590027694826a623e33",
+          "score": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+        },
+        "checked_at": "2026-12-24T00:00:00Z",
+        "status": "fail",
+        "complete": true,
+        "summary": "已核对。",
+        "location": 1,
+        "remedy": "请重新核对。"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "reason": "missing remedy",
+      "recordKind": "CheckReceipt",
+      "payload": {
+        "schemaVersion": "ancrel.check-receipt.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "manifest",
+          "object_id": "demo",
+          "version": "r1",
+          "content_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "purpose": "preview",
+        "stage": "draft",
+        "round_key": "first",
+        "key": "coverage",
+        "manifest_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "artifact_digests": {
+          "lines": "155a22322f1c2caa91114e86230376985e7454f161709590027694826a623e33",
+          "score": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+        },
+        "checked_at": "2026-12-24T00:00:00Z",
+        "status": "unverified",
+        "complete": true,
+        "summary": "已核对。",
+        "location": 1
+      }
+    },
+    {
+      "reason": "missing coverage",
+      "recordKind": "CheckReceipt",
+      "payload": {
+        "schemaVersion": "ancrel.check-receipt.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "manifest",
+          "object_id": "demo",
+          "version": "r1",
+          "content_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "purpose": "preview",
+        "stage": "draft",
+        "round_key": "first",
+        "key": "coverage",
+        "manifest_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "artifact_digests": {},
+        "checked_at": "2026-12-24T00:00:00Z",
+        "status": "pass",
+        "complete": true,
+        "summary": "已核对。",
+        "location": 1
+      }
+    },
+    {
+      "reason": "bad key",
+      "recordKind": "CheckReceipt",
+      "payload": {
+        "schemaVersion": "ancrel.check-receipt.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "manifest",
+          "object_id": "demo",
+          "version": "r1",
+          "content_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "purpose": "preview",
+        "stage": "draft",
+        "round_key": "first",
+        "key": "coverage",
+        "manifest_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "artifact_digests": {
+          "bad key": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "checked_at": "2026-12-24T00:00:00Z",
+        "status": "pass",
+        "complete": true,
+        "summary": "已核对。",
+        "location": 1
+      }
+    },
+    {
+      "reason": "injected summary",
+      "recordKind": "CheckReceipt",
+      "payload": {
+        "schemaVersion": "ancrel.check-receipt.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "manifest",
+          "object_id": "demo",
+          "version": "r1",
+          "content_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "purpose": "preview",
+        "stage": "draft",
+        "round_key": "first",
+        "key": "coverage",
+        "manifest_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "artifact_digests": {
+          "lines": "155a22322f1c2caa91114e86230376985e7454f161709590027694826a623e33",
+          "score": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+        },
+        "checked_at": "2026-12-24T00:00:00Z",
+        "status": "pass",
+        "complete": true,
+        "summary": "<b>x</b>",
+        "location": 1
+      }
+    },
+    {
+      "reason": "unsafe integer",
+      "recordKind": "CheckReceipt",
+      "payload": {
+        "schemaVersion": "ancrel.check-receipt.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "manifest",
+          "object_id": "demo",
+          "version": "r1",
+          "content_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "purpose": "preview",
+        "stage": "draft",
+        "round_key": "first",
+        "key": "coverage",
+        "manifest_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "artifact_digests": {
+          "lines": "155a22322f1c2caa91114e86230376985e7454f161709590027694826a623e33",
+          "score": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+        },
+        "checked_at": "2026-12-24T00:00:00Z",
+        "status": "pass",
+        "complete": true,
+        "summary": "已核对。",
+        "location": 9007199254740992
+      }
+    }
+  ]
+}

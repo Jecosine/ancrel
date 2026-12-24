@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "region-snapshot.v1.json",
+  "$ref": "#/$defs/RegionAnnotationSnapshot",
+  "$defs": {
+    "RegionAnnotationSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "provider", "scope_id", "snapshot_id", "snapshot_version", "version_label", "recorded_at", "title", "caption", "assets", "shapes", "assertions"],
+      "properties": {
+        "schemaVersion": { "const": "ancrel.region-snapshot.v1" },
+        "provider": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "scope_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "snapshot_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "snapshot_version": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "version_label": { "$ref": "snapshot-ref.v1.json#/$defs/Display/properties/version_label" },
+        "recorded_at": { "$ref": "snapshot-ref.v1.json#/$defs/Display/properties/recorded_at" },
+        "title": { "$ref": "snapshot-ref.v1.json#/$defs/Display/properties/title" },
+        "caption": { "$ref": "snapshot-ref.v1.json#/$defs/Display/properties/caption" },
+        "assets": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Asset" }
+        },
+        "shapes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Shape" }
+        },
+        "assertions": {
+          "type": "array",
+          "minItems": 0,
+          "items": { "$ref": "#/$defs/Assertion" }
+        }
+      }
+    },
+    "Int": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "Unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "PositiveUnit": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "Asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "asset_version", "content_digest", "width_px", "height_px", "orientation", "version_label", "recorded_at", "title", "caption"],
+      "properties": {
+        "asset_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "asset_version": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "content_digest": { "$ref": "snapshot-ref.v1.json#/$defs/Digest" },
+        "width_px": { "$ref": "#/$defs/Int" },
+        "height_px": { "$ref": "#/$defs/Int" },
+        "orientation": { "const": "exif-normalized" },
+        "version_label": { "$ref": "snapshot-ref.v1.json#/$defs/Display/properties/version_label" },
+        "recorded_at": { "$ref": "snapshot-ref.v1.json#/$defs/Display/properties/recorded_at" },
+        "title": { "$ref": "snapshot-ref.v1.json#/$defs/Display/properties/title" },
+        "caption": { "$ref": "snapshot-ref.v1.json#/$defs/Display/properties/caption" }
+      }
+    },
+    "Point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "$ref": "#/$defs/Unit" },
+        "y": { "$ref": "#/$defs/Unit" }
+      }
+    },
+    "Rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "w", "h"],
+      "properties": {
+        "x": { "$ref": "#/$defs/Unit" },
+        "y": { "$ref": "#/$defs/Unit" },
+        "w": { "$ref": "#/$defs/PositiveUnit" },
+        "h": { "$ref": "#/$defs/PositiveUnit" }
+      }
+    },
+    "Shape": {
+      "oneOf": [
+        { "$ref": "#/$defs/BBox" },
+        { "$ref": "#/$defs/Callout" },
+        { "$ref": "#/$defs/PairLink" },
+        { "$ref": "#/$defs/InsetZoom" }
+      ]
+    },
+    "BBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "asset_id", "asset_version", "rect"],
+      "properties": {
+        "id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "type": { "const": "bbox" },
+        "asset_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "asset_version": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "rect": { "$ref": "#/$defs/Rect" }
+      }
+    },
+    "Callout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "region_id", "anchor", "label"],
+      "properties": {
+        "id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "type": { "const": "callout" },
+        "region_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "anchor": { "$ref": "#/$defs/Point" },
+        "label": { "$ref": "snapshot-ref.v1.json#/$defs/Text" }
+      }
+    },
+    "PairLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "left", "right"],
+      "properties": {
+        "id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "type": { "const": "pair-link" },
+        "left": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "snapshot-ref.v1.json#/$defs/Id" }
+        },
+        "right": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "snapshot-ref.v1.json#/$defs/Id" }
+        }
+      }
+    },
+    "InsetZoom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "region_id", "window", "zoom"],
+      "properties": {
+        "id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "type": { "const": "inset-zoom" },
+        "region_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "window": { "$ref": "#/$defs/Rect" },
+        "zoom": {
+          "type": "number",
+          "exclusiveMinimum": 1
+        }
+      }
+    },
+    "Assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "target_id", "visibility", "observation", "stance"],
+      "properties": {
+        "id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "target_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "visibility": {
+          "enum": ["visible", "partial", "not-visible", "unknown"]
+        },
+        "observation": { "$ref": "snapshot-ref.v1.json#/$defs/Text" },
+        "stance": {
+          "enum": ["support", "refute"]
+        },
+        "criteria_dimension_key": { "$ref": "snapshot-ref.v1.json#/$defs/Id" }
+      }
+    }
+  }
+}

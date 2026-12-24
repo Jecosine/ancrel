@@ -14,6 +14,9 @@ const researchSchemas = [
   'composition-lock',
   'ref-bundle',
   'memory-rule',
+  'snapshot-ref',
+  'check-receipt',
+  'region-snapshot',
 ] as const satisfies readonly SchemaName[]
 
 interface NegativeCase {
@@ -58,7 +61,7 @@ function canonicalSha256(value: unknown): string {
 }
 
 describe('research-v1 golden vectors', () => {
-  it('validates all 21 record types across the 4 schemas at both root and named $defs', () => {
+  it('validates all 24 record types across the 7 schemas at both root and named $defs', () => {
     let totalKinds = 0
     for (const name of researchSchemas) {
       const data: VectorFile = JSON.parse(readFileSync(join(vectorDir, `${name}.json`), 'utf8'))
@@ -75,7 +78,7 @@ describe('research-v1 golden vectors', () => {
         validateSchema(name, item.payload, `${name}.json:extra[${index}]:${item.recordKind}`, item.recordKind)
       }
     }
-    expect(totalKinds).toBe(21)
+    expect(totalKinds).toBe(24)
   })
 
   it.each(researchSchemas)('rejects all negative cases for %s', (name) => {

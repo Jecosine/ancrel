@@ -8,7 +8,7 @@
     "test:consumers": "node ../run.mjs"
   },
   "dependencies": {
-    "@ancrel/client-core": "0.2.1",
+    "@ancrel/client-core": "0.3.0",
     "@ancrel/tokens": "0.5.0",
     "@ancrel/ui": "0.7.0",
     "@ancrel/workspace": "0.8.0",

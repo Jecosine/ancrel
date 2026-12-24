@@ -1,0 +1,179 @@
+{
+  "schema": "snapshot-ref.v1.json",
+  "recordKinds": [
+    "SnapshotRef"
+  ],
+  "records": [
+    {
+      "schemaVersion": "ancrel.snapshot-ref.v1",
+      "target": {
+        "provider": "studio",
+        "scope_id": "demo",
+        "object_kind": "region-snapshot",
+        "object_id": "lines",
+        "version": "r1",
+        "content_digest": "155a22322f1c2caa91114e86230376985e7454f161709590027694826a623e33"
+      },
+      "purpose": "preview",
+      "version_label": "v1",
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "title": "线段对照",
+      "caption": "观察两条线的方向。",
+      "inputs": [
+        {
+          "edge": "uses",
+          "role": "source",
+          "pin": {
+            "provider": "studio",
+            "scope_id": "demo",
+            "object_kind": "asset",
+            "object_id": "a",
+            "version": "r1",
+            "content_digest": "473acc9baeb4266297b77e21b70cb36099966144da940162662e0472dd1a2b33"
+          }
+        },
+        {
+          "edge": "uses",
+          "role": "source",
+          "pin": {
+            "provider": "studio",
+            "scope_id": "demo",
+            "object_kind": "asset",
+            "object_id": "b",
+            "version": "r1",
+            "content_digest": "c2ce1c0f48c4d767b78238cc57d0b86f08bc85b3a7d78ceac16c68eee48a4ed1"
+          }
+        }
+      ]
+    }
+  ],
+  "extraValid": [
+    {
+      "recordKind": "SnapshotRef",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-ref.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "table",
+          "object_id": "score",
+          "version": "r1",
+          "content_digest": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+        },
+        "purpose": "preview",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "结果",
+        "caption": "四项中有三项符合要求。",
+        "inputs": []
+      }
+    }
+  ],
+  "negative": [
+    {
+      "reason": "unknown version",
+      "recordKind": "SnapshotRef",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-ref.v2",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "table",
+          "object_id": "score",
+          "version": "r1",
+          "content_digest": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+        },
+        "purpose": "preview",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "结果",
+        "caption": "四项中有三项符合要求。",
+        "inputs": []
+      }
+    },
+    {
+      "reason": "missing direct inputs",
+      "recordKind": "SnapshotRef",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-ref.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "table",
+          "object_id": "score",
+          "version": "r1",
+          "content_digest": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+        },
+        "purpose": "preview",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "结果",
+        "caption": "四项中有三项符合要求。"
+      }
+    },
+    {
+      "reason": "invalid calendar date",
+      "recordKind": "SnapshotRef",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-ref.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "table",
+          "object_id": "score",
+          "version": "r1",
+          "content_digest": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+        },
+        "purpose": "preview",
+        "version_label": "v1",
+        "recorded_at": "2026-02-30T00:00:00Z",
+        "title": "结果",
+        "caption": "四项中有三项符合要求。",
+        "inputs": []
+      }
+    },
+    {
+      "reason": "blank title",
+      "recordKind": "SnapshotRef",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-ref.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "table",
+          "object_id": "score",
+          "version": "r1",
+          "content_digest": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+        },
+        "purpose": "preview",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "  ",
+        "caption": "四项中有三项符合要求。",
+        "inputs": []
+      }
+    },
+    {
+      "reason": "unexpected pin field",
+      "recordKind": "SnapshotRef",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-ref.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "table",
+          "object_id": "score",
+          "version": "r1",
+          "content_digest": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02",
+          "extra": null
+        },
+        "purpose": "preview",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "结果",
+        "caption": "四项中有三项符合要求。",
+        "inputs": []
+      }
+    }
+  ]
+}

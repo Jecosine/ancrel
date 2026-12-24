@@ -1,4 +1,21 @@
 {
+  "A1-A2": [
+    "schemas/{snapshot-ref,check-receipt,region-snapshot}.v1.json",
+    "schemas/golden-vectors/research-v1/{snapshot-ref.json,check-receipt.json,region-snapshot.json,lines.json,a.pbm,b.pbm,result.txt}",
+    "tooling/catalog/src/schemas.ts",
+    "tooling/catalog/test/research-vectors.test.ts",
+    "packages/backend/python/research-workflow/tests/test_snapshot_schemas.py",
+    "packages/frontend/client-core/**",
+    "etc/client-core.api.md",
+    "catalog/items/fe.client-core.json",
+    "content/components/client-core.mdx",
+    "examples/consumers/{next-tw4-react19,vite-tw3-react18}/package.json",
+    "examples/consumers/run.mjs",
+    "examples/consumers/snapshots/**",
+    ".github/workflows/ci.yml",
+    "tooling/lint/ownership/ownership.json",
+    "turbo.json"
+  ],
   "CLI": [
     "tooling/cli/**",
     "tooling/catalog/src/publish/{cli,index}.ts",
