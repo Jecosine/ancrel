@@ -4,6 +4,7 @@ import { Stack } from '@ancrel/ui'
 import { GalleryPreview, ShowcaseSection } from '../stage'
 import WorkDispatchApp from '../../../../examples/fe.work-dispatch-tree/App'
 import CollapsibleSplitApp from '../../../../examples/fe.collapsible-split/App'
+import RegionOverlayApp from '../../../../examples/fe.region-overlay/App'
 import ScopePolicyApp from '../../../../examples/fe.scope-policy-matrix/App'
 
 export function WorkDispatchTreeGallery() {
@@ -60,7 +61,16 @@ export function ScopePolicyMatrixGallery() {
   )
 }
 
+export function RegionOverlayGallery() {
+  return <ShowcaseSection title="灰度对照">
+    <GalleryPreview id="fe.region-overlay.grayscale" defaultDensity="compact">
+      <RegionOverlayApp grayscale />
+    </GalleryPreview>
+  </ShowcaseSection>
+}
+
 export const batchEGalleries = {
+  'fe.region-overlay': RegionOverlayGallery,
   'fe.work-dispatch-tree': WorkDispatchTreeGallery,
   'fe.collapsible-split': CollapsibleSplitGallery,
   'fe.scope-policy-matrix': ScopePolicyMatrixGallery,

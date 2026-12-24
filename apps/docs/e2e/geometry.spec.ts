@@ -70,6 +70,45 @@ test.describe('desktop fine-pointer geometry', () => {
   })
 })
 
+test('RegionOverlay stays passive and distinguishable after image hydration and reflow', async ({ page }) => {
+  const demo = await visit(page, 'region-overlay')
+  const grayscale = page.locator('[data-stage="fe.region-overlay.grayscale"]')
+  await expect(grayscale.locator('figure')).toHaveCSS('filter', 'grayscale(1)')
+  await expect(grayscale.locator('[data-mark="callout"]')).toHaveText(['1', '2'])
+  const layer = demo.locator('.ac-RegionExampleLayer [data-ac="RegionOverlay"]')
+  await expect(layer).toHaveCount(3)
+  expect(await page.locator('[data-ac="RegionOverlay"] clipPath').evaluateAll(paths =>
+    new Set(paths.map(path => path.id)).size === paths.length)).toBe(true)
+
+  for (const [width, mode, theme] of [[1280, 'comfortable', 'light'], [390, 'compact', 'dark']] as const) {
+    await page.setViewportSize({ width, height: 844 })
+    await density(page, mode)
+    await demo.locator('figure').evaluate((node, theme) => node.setAttribute('data-theme', theme), theme)
+    for (const forcedColors of ['none', 'active'] as const) {
+      await page.emulateMedia({ forcedColors })
+      await expect(layer.first()).toHaveCSS('pointer-events', 'none')
+      await expect(demo.locator('[data-mark="callout"]')).toHaveText(['1', '2'])
+      const patterns = await demo.locator('.ac-RegionExampleLegend [data-mark]').evaluateAll(nodes =>
+        nodes.map(node => getComputedStyle(node).strokeDasharray))
+      expect(patterns[0]).toBe('none')
+      expect(new Set(patterns).size).toBe(5)
+      const drawn = await demo.locator('.ac-RegionExampleLayer [data-mark="bbox"], .ac-RegionExampleLayer [data-mark="pair-link"]')
+        .evaluateAll(nodes => nodes.map(node => getComputedStyle(node).strokeDasharray))
+      expect(drawn).toEqual([patterns[4], patterns[0], patterns[1]])
+      await expect.poll(() => demo.evaluate(node => {
+        const images = node.querySelectorAll('img')
+        return Array.from(node.querySelectorAll('.ac-RegionExampleLayer [data-mark="bbox"] > rect'), (box, i) => {
+          const rect = box.getBoundingClientRect()
+          const image = images[i].getBoundingClientRect()
+          const dx = rect.x + rect.width / 2 - (image.x + image.width * (i ? 0.43 : 0.57))
+          const dy = rect.y + rect.height / 2 - (image.y + image.height * (i ? 0.42 : 0.58))
+          return Math.hypot(dx, dy) < 1
+        })
+      })).toEqual([true, true])
+    }
+  }
+})
+
 test.describe('touch sizing', () => {
   test.describe('coarse pointer', () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })

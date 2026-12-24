@@ -1,0 +1,97 @@
+.ac-RegionExample {
+  margin: 0;
+  inline-size: 100%;
+  max-inline-size: var(--ac-comp-editorial-readingWidth);
+  container-type: inline-size;
+  color: var(--ac-sys-ink-primary);
+  font-family: var(--ac-sys-type-family-sans);
+}
+
+.ac-RegionExampleHeading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ac-sys-space-tight) var(--ac-sys-space-inset);
+  font-weight: var(--ac-sys-type-heading-3-weight);
+  font-size: var(--ac-sys-type-heading-3-size);
+  line-height: var(--ac-sys-type-heading-3-lineHeight);
+  margin-block-end: var(--ac-sys-space-inset);
+}
+
+.ac-RegionExampleHeading span {
+  color: var(--ac-sys-ink-secondary);
+  font-size: var(--ac-sys-type-ui-size);
+  font-weight: var(--ac-sys-type-body-weight);
+}
+
+.ac-RegionExamplePair {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ac-sys-space-section);
+}
+
+@container (width < 40rem) {
+  .ac-RegionExamplePair { grid-template-columns: minmax(0, 1fr); }
+}
+
+.ac-RegionExamplePanel {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  background: var(--ac-sys-surface-sunken);
+  border-radius: var(--ac-sys-radius-lg);
+  overflow: hidden;
+}
+
+.ac-RegionExamplePanel img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.ac-RegionExample[data-grayscale="true"] { filter: grayscale(1); }
+
+.ac-RegionExampleTitle {
+  position: absolute;
+  inset-block-start: var(--ac-sys-space-inset);
+  inset-inline-start: var(--ac-sys-space-inset);
+  padding: var(--ac-sys-space-tight) var(--ac-sys-space-snug);
+  border-radius: var(--ac-sys-radius-sm);
+  font-size: var(--ac-sys-type-meta-size);
+  font-weight: var(--ac-sys-type-meta-weight);
+  background: var(--ac-sys-surface-panel);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-RegionExampleLayer {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.ac-RegionExampleLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-sys-space-snug) var(--ac-sys-space-section);
+  margin-block-start: var(--ac-sys-space-inset);
+  color: var(--ac-sys-ink-secondary);
+  font-size: var(--ac-sys-type-ui-size);
+}
+
+.ac-RegionExampleLegend span {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-sys-space-snug);
+}
+
+@container (width < 40rem) {
+  .ac-RegionExampleLegend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    column-gap: var(--ac-sys-space-snug);
+  }
+}
