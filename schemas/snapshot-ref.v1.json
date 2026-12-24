@@ -34,7 +34,7 @@
     "Display": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["version_label", "recorded_at", "title", "caption"],
+      "required": ["version_label", "recorded_at", "title"],
       "properties": {
         "version_label": { "$ref": "#/$defs/Label" },
         "recorded_at": { "$ref": "#/$defs/Time" },
@@ -70,7 +70,7 @@
     "SnapshotRef": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schemaVersion", "target", "purpose", "version_label", "recorded_at", "title", "caption", "inputs"],
+      "required": ["schemaVersion", "target", "purpose", "version_label", "recorded_at", "title", "inputs"],
       "properties": {
         "schemaVersion": { "const": "ancrel.snapshot-ref.v1" },
         "target": { "$ref": "#/$defs/Pin" },

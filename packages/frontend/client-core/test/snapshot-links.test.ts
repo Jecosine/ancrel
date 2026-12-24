@@ -82,6 +82,7 @@ describe('region links', () => {
   const examples: Array<{ id: string, payload: RegionAnnotationSnapshot }> =
     JSON.parse(bytes('region-snapshot.json').toString()).extraValid
   it.each(examples)('validates the $id golden snapshot without promoting drafts', ({ id, payload }) => {
+    expect(JSON.parse(bytes(id + '.json').toString())).toEqual(payload)
     validateSnapshotLinks(payload)
     expect(unconfirmedEvidenceIds(payload)).toEqual(id === 'model-draft' ? ['note'] : [])
     if (id === 'model-draft') {
@@ -105,12 +106,25 @@ describe('region links', () => {
     expect(unconfirmedEvidenceIds(s)).toEqual(['l', 'pair', 'note'])
   })
 
-  it('allows a captionless snapshot while checking any supplied caption against the reference', () => {
+  it('allows either or both captions to be omitted and rejects conflicting captions', () => {
     const s = snapshot()
+    const e = evidence()
+    delete e.ref.caption
+    validateSnapshotLinks(s, e)
     delete s.caption
+    validateSnapshotLinks(s, e)
     validateSnapshotLinks(s, evidence())
     s.caption = '不同说明'
     expect(() => validateSnapshotLinks(s, evidence())).toThrow(/reference mismatch/)
+  })
+
+  it('requires an external dictionary only when an assertion sets a dimension key', () => {
+    const s = snapshot()
+    validateSnapshotLinks(s)
+    s.assertions.push({ ...s.assertions[0], id: 'second', criteria_dimension_key: 'direction' })
+    expect(() => validateSnapshotLinks(s)).toThrow(/criteria_dimension_key requires snapshot\.criteria_dict/)
+    s.criteria_dict = { id: 'line-properties', version: 'v2' }
+    validateSnapshotLinks(s)
   })
 
   // A transparent pixel center at (0.5, 0.5) in a raw 4 × 3 image. The host

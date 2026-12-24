@@ -64,7 +64,6 @@
         "version_label": "v1",
         "recorded_at": "2026-12-24T00:00:00Z",
         "title": "结果",
-        "caption": "四项中有三项符合要求。",
         "inputs": []
       }
     }
@@ -173,6 +172,27 @@
         "title": "结果",
         "caption": "四项中有三项符合要求。",
         "inputs": []
+      }
+    },
+    {
+      "reason": "blank caption",
+      "recordKind": "SnapshotRef",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-ref.v1",
+        "target": {
+          "provider": "studio",
+          "scope_id": "demo",
+          "object_kind": "table",
+          "object_id": "score",
+          "version": "r1",
+          "content_digest": "1fd076bb6623b6e815f472b878a5cf87740da344ff173c72fbdee473bd8a9a02"
+        },
+        "purpose": "preview",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "结果",
+        "inputs": [],
+        "caption": "  "
       }
     }
   ]

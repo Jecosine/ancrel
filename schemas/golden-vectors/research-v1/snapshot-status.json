@@ -178,6 +178,20 @@
         "version_label": "v2",
         "shapes": []
       }
+    },
+    {
+      "reason": "valid without a latest version",
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": null,
+        "status": "valid",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "version_label": "v1"
+      }
     }
   ]
 }

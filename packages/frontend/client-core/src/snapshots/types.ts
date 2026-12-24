@@ -2,7 +2,7 @@ export interface Display {
   version_label: string
   recorded_at: string
   title: string
-  caption: string
+  caption?: string
 }
 
 export interface Pin {
@@ -26,12 +26,11 @@ export type SnapshotStatus = {
   provider: string
   scope_id: string
   snapshot_id: string
-  latest_version: string | null
   recorded_at: string
   version_label: string
 } & (
-  | { status: 'valid', invalid_reason?: string }
-  | { status: 'invalidated' | 'pending-replacement', invalid_reason: string }
+  | { status: 'valid', latest_version: string, invalid_reason?: string }
+  | { status: 'invalidated' | 'pending-replacement', latest_version: string | null, invalid_reason: string }
 )
 
 export interface CheckReceipt {
@@ -105,8 +104,7 @@ export interface Assertion extends Authorship {
   criteria_dimension_key?: string
 }
 
-export interface RegionAnnotationSnapshot extends Omit<Display, 'caption'> {
-  caption?: string
+export interface RegionAnnotationSnapshot extends Display {
   criteria_dict?: { id: string, version: string }
   schemaVersion: 'ancrel.region-snapshot.v1'
   provider: string

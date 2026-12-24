@@ -46,8 +46,9 @@ function checkEvidence(snapshot: RegionAnnotationSnapshot, evidence: SnapshotEvi
     && target.object_kind === 'region-snapshot' && target.object_id === snapshot.snapshot_id
     && target.version === snapshot.snapshot_version && target.content_digest === digest
     && ref.recorded_at === snapshot.recorded_at && ref.version_label === snapshot.version_label
-    && ref.title === snapshot.title && (snapshot.caption === undefined || ref.caption === snapshot.caption),
-  'Snapshot reference mismatch')
+    && ref.title === snapshot.title
+    && (snapshot.caption === undefined || ref.caption === undefined || ref.caption === snapshot.caption),
+    'Snapshot reference mismatch')
 
   references([ref])
   const pins = ref.inputs.map(input => input.pin).filter(pin => pin.object_kind === 'asset')
@@ -116,6 +117,8 @@ function regions(snapshot: RegionAnnotationSnapshot, evidence?: SnapshotEvidence
     requireLink(!ids.has(assertion.id), 'Duplicate assertion')
     ids.add(assertion.id)
     requireLink(targets.has(assertion.target_id), 'Invalid assertion target')
+    requireLink(assertion.criteria_dimension_key === undefined || snapshot.criteria_dict,
+      'Assertion.criteria_dimension_key requires snapshot.criteria_dict')
   }
   if (evidence) checkEvidence(snapshot, evidence)
 }

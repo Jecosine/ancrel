@@ -1,7 +1,7 @@
 {
   "A1-A2": [
     "schemas/{snapshot-ref,snapshot-status,check-receipt,region-snapshot}.v1.json",
-    "schemas/golden-vectors/research-v1/{snapshot-ref.json,snapshot-status.json,exif-orientations.json,check-receipt.json,region-snapshot.json,lines.json,a.pbm,b.pbm,result.txt}",
+    "schemas/golden-vectors/research-v1/{snapshot-ref.json,snapshot-status.json,exif-orientations.json,single-side.json,model-draft.json,objective.json,check-receipt.json,region-snapshot.json,lines.json,a.pbm,b.pbm,result.txt}",
     "tooling/catalog/src/schemas.ts",
     "tooling/catalog/test/research-vectors.test.ts",
     "packages/backend/python/research-workflow/tests/test_snapshot_schemas.py",

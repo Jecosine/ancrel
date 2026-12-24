@@ -43,7 +43,13 @@ const pending = sample<SnapshotStatus>(status)
 assert.equal(pending.status, 'pending-replacement')
 assert.equal(pending.latest_version, null)
 assert.ok(pending.invalid_reason.trim())
-validateSnapshotLinks([sample<SnapshotRef>(ref)])
+const reference = sample<SnapshotRef>(ref)
+delete reference.caption
+validateSnapshotLinks([reference])
+const keyed = { ...snapshot, assertions: [{ ...snapshot.assertions[0], criteria_dimension_key: 'direction' }] }
+assert(ajv.validate(region.$id, keyed))
+assert.throws(() => validateSnapshotLinks(keyed), /criteria_dict/)
+validateSnapshotLinks({ ...keyed, criteria_dict: { id: 'line-properties', version: 'v2' } })
 assert.equal(sample<CheckReceipt>(receipt).status, 'pass')
 const view = { ...snapshot.assets[0], panel: { x: 0, y: 0, w: 80, h: 80 } }
 const point = { x: 0.3125, y: 0.5 }

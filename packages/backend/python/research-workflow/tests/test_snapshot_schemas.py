@@ -78,6 +78,8 @@ def test_normalized_exif_vectors() -> None:
 def test_review_examples() -> None:
     vectors = json.loads((VECTORS / "region-snapshot.json").read_bytes())
     samples = {case["id"]: case["payload"] for case in vectors["extraValid"]}
+    for name in ("model-draft", "single-side", "objective"):
+        assert samples[name] == json.loads((VECTORS / f"{name}.json").read_bytes())
     draft = samples["model-draft"]["assertions"][0]
     assert draft["author_kind"] == "model" and draft["human_confirmed"] is False
     single = samples["single-side"]

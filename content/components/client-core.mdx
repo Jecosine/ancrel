@@ -60,7 +60,7 @@ for await (const frame of postStream('commands', { text: 'Hello' }, {
 - `@ancrel/client-core/schemas/snapshot-ref.v1.json` 描述固定版本、原件摘要与完整的直接输入集，叶节点显式传空数组。
 - `@ancrel/client-core/schemas/region-snapshot.v1.json` 接受框、编号、双侧对应和放大窗。每侧可有多个框，整体对应保留左右方向。未知版本、椭圆、多边形和箭头均须拒绝。
 - `@ancrel/client-core/schemas/check-receipt.v1.json` 记录一次检查的轮次、清单和产物摘要。未通过时提供安全的补救说明。
-- `@ancrel/client-core/schemas/snapshot-status.v1.json` 单独报告快照的当前状态。旧版失效且暂无替代版本时，使用 `status: 'pending-replacement'` 和 `latest_version: null`。状态为 `invalidated` 或 `pending-replacement` 时必须提供非空的 `invalid_reason`。状态为 `valid` 时可省略原因。区域快照仍须至少包含一个图形。
+- `@ancrel/client-core/schemas/snapshot-status.v1.json` 单独报告快照的当前状态。旧版失效且暂无替代版本时，使用 `status: 'pending-replacement'` 和 `latest_version: null`。状态为 `invalidated` 或 `pending-replacement` 时必须提供非空的 `invalid_reason`。状态为 `valid` 时可省略原因，但 `latest_version` 必须是有效的版本标识，不能为 `null`。区域快照仍须至少包含一个图形。
 
 ### 记录来源、可见性与观察
 
@@ -77,15 +77,17 @@ for await (const frame of postStream('commands', { text: 'Hello' }, {
 
 `Assertion.stance` 表达观察对消费方绑定的外部命题的支持（`support`）或反驳（`refute`）。像素本身没有立场。只记录客观现象时直接省略该字段。仅有一侧材料时，观察指向该侧的框，在 `observation` 中说明原因，不编造另一侧对应。
 
-快照可用 `criteria_dict: { id, version }` 指明解析 `Assertion.criteria_dimension_key` 的外部维度字典及版本。请在 `SnapshotRef.inputs` 中将该字典列为直接输入，固定相同的对象标识、版本及原始内容摘要。框架不提供默认字典。
+只要有一条观察填写了 `Assertion.criteria_dimension_key`，快照就必须用 `criteria_dict: { id, version }` 指明外部维度字典及版本，否则 `validateSnapshotLinks` 会拒绝该快照。请在 `SnapshotRef.inputs` 中将该字典列为直接输入，固定相同的对象标识、版本及原始内容摘要。框架不提供默认字典。
 
 ### 日期与版本核验
 
-快照和资产可分别省略 `caption`。资产的 `recorded_at` 未知时省略，仅知日期时填写 `YYYY-MM-DD`，按原值展示，不跨时区换算，也不补午夜时间。完整 UTC 整秒时间 `YYYY-MM-DDTHH:mm:ssZ` 在界面上转换为用户所在时区的本地日期。状态记录的日期遵守同一规则。快照根记录仍需完整的 UTC 时间。
+快照、资产和只读引用（`SnapshotRef`）均可省略 `caption`。快照和引用都提供说明时，两者必须一致。资产的 `recorded_at` 未知时省略，仅知日期时填写 `YYYY-MM-DD`，按原值展示，不跨时区换算，也不补午夜时间。完整 UTC 整秒时间 `YYYY-MM-DDTHH:mm:ssZ` 在界面上转换为用户所在时区的本地日期。状态记录的日期遵守同一规则。快照根记录仍需完整的 UTC 时间。
 
 使用固定版本前，先向提供方核对 `SnapshotStatus` 的来源、范围、快照标识与版本。状态未恢复有效、没有可用版本或最新版本已变时，阻止沿用旧版并提示复核。
 
-结构通过后调用 `validateSnapshotLinks(snapshot, evidence)`。仅传快照时检查标识、区域范围、资产版本、对应和观察目标。传入 `{ ref, digest, assets }` 时，还会核对显示字段、固定引用、原始字节摘要和校正后的尺寸。宿主先对原件及快照的原始字节计算 SHA-256，读取原图尺寸和 EXIF 方向，再校正图像一次。方向 5 至 8 交换宽高。同尺寸换图也须重新绑定。显示文字按上下文转义。
+**消费方必须先执行 JSON Schema 校验，再调用 `validateSnapshotLinks(snapshot, evidence)`，两步都通过后才能使用区域快照。** JSON Schema 只检查矩形各字段的取值范围，无法单独保证矩形落在整图内。`validateSnapshotLinks` 会对框和放大窗检查 `x + w <= 1` 和 `y + h <= 1`。例如，`x = 0.8` 和 `w = 0.3` 各自合法，但右边界超出整图，校验会失败。
+
+仅传快照时，`validateSnapshotLinks` 检查标识、区域范围、资产版本、对应和观察目标。传入 `{ ref, digest, assets }` 时，还会核对显示字段、固定引用、原始字节摘要和校正后的尺寸。宿主先对原件及快照的原始字节计算 SHA-256，读取原图尺寸和 EXIF 方向，再校正图像一次。方向 5 至 8 交换宽高。同尺寸换图也须重新绑定。显示文字按上下文转义。
 
 `validateSnapshotLinks(refs)` 检查所选引用中的内容冲突与环。宿主负责授权、解析精确版本、按当前边追踪失效和重新冻结。`validateSnapshotLinks(receipt, expected)` 对照可信配置逐项核对当前清单、用途、阶段、轮次、检查键和覆盖集合。时间上下界为 UTC 整秒，`notBefore` 取冻结、上次检查与有效期下界中的最晚值，`now` 由宿主提供。仅完整通过的记录可用。放行前仍须核对所有必需项、唯一键与实际文件。失败时函数抛出 `RangeError`，请在界面使用本地提示。
 

@@ -153,7 +153,7 @@ export declare interface Display {
     version_label: string;
     recorded_at: string;
     title: string;
-    caption: string;
+    caption?: string;
 }
 export declare interface ImageSize {
     width_px: number;
@@ -207,8 +207,7 @@ export declare interface Rect extends Point {
     w: number;
     h: number;
 }
-export declare interface RegionAnnotationSnapshot extends Omit<Display, 'caption'> {
-    caption?: string;
+export declare interface RegionAnnotationSnapshot extends Display {
     criteria_dict?: {
         id: string;
         version: string;
@@ -259,14 +258,15 @@ export declare type SnapshotStatus = {
     provider: string;
     scope_id: string;
     snapshot_id: string;
-    latest_version: string | null;
     recorded_at: string;
     version_label: string;
 } & ({
     status: 'valid';
+    latest_version: string;
     invalid_reason?: string;
 } | {
     status: 'invalidated' | 'pending-replacement';
+    latest_version: string | null;
     invalid_reason: string;
 });
 export declare function unconfirmedEvidenceIds(snapshot: RegionAnnotationSnapshot): string[];

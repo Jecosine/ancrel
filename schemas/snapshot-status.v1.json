@@ -13,7 +13,7 @@
         "scope_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
         "snapshot_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
         "latest_version": {
-          "description": "Null when no replacement version is available.",
+          "description": "A valid snapshot must identify its latest version. Null is allowed when no replacement is available.",
           "oneOf": [
             { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
             {
@@ -31,6 +31,11 @@
       "if": {
         "properties": {
           "status": { "const": "valid" }
+        }
+      },
+      "then": {
+        "properties": {
+          "latest_version": { "$ref": "snapshot-ref.v1.json#/$defs/Id" }
         }
       },
       "else": {
