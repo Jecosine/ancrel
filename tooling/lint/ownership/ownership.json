@@ -1,4 +1,34 @@
 {
+  "A3": [
+    ".changeset/{config.json,region-overlay.md}",
+    "packages/frontend/{ui,workspace,math}/package.json",
+    "packages/frontend/ui/src/{index.ts,styles.css,region-overlay/**}",
+    "etc/ui.api.md",
+    "catalog/items/fe.region-overlay.json",
+    "content/components/region-overlay.mdx",
+    "examples/fe.region-overlay/**",
+    "apps/docs/components/{content/LiveDemo.tsx,galleries/batch-e.tsx,playground/Playground.tsx,playground/settings.ts,playground/samples/region-overlay.tsx}",
+    "apps/docs/scripts/search-index.mjs",
+    "apps/docs/e2e/geometry.spec.ts",
+    "tooling/lint/ownership/ownership.json"
+  ],
+  "A1-A2": [
+    "schemas/{snapshot-ref,snapshot-status,check-receipt,region-snapshot}.v1.json",
+    "schemas/golden-vectors/research-v1/{snapshot-ref.json,snapshot-status.json,exif-orientations.json,single-side.json,model-draft.json,objective.json,check-receipt.json,region-snapshot.json,lines.json,a.pbm,b.pbm,result.txt}",
+    "tooling/catalog/src/schemas.ts",
+    "tooling/catalog/test/research-vectors.test.ts",
+    "packages/backend/python/research-workflow/tests/test_snapshot_schemas.py",
+    "packages/frontend/client-core/**",
+    "etc/client-core.api.md",
+    "catalog/items/fe.client-core.json",
+    "content/components/client-core.mdx",
+    "examples/consumers/{next-tw4-react19,vite-tw3-react18}/package.json",
+    "examples/consumers/run.mjs",
+    "examples/consumers/snapshots/**",
+    ".github/workflows/ci.yml",
+    "tooling/lint/ownership/ownership.json",
+    "turbo.json"
+  ],
   "CLI": [
     "tooling/cli/**",
     "tooling/catalog/src/publish/{cli,index}.ts",

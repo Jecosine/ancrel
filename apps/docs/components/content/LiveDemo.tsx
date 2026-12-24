@@ -60,6 +60,7 @@ const demos: Record<string, ComponentType> = {
   'fe.popover': live('fe.popover', () => import('../../../../examples/fe.popover/App')),
   'fe.progress': live('fe.progress', () => import('../../../../examples/fe.progress/App')),
   'fe.resizable-split': live('fe.resizable-split', () => import('../../../../examples/fe.resizable-split/App')),
+  'fe.region-overlay': live('fe.region-overlay', () => import('../../../../examples/fe.region-overlay/App')),
   'fe.safe-image': live('fe.safe-image', () => import('../../../../examples/fe.safe-image/App')),
   'fe.segmented-control': live('fe.segmented-control', () => import('../../../../examples/fe.segmented-control/App')),
   'fe.choice-group': live('fe.choice-group', () => import('../../../../examples/fe.choice-group/App')),

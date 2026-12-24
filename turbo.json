@@ -17,6 +17,18 @@
     "@ancrel/cloudflare-docs#typecheck": {
       "dependsOn": ["@ancrel/catalog#build"]
     },
+    "@ancrel/client-core#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/schemas/*.v1.json"],
+      "outputs": ["dist/**"]
+    },
+    "@ancrel/client-core#test": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/schemas/golden-vectors/research-v1/**"]
+    },
+    "@ancrel/catalog#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/schemas/**"]
+    },
     "build": {
       "dependsOn": [
         "^build"

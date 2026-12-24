@@ -1,0 +1,82 @@
+{
+  "rawWidth": 4,
+  "rawHeight": 3,
+  "rawPoint": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "cases": [
+    {
+      "exif": 1,
+      "width_px": 4,
+      "height_px": 3,
+      "point": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "exif": 2,
+      "width_px": 4,
+      "height_px": 3,
+      "point": {
+        "x": 3.5,
+        "y": 0.5
+      }
+    },
+    {
+      "exif": 3,
+      "width_px": 4,
+      "height_px": 3,
+      "point": {
+        "x": 3.5,
+        "y": 2.5
+      }
+    },
+    {
+      "exif": 4,
+      "width_px": 4,
+      "height_px": 3,
+      "point": {
+        "x": 0.5,
+        "y": 2.5
+      }
+    },
+    {
+      "exif": 5,
+      "width_px": 3,
+      "height_px": 4,
+      "point": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "exif": 6,
+      "width_px": 3,
+      "height_px": 4,
+      "point": {
+        "x": 2.5,
+        "y": 0.5
+      }
+    },
+    {
+      "exif": 7,
+      "width_px": 3,
+      "height_px": 4,
+      "point": {
+        "x": 2.5,
+        "y": 3.5
+      }
+    },
+    {
+      "exif": 8,
+      "width_px": 3,
+      "height_px": 4,
+      "point": {
+        "x": 0.5,
+        "y": 3.5
+      }
+    }
+  ]
+}

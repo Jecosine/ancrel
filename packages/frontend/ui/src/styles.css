@@ -14,6 +14,7 @@
 @import './table/table.css';
 @import './state/state.css';
 @import './safe-image/safe-image.css';
+@import './region-overlay/region-overlay.css';
 @import './overlay/overlay.css';
 @import './dialog/dialog.css';
 @import './drawer/drawer.css';

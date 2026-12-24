@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "check-receipt.v1.json",
+  "$ref": "#/$defs/CheckReceipt",
+  "$defs": {
+    "CheckReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "target", "purpose", "stage", "round_key", "key", "manifest_digest", "artifact_digests", "checked_at", "status", "complete", "summary"],
+      "properties": {
+        "schemaVersion": { "const": "ancrel.check-receipt.v1" },
+        "target": { "$ref": "snapshot-ref.v1.json#/$defs/Pin" },
+        "purpose": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "stage": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "round_key": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "key": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "manifest_digest": { "$ref": "snapshot-ref.v1.json#/$defs/Digest" },
+        "artifact_digests": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+          "additionalProperties": { "$ref": "snapshot-ref.v1.json#/$defs/Digest" }
+        },
+        "checked_at": { "$ref": "snapshot-ref.v1.json#/$defs/Time" },
+        "status": {
+          "enum": ["pass", "fail", "unverified"]
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "summary": { "$ref": "snapshot-ref.v1.json#/$defs/Text" },
+        "location": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "remedy": { "$ref": "snapshot-ref.v1.json#/$defs/Text" }
+      },
+      "if": {
+        "properties": {
+          "status": { "const": "pass" },
+          "complete": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": { "remedy": true },
+        "required": ["remedy"]
+      }
+    }
+  }
+}

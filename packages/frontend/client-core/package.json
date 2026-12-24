@@ -1,6 +1,6 @@
 {
   "name": "@ancrel/client-core",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -10,7 +10,15 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./snapshots": {
+      "types": "./dist/snapshots/index.d.ts",
+      "import": "./dist/snapshots/index.js"
+    },
+    "./schemas/snapshot-ref.v1.json": "./dist/schemas/snapshot-ref.v1.json",
+    "./schemas/check-receipt.v1.json": "./dist/schemas/check-receipt.v1.json",
+    "./schemas/snapshot-status.v1.json": "./dist/schemas/snapshot-status.v1.json",
+    "./schemas/region-snapshot.v1.json": "./dist/schemas/region-snapshot.v1.json"
   },
   "scripts": {
     "build": "tsup && tsc --emitDeclarationOnly",

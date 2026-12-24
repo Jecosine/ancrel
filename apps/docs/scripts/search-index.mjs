@@ -24,6 +24,7 @@ const aliases = {
   'fe.checkbox': '复选框', 'fe.field': '字段 输入框', 'fe.layout': '布局 栈 网格 面板 分隔线 操作栏 字段分组', 'fe.icon-button': '图标按钮',
   'fe.ime': '输入法 键盘', 'fe.nav-tree': '导航树 目录树 侧栏树', 'fe.resizable-split': '分栏 可调整大小 分隔器',
   'fe.choice-group': '块级选择 单选 多选', 'fe.segmented-control': '分段切换', 'fe.slider': '数值滑块 语速',
+  'fe.region-overlay': '区域标注 图片对照 编号 连线 放大范围 SVG',
   'fe.safe-image': '图片', 'fe.select': '选择器 下拉框', 'fe.status-badge': '状态徽标',
   'fe.overlay': '浮层 门户', 'fe.dialog': '对话框 弹窗', 'fe.drawer': '抽屉 侧栏',
   'fe.popover': '弹出面板', 'fe.tooltip': '工具提示', 'fe.toast': '通知 消息提示',

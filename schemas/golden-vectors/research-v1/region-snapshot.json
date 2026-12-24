@@ -1,0 +1,656 @@
+{
+  "schema": "region-snapshot.v1.json",
+  "recordKinds": [
+    "RegionAnnotationSnapshot"
+  ],
+  "records": [
+    {
+      "schemaVersion": "ancrel.region-snapshot.v1",
+      "provider": "studio",
+      "scope_id": "demo",
+      "snapshot_id": "lines",
+      "snapshot_version": "r1",
+      "version_label": "v1",
+      "recorded_at": "2026-12-24T00:00:00Z",
+      "title": "线段对照",
+      "caption": "观察两条线的方向。",
+      "assets": [
+        {
+          "asset_id": "a",
+          "asset_version": "r1",
+          "content_digest": "473acc9baeb4266297b77e21b70cb36099966144da940162662e0472dd1a2b33",
+          "width_px": 8,
+          "height_px": 8,
+          "orientation": "exif-normalized",
+          "version_label": "v1",
+          "recorded_at": "2026-12-24T00:00:00Z",
+          "title": "左图",
+          "caption": "竖线"
+        },
+        {
+          "asset_id": "b",
+          "asset_version": "r1",
+          "content_digest": "c2ce1c0f48c4d767b78238cc57d0b86f08bc85b3a7d78ceac16c68eee48a4ed1",
+          "width_px": 8,
+          "height_px": 8,
+          "orientation": "exif-normalized",
+          "version_label": "v1",
+          "recorded_at": "2026-12-24T00:00:00Z",
+          "title": "右图",
+          "caption": "斜线"
+        }
+      ],
+      "shapes": [
+        {
+          "id": "l",
+          "type": "bbox",
+          "author_kind": "human",
+          "human_confirmed": true,
+          "asset_id": "a",
+          "asset_version": "r1",
+          "rect": {
+            "x": 0.25,
+            "y": 0.125,
+            "w": 0.125,
+            "h": 0.75
+          }
+        },
+        {
+          "id": "r",
+          "type": "bbox",
+          "author_kind": "human",
+          "human_confirmed": true,
+          "asset_id": "b",
+          "asset_version": "r1",
+          "rect": {
+            "x": 0.125,
+            "y": 0.125,
+            "w": 0.75,
+            "h": 0.75
+          }
+        },
+        {
+          "id": "pair",
+          "type": "pair-link",
+          "author_kind": "human",
+          "human_confirmed": true,
+          "left": [
+            "l"
+          ],
+          "right": [
+            "r"
+          ]
+        },
+        {
+          "id": "mark",
+          "type": "callout",
+          "region_id": "l",
+          "anchor": {
+            "x": 0.3125,
+            "y": 0.5
+          },
+          "label": "①"
+        },
+        {
+          "id": "detail",
+          "type": "inset-zoom",
+          "region_id": "l",
+          "window": {
+            "x": 0.125,
+            "y": 0.125,
+            "w": 0.375,
+            "h": 0.75
+          },
+          "zoom": 2
+        }
+      ],
+      "assertions": [
+        {
+          "id": "note",
+          "target_id": "pair",
+          "author_kind": "human",
+          "human_confirmed": true,
+          "visibility": "visible",
+          "observation": "左线竖直，右线向右下倾斜。",
+          "stance": "support"
+        }
+      ]
+    }
+  ],
+  "extraValid": [
+    {
+      "recordKind": "RegionAnnotationSnapshot",
+      "payload": {
+        "schemaVersion": "ancrel.region-snapshot.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "single-side",
+        "snapshot_version": "r1",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "单图观察",
+        "assets": [
+          {
+            "asset_id": "a",
+            "asset_version": "r1",
+            "content_digest": "473acc9baeb4266297b77e21b70cb36099966144da940162662e0472dd1a2b33",
+            "width_px": 8,
+            "height_px": 8,
+            "orientation": "exif-normalized",
+            "version_label": "v1",
+            "title": "左图"
+          }
+        ],
+        "shapes": [
+          {
+            "id": "l",
+            "type": "bbox",
+            "asset_id": "a",
+            "asset_version": "r1",
+            "rect": {
+              "x": 0.25,
+              "y": 0.125,
+              "w": 0.125,
+              "h": 0.75
+            },
+            "author_kind": "human",
+            "human_confirmed": true,
+            "visibility": "visible"
+          }
+        ],
+        "assertions": [
+          {
+            "id": "note",
+            "target_id": "l",
+            "visibility": "visible",
+            "observation": "只有左图可用，线段竖直，无法与另一侧比较。",
+            "stance": "refute",
+            "criteria_dimension_key": "direction",
+            "author_kind": "human",
+            "human_confirmed": true
+          }
+        ],
+        "criteria_dict": {
+          "id": "line-properties",
+          "version": "v2"
+        }
+      },
+      "id": "single-side"
+    },
+    {
+      "id": "model-draft",
+      "recordKind": "RegionAnnotationSnapshot",
+      "payload": {
+        "schemaVersion": "ancrel.region-snapshot.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "model-draft",
+        "snapshot_version": "r1",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "线段对照",
+        "caption": "观察两条线的方向。",
+        "assets": [
+          {
+            "asset_id": "a",
+            "asset_version": "r1",
+            "content_digest": "473acc9baeb4266297b77e21b70cb36099966144da940162662e0472dd1a2b33",
+            "width_px": 8,
+            "height_px": 8,
+            "orientation": "exif-normalized",
+            "version_label": "v1",
+            "recorded_at": "2026-12-24T00:00:00Z",
+            "title": "左图",
+            "caption": "竖线"
+          },
+          {
+            "asset_id": "b",
+            "asset_version": "r1",
+            "content_digest": "c2ce1c0f48c4d767b78238cc57d0b86f08bc85b3a7d78ceac16c68eee48a4ed1",
+            "width_px": 8,
+            "height_px": 8,
+            "orientation": "exif-normalized",
+            "version_label": "v1",
+            "recorded_at": "2026-12-24T00:00:00Z",
+            "title": "右图",
+            "caption": "斜线"
+          }
+        ],
+        "shapes": [
+          {
+            "id": "l",
+            "type": "bbox",
+            "author_kind": "human",
+            "human_confirmed": true,
+            "asset_id": "a",
+            "asset_version": "r1",
+            "rect": {
+              "x": 0.25,
+              "y": 0.125,
+              "w": 0.125,
+              "h": 0.75
+            },
+            "visibility": "visible"
+          },
+          {
+            "id": "r",
+            "type": "bbox",
+            "author_kind": "human",
+            "human_confirmed": true,
+            "asset_id": "b",
+            "asset_version": "r1",
+            "rect": {
+              "x": 0.125,
+              "y": 0.125,
+              "w": 0.75,
+              "h": 0.75
+            },
+            "visibility": "partial"
+          },
+          {
+            "id": "pair",
+            "type": "pair-link",
+            "author_kind": "human",
+            "human_confirmed": true,
+            "left": [
+              "l"
+            ],
+            "right": [
+              "r"
+            ]
+          },
+          {
+            "id": "mark",
+            "type": "callout",
+            "region_id": "l",
+            "anchor": {
+              "x": 0.3125,
+              "y": 0.5
+            },
+            "label": "①"
+          },
+          {
+            "id": "detail",
+            "type": "inset-zoom",
+            "region_id": "l",
+            "window": {
+              "x": 0.125,
+              "y": 0.125,
+              "w": 0.375,
+              "h": 0.75
+            },
+            "zoom": 2
+          }
+        ],
+        "assertions": [
+          {
+            "id": "note",
+            "target_id": "pair",
+            "author_kind": "model",
+            "human_confirmed": false,
+            "visibility": "partial",
+            "observation": "左线竖直，右线向右下倾斜。",
+            "stance": "support"
+          }
+        ]
+      }
+    },
+    {
+      "id": "objective",
+      "recordKind": "RegionAnnotationSnapshot",
+      "payload": {
+        "schemaVersion": "ancrel.region-snapshot.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "objective",
+        "snapshot_version": "r1",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "线段对照",
+        "caption": "观察两条线的方向。",
+        "assets": [
+          {
+            "asset_id": "a",
+            "asset_version": "r1",
+            "content_digest": "473acc9baeb4266297b77e21b70cb36099966144da940162662e0472dd1a2b33",
+            "width_px": 8,
+            "height_px": 8,
+            "orientation": "exif-normalized",
+            "version_label": "v1",
+            "recorded_at": "2026-12-24",
+            "title": "左图",
+            "caption": "竖线"
+          },
+          {
+            "asset_id": "b",
+            "asset_version": "r1",
+            "content_digest": "c2ce1c0f48c4d767b78238cc57d0b86f08bc85b3a7d78ceac16c68eee48a4ed1",
+            "width_px": 8,
+            "height_px": 8,
+            "orientation": "exif-normalized",
+            "version_label": "v1",
+            "title": "右图",
+            "caption": "斜线"
+          }
+        ],
+        "shapes": [
+          {
+            "id": "l",
+            "type": "bbox",
+            "author_kind": "human",
+            "human_confirmed": true,
+            "asset_id": "a",
+            "asset_version": "r1",
+            "rect": {
+              "x": 0.25,
+              "y": 0.125,
+              "w": 0.125,
+              "h": 0.75
+            }
+          },
+          {
+            "id": "r",
+            "type": "bbox",
+            "author_kind": "human",
+            "human_confirmed": true,
+            "asset_id": "b",
+            "asset_version": "r1",
+            "rect": {
+              "x": 0.125,
+              "y": 0.125,
+              "w": 0.75,
+              "h": 0.75
+            }
+          },
+          {
+            "id": "pair",
+            "type": "pair-link",
+            "author_kind": "human",
+            "human_confirmed": true,
+            "left": [
+              "l"
+            ],
+            "right": [
+              "r"
+            ]
+          },
+          {
+            "id": "mark",
+            "type": "callout",
+            "region_id": "l",
+            "anchor": {
+              "x": 0.3125,
+              "y": 0.5
+            },
+            "label": "①"
+          },
+          {
+            "id": "detail",
+            "type": "inset-zoom",
+            "region_id": "l",
+            "window": {
+              "x": 0.125,
+              "y": 0.125,
+              "w": 0.375,
+              "h": 0.75
+            },
+            "zoom": 2
+          }
+        ],
+        "assertions": [
+          {
+            "id": "note",
+            "target_id": "pair",
+            "author_kind": "human",
+            "human_confirmed": true,
+            "visibility": "visible",
+            "observation": "左线竖直，右线向右下倾斜。"
+          }
+        ]
+      }
+    }
+  ],
+  "negative": [
+    {
+      "reason": "ellipse",
+      "recordKind": "RegionAnnotationSnapshot",
+      "payload": {
+        "schemaVersion": "ancrel.region-snapshot.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "snapshot_version": "r1",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "线段对照",
+        "caption": "观察两条线的方向。",
+        "assets": [
+          {
+            "asset_id": "a",
+            "asset_version": "r1",
+            "content_digest": "473acc9baeb4266297b77e21b70cb36099966144da940162662e0472dd1a2b33",
+            "width_px": 8,
+            "height_px": 8,
+            "orientation": "exif-normalized",
+            "version_label": "v1",
+            "recorded_at": "2026-12-24T00:00:00Z",
+            "title": "左图",
+            "caption": "竖线"
+          }
+        ],
+        "shapes": [
+          {
+            "id": "l",
+            "type": "ellipse",
+            "asset_id": "a",
+            "asset_version": "r1",
+            "rect": {
+              "x": 0.25,
+              "y": 0.125,
+              "w": 0.125,
+              "h": 0.75
+            },
+            "author_kind": "human",
+            "human_confirmed": true
+          }
+        ],
+        "assertions": []
+      }
+    },
+    {
+      "reason": "polygon",
+      "recordKind": "RegionAnnotationSnapshot",
+      "payload": {
+        "schemaVersion": "ancrel.region-snapshot.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "snapshot_version": "r1",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "线段对照",
+        "caption": "观察两条线的方向。",
+        "assets": [
+          {
+            "asset_id": "a",
+            "asset_version": "r1",
+            "content_digest": "473acc9baeb4266297b77e21b70cb36099966144da940162662e0472dd1a2b33",
+            "width_px": 8,
+            "height_px": 8,
+            "orientation": "exif-normalized",
+            "version_label": "v1",
+            "recorded_at": "2026-12-24T00:00:00Z",
+            "title": "左图",
+            "caption": "竖线"
+          }
+        ],
+        "shapes": [
+          {
+            "id": "l",
+            "type": "polygon",
+            "asset_id": "a",
+            "asset_version": "r1",
+            "rect": {
+              "x": 0.25,
+              "y": 0.125,
+              "w": 0.125,
+              "h": 0.75
+            },
+            "author_kind": "human",
+            "human_confirmed": true
+          }
+        ],
+        "assertions": []
+      }
+    },
+    {
+      "reason": "arrow",
+      "recordKind": "RegionAnnotationSnapshot",
+      "payload": {
+        "schemaVersion": "ancrel.region-snapshot.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "snapshot_version": "r1",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "线段对照",
+        "caption": "观察两条线的方向。",
+        "assets": [
+          {
+            "asset_id": "a",
+            "asset_version": "r1",
+            "content_digest": "473acc9baeb4266297b77e21b70cb36099966144da940162662e0472dd1a2b33",
+            "width_px": 8,
+            "height_px": 8,
+            "orientation": "exif-normalized",
+            "version_label": "v1",
+            "recorded_at": "2026-12-24T00:00:00Z",
+            "title": "左图",
+            "caption": "竖线"
+          }
+        ],
+        "shapes": [
+          {
+            "id": "l",
+            "type": "arrow",
+            "asset_id": "a",
+            "asset_version": "r1",
+            "rect": {
+              "x": 0.25,
+              "y": 0.125,
+              "w": 0.125,
+              "h": 0.75
+            },
+            "author_kind": "human",
+            "human_confirmed": true
+          }
+        ],
+        "assertions": []
+      }
+    },
+    {
+      "reason": "zero area",
+      "recordKind": "RegionAnnotationSnapshot",
+      "payload": {
+        "schemaVersion": "ancrel.region-snapshot.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "snapshot_version": "r1",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "线段对照",
+        "caption": "观察两条线的方向。",
+        "assets": [
+          {
+            "asset_id": "a",
+            "asset_version": "r1",
+            "content_digest": "473acc9baeb4266297b77e21b70cb36099966144da940162662e0472dd1a2b33",
+            "width_px": 8,
+            "height_px": 8,
+            "orientation": "exif-normalized",
+            "version_label": "v1",
+            "recorded_at": "2026-12-24T00:00:00Z",
+            "title": "左图",
+            "caption": "竖线"
+          }
+        ],
+        "shapes": [
+          {
+            "id": "l",
+            "type": "bbox",
+            "asset_id": "a",
+            "asset_version": "r1",
+            "rect": {
+              "x": 0.25,
+              "y": 0.125,
+              "w": 0,
+              "h": 0.75
+            },
+            "author_kind": "human",
+            "human_confirmed": true
+          }
+        ],
+        "assertions": []
+      }
+    },
+    {
+      "reason": "closed assertion",
+      "recordKind": "RegionAnnotationSnapshot",
+      "payload": {
+        "schemaVersion": "ancrel.region-snapshot.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "snapshot_version": "r1",
+        "version_label": "v1",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "title": "线段对照",
+        "caption": "观察两条线的方向。",
+        "assets": [
+          {
+            "asset_id": "a",
+            "asset_version": "r1",
+            "content_digest": "473acc9baeb4266297b77e21b70cb36099966144da940162662e0472dd1a2b33",
+            "width_px": 8,
+            "height_px": 8,
+            "orientation": "exif-normalized",
+            "version_label": "v1",
+            "recorded_at": "2026-12-24T00:00:00Z",
+            "title": "左图",
+            "caption": "竖线"
+          }
+        ],
+        "shapes": [
+          {
+            "id": "l",
+            "type": "bbox",
+            "asset_id": "a",
+            "asset_version": "r1",
+            "rect": {
+              "x": 0.25,
+              "y": 0.125,
+              "w": 0.125,
+              "h": 0.75
+            },
+            "author_kind": "human",
+            "human_confirmed": true
+          }
+        ],
+        "assertions": [
+          {
+            "id": "note",
+            "target_id": "l",
+            "visibility": "visible",
+            "observation": "左线竖直，右线向右下倾斜。",
+            "stance": "support",
+            "score": 1,
+            "author_kind": "human",
+            "human_confirmed": true
+          }
+        ]
+      }
+    }
+  ]
+}
