@@ -26,7 +26,7 @@
     ]
   },
   "constraints": [
-    "Import geometry from @ancrel/client-core/snapshots and validate records with the three offline schemas first.",
+    "Import geometry from @ancrel/client-core/snapshots and validate records with the four offline schemas first.",
     "Supply a completion predicate for application-specific terminal frames.",
     "Choose the GET cursor commit and unexpected EOF policies to match the server protocol.",
     "Use a Fetch-compatible runtime with Web Streams and UTF-8 decoding."

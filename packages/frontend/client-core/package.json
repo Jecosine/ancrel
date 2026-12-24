@@ -17,6 +17,7 @@
     },
     "./schemas/snapshot-ref.v1.json": "./dist/schemas/snapshot-ref.v1.json",
     "./schemas/check-receipt.v1.json": "./dist/schemas/check-receipt.v1.json",
+    "./schemas/snapshot-status.v1.json": "./dist/schemas/snapshot-status.v1.json",
     "./schemas/region-snapshot.v1.json": "./dist/schemas/region-snapshot.v1.json"
   },
   "scripts": {

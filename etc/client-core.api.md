@@ -85,6 +85,12 @@ export {};
 "./dist/schemas/snapshot-ref.v1.json"
 ```
 
+## `./schemas/snapshot-status.v1.json`
+
+```json
+"./dist/schemas/snapshot-status.v1.json"
+```
+
 ## `./snapshots`
 
 ```json
@@ -97,21 +103,30 @@ export {};
 `types`
 
 ```ts
-export declare interface Assertion {
+export declare interface Assertion extends Authorship {
     id: string;
     target_id: string;
-    visibility: 'visible' | 'partial' | 'not-visible' | 'unknown';
+    visibility: Visibility;
     observation: string;
-    stance: 'support' | 'refute';
+    stance?: 'support' | 'refute';
     criteria_dimension_key?: string;
 }
-export declare interface Asset extends Display, ImageSize {
+export declare interface Asset extends ImageSize {
+    version_label: string;
+    recorded_at?: string;
+    title: string;
+    caption?: string;
     asset_id: string;
     asset_version: string;
     content_digest: string;
     orientation: 'exif-normalized';
 }
-export declare interface BBox {
+export declare interface Authorship {
+    author_kind: 'human' | 'model';
+    human_confirmed: boolean;
+}
+export declare interface BBox extends Authorship {
+    visibility?: Visibility;
     type: 'bbox';
     id: string;
     asset_id: string;
@@ -143,6 +158,12 @@ export declare interface Display {
 export declare interface ImageSize {
     width_px: number;
     height_px: number;
+}
+export declare interface PairLink extends Authorship {
+    type: 'pair-link';
+    id: string;
+    left: string[];
+    right: string[];
 }
 export declare interface PanelTransform extends ImageSize {
     crop?: Rect;
@@ -186,7 +207,12 @@ export declare interface Rect extends Point {
     w: number;
     h: number;
 }
-export declare interface RegionAnnotationSnapshot extends Display {
+export declare interface RegionAnnotationSnapshot extends Omit<Display, 'caption'> {
+    caption?: string;
+    criteria_dict?: {
+        id: string;
+        version: string;
+    };
     schemaVersion: 'ancrel.region-snapshot.v1';
     provider: string;
     scope_id: string;
@@ -196,7 +222,7 @@ export declare interface RegionAnnotationSnapshot extends Display {
     shapes: Shape[];
     assertions: Assertion[];
 }
-export declare type Shape = BBox | {
+export declare type Shape = BBox | PairLink | {
     type: 'callout';
     id: string;
     region_id: string;
@@ -208,11 +234,6 @@ export declare type Shape = BBox | {
     region_id: string;
     window: Rect;
     zoom: number;
-} | {
-    type: 'pair-link';
-    id: string;
-    left: string[];
-    right: string[];
 };
 export declare interface SnapshotEvidence {
     ref: SnapshotRef;
@@ -233,9 +254,26 @@ export declare interface SnapshotRef extends Display {
         pin: Pin;
     }>;
 }
+export declare type SnapshotStatus = {
+    schemaVersion: 'ancrel.snapshot-status.v1';
+    provider: string;
+    scope_id: string;
+    snapshot_id: string;
+    latest_version: string | null;
+    recorded_at: string;
+    version_label: string;
+} & ({
+    status: 'valid';
+    invalid_reason?: string;
+} | {
+    status: 'invalidated' | 'pending-replacement';
+    invalid_reason: string;
+});
+export declare function unconfirmedEvidenceIds(snapshot: RegionAnnotationSnapshot): string[];
 export declare function unprojectPoint(point: Point, options: PanelTransform): Point;
 export declare function validateSnapshotLinks(snapshot: RegionAnnotationSnapshot, evidence?: SnapshotEvidence): void;
 export declare function validateSnapshotLinks(refs: SnapshotRef[]): void;
 export declare function validateSnapshotLinks(record: CheckReceipt, expected: ReceiptExpectation): void;
+export declare type Visibility = 'visible' | 'partial' | 'not-visible' | 'unknown';
 export {};
 ```

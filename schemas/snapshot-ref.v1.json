@@ -82,9 +82,22 @@
         "inputs": {
           "type": "array",
           "minItems": 0,
-          "items": { "$ref": "#/$defs/Input" }
+          "items": { "$ref": "#/$defs/Input" },
+          "description": "Include the external criteria dictionary used by a region snapshot as a pinned direct input with matching object_id and version, plus its content digest."
         }
       }
+    },
+    "DateOrTime": {
+      "description": "Display a calendar date verbatim without timezone conversion. Convert a UTC timestamp to the local display date.",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10,
+          "format": "date"
+        },
+        { "$ref": "#/$defs/Time" }
+      ]
     }
   }
 }

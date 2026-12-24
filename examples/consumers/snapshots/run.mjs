@@ -12,7 +12,7 @@ try {
     devDependencies: { typescript: '5.9.3', '@types/node': '22.19.1', ajv: '8.18.0', 'ajv-formats': '3.0.1' },
   }))
   await cp(join(import.meta.dirname, 'check.mts'), join(dir, 'check.mts'))
-  for (const name of ['region-snapshot', 'snapshot-ref', 'check-receipt']) {
+  for (const name of ['region-snapshot', 'snapshot-ref', 'snapshot-status', 'check-receipt']) {
     const file = 'schemas/' + name + '.v1.json'
     await cp(join(root, file), join(dir, file))
     await cp(join(root, 'schemas/golden-vectors/research-v1', name + '.json'), join(dir, name + '.json'))

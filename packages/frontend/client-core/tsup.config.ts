@@ -9,7 +9,7 @@ export default defineConfig({
   splitting: false,
   async onSuccess() {
     await mkdir('dist/schemas', { recursive: true })
-    for (const name of ['snapshot-ref', 'check-receipt', 'region-snapshot']) {
+    for (const name of ['snapshot-ref', 'snapshot-status', 'check-receipt', 'region-snapshot']) {
       const file = `schemas/${name}.v1.json`
       await copyFile(`../../../${file}`, `dist/${file}`)
     }

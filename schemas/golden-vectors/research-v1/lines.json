@@ -12,13 +12,13 @@
      "recorded_at":"2026-12-24T00:00:00Z","title":"右图","caption":"斜线"}
   ],
   "shapes": [
-    {"id":"l","type":"bbox","asset_id":"a","asset_version":"r1","rect":{"x":0.25,"y":0.125,"w":0.125,"h":0.75}},
-    {"id":"r","type":"bbox","asset_id":"b","asset_version":"r1","rect":{"x":0.125,"y":0.125,"w":0.75,"h":0.75}},
-    {"id":"pair","type":"pair-link","left":["l"],"right":["r"]},
+    {"id":"l","type":"bbox","author_kind":"human","human_confirmed":true,"asset_id":"a","asset_version":"r1","rect":{"x":0.25,"y":0.125,"w":0.125,"h":0.75}},
+    {"id":"r","type":"bbox","author_kind":"human","human_confirmed":true,"asset_id":"b","asset_version":"r1","rect":{"x":0.125,"y":0.125,"w":0.75,"h":0.75}},
+    {"id":"pair","type":"pair-link","author_kind":"human","human_confirmed":true,"left":["l"],"right":["r"]},
     {"id":"mark","type":"callout","region_id":"l","anchor":{"x":0.3125,"y":0.5},"label":"①"},
     {"id":"detail","type":"inset-zoom","region_id":"l","window":{"x":0.125,"y":0.125,"w":0.375,"h":0.75},"zoom":2}
   ],
   "assertions": [
-    {"id":"note","target_id":"pair","visibility":"visible","observation":"左线竖直，右线向右下倾斜。","stance":"support"}
+    {"id":"note","target_id":"pair","author_kind":"human","human_confirmed":true,"visibility":"visible","observation":"左线竖直，右线向右下倾斜。","stance":"support"}
   ]
 }

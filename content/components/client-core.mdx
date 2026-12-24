@@ -55,11 +55,35 @@ for await (const frame of postStream('commands', { text: 'Hello' }, {
 
 ## 区域快照与只读引用
 
-候选版 0.3.0 新增独立入口 `@ancrel/client-core/snapshots`，原有 HTTP 与事件流接口保持兼容。可导入 `RegionAnnotationSnapshot`、`SnapshotRef` 和 `CheckReceipt` 三个类型。宿主须先拒绝 JSON 重复键及非有限数，再将以下三个文件按文件名一起注册至离线 Draft 2020-12 校验器，开启日期时间格式检查。
+候选版 0.3.0 新增独立入口 `@ancrel/client-core/snapshots`，原有 HTTP 与事件流接口保持兼容。可导入 `RegionAnnotationSnapshot`、`SnapshotRef`、`SnapshotStatus` 和 `CheckReceipt` 四个类型。宿主须先拒绝 JSON 重复键及非有限数，再将以下四个文件按文件名一起注册至离线 Draft 2020-12 校验器，开启日期时间格式检查。
 
 - `@ancrel/client-core/schemas/snapshot-ref.v1.json` 描述固定版本、原件摘要与完整的直接输入集，叶节点显式传空数组。
 - `@ancrel/client-core/schemas/region-snapshot.v1.json` 接受框、编号、双侧对应和放大窗。每侧可有多个框，整体对应保留左右方向。未知版本、椭圆、多边形和箭头均须拒绝。
 - `@ancrel/client-core/schemas/check-receipt.v1.json` 记录一次检查的轮次、清单和产物摘要。未通过时提供安全的补救说明。
+- `@ancrel/client-core/schemas/snapshot-status.v1.json` 单独报告快照的当前状态。旧版失效且暂无替代版本时，使用 `status: 'pending-replacement'` 和 `latest_version: null`。状态为 `invalidated` 或 `pending-replacement` 时必须提供非空的 `invalid_reason`。状态为 `valid` 时可省略原因。区域快照仍须至少包含一个图形。
+
+### 记录来源、可见性与观察
+
+框（`BBox`）、对应（`PairLink`）和观察（`Assertion`）分别必填 `author_kind` 与 `human_confirmed`。前者只能是 `human` 或 `model`，禁止写入姓名。后者独立记录人工确认结果。模型生成、尚未确认的观察可作为草稿交换。结构和引用检查通过后，调用 `unconfirmedEvidenceIds(snapshot)` 获取尚未确认的记录标识。要求人工确认的提交流程须阻止这些记录作为已确认依据提交。即使作者类型是 `human`，也要核对确认字段。
+
+`PairLink.left` 与 `PairLink.right` 仅是导出方指定的有序槽位。框架保留次序，双方的业务含义由消费方约定。两侧清晰度不同时，可在各自的框上独立设置可选的 `visibility`，无需复制观察。观察本身仍须明确填写整体可见性。
+
+| 可见性 | 判断依据 |
+| --- | --- |
+| `visible` | 特征清晰可见。 |
+| `partial` | 只能看清一部分。 |
+| `not-visible` | 已知特征存在或预期在画面内，因遮挡、裁切或模糊而无法辨认。例如，手遮住了印章。 |
+| `unknown` | 无法判断特征是否存在或能否对应。例如，背景分辨率太低，无法确定是否有纹样。 |
+
+`Assertion.stance` 表达观察对消费方绑定的外部命题的支持（`support`）或反驳（`refute`）。像素本身没有立场。只记录客观现象时直接省略该字段。仅有一侧材料时，观察指向该侧的框，在 `observation` 中说明原因，不编造另一侧对应。
+
+快照可用 `criteria_dict: { id, version }` 指明解析 `Assertion.criteria_dimension_key` 的外部维度字典及版本。请在 `SnapshotRef.inputs` 中将该字典列为直接输入，固定相同的对象标识、版本及原始内容摘要。框架不提供默认字典。
+
+### 日期与版本核验
+
+快照和资产可分别省略 `caption`。资产的 `recorded_at` 未知时省略，仅知日期时填写 `YYYY-MM-DD`，按原值展示，不跨时区换算，也不补午夜时间。完整 UTC 整秒时间 `YYYY-MM-DDTHH:mm:ssZ` 在界面上转换为用户所在时区的本地日期。状态记录的日期遵守同一规则。快照根记录仍需完整的 UTC 时间。
+
+使用固定版本前，先向提供方核对 `SnapshotStatus` 的来源、范围、快照标识与版本。状态未恢复有效、没有可用版本或最新版本已变时，阻止沿用旧版并提示复核。
 
 结构通过后调用 `validateSnapshotLinks(snapshot, evidence)`。仅传快照时检查标识、区域范围、资产版本、对应和观察目标。传入 `{ ref, digest, assets }` 时，还会核对显示字段、固定引用、原始字节摘要和校正后的尺寸。宿主先对原件及快照的原始字节计算 SHA-256，读取原图尺寸和 EXIF 方向，再校正图像一次。方向 5 至 8 交换宽高。同尺寸换图也须重新绑定。显示文字按上下文转义。
 

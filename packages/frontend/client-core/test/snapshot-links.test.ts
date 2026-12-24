@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { projectPoint, unprojectPoint, validateSnapshotLinks } from '../src/snapshots/index.js'
+import { projectPoint, unconfirmedEvidenceIds, unprojectPoint, validateSnapshotLinks } from '../src/snapshots/index.js'
 import type {
   BBox, CheckReceipt, RegionAnnotationSnapshot, SnapshotEvidence, SnapshotRef,
 } from '../src/snapshots/index.js'
@@ -79,17 +79,56 @@ describe('region links', () => {
     expect(() => validateSnapshotLinks(snapshot(), e)).toThrow()
   })
 
+  const examples: Array<{ id: string, payload: RegionAnnotationSnapshot }> =
+    JSON.parse(bytes('region-snapshot.json').toString()).extraValid
+  it.each(examples)('validates the $id golden snapshot without promoting drafts', ({ id, payload }) => {
+    validateSnapshotLinks(payload)
+    expect(unconfirmedEvidenceIds(payload)).toEqual(id === 'model-draft' ? ['note'] : [])
+    if (id === 'model-draft') {
+      expect(payload.assertions[0]).toMatchObject({ author_kind: 'model', human_confirmed: false })
+      expect(payload.shapes.slice(0, 2)).toMatchObject([{ visibility: 'visible' }, { visibility: 'partial' }])
+    } else if (id === 'single-side') {
+      expect(payload.shapes).toEqual([expect.objectContaining({ type: 'bbox', id: payload.assertions[0].target_id })])
+      expect(payload.criteria_dict).toEqual({ id: 'line-properties', version: 'v2' })
+      expect(payload.assertions[0].observation).toContain('只有左图')
+    } else if (id === 'objective') {
+      expect(payload.assertions[0]).not.toHaveProperty('stance')
+    }
+  })
+
+  it('flags unconfirmed human and model records independently, excluding decorative shapes', () => {
+    const s = snapshot()
+    Object.assign(s.shapes[0], { human_confirmed: false })
+    Object.assign(s.shapes[1], { author_kind: 'model', human_confirmed: true })
+    Object.assign(s.shapes[2], { author_kind: 'model', human_confirmed: false })
+    s.assertions[0].human_confirmed = false
+    expect(unconfirmedEvidenceIds(s)).toEqual(['l', 'pair', 'note'])
+  })
+
+  it('allows a captionless snapshot while checking any supplied caption against the reference', () => {
+    const s = snapshot()
+    delete s.caption
+    validateSnapshotLinks(s, evidence())
+    s.caption = '不同说明'
+    expect(() => validateSnapshotLinks(s, evidence())).toThrow(/reference mismatch/)
+  })
+
   // A transparent pixel center at (0.5, 0.5) in a raw 4 × 3 image. The host
   // decodes, mirrors and rotates once. Projecting must not reapply orientation.
-  it.each([
-    [1, 0.5, 0.5], [2, 3.5, 0.5], [3, 3.5, 2.5], [4, 0.5, 2.5],
-    [5, 0.5, 0.5], [6, 2.5, 0.5], [7, 2.5, 3.5], [8, 0.5, 3.5],
-  ] as const)('checks normalized dimensions and pixel center for EXIF %i', (exif, x, y) => {
+  const orientations: {
+    rawWidth: number, rawHeight: number, rawPoint: { x: number, y: number },
+    cases: Array<{ exif: number, width_px: number, height_px: number, point: { x: number, y: number } }>,
+  } = JSON.parse(bytes('exif-orientations.json').toString())
+  it.each(orientations.cases)('checks dimensions and pixel center for EXIF $exif', item => {
+    const { rawWidth, rawHeight, rawPoint } = orientations
+    const { exif, width_px, height_px, point: { x, y } } = item
+    const tx = exif >= 5 ? rawPoint.y : rawPoint.x
+    const ty = exif >= 5 ? rawPoint.x : rawPoint.y
+    expect(x).toBe([2, 3, 6, 7].includes(exif) ? width_px - tx : tx)
+    expect(y).toBe([3, 4, 7, 8].includes(exif) ? height_px - ty : ty)
     const e = evidence()
-    Object.assign(e.assets[0], { rawWidth: 4, rawHeight: 3, exif })
+    Object.assign(e.assets[0], { rawWidth, rawHeight, exif })
     const s = snapshot()
-    const width_px = exif >= 5 ? 3 : 4
-    const height_px = exif >= 5 ? 4 : 3
     Object.assign(s.assets[0], { width_px, height_px })
     validateSnapshotLinks(s, e)
     const options = { width_px, height_px, panel: { x: 0, y: 0, w: 10 * width_px, h: 10 * height_px } }

@@ -10,7 +10,7 @@ from referencing import Registry, Resource
 
 SCHEMAS = Path(__file__).resolve().parents[5] / "schemas"
 VECTORS = SCHEMAS / "golden-vectors/research-v1"
-NAMES = ("snapshot-ref", "region-snapshot", "check-receipt")
+NAMES = ("snapshot-ref", "region-snapshot", "check-receipt", "snapshot-status")
 BUNDLE = {name: json.loads((SCHEMAS / f"{name}.v1.json").read_bytes()) for name in NAMES}
 REGISTRY = Registry().with_resources(
     (doc["$id"], Resource.from_contents(doc)) for doc in BUNDLE.values()
@@ -54,3 +54,51 @@ def test_original_bytes() -> None:
     for asset, edge in zip(snapshot["assets"], ref["inputs"], strict=True):
         data = (VECTORS / (asset["asset_id"] + ".pbm")).read_bytes()
         assert sha256(data).hexdigest() == asset["content_digest"] == edge["pin"]["content_digest"]
+    check = json.loads((VECTORS / "check-receipt.json").read_bytes())["records"][0]
+    assert check["artifact_digests"]["lines"] == ref["target"]["content_digest"]
+
+
+def test_normalized_exif_vectors() -> None:
+    vector = json.loads((VECTORS / "exif-orientations.json").read_bytes())
+    w, h = vector["rawWidth"], vector["rawHeight"]
+    x, y = vector["rawPoint"]["x"], vector["rawPoint"]["y"]
+    expected = {
+        3: (w, h, w - x, h - y),
+        6: (h, w, h - y, x),
+        8: (h, w, y, w - x),
+    }
+    cases = {case["exif"]: case for case in vector["cases"]}
+    assert set(cases) == set(range(1, 9))
+    for orientation, result in expected.items():
+        case = cases[orientation]
+        point = case["point"]
+        assert (case["width_px"], case["height_px"], point["x"], point["y"]) == result
+
+
+def test_review_examples() -> None:
+    vectors = json.loads((VECTORS / "region-snapshot.json").read_bytes())
+    samples = {case["id"]: case["payload"] for case in vectors["extraValid"]}
+    draft = samples["model-draft"]["assertions"][0]
+    assert draft["author_kind"] == "model" and draft["human_confirmed"] is False
+    single = samples["single-side"]
+    (box,) = single["shapes"]
+    assert box["type"] == "bbox" and single["assertions"][0]["target_id"] == box["id"]
+    assert "caption" not in single and "recorded_at" not in single["assets"][0]
+    assert "stance" not in samples["objective"]["assertions"][0]
+
+
+@pytest.mark.parametrize("kind", ["bbox", "pair-link", "assertion"])
+def test_authorship_is_required(kind: str) -> None:
+    snapshot = json.loads((VECTORS / "lines.json").read_bytes())
+    record = (
+        snapshot["assertions"][0]
+        if kind == "assertion"
+        else next(shape for shape in snapshot["shapes"] if shape["type"] == kind)
+    )
+    check = Draft202012Validator(BUNDLE["region-snapshot"], registry=REGISTRY)
+    for key, invalid in (("author_kind", "person"), ("human_confirmed", 1)):
+        original = record.pop(key)
+        assert not check.is_valid(snapshot)
+        record[key] = invalid
+        assert not check.is_valid(snapshot)
+        record[key] = original

@@ -1,0 +1,183 @@
+{
+  "schema": "snapshot-status.v1.json",
+  "recordKinds": [
+    "SnapshotStatus"
+  ],
+  "records": [
+    {
+      "schemaVersion": "ancrel.snapshot-status.v1",
+      "provider": "studio",
+      "scope_id": "demo",
+      "snapshot_id": "lines",
+      "latest_version": null,
+      "status": "pending-replacement",
+      "invalid_reason": "原图已撤回，等待新版本。",
+      "recorded_at": "2026-12-25",
+      "version_label": "v2"
+    }
+  ],
+  "extraValid": [
+    {
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": "r1",
+        "status": "valid",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "version_label": "v1"
+      }
+    },
+    {
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": null,
+        "status": "invalidated",
+        "invalid_reason": "原图已撤回。",
+        "recorded_at": "2026-12-25",
+        "version_label": "v2"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "reason": "missing pending reason",
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": "r1",
+        "status": "pending-replacement",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "version_label": "v1"
+      }
+    },
+    {
+      "reason": "missing invalidation reason",
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": "r1",
+        "status": "invalidated",
+        "recorded_at": "2026-12-24T00:00:00Z",
+        "version_label": "v1"
+      }
+    },
+    {
+      "reason": "blank reason",
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": null,
+        "status": "pending-replacement",
+        "invalid_reason": "  ",
+        "recorded_at": "2026-12-25",
+        "version_label": "v2"
+      }
+    },
+    {
+      "reason": "invalid calendar date",
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": null,
+        "status": "pending-replacement",
+        "invalid_reason": "原图已撤回，等待新版本。",
+        "recorded_at": "2026-02-29",
+        "version_label": "v2"
+      }
+    },
+    {
+      "reason": "non-UTC timestamp",
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": null,
+        "status": "pending-replacement",
+        "invalid_reason": "原图已撤回，等待新版本。",
+        "recorded_at": "2026-12-25T00:00:00+09:00",
+        "version_label": "v2"
+      }
+    },
+    {
+      "reason": "missing latest version",
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "status": "pending-replacement",
+        "invalid_reason": "原图已撤回，等待新版本。",
+        "recorded_at": "2026-12-25",
+        "version_label": "v2"
+      }
+    },
+    {
+      "reason": "bad version",
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": "",
+        "status": "pending-replacement",
+        "invalid_reason": "原图已撤回，等待新版本。",
+        "recorded_at": "2026-12-25",
+        "version_label": "v2"
+      }
+    },
+    {
+      "reason": "unknown status",
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": null,
+        "status": "obsolete",
+        "invalid_reason": "原图已撤回，等待新版本。",
+        "recorded_at": "2026-12-25",
+        "version_label": "v2"
+      }
+    },
+    {
+      "reason": "unexpected shape data",
+      "recordKind": "SnapshotStatus",
+      "payload": {
+        "schemaVersion": "ancrel.snapshot-status.v1",
+        "provider": "studio",
+        "scope_id": "demo",
+        "snapshot_id": "lines",
+        "latest_version": null,
+        "status": "pending-replacement",
+        "invalid_reason": "原图已撤回，等待新版本。",
+        "recorded_at": "2026-12-25",
+        "version_label": "v2",
+        "shapes": []
+      }
+    }
+  ]
+}

@@ -21,6 +21,19 @@ export interface SnapshotRef extends Display {
   inputs: Array<{ edge: 'derived-from' | 'uses' | 'renders', role: string, pin: Pin }>
 }
 
+export type SnapshotStatus = {
+  schemaVersion: 'ancrel.snapshot-status.v1'
+  provider: string
+  scope_id: string
+  snapshot_id: string
+  latest_version: string | null
+  recorded_at: string
+  version_label: string
+} & (
+  | { status: 'valid', invalid_reason?: string }
+  | { status: 'invalidated' | 'pending-replacement', invalid_reason: string }
+)
+
 export interface CheckReceipt {
   schemaVersion: 'ancrel.check-receipt.v1'
   target: Pin
@@ -42,14 +55,27 @@ export interface Point { x: number, y: number }
 export interface Rect extends Point { w: number, h: number }
 export interface ImageSize { width_px: number, height_px: number }
 
-export interface Asset extends Display, ImageSize {
+export interface Asset extends ImageSize {
+  version_label: string
+  /** Date-only values retain their calendar date. UTC timestamps display in local time. */
+  recorded_at?: string
+  title: string
+  caption?: string
   asset_id: string
   asset_version: string
   content_digest: string
   orientation: 'exif-normalized'
 }
 
-export interface BBox {
+export type Visibility = 'visible' | 'partial' | 'not-visible' | 'unknown'
+
+export interface Authorship {
+  author_kind: 'human' | 'model'
+  human_confirmed: boolean
+}
+
+export interface BBox extends Authorship {
+  visibility?: Visibility
   type: 'bbox'
   id: string
   asset_id: string
@@ -57,21 +83,31 @@ export interface BBox {
   rect: Rect
 }
 
-export type Shape = BBox
+/** Exporter-defined ordered slots without implied semantics. */
+export interface PairLink extends Authorship {
+  type: 'pair-link'
+  id: string
+  left: string[]
+  right: string[]
+}
+
+export type Shape = BBox | PairLink
   | { type: 'callout', id: string, region_id: string, anchor: Point, label: string }
   | { type: 'inset-zoom', id: string, region_id: string, window: Rect, zoom: number }
-  | { type: 'pair-link', id: string, left: string[], right: string[] }
 
-export interface Assertion {
+export interface Assertion extends Authorship {
   id: string
   target_id: string
-  visibility: 'visible' | 'partial' | 'not-visible' | 'unknown'
+  visibility: Visibility
   observation: string
-  stance: 'support' | 'refute'
+  /** Refers to a consumer-bound proposition. Omit for objective observations. */
+  stance?: 'support' | 'refute'
   criteria_dimension_key?: string
 }
 
-export interface RegionAnnotationSnapshot extends Display {
+export interface RegionAnnotationSnapshot extends Omit<Display, 'caption'> {
+  caption?: string
+  criteria_dict?: { id: string, version: string }
   schemaVersion: 'ancrel.region-snapshot.v1'
   provider: string
   scope_id: string

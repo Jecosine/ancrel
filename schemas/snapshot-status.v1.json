@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "snapshot-status.v1.json",
+  "$ref": "#/$defs/SnapshotStatus",
+  "$defs": {
+    "SnapshotStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "provider", "scope_id", "snapshot_id", "latest_version", "status", "recorded_at", "version_label"],
+      "properties": {
+        "schemaVersion": { "const": "ancrel.snapshot-status.v1" },
+        "provider": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "scope_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "snapshot_id": { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+        "latest_version": {
+          "description": "Null when no replacement version is available.",
+          "oneOf": [
+            { "$ref": "snapshot-ref.v1.json#/$defs/Id" },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": ["valid", "invalidated", "pending-replacement"]
+        },
+        "invalid_reason": { "$ref": "snapshot-ref.v1.json#/$defs/Text" },
+        "recorded_at": { "$ref": "snapshot-ref.v1.json#/$defs/DateOrTime" },
+        "version_label": { "$ref": "snapshot-ref.v1.json#/$defs/Label" }
+      },
+      "if": {
+        "properties": {
+          "status": { "const": "valid" }
+        }
+      },
+      "else": {
+        "properties": {
+          "invalid_reason": true
+        },
+        "required": ["invalid_reason"]
+      }
+    }
+  }
+}

@@ -46,7 +46,8 @@ function checkEvidence(snapshot: RegionAnnotationSnapshot, evidence: SnapshotEvi
     && target.object_kind === 'region-snapshot' && target.object_id === snapshot.snapshot_id
     && target.version === snapshot.snapshot_version && target.content_digest === digest
     && ref.recorded_at === snapshot.recorded_at && ref.version_label === snapshot.version_label
-    && ref.title === snapshot.title && ref.caption === snapshot.caption, 'Snapshot reference mismatch')
+    && ref.title === snapshot.title && (snapshot.caption === undefined || ref.caption === snapshot.caption),
+  'Snapshot reference mismatch')
 
   references([ref])
   const pins = ref.inputs.map(input => input.pin).filter(pin => pin.object_kind === 'asset')
@@ -130,6 +131,21 @@ function receipt(record: CheckReceipt, expected: ReceiptExpectation): void {
     && artifacts.every(([key, value]) => record.artifact_digests[key] === value), 'Artifact coverage mismatch')
   requireLink(record.checked_at >= expected.notBefore && record.checked_at <= expected.now, 'Stale or future receipt')
   requireLink(record.status === 'pass' && record.complete, 'Check did not pass')
+}
+
+/**
+ * Return IDs for the consumer's submission gate without rejecting valid drafts.
+ * Confirmation is independent of the author kind.
+ */
+export function unconfirmedEvidenceIds(snapshot: RegionAnnotationSnapshot): string[] {
+  const ids: string[] = []
+  for (const shape of snapshot.shapes) {
+    if ((shape.type === 'bbox' || shape.type === 'pair-link') && shape.human_confirmed !== true) ids.push(shape.id)
+  }
+  for (const assertion of snapshot.assertions) {
+    if (assertion.human_confirmed !== true) ids.push(assertion.id)
+  }
+  return ids
 }
 
 /** After schema validation, throw RangeError on the first inconsistent link. */
