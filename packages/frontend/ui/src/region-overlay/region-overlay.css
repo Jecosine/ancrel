@@ -3,12 +3,18 @@
   fill: none;
   stroke: var(--ac-sys-ink-primary);
   stroke-width: var(--ac-sys-space-hair);
+  stroke-dasharray: none;
+  stroke-linecap: butt;
   stroke-linejoin: round;
 }
 
 .ac-RegionOverlayEdge {
   stroke: var(--ac-sys-ink-inverse);
   stroke-width: var(--ac-sys-space-tight);
+}
+
+.ac-RegionOverlay [data-mark="bbox"][data-draft] {
+  stroke-dasharray: 12 4 2 4;
 }
 
 .ac-RegionOverlay [data-mark="inset-zoom"] {
@@ -18,6 +24,11 @@
 .ac-RegionOverlay [data-mark="pair-link"] {
   stroke-dasharray: 1 6;
   stroke-linecap: round;
+}
+
+.ac-RegionOverlay [data-mark="pair-link"][data-draft] {
+  stroke-dasharray: 16 6;
+  stroke-linecap: butt;
 }
 
 .ac-RegionOverlayBadge {

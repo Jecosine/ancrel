@@ -319,6 +319,7 @@ export declare interface ProgressProps {
 export declare type RegionMark = {
     type: 'bbox';
     rect: RegionRect;
+    draft?: boolean;
 } | {
     type: 'inset-zoom';
     window: RegionRect;
@@ -330,6 +331,7 @@ export declare type RegionMark = {
     type: 'pair-link';
     from: RegionPoint;
     to: RegionPoint;
+    draft?: boolean;
 };
 export declare function RegionOverlay({ marks, clip }: RegionOverlayProps): JSX.Element;
 export declare interface RegionOverlayProps {

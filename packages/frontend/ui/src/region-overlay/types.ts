@@ -9,11 +9,12 @@ export interface RegionRect extends RegionPoint {
   h: number
 }
 
+/** Set draft on each unconfirmed box or link. Omitted and false use the confirmed stroke. */
 export type RegionMark =
-  | { type: 'bbox'; rect: RegionRect }
+  | { type: 'bbox'; rect: RegionRect; draft?: boolean }
   | { type: 'inset-zoom'; window: RegionRect }
   | { type: 'callout'; anchor: RegionPoint; label: string }
-  | { type: 'pair-link'; from: RegionPoint; to: RegionPoint }
+  | { type: 'pair-link'; from: RegionPoint; to: RegionPoint; draft?: boolean }
 
 export interface RegionOverlayProps {
   /** Paint order, back to front. Use short plain-text labels. */

@@ -50,7 +50,7 @@ const controls: Record<string, Control[]> = {
 
 // These fixtures exercise library calls and workspace slots whose descriptors have no editableProps.
 const fixtures: Record<string, Control[]> = {
-  'fe.region-overlay': [choice('label', '1', ['1', '2']), toggle('showWindow', true)],
+  'fe.region-overlay': [choice('label', '1', ['1', '2']), toggle('draft'), toggle('showWindow', true)],
   'fe.model-role-matrix': [choice('scenario','Cloud',['Cloud', 'ACP', 'Custom ID'])],
   'fe.provider-manager': [choice('scenario','Connected',['Connected', '401', 'CORS', 'HTML 200', 'Unverified', 'ACP'])],
   'fe.provider-config-form': [choice('scenario','Connected',['Connected', '401', 'CORS', 'HTML 200', 'Unverified', 'ACP'])],

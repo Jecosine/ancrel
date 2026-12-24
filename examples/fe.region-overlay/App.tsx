@@ -8,8 +8,20 @@ import '@ancrel/ui/styles.css'
 import './example.css'
 
 const images = [
-  { src: new URL('./first.png', import.meta.url).href, title: 'A　基准图', alt: '① 基准图，峰顶在中心右下方', x: 0.57, y: 0.58 },
-  { src: new URL('./second.png', import.meta.url).href, title: 'B　对照图', alt: '② 对照图，峰顶在中心左上方', x: 0.43, y: 0.42 },
+  { src: new URL('./first.png', import.meta.url).href, title: 'A　基准图', alt: '① 基准图，中心右下方的峰顶区域已确认', x: 0.57, y: 0.58 },
+  { src: new URL('./second.png', import.meta.url).href, title: 'B　对照图', alt: '② 对照图，中心左上方的峰顶区域为草稿', x: 0.43, y: 0.42 },
+]
+
+// Use the same marks in the key so it stays accurate in print and forced colors.
+const swatch = { x: 0, y: 0, w: 42, h: 20 }
+const box = { x: 2, y: 3, w: 38, h: 14 }
+const link = { from: { x: 2, y: 10 }, to: { x: 40, y: 10 } }
+const legend: [string, RegionMark][] = [
+  ['确认区域', { type: 'bbox', rect: box }],
+  ['草稿区域', { type: 'bbox', rect: box, draft: true }],
+  ['放大范围', { type: 'inset-zoom', window: box }],
+  ['确认连线', { type: 'pair-link', ...link }],
+  ['草稿连线', { type: 'pair-link', ...link, draft: true }],
 ]
 
 function project(panel: RegionRect, index: number, stacked: boolean) {
@@ -24,7 +36,7 @@ function project(panel: RegionRect, index: number, stacked: boolean) {
   const rect = square(0.12)
   const marks: RegionMark[] = [
     { type: 'inset-zoom', window: square(0.19) },
-    { type: 'bbox', rect },
+    { type: 'bbox', rect, draft: index === 1 },
     { type: 'callout', anchor: rect, label: String(index + 1) },
   ]
   const offset = index === 0 ? 0.12 : -0.12
@@ -68,7 +80,10 @@ export default function App({ grayscale = false }: { grayscale?: boolean }) {
   const frameClip = second && { x: 0, y: 0, w: second.x + second.w, h: second.y + second.h }
 
   return <figure className="ac-RegionExample" data-grayscale={grayscale}>
-    <figcaption className="ac-RegionExampleHeading">峰顶位置对照</figcaption>
+    <figcaption className="ac-RegionExampleHeading">
+      峰顶位置对照
+      {paired && <span>① 已确认，② 和两图的对应关系待确认</span>}
+    </figcaption>
     <div className="ac-RegionExamplePair" ref={frame}>
       {images.map(({ src, alt, title }, i) => <section className="ac-RegionExamplePanel" key={src}>
         <SafeImage src={src} alt={alt} loading="eager" onLoad={() => ready(i, true)}
@@ -78,12 +93,17 @@ export default function App({ grayscale = false }: { grayscale?: boolean }) {
       {frameClip && <svg className="ac-RegionExampleLayer" aria-hidden="true" focusable="false"
         viewBox={`0 0 ${frameClip.w} ${frameClip.h}`}>
         {paired && <RegionOverlay clip={frameClip}
-          marks={[{ type: 'pair-link', from: projected[0].endpoint, to: projected[1].endpoint }]} />}
+          marks={[{ type: 'pair-link', from: projected[0].endpoint, to: projected[1].endpoint, draft: true }]} />}
         {projected.map(({ marks }, i) => loaded[i] && <RegionOverlay key={i} clip={panels[i]} marks={marks} />)}
       </svg>}
     </div>
     <div className="ac-RegionExampleLegend">
-      <span>标注区域</span><span>放大范围</span><span>对应连线</span>
+      {legend.map(([label, mark]) => <span key={label}>
+        <svg width={swatch.w} height={swatch.h} aria-hidden="true" focusable="false">
+          <RegionOverlay clip={swatch} marks={[mark]} />
+        </svg>
+        {label}
+      </span>)}
     </div>
   </figure>
 }

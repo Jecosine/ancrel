@@ -31,7 +31,11 @@ export function RegionOverlay({ marks, clip }: RegionOverlayProps) {
       <clipPath id={clipId} clipPathUnits="userSpaceOnUse">{rectangle(clip)}</clipPath>
     </defs>
     <g clipPath={`url(#${clipId})`}>
-      {marks.map((mark, index) => <g key={index} data-mark={mark.type}>{draw(mark)}</g>)}
+      {marks.map((mark, index) => (
+        <g key={index} data-mark={mark.type} data-draft={'draft' in mark && mark.draft ? true : undefined}>
+          {draw(mark)}
+        </g>
+      ))}
     </g>
   </g>
 }

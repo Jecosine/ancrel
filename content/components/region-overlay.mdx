@@ -5,9 +5,15 @@ description: 在图片上叠加区域框、编号、对应连线和放大范围�
 
 # 区域标注
 
-沿点线从 ① 找到 ②，可以对照两张图中的同一处峰顶。实线框圈出标注区域，外侧虚线框表示准备放大的范围。缩窄窗口后，两图改为上下排列，编号仍跟随各自的峰顶。
+① 的实线框圈出已确认的峰顶。② 的点划框表示草稿，连接两图的长虚线表示这组对应关系也有待确认。外侧短虚线框标出放大范围。缩窄窗口后，两图改为上下排列，编号仍跟随各自的峰顶。
 
 <Demo id="fe.region-overlay" />
+
+## 区分草稿与已确认的标注
+
+区域框和连线可以分别设置 `draft: true`。省略 `draft` 或传入 `false` 时使用已确认的线形。即使两端的区域都已确认，对应关系仍可保留为草稿。
+
+在标注页面和排版预览中，都可以用每条记录自己的 `draft: !shape.human_confirmed` 显示待确认的内容。线形只表达状态。是否允许导出由页面根据确认记录判断。
 
 ## 让标注跟随图片
 
@@ -18,29 +24,34 @@ import { RegionOverlay, type RegionMark } from '@ancrel/ui'
 
 const panel = { x: 0, y: 0, w: 320, h: 240 }
 const projected: RegionMark[] = [
-  { type: 'bbox', rect: { x: 80, y: 60, w: 96, h: 72 } },
-  { type: 'callout', anchor: { x: 80, y: 60 }, label: '1' },
+  { type: 'pair-link', from: { x: 112, y: 120 }, to: { x: 208, y: 120 }, draft: true },
+  { type: 'bbox', rect: { x: 32, y: 80, w: 80, h: 80 } },
+  { type: 'bbox', rect: { x: 208, y: 80, w: 80, h: 80 }, draft: true },
+  { type: 'callout', anchor: { x: 32, y: 80 }, label: '1' },
+  { type: 'callout', anchor: { x: 208, y: 80 }, label: '2' },
 ]
 
-<svg viewBox="0 0 320 240" aria-hidden="true">
-  <RegionOverlay marks={projected} clip={panel} />
-</svg>
+export function Comparison() {
+  return <svg viewBox="0 0 320 240" role="img" aria-label="① 已确认，② 和对应关系待确认">
+    <RegionOverlay marks={projected} clip={panel} />
+  </svg>
+}
 ```
 
 标注按数组顺序绘制。先画连线和边界，最后放编号，避免遮住文字。
 
 | 标记 | 位置 | 用途 |
 | --- | --- | --- |
-| `bbox` | `rect` | 用实线圈出区域 |
+| `bbox` | `rect` | 已确认用实线框，草稿用长短交替的点划框 |
 | `callout` | `anchor` | 在锚点居中显示短编号 `label` |
-| `pair-link` | `from` 和 `to` | 用点线连接两个端点 |
-| `inset-zoom` | `window` | 用虚线画出放大范围，放大图由页面另行提供 |
+| `pair-link` | `from` 和 `to` | 已确认用点线，草稿用长虚线 |
+| `inset-zoom` | `window` | 用短虚线画出放大范围，放大图由页面另行提供 |
 
 点用 `{ x, y }` 表示。矩形用 `{ x, y, w, h }` 表示左上角和宽高。`clip` 只裁掉范围外的图形，保留原始坐标。每张图单独裁剪，跨图连线放在覆盖两图的标注层中。锚点靠近边界时给编号留出空间。
 
 ## 灰度与高对比度
 
-去掉颜色后，仍可按线形和编号辨认标注。开启系统强制颜色时，线条和编号采用系统文字色与画布色。
+灰度显示或黑白打印时，仍可按线形和编号辨认标注。开启系统强制颜色时，线条和编号采用系统文字色与画布色。
 
 <Gallery item="fe.region-overlay" />
 
