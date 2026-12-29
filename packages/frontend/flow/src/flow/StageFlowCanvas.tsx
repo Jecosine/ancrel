@@ -263,6 +263,7 @@ export function StageFlowCanvas<TMeta = unknown>({
   const pendingScrollRef = useRef<{ left: number; top: number } | null>(null)
   const pendingFitRef = useRef(false)
   const layoutDirtyRef = useRef(false)
+  const fitRafRef = useRef<number | null>(null)
   const hasAutoFittedRef = useRef(false)
   const hasManualZoomRef = useRef(false)
 
@@ -466,7 +467,7 @@ export function StageFlowCanvas<TMeta = unknown>({
       if (target && target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) {
         return
       }
-      if (document.querySelector('[role="dialog"], [aria-modal="true"]')) {
+      if (document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]')) {
         return
       }
       setExpandedSubDagIds(() => [])
@@ -576,6 +577,15 @@ export function StageFlowCanvas<TMeta = unknown>({
     return pid ? nodes.find((n) => n.id === pid) ?? null : null
   }, [nodes, selectedNode, subNodeToParent])
 
+  useEffect(() => {
+    return () => {
+      if (fitRafRef.current !== null) {
+        window.cancelAnimationFrame(fitRafRef.current)
+        fitRafRef.current = null
+      }
+    }
+  }, [])
+
   const applyFitToDimensions = useCallback(
     (natW: number, natH: number) => {
       const scroller = canvasScrollRef.current
@@ -587,7 +597,11 @@ export function StageFlowCanvas<TMeta = unknown>({
       setZoom(nextZoom)
       scroller.scrollLeft = 0
       scroller.scrollTop = 0
-      window.requestAnimationFrame(() => {
+      if (fitRafRef.current !== null) {
+        window.cancelAnimationFrame(fitRafRef.current)
+      }
+      fitRafRef.current = window.requestAnimationFrame(() => {
+        fitRafRef.current = null
         if (canvasScrollRef.current) {
           canvasScrollRef.current.scrollLeft = 0
           canvasScrollRef.current.scrollTop = 0
@@ -988,6 +1002,7 @@ export function StageFlowCanvas<TMeta = unknown>({
             sourceStatus: sub.status,
             sourceNarrowedState: isSubExcluded ? 'excluded' : 'surviving',
             exitCount: synthetic ? parent.exits.length : effExits.length,
+            exitKey: ex.key,
             selectedOutcome: synthetic ? parent.selectedOutcome : sub.selectedOutcome,
             targetStates,
           })
@@ -1082,6 +1097,7 @@ export function StageFlowCanvas<TMeta = unknown>({
           sourceStatus: n.status,
           sourceNarrowedState: nNs,
           exitCount: n.exits.length,
+          exitKey: ex.key,
           selectedOutcome: n.selectedOutcome,
           targetStates,
         })
@@ -1134,16 +1150,17 @@ export function StageFlowCanvas<TMeta = unknown>({
     const topCorridorCeilingY = Number.isFinite(minHeaderTop) ? minHeaderTop - 16 : undefined
 
     const extraFrameObstacles: FrameObstacle[] = []
-    for (const [parentId, sd] of expandedSubDagByParent.entries()) {
-      const frameEl = container.querySelector<HTMLElement>(
-        `.ac-Flow-subdagFrame[data-subdag-parent="${CSS.escape(parentId)}"]`,
-      )
-      if (frameEl) {
-        extraFrameObstacles.push({
-          id: parentId,
-          rect: toLocalRect(frameEl),
-          memberIds: sd.childIdSet,
-        })
+    if (expandedSubDagByParent.size > 0) {
+      const frameEls = Array.from(container.querySelectorAll<HTMLElement>('.ac-Flow-subdagFrame'))
+      for (const [parentId, sd] of expandedSubDagByParent.entries()) {
+        const frameEl = frameEls.find((el) => el.getAttribute('data-subdag-parent') === parentId)
+        if (frameEl) {
+          extraFrameObstacles.push({
+            id: parentId,
+            rect: toLocalRect(frameEl),
+            memberIds: sd.childIdSet,
+          })
+        }
       }
     }
 
@@ -2017,6 +2034,8 @@ export function StageFlowCanvas<TMeta = unknown>({
                           <circle
                             key={`out-${sock.key}`}
                             data-socket-kind="out"
+                            data-socket-key={sock.key}
+                            data-socket-state={sock.semanticState}
                             data-socket-x={sock.x}
                             data-socket-y={sock.y}
                             cx={sock.x}

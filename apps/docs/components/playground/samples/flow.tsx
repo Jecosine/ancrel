@@ -235,12 +235,14 @@ export function Sample({
   showInspector = true,
   expandSubDag = false,
   expandRollout = false,
+  ariaLabel = 'Release validation pipeline playground',
 }: {
   wireStyle?: WireStyle
   viewMode?: 'narrowed' | 'full'
   showInspector?: boolean
   expandSubDag?: boolean
   expandRollout?: boolean
+  ariaLabel?: string
 }) {
   const [nodes, setNodes] = useState<FlowNode[]>(INITIAL_NODES)
   const [localWireStyle, setLocalWireStyle] = useState<WireStyle>(wireStyle)
@@ -271,7 +273,7 @@ export function Sample({
       defaultCollapsedGates={['latency-check']}
       showInspector={showInspector}
       height={460}
-      ariaLabel="Release validation pipeline"
+      ariaLabel={ariaLabel}
     />
   )
 }

@@ -242,7 +242,7 @@ export default function App() {
       onSelectExit={handleSelectExit}
       defaultCollapsedGates={['latency-check']}
       height={460}
-      ariaLabel="Release validation pipeline"
+      ariaLabel="Release validation pipeline example"
     />
   )
 }

@@ -35,10 +35,11 @@ export function classifyBundledSocketState(params: {
   sourceStatus: string
   sourceNarrowedState: string
   exitCount: number
+  exitKey?: string
   selectedOutcome: string | null | undefined
   targetStates: EdgeSemanticState[]
 }): EdgeSemanticState {
-  const { sourceStatus, sourceNarrowedState, exitCount, selectedOutcome, targetStates } = params
+  const { sourceStatus, sourceNarrowedState, exitCount, exitKey, selectedOutcome, targetStates } = params
   if (sourceNarrowedState !== 'surviving') {
     return 'excluded'
   }
@@ -51,7 +52,13 @@ export function classifyBundledSocketState(params: {
   if (exitCount === 1) {
     return sourceStatus === 'done' ? 'decided' : 'planned'
   }
-  return selectedOutcome ? 'decided' : 'unselected'
+  if (selectedOutcome !== null && selectedOutcome !== undefined) {
+    if (exitKey !== undefined) {
+      return selectedOutcome === exitKey ? 'decided' : 'excluded'
+    }
+    return 'decided'
+  }
+  return 'unselected'
 }
 
 /**

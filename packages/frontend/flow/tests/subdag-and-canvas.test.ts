@@ -110,6 +110,28 @@ describe('canvas & sub-DAG helpers', () => {
         sourceStatus: 'done',
         sourceNarrowedState: 'surviving',
         exitCount: 2,
+        exitKey: 'raw',
+        selectedOutcome: 'clean',
+        targetStates: [],
+      }),
+    ).toBe('excluded')
+
+    expect(
+      classifyBundledSocketState({
+        sourceStatus: 'done',
+        sourceNarrowedState: 'surviving',
+        exitCount: 2,
+        exitKey: 'clean',
+        selectedOutcome: 'clean',
+        targetStates: [],
+      }),
+    ).toBe('decided')
+
+    expect(
+      classifyBundledSocketState({
+        sourceStatus: 'done',
+        sourceNarrowedState: 'surviving',
+        exitCount: 2,
         selectedOutcome: null,
         targetStates: [],
       }),
