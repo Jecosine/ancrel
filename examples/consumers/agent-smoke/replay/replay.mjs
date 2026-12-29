@@ -85,11 +85,11 @@ async function run() {
       assert.equal(JSON.parse(alias).baseUrl, server.baseUrl + '/v/' + version + '/')
       const index = JSON.parse(alias)
       assert.equal(index.release, version)
-      assert.equal(index.items.filter(item => item.layer === 'frontend').length, 56)
-      for (const id of ['fe.region-overlay', 'fe.work-dispatch-tree', 'fe.collapsible-split', 'fe.scope-policy-matrix', 'fe.layout', 'fe.bottom-sheet', 'fe.chip-bar', 'fe.showcase-stage', 'fe.domain-bar', 'fe.model-picker', 'fe.provider-manager', 'fe.provider-config-form', 'fe.provider-connection-tester', 'fe.model-role-matrix']) assert.ok(index.items.some(item => item.id === id))
+      assert.equal(index.items.filter(item => item.layer === 'frontend').length, 57)
+      for (const id of ['fe.flow', 'fe.region-overlay', 'fe.work-dispatch-tree', 'fe.collapsible-split', 'fe.scope-policy-matrix', 'fe.layout', 'fe.bottom-sheet', 'fe.chip-bar', 'fe.showcase-stage', 'fe.domain-bar', 'fe.model-picker', 'fe.provider-manager', 'fe.provider-config-form', 'fe.provider-connection-tester', 'fe.model-role-matrix']) assert.ok(index.items.some(item => item.id === id))
       assert.equal(index.items.filter(item => item.layer === 'backend').length, 6)
       assert.deepEqual(new Set(index.items.map(item => item.package)), new Set([
-        '@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace', '@ancrel/client-core', '@ancrel/math',
+        '@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace', '@ancrel/client-core', '@ancrel/math', '@ancrel/flow',
         'ancrel-task-runtime', 'ancrel-rsi-kernel', 'ancrel-rsi-evolution', 'ancrel-research-workflow', 'ancrel-rsi-studio-template', 'ancrel-rsi-solver-starter',
       ]))
       console.log('Root registry alias', version, 'SHA-256', digest(alias))
