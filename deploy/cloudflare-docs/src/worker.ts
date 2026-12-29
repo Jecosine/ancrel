@@ -1,4 +1,4 @@
-import { aliases } from './aliases.ts'
+import { aliases, archivedVersions } from './aliases.ts'
 
 interface Fetcher {
   fetch(request: Request): Promise<Response>
@@ -108,6 +108,13 @@ export default {
     sites.set(ASSETS, site)
 
     const prefix = /^\/v\/[a-z0-9][a-z0-9.+_-]*(?=\/|$)/i.exec(path)?.[0] ?? ''
+    const version = prefix.slice(3)
+    if (archivedVersions.has(version)) {
+      return new Response(null, { status: 302, headers: {
+        Location: 'https://github.com/Jecosine/ancrel/releases/tag/v' + version,
+        'Cache-Control': 'public, max-age=300',
+      } })
+    }
     const local = path.slice(prefix.length).replace(/\/index\.html$/, '/').replace(/\/?$/, '/')
     const model = local === '/' || local.startsWith('/docs/') ? await getModel(ASSETS, site, origin, prefix) : undefined
     const canonical = local === '/docs/' ? '/' : local.replace(/^\/docs\/components\//, '/docs/frontend/')

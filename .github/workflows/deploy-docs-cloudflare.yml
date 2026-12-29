@@ -32,7 +32,7 @@ jobs:
           if git show-ref --verify --quiet "$tag"; then
             git merge-base --is-ancestor "$tag" HEAD
             git checkout --detach "$tag"
-            git restore --source="$GITHUB_SHA" --worktree -- deploy/cloudflare-docs
+            git restore --source="$GITHUB_SHA" --worktree -- deploy/cloudflare-docs scripts/hydrate-prior-releases.mjs
           fi
       - uses: actions/setup-python@v5
         with:
@@ -112,7 +112,11 @@ jobs:
       - run: pnpm --filter @ancrel/cloudflare-docs typecheck
       - run: pnpm --filter @ancrel/cloudflare-docs test
       - name: Stage and verify the deduplicated upload
-        run: node --experimental-strip-types deploy/cloudflare-docs/stage.mjs
+        run: |
+          node --experimental-strip-types deploy/cloudflare-docs/stage.mjs
+          asset_count=$(find .release/cloudflare/.release/site -type f | wc -l | tr -d ' ')
+          echo "Cloudflare static asset file count: $asset_count (limit: 20000)"
+          test "$asset_count" -lt 20000
       - name: Deploy verified site
         id: deploy
         working-directory: .release/cloudflare/deploy/cloudflare-docs
