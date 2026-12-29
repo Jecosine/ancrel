@@ -1,39 +1,39 @@
 ---
 title: Flow
-description: Stage-based orthogonal and Bezier DAG canvas with independent stage sub-columns, in-place sub-DAG expansion, and semantic edge states.
+description: 基于阶段布局的正交与贝塞尔有向无环图（DAG）画布，支持阶段子列展开、节点子图原地展开与四态语义连线。
 ---
 
 # Flow
 
-`StageFlowCanvas` renders multi-stage branching pipelines with obstacle-avoiding wires, deterministic port sockets, and honest semantic edge states. The routing engine lives in `@ancrel/flow/core` with zero DOM or React dependencies, so you can reuse layout math in tests or server tooling.
+`StageFlowCanvas` 用于展示多阶段、可分叉的流程与依赖图，内置避障连线、精确对齐的端口圆点以及诚实的四态连线语义。路由与拓扑算法位于无 DOM、无 React 依赖的 `@ancrel/flow/core`，可在单元测试或服务端工具中直接复用。
 
 <Include path="examples/fe.flow/App.tsx" />
 
 <Gallery item="fe.flow" />
 
-## How the canvas works
+## 布局与两种独立展开
 
-Nodes are grouped left to right by `stage` and ordered within each stage using topological sort so upstream tasks appear before downstream steps. Every outgoing wire leaves strictly from the right edge of its source card and lands on a staggered socket along the left edge of its target card.
+节点按 `stage` 从左到右分组，并在同一阶段内通过拓扑排序确定上下顺序。每条出线严格从源卡片右边缘出发，落在目标卡片左边缘错开排列的输入端口上。
 
-Two independent horizontal expansions keep wide graphs readable without crowding:
+画布提供两种互不干扰的横向展开方式：
 
-- **Stage sub-columns**: Click any stage header to split serial chains inside that stage into horizontal left-to-right sub-columns (or widen parallel routing corridors when tasks have no intra-stage dependencies). Unrelated edges dim so you can focus on the expanded stage. Hold `Shift` or `Cmd/Ctrl` to expand multiple stages.
-- **In-place sub-DAG**: Any node with internal child nodes (`parentId` and `isSubNode: true`, or unreferenced by the parent's direct exits) displays a **Sub-DAG** button. Expanding it opens a bordered nested graph directly in place with `24px` vertical breathing space above and below the frame while external wires route cleanly around it. Press `Esc` outside text inputs and dialogs to collapse open sub-DAGs.
+- **阶段子列展开**：点击任意阶段标题，将该阶段内的串行链路按拓扑深度拆分为从左到右的子列；若阶段内均为并行节点，则自动加宽路由走廊。局部聚焦时，无关连线会淡化。按住 `Shift` 或 `Cmd/Ctrl` 可同时展开多个阶段。
+- **节点子图原地展开**：包含内部子节点（设置 `parentId` 且 `isSubNode: true`，或未被父节点直接出口指向）的卡片会显示 **Sub-DAG** 按钮。展开后在原地绘制带边框的子图容器，上下保留 `24px` 留白，外部连线自动绕行容器边界。在输入框与对话框外按 `Esc` 可收起已展开的子图。
 
-Stage expansion and sub-DAG expansion never mutate each other's state.
+阶段展开状态与节点子图展开状态完全解耦，互不覆盖。
 
-## Semantic edge states
+## 四态语义连线
 
-Edges distinguish decided paths from pending or excluded branches instead of styling every wire identically:
+连线按实际决策状态区分样式，避免把尚未开始或待定分叉画成已确认路径：
 
-- **Decided** — solid success stroke. Single-exit nodes whose status is `done`, or the chosen exit on a multi-exit fork.
-- **Planned** — solid secondary stroke. Unstarted or active single-exit transitions.
-- **Unselected fork** — dashed muted stroke. Multi-exit forks that do not have a selected outcome yet.
-- **Excluded** — dotted disabled stroke. Unchosen fork branches or links touching excluded and archived nodes.
+- **已确认（Decided）**：实线强调色。单出口且状态为 `done` 的节点，或多出口分叉中当前选中的分支。
+- **计划中（Planned）**：实线次要色。尚未完成或进行中的单出口连线。
+- **待定分叉（Unselected fork）**：虚线弱化色。尚未选择出口的多出口分叉。
+- **已排除（Excluded）**：点线禁用色。未被选中的分叉路径，或连接到已排除/已归档节点的连线。
 
-## Installation
+## 安装与样式
 
-Install `@ancrel/flow` alongside `@ancrel/tokens`, then load both stylesheets once at your app entry. Applications without CSS cascade layers can import `@ancrel/flow/styles.unlayered.css` instead.
+同时安装 `@ancrel/flow` 与 `@ancrel/tokens`，在应用入口加载一次样式表。未使用 CSS 级联层的应用可改为引入 `@ancrel/flow/styles.unlayered.css`。
 
 ```tsx
 import '@ancrel/tokens/css'
@@ -41,29 +41,29 @@ import '@ancrel/flow/styles.css'
 import { StageFlowCanvas } from '@ancrel/flow'
 ```
 
-## Navigation and viewport
+## 视口导航
 
-- **Fit** auto-zooms the graph to the container width and height and resets scroll offsets so zooming from a scrolled viewport never leaves a blank view.
-- **Pan** by dragging empty canvas space or holding the middle mouse button anywhere inside the viewport.
-- **Zoom** with `Cmd/Ctrl + wheel` anchored to the cursor position (container padding is subtracted accurately), or use the toolbar zoom buttons.
+- **Fit**：按容器可用宽高自动缩放并重置滚动位置，在已向右滚动后点击也能正确回到全图。
+- **平移**：拖动空白画布，或在画布内按住鼠标中键拖动。
+- **缩放**：按住 `Cmd/Ctrl + 滚轮` 以鼠标位置为中心缩放（自动减去滚动容器内边距），或点击工具栏缩放按钮。
 
-## Pure core exports (`@ancrel/flow/core`)
+## 纯计算核心导出（`@ancrel/flow/core`）
 
-Import routing and decomposition utilities directly without bundling React:
+不依赖 React 或浏览器 DOM，可单独按需引入：
 
-| Export | Purpose |
+| 导出 | 用途 |
 | --- | --- |
-| `routeEdges` | Lane-assigned orthogonal or smooth Bezier DAG router with obstacle avoidance and dynamic gutter expansion. |
-| `sortNodesInColumnTopologically` | Depth-layered Kahn sort with cycle breaking for intra-stage vertical order. |
-| `computeStageSubColumns` | Splits intra-stage serial chains into horizontal topological sub-columns. |
-| `buildDynamicSubDagMap` | Separates internal sub-DAG child nodes from top-level macro nodes and hoists nested grandchildren. |
-| `resolveSubChildEffectiveExits` | Preserves explicit child exits and inherits parent macro targets on exit leaves. |
-| `classifyEdgeSemanticState` | Classifies an edge as `decided`, `planned`, `unselected`, or `excluded`. |
-| `classifyBundledSocketState` | Derives honest port-socket state across bundled outgoing targets. |
-| `computeZoomScrollOffset` | Keeps the content point under the pointer stationary across zoom changes. |
-| `computeStageFocusState` | Reports whether stage focus is inactive, partial, or complete for visible stages. |
-| `measureMinVerticalLaneSpacing` | Measures minimum horizontal spacing between overlapping vertical wire segments. |
-| `countNonEndpointIntersections` | Verifies zero non-endpoint card intersections at a given obstacle margin. |
+| `routeEdges` | 支持动态走廊扩张与障碍避让的正交 / 贝塞尔 DAG 路由器。 |
+| `sortNodesInColumnTopologically` | 阶段内带环保护的深度分层拓扑排序。 |
+| `computeStageSubColumns` | 将阶段内的串行链路拆分为横向拓扑子列。 |
+| `buildDynamicSubDagMap` | 区分顶层节点与内部子图节点，并自动提升深层孙节点。 |
+| `resolveSubChildEffectiveExits` | 保留子节点显式出口，并在出口叶节点继承父节点外部目标。 |
+| `classifyEdgeSemanticState` | 将连线归类为 `decided`、`planned`、`unselected` 或 `excluded`。 |
+| `classifyBundledSocketState` | 根据汇聚出口目标诚实归类端口圆点状态。 |
+| `computeZoomScrollOffset` | 在缩放前后保持指针所指内容点位置不变。 |
+| `computeStageFocusState` | 判断当前可见阶段的横向聚焦状态（未聚焦 / 局部 / 全部）。 |
+| `measureMinVerticalLaneSpacing` | 测量重叠垂直线段之间的最小水平间距。 |
+| `countNonEndpointIntersections` | 校验连线与非端点卡片之间是否存在交叉碰撞。 |
 
 <Props item="fe.flow" />
 

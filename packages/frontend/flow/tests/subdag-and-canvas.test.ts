@@ -262,9 +262,10 @@ describe('canvas & sub-DAG helpers', () => {
     }
 
     const css = readFileSync('src/flow/flow.css', 'utf8')
-    expect(css).toMatch(/\.ac-Flow-stepCol\s*\{[^}]*gap:\s*24px/s)
-    expect(css).toMatch(/\.ac-Flow-stageSubcol\s*\{[^}]*gap:\s*24px/s)
+    expect(css).toMatch(/--ac-private-flow-24:\s*calc\(var\(--ac-sys-space-inset\)\s*\*\s*2\)/)
+    expect(css).toMatch(/\.ac-Flow-stepCol\s*\{[^}]*gap:\s*(?:24px|var\(--ac-private-flow-24\))/s)
+    expect(css).toMatch(/\.ac-Flow-stageSubcol\s*\{[^}]*gap:\s*(?:24px|var\(--ac-private-flow-24\))/s)
     expect(css).toMatch(/\.ac-Flow-stepHeadBtn:focus-visible/)
-    expect(css).toMatch(/outline:\s*2px\s+solid/)
+    expect(css).toMatch(/outline:\s*(?:2px|var\(--ac-private-flow-2\))\s+solid/)
   })
 })

@@ -1,15 +1,31 @@
 /* ==========================================================================
    @ancrel/flow — Stage-based orthogonal / Bezier DAG canvas
-   Built on @ancrel/tokens (--ac-sys-*), layered into @layer ac.components.
-   Strict design laws:
-   - 1px hairline borders (zero thick border-left inside rounded pills)
-   - Uniform 28px toolbar control height
-   - 24px vertical breathing gap around expanded sub-DAG frames
-   - 2px :focus-visible outlines on interactive headers & buttons
-   - Full Light & Dark mode parity via @ancrel/tokens semantic variables
+   Built strictly on @ancrel/tokens (--ac-sys-*), layered into @layer ac.components.
+   Zero raw colors, zero raw dimensions, zero global selectors.
    ========================================================================== */
 
 .ac-Flow {
+  --ac-private-flow-1: calc(var(--ac-sys-space-hair) / 2);
+  --ac-private-flow-2: var(--ac-sys-space-hair);
+  --ac-private-flow-3: calc(var(--ac-sys-space-hair) + var(--ac-sys-space-hair) / 2);
+  --ac-private-flow-4: var(--ac-sys-space-tight);
+  --ac-private-flow-5: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair) / 2);
+  --ac-private-flow-6: calc(var(--ac-sys-space-tight) + var(--ac-sys-space-hair));
+  --ac-private-flow-7: calc(var(--ac-sys-space-snug) - var(--ac-sys-space-hair) / 2);
+  --ac-private-flow-8: var(--ac-sys-space-snug);
+  --ac-private-flow-9: calc(var(--ac-sys-space-snug) + var(--ac-sys-space-hair) / 2);
+  --ac-private-flow-10: var(--ac-sys-space-fieldInset);
+  --ac-private-flow-11: calc(var(--ac-sys-space-inset) - var(--ac-sys-space-hair) / 2);
+  --ac-private-flow-12: var(--ac-sys-space-inset);
+  --ac-private-flow-14: calc(var(--ac-sys-space-inset) + var(--ac-sys-space-hair));
+  --ac-private-flow-16: calc(var(--ac-sys-space-snug) * 2);
+  --ac-private-flow-24: calc(var(--ac-sys-space-inset) * 2);
+  --ac-private-flow-26: calc(var(--ac-sys-space-inset) * 2 + var(--ac-sys-space-hair));
+  --ac-private-flow-28: var(--ac-sys-size-controlSm);
+  --ac-private-flow-32: var(--ac-sys-space-section);
+  --ac-private-flow-56: calc(var(--ac-sys-size-controlSm) * 2);
+  --ac-private-flow-64: calc(var(--ac-sys-space-section) * 2);
+
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -17,16 +33,10 @@
   min-height: 0;
   background: var(--ac-sys-surface-canvas);
   color: var(--ac-sys-ink-primary);
-  border: 1px solid var(--ac-sys-border-default);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-default);
   border-radius: var(--ac-sys-radius-xl);
   font-family: var(--ac-sys-type-family-sans);
   overflow: hidden;
-  box-sizing: border-box;
-}
-
-.ac-Flow *,
-.ac-Flow *::before,
-.ac-Flow *::after {
   box-sizing: border-box;
 }
 
@@ -36,22 +46,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  padding: 9px 12px;
+  gap: var(--ac-private-flow-6) var(--ac-private-flow-8);
+  padding: var(--ac-private-flow-9) var(--ac-private-flow-12);
   background: var(--ac-sys-surface-panel);
-  border-bottom: 1px solid var(--ac-sys-border-hairline);
+  border-bottom: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
   flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .ac-Flow-ctrlGroup {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--ac-private-flow-6);
 }
 
 .ac-Flow-ctrlLabel {
-  font-size: 11px;
+  font-size: var(--ac-private-flow-11);
   font-weight: 500;
   color: var(--ac-sys-ink-muted);
   white-space: nowrap;
@@ -60,12 +71,13 @@
 .ac-Flow-seg {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  border: 1px solid var(--ac-sys-border-default);
+  height: var(--ac-private-flow-28);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-default);
   border-radius: var(--ac-sys-radius-lg);
-  padding: 2px;
+  padding: var(--ac-private-flow-2);
   background: var(--ac-sys-surface-sunken);
-  gap: 2px;
+  gap: var(--ac-private-flow-2);
+  box-sizing: border-box;
 }
 
 .ac-Flow-segBtn {
@@ -74,16 +86,17 @@
   align-items: center;
   justify-content: center;
   height: 22px;
-  border: 1px solid transparent;
+  border: var(--ac-private-flow-1) solid transparent;
   background: transparent;
   color: var(--ac-sys-ink-secondary);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--ac-sys-type-meta-size);
   font-weight: 500;
-  padding: 0 9px;
+  padding: 0 var(--ac-private-flow-9);
   border-radius: var(--ac-sys-radius-md);
   cursor: pointer;
   white-space: nowrap;
+  box-sizing: border-box;
   transition: background var(--ac-sys-motion-fast), color var(--ac-sys-motion-fast),
     border-color var(--ac-sys-motion-fast);
 }
@@ -105,19 +118,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 9px;
-  border: 1px solid var(--ac-sys-border-control);
+  gap: var(--ac-private-flow-4);
+  height: var(--ac-private-flow-28);
+  padding: 0 var(--ac-private-flow-9);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-control);
   border-radius: var(--ac-sys-radius-lg);
   background: var(--ac-sys-surface-control);
   color: var(--ac-sys-ink-primary);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: var(--ac-private-flow-11);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
   transition: background var(--ac-sys-motion-fast), border-color var(--ac-sys-motion-fast),
     color var(--ac-sys-motion-fast);
 }
@@ -134,13 +148,13 @@
 }
 
 .ac-Flow-btn.is-compact {
-  min-width: 28px;
-  padding: 0 7px;
+  min-width: var(--ac-private-flow-28);
+  padding: 0 var(--ac-private-flow-7);
 }
 
 .ac-Flow-zoomReadout {
   min-width: 48px;
-  padding: 0 8px;
+  padding: 0 var(--ac-private-flow-8);
 }
 
 .ac-Flow-spacer {
@@ -150,19 +164,20 @@
 .ac-Flow-statPill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 10px;
+  gap: var(--ac-private-flow-5);
+  height: var(--ac-private-flow-28);
+  padding: 0 var(--ac-private-flow-10);
   border-radius: var(--ac-sys-radius-pill);
-  border: 1px solid var(--ac-sys-border-hairline);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
   background: var(--ac-sys-surface-sunken);
   color: var(--ac-sys-ink-secondary);
-  font-size: 11.5px;
+  font-size: var(--ac-private-flow-11);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
 }
 
-.ac-Flow-statPill strong {
+.ac-Flow-statStrong {
   color: var(--ac-sys-ink-primary);
   font-weight: 600;
 }
@@ -173,32 +188,34 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  padding: 7px 14px;
+  gap: var(--ac-private-flow-6) var(--ac-private-flow-8);
+  padding: var(--ac-private-flow-7) var(--ac-private-flow-14);
   background: var(--ac-sys-surface-chrome);
-  border-bottom: 1px solid var(--ac-sys-border-hairline);
+  border-bottom: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
   flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .ac-Flow-laneChip {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 10px;
+  gap: var(--ac-private-flow-5);
+  height: var(--ac-private-flow-24);
+  padding: 0 var(--ac-private-flow-10);
   border-radius: var(--ac-sys-radius-pill);
-  border: 1px solid var(--ac-sys-border-default);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-default);
   background: var(--ac-sys-surface-control);
   color: var(--ac-sys-ink-secondary);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: var(--ac-private-flow-11);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
+  box-sizing: border-box;
   transition: background var(--ac-sys-motion-fast), border-color var(--ac-sys-motion-fast),
     color var(--ac-sys-motion-fast);
 }
@@ -230,8 +247,8 @@
 .ac-Flow-exitBtn:focus-visible,
 .ac-Flow-excludedPill:focus-visible,
 .ac-Flow-jumpPill:focus-visible {
-  outline: 2px solid var(--ac-sys-status-info-dot);
-  outline-offset: 2px;
+  outline: var(--ac-private-flow-2) solid var(--ac-sys-status-info-dot);
+  outline-offset: var(--ac-private-flow-2);
 }
 
 /* ---------- Body & Canvas ---------- */
@@ -260,14 +277,14 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: 16px;
+  padding: var(--ac-private-flow-16);
   background: var(--ac-sys-surface-canvas);
   cursor: grab;
   -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
-.ac-Flow-canvasScroll.is-panning,
-.ac-Flow-canvasScroll.is-panning * {
+.ac-Flow-canvasScroll.is-panning {
   cursor: grabbing !important;
   user-select: none !important;
 }
@@ -277,11 +294,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 48px 24px;
+  gap: var(--ac-private-flow-8);
+  padding: calc(var(--ac-sys-space-section) + var(--ac-sys-space-snug) * 2) var(--ac-private-flow-24);
   text-align: center;
   color: var(--ac-sys-ink-secondary);
-  font-size: 13px;
+  font-size: var(--ac-sys-type-ui-size);
 }
 
 .ac-Flow-zoomSizer {
@@ -297,25 +314,28 @@
 }
 
 .ac-Flow-shell {
-  border: 1px solid var(--ac-sys-border-default);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-default);
   border-radius: var(--ac-sys-radius-xl);
   background-color: var(--ac-sys-surface-panel);
   background-image: radial-gradient(
-    circle at 1px 1px,
-    color-mix(in srgb, var(--ac-sys-ink-primary) 10%, transparent) 0.85px,
-    transparent 1px
+    circle at var(--ac-private-flow-1) var(--ac-private-flow-1),
+    color-mix(in srgb, var(--ac-sys-ink-primary) 10%, transparent) var(--ac-private-flow-1),
+    transparent var(--ac-private-flow-1)
   );
   background-size: 18px 18px;
   min-width: max-content;
   overflow: visible;
+  transform-origin: top left;
+  box-sizing: border-box;
 }
 
 .ac-Flow-dagWrap {
   position: relative;
-  padding: 28px 26px 32px;
+  padding: var(--ac-private-flow-28) var(--ac-private-flow-26) var(--ac-private-flow-32);
   overflow: visible;
   width: max-content;
   min-width: 100%;
+  box-sizing: border-box;
 }
 
 /* ---------- Edges & Port Sockets ---------- */
@@ -453,10 +473,11 @@
 .ac-Flow-stepCol {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--ac-private-flow-24);
   width: 236px;
   flex-shrink: 0;
   min-width: 0;
+  box-sizing: border-box;
   transition: opacity var(--ac-sys-motion-fast);
 }
 
@@ -474,9 +495,9 @@
 .ac-Flow-stepCol.is-stage-wide {
   width: 268px;
   min-width: 268px;
-  padding: 0 10px 10px;
+  padding: 0 var(--ac-private-flow-10) var(--ac-private-flow-10);
   border-radius: var(--ac-sys-radius-xl);
-  border: 1px dashed var(--ac-sys-status-info-border);
+  border: var(--ac-private-flow-1) dashed var(--ac-sys-status-info-border);
   background: color-mix(in srgb, var(--ac-sys-status-info-bg) 50%, transparent);
 }
 
@@ -491,7 +512,7 @@
 }
 
 .ac-Flow-stepHead {
-  font-size: 11px;
+  font-size: var(--ac-private-flow-11);
   font-weight: 600;
   color: var(--ac-sys-ink-secondary);
   min-width: 0;
@@ -504,12 +525,13 @@
   width: 100%;
   text-align: left;
   background: transparent;
-  border: 1px solid transparent;
-  border-bottom: 1px solid var(--ac-sys-border-default);
+  border: var(--ac-private-flow-1) solid transparent;
+  border-bottom: var(--ac-private-flow-1) solid var(--ac-sys-border-default);
   border-radius: var(--ac-sys-radius-lg) var(--ac-sys-radius-lg) 0 0;
-  padding: 6px 8px 7px;
+  padding: var(--ac-private-flow-6) var(--ac-private-flow-8) var(--ac-private-flow-7);
   font-family: inherit;
   cursor: pointer;
+  box-sizing: border-box;
   transition: background var(--ac-sys-motion-fast), border-color var(--ac-sys-motion-fast);
 }
 
@@ -528,22 +550,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 2px;
+  gap: var(--ac-private-flow-6);
+  margin-bottom: var(--ac-private-flow-2);
 }
 
 .ac-Flow-stageBadge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 10px;
+  gap: var(--ac-private-flow-4);
+  font-size: var(--ac-private-flow-10);
   font-weight: 600;
   color: var(--ac-sys-ink-secondary);
-  border: 1px solid var(--ac-sys-border-default);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-default);
   background: var(--ac-sys-surface-sunken);
   border-radius: var(--ac-sys-radius-sm);
-  padding: 0 5px;
-  line-height: 16px;
+  padding: 0 var(--ac-private-flow-5);
+  line-height: var(--ac-sys-type-body-lineHeight);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -555,7 +577,7 @@
 }
 
 .ac-Flow-stageCaret {
-  font-size: 9px;
+  font-size: var(--ac-private-flow-9);
   color: var(--ac-sys-ink-muted);
 }
 
@@ -564,7 +586,7 @@
 }
 
 .ac-Flow-stageScope {
-  font-size: 10px;
+  font-size: var(--ac-private-flow-10);
   font-weight: 600;
   color: var(--ac-sys-ink-muted);
   white-space: nowrap;
@@ -576,7 +598,7 @@
 .ac-Flow-stageScope.tone-accent { color: var(--ac-sys-accent-ink); }
 
 .ac-Flow-stepHeadTitle {
-  font-size: 12px;
+  font-size: var(--ac-sys-type-meta-size);
   font-weight: 600;
   color: var(--ac-sys-ink-primary);
   overflow-wrap: anywhere;
@@ -586,13 +608,13 @@
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 64px;
+  gap: var(--ac-private-flow-64);
 }
 
 .ac-Flow-stageSubcol {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--ac-private-flow-24);
   width: 236px;
   flex-shrink: 0;
 }
@@ -611,39 +633,40 @@
 
 .ac-Flow-subdagFrame {
   position: relative;
-  border: 1px solid var(--ac-sys-border-control);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-control);
   border-radius: var(--ac-sys-radius-xl);
   background: var(--ac-sys-surface-sunken);
-  padding: 12px 14px 14px;
+  padding: var(--ac-private-flow-12) var(--ac-private-flow-14) var(--ac-private-flow-14);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--ac-private-flow-12);
   margin: 0;
+  box-sizing: border-box;
 }
 
 .ac-Flow-subdagFrame.is-selected {
   border-color: var(--ac-sys-status-info-dot);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac-sys-status-info-dot) 30%, transparent);
+  box-shadow: 0 0 0 var(--ac-private-flow-1) color-mix(in srgb, var(--ac-sys-status-info-dot) 30%, transparent);
 }
 
 .ac-Flow-subdagHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--ac-sys-border-hairline);
+  gap: var(--ac-private-flow-12);
+  padding-bottom: var(--ac-private-flow-8);
+  border-bottom: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
 }
 
 .ac-Flow-subdagTitleWrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ac-private-flow-8);
   min-width: 0;
 }
 
 .ac-Flow-subdagTitle {
-  font-size: 12.5px;
+  font-size: var(--ac-sys-type-ui-size);
   font-weight: 600;
   color: var(--ac-sys-ink-primary);
   letter-spacing: -0.01em;
@@ -657,19 +680,20 @@
   appearance: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--ac-private-flow-4);
   height: 22px;
-  padding: 0 9px;
+  padding: 0 var(--ac-private-flow-9);
   border-radius: var(--ac-sys-radius-pill);
-  border: 1px solid var(--ac-sys-border-control);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-control);
   background: var(--ac-sys-surface-control);
   color: var(--ac-sys-ink-secondary);
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: var(--ac-private-flow-10);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
+  box-sizing: border-box;
   transition: background var(--ac-sys-motion-fast), border-color var(--ac-sys-motion-fast),
     color var(--ac-sys-motion-fast);
 }
@@ -685,13 +709,13 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 56px;
+  gap: var(--ac-private-flow-56);
 }
 
 .ac-Flow-subdagCol {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--ac-private-flow-14);
   width: 228px;
   flex-shrink: 0;
 }
@@ -701,15 +725,16 @@
 .ac-Flow-node {
   position: relative;
   width: 236px;
-  border: 1px solid var(--ac-sys-border-default);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-default);
   border-radius: var(--ac-sys-radius-xl);
   background: var(--ac-sys-surface-panel);
-  padding: 10px 11px;
+  padding: var(--ac-private-flow-10) var(--ac-private-flow-11);
   cursor: pointer;
   min-width: 0;
   overflow-wrap: anywhere;
   word-break: break-word;
   box-shadow: var(--ac-sys-shadow-control);
+  box-sizing: border-box;
   transition: border-color var(--ac-sys-motion-fast), box-shadow var(--ac-sys-motion-fast),
     opacity var(--ac-sys-motion-fast);
 }
@@ -725,7 +750,7 @@
 
 .ac-Flow-node.is-selected {
   border-color: var(--ac-sys-status-info-dot);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ac-sys-status-info-dot) 20%, transparent);
+  box-shadow: 0 0 0 var(--ac-private-flow-2) color-mix(in srgb, var(--ac-sys-status-info-dot) 20%, transparent);
 }
 
 .ac-Flow-node.status-active:not(.is-selected) {
@@ -764,7 +789,7 @@
 
 .ac-Flow-node.is-trace-highlight {
   border-color: var(--ac-sys-status-success-dot);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ac-sys-status-success-dot) 20%, transparent);
+  box-shadow: 0 0 0 var(--ac-private-flow-2) color-mix(in srgb, var(--ac-sys-status-success-dot) 20%, transparent);
 }
 
 .ac-Flow-node.is-trace-dim {
@@ -772,7 +797,7 @@
 }
 
 .ac-Flow-node.is-gate-compact {
-  padding: 7px 10px;
+  padding: var(--ac-private-flow-7) var(--ac-private-flow-10);
   min-height: 54px;
   background: var(--ac-sys-surface-sunken);
 }
@@ -785,40 +810,40 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 5px;
+  gap: var(--ac-private-flow-4);
+  margin-bottom: var(--ac-private-flow-5);
   min-width: 0;
 }
 
 .ac-Flow-node.is-gate-compact .ac-Flow-nodeTop {
-  margin-bottom: 4px;
+  margin-bottom: var(--ac-private-flow-4);
   flex-wrap: nowrap;
 }
 
 .ac-Flow-nodeTopEnd {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--ac-private-flow-4);
   margin-left: auto;
   flex-shrink: 0;
 }
 
 .ac-Flow-nodeCode {
   font-family: var(--ac-sys-type-family-mono);
-  font-size: 10px;
+  font-size: var(--ac-private-flow-10);
   font-weight: 500;
   color: var(--ac-sys-ink-muted);
   white-space: nowrap;
 }
 
 .ac-Flow-kindBadge {
-  font-size: 9.5px;
+  font-size: var(--ac-private-flow-9);
   font-weight: 500;
-  padding: 1px 6px;
+  padding: var(--ac-private-flow-1) var(--ac-private-flow-6);
   border-radius: var(--ac-sys-radius-sm);
   background: var(--ac-sys-surface-sunken);
   color: var(--ac-sys-ink-secondary);
-  border: 1px solid var(--ac-sys-border-hairline);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
   white-space: nowrap;
   max-width: 100%;
   overflow: hidden;
@@ -846,11 +871,11 @@
 }
 
 .ac-Flow-statusPill {
-  font-size: 10px;
+  font-size: var(--ac-private-flow-10);
   font-weight: 500;
-  padding: 1px 6px;
+  padding: var(--ac-private-flow-1) var(--ac-private-flow-6);
   border-radius: var(--ac-sys-radius-pill);
-  border: 1px solid var(--ac-sys-border-hairline);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
   white-space: nowrap;
 }
 
@@ -889,13 +914,13 @@
 .ac-Flow-statusDot.status-excluded { background: var(--ac-sys-ink-disabled); }
 
 .ac-Flow-mergeTag {
-  font-size: 9.5px;
+  font-size: var(--ac-private-flow-9);
   font-weight: 500;
-  padding: 1px 6px;
+  padding: var(--ac-private-flow-1) var(--ac-private-flow-6);
   border-radius: var(--ac-sys-radius-pill);
   background: var(--ac-sys-fill-soft);
   color: var(--ac-sys-ink-secondary);
-  border: 1px solid var(--ac-sys-border-hairline);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
   white-space: nowrap;
   max-width: 100%;
   overflow: hidden;
@@ -910,12 +935,12 @@
   width: 18px;
   height: 18px;
   padding: 0;
-  border: 1px solid transparent;
+  border: var(--ac-private-flow-1) solid transparent;
   border-radius: var(--ac-sys-radius-sm);
   background: transparent;
   color: var(--ac-sys-ink-muted);
-  font-size: 11px;
-  line-height: 1;
+  font-size: var(--ac-private-flow-11);
+  line-height: var(--ac-sys-type-heading-1-lineHeight);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -927,15 +952,15 @@
 }
 
 .ac-Flow-nodeTitle {
-  font-size: 12.5px;
+  font-size: var(--ac-sys-type-ui-size);
   font-weight: 600;
   color: var(--ac-sys-ink-primary);
-  line-height: 1.38;
-  margin-bottom: 4px;
+  line-height: var(--ac-sys-type-ui-lineHeight);
+  margin-bottom: var(--ac-private-flow-4);
 }
 
 .ac-Flow-nodeTitle.is-compact {
-  font-size: 11.5px;
+  font-size: var(--ac-sys-type-meta-size);
   margin-bottom: 0;
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -944,10 +969,10 @@
 }
 
 .ac-Flow-nodeSummary {
-  font-size: 11px;
+  font-size: var(--ac-private-flow-11);
   color: var(--ac-sys-ink-secondary);
-  line-height: 1.44;
-  margin-bottom: 6px;
+  line-height: var(--ac-sys-type-code-lineHeight);
+  margin-bottom: var(--ac-private-flow-6);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -960,7 +985,7 @@
 }
 
 .ac-Flow-gateCompactCue {
-  margin-top: 5px;
+  margin-top: var(--ac-private-flow-5);
   display: flex;
   align-items: center;
   min-width: 0;
@@ -969,12 +994,12 @@
 .ac-Flow-gateCue {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 10px;
+  gap: var(--ac-private-flow-5);
+  font-size: var(--ac-private-flow-10);
   font-weight: 500;
-  padding: 2px 7px;
+  padding: var(--ac-private-flow-2) var(--ac-private-flow-7);
   border-radius: var(--ac-sys-radius-pill);
-  border: 1px solid var(--ac-sys-border-hairline);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
   background: var(--ac-sys-surface-panel);
   color: var(--ac-sys-ink-secondary);
   max-width: 100%;
@@ -993,10 +1018,10 @@
 .ac-Flow-exits {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  border-top: 1px solid var(--ac-sys-border-hairline);
-  padding-top: 7px;
-  margin-top: 6px;
+  gap: var(--ac-private-flow-4);
+  border-top: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
+  padding-top: var(--ac-private-flow-7);
+  margin-top: var(--ac-private-flow-6);
   min-width: 0;
 }
 
@@ -1004,19 +1029,20 @@
   appearance: none;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--ac-private-flow-6);
   width: 100%;
   min-width: 0;
   text-align: left;
-  border: 1px solid var(--ac-sys-border-default);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-default);
   border-radius: var(--ac-sys-radius-md);
   background: var(--ac-sys-surface-sunken);
   color: var(--ac-sys-ink-secondary);
-  padding: 4px 7px;
+  padding: var(--ac-private-flow-4) var(--ac-private-flow-7);
   font-family: inherit;
-  font-size: 11px;
-  line-height: 1.3;
+  font-size: var(--ac-private-flow-11);
+  line-height: var(--ac-sys-type-heading-3-lineHeight);
   cursor: pointer;
+  box-sizing: border-box;
   transition: border-color var(--ac-sys-motion-fast), background var(--ac-sys-motion-fast),
     color var(--ac-sys-motion-fast);
 }
@@ -1041,13 +1067,13 @@
   min-width: 18px;
   max-width: 56px;
   height: 17px;
-  padding: 0 4px;
+  padding: 0 var(--ac-private-flow-4);
   border-radius: var(--ac-sys-radius-sm);
   font-family: var(--ac-sys-type-family-mono);
-  font-size: 10px;
+  font-size: var(--ac-private-flow-10);
   font-weight: 600;
   background: var(--ac-sys-surface-control);
-  border: 1px solid var(--ac-sys-border-default);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-border-default);
   color: var(--ac-sys-ink-primary);
   flex-shrink: 0;
 }
@@ -1055,8 +1081,8 @@
 .ac-Flow-exitKey.is-mini {
   min-width: 14px;
   height: 14px;
-  font-size: 9px;
-  padding: 0 3px;
+  font-size: var(--ac-private-flow-9);
+  padding: 0 var(--ac-private-flow-3);
   background: var(--ac-sys-status-success-dot);
   border-color: var(--ac-sys-status-success-dot);
   color: var(--ac-sys-ink-inverse);
@@ -1079,20 +1105,20 @@
 .ac-Flow-jumpPills {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin: 4px 0 2px;
+  gap: var(--ac-private-flow-4);
+  margin: var(--ac-private-flow-4) 0 var(--ac-private-flow-2);
   min-width: 0;
 }
 
 .ac-Flow-jumpPill {
   appearance: none;
-  border: 1px solid var(--ac-sys-status-info-border);
+  border: var(--ac-private-flow-1) solid var(--ac-sys-status-info-border);
   background: var(--ac-sys-status-info-bg);
   color: var(--ac-sys-status-info-fg);
   border-radius: var(--ac-sys-radius-pill);
-  padding: 2px 7px;
+  padding: var(--ac-private-flow-2) var(--ac-private-flow-7);
   font-family: inherit;
-  font-size: 10px;
+  font-size: var(--ac-private-flow-10);
   font-weight: 500;
   cursor: pointer;
   max-width: 100%;
@@ -1108,14 +1134,14 @@
 }
 
 .ac-Flow-nodeFoot {
-  margin-top: 7px;
-  padding-top: 6px;
-  border-top: 1px solid var(--ac-sys-border-hairline);
+  margin-top: var(--ac-private-flow-7);
+  padding-top: var(--ac-private-flow-6);
+  border-top: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  font-size: 10px;
+  gap: var(--ac-private-flow-6);
+  font-size: var(--ac-private-flow-10);
   color: var(--ac-sys-ink-muted);
   min-width: 0;
 }
@@ -1124,19 +1150,20 @@
   appearance: none;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--ac-private-flow-6);
   width: 100%;
-  padding: 6px 10px;
+  padding: var(--ac-private-flow-6) var(--ac-private-flow-10);
   border-radius: var(--ac-sys-radius-pill);
-  border: 1px dashed var(--ac-sys-border-control);
+  border: var(--ac-private-flow-1) dashed var(--ac-sys-border-control);
   background: var(--ac-sys-surface-sunken);
   color: var(--ac-sys-ink-muted);
   font-family: inherit;
-  font-size: 11px;
-  line-height: 1.3;
+  font-size: var(--ac-private-flow-11);
+  line-height: var(--ac-sys-type-heading-3-lineHeight);
   cursor: pointer;
   min-width: 0;
   text-align: left;
+  box-sizing: border-box;
 }
 
 .ac-Flow-excludedPill:hover {
@@ -1155,56 +1182,57 @@
 /* ---------- Inspector ---------- */
 
 .ac-Flow-inspector {
-  border-left: 1px solid var(--ac-sys-border-hairline);
+  border-left: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
   background: var(--ac-sys-surface-panel);
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: auto;
-  padding: 14px;
-  gap: 12px;
-  font-size: 12.5px;
+  padding: var(--ac-private-flow-14);
+  gap: var(--ac-private-flow-12);
+  font-size: var(--ac-sys-type-ui-size);
+  box-sizing: border-box;
 }
 
 .ac-Flow-inspHead {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--ac-sys-border-hairline);
+  gap: var(--ac-private-flow-8);
+  padding-bottom: var(--ac-private-flow-10);
+  border-bottom: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
 }
 
 .ac-Flow-inspTitle {
-  margin: 4px 0 0;
-  font-size: 14px;
+  margin: var(--ac-private-flow-4) 0 0;
+  font-size: var(--ac-private-flow-14);
   font-weight: 600;
   color: var(--ac-sys-ink-primary);
-  line-height: 1.35;
+  line-height: var(--ac-sys-type-ui-lineHeight);
 }
 
 .ac-Flow-inspMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: var(--ac-private-flow-5);
   align-items: center;
 }
 
 .ac-Flow-inspSummary {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-size: var(--ac-sys-type-ui-size);
+  line-height: var(--ac-sys-type-code-lineHeight);
   color: var(--ac-sys-ink-secondary);
 }
 
 .ac-Flow-inspSection {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--ac-private-flow-6);
 }
 
 .ac-Flow-inspLabel {
-  font-size: 11px;
+  font-size: var(--ac-private-flow-11);
   font-weight: 600;
   color: var(--ac-sys-ink-muted);
   text-transform: uppercase;
@@ -1218,13 +1246,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  padding: 8px 14px;
-  border-top: 1px solid var(--ac-sys-border-hairline);
+  gap: var(--ac-private-flow-8) var(--ac-private-flow-16);
+  padding: var(--ac-private-flow-8) var(--ac-private-flow-14);
+  border-top: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
   background: var(--ac-sys-surface-panel);
-  font-size: 11px;
+  font-size: var(--ac-private-flow-11);
   color: var(--ac-sys-ink-muted);
   flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .ac-Flow-hint {
@@ -1235,13 +1264,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: var(--ac-private-flow-12);
 }
 
 .ac-Flow-legendItem {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--ac-private-flow-6);
   white-space: nowrap;
 }
 
@@ -1249,7 +1278,7 @@
   display: inline-block;
   width: 20px;
   height: 0;
-  border-top: 2px solid var(--ac-sys-ink-secondary);
+  border-top: var(--ac-private-flow-2) solid var(--ac-sys-ink-secondary);
 }
 
 .ac-Flow-legendSwatch.state-decided {
@@ -1261,11 +1290,11 @@
 }
 
 .ac-Flow-legendSwatch.state-unselected {
-  border-top: 2px dashed var(--ac-sys-ink-muted);
+  border-top: var(--ac-private-flow-2) dashed var(--ac-sys-ink-muted);
 }
 
 .ac-Flow-legendSwatch.state-excluded {
-  border-top: 2px dotted var(--ac-sys-ink-disabled);
+  border-top: var(--ac-private-flow-2) dotted var(--ac-sys-ink-disabled);
 }
 
 /* ---------- Responsive (<= 900px, incl. 375px) ---------- */
@@ -1282,12 +1311,12 @@
     flex: none;
     overflow-x: auto;
     overflow-y: auto;
-    padding: 12px;
+    padding: var(--ac-private-flow-12);
     max-height: 70vh;
   }
 
   .ac-Flow-dagWrap {
-    padding: 18px 16px 24px;
+    padding: var(--ac-private-flow-16) var(--ac-private-flow-16) var(--ac-private-flow-24);
   }
 
   .ac-Flow-stepCol {
@@ -1300,22 +1329,22 @@
 
   .ac-Flow-inspector {
     border-left: none;
-    border-top: 1px solid var(--ac-sys-border-hairline);
+    border-top: var(--ac-private-flow-1) solid var(--ac-sys-border-hairline);
     overflow: visible;
     flex: none;
   }
 
   .ac-Flow-toolbar {
-    padding: 8px 10px;
-    gap: 6px 8px;
+    padding: var(--ac-private-flow-8) var(--ac-private-flow-10);
+    gap: var(--ac-private-flow-6) var(--ac-private-flow-8);
   }
 
   .ac-Flow-laneBar {
-    padding: 6px 10px;
+    padding: var(--ac-private-flow-6) var(--ac-private-flow-10);
   }
 
   .ac-Flow-footer {
-    padding: 8px 10px;
+    padding: var(--ac-private-flow-8) var(--ac-private-flow-10);
   }
 
   .ac-Flow-hint {

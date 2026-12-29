@@ -261,6 +261,8 @@ export function StageFlowCanvas<TMeta = unknown>({
   const zoomRef = useRef(zoom)
   zoomRef.current = zoom
   const pendingScrollRef = useRef<{ left: number; top: number } | null>(null)
+  const pendingFitRef = useRef(false)
+  const layoutDirtyRef = useRef(false)
   const hasAutoFittedRef = useRef(false)
   const hasManualZoomRef = useRef(false)
 
@@ -369,6 +371,7 @@ export function StageFlowCanvas<TMeta = unknown>({
       setExpandedSubDagIds((prev) =>
         prev.includes(nodeId) ? prev.filter((id) => id !== nodeId) : [...prev, nodeId],
       )
+      layoutDirtyRef.current = true
       gapRefineCountRef.current = 0
       topPadRefineRef.current = 0
       setResizeTick((t) => t + 1)
@@ -386,6 +389,7 @@ export function StageFlowCanvas<TMeta = unknown>({
         }
         return exists && prev.length === 1 ? [] : [stageIndex]
       })
+      layoutDirtyRef.current = true
       gapRefineCountRef.current = 0
       topPadRefineRef.current = 0
       setResizeTick((t) => t + 1)
@@ -399,6 +403,7 @@ export function StageFlowCanvas<TMeta = unknown>({
       const everyOpen = allIds.length > 0 && allIds.every((id) => prev.includes(id))
       return everyOpen ? [] : allIds
     })
+    layoutDirtyRef.current = true
     gapRefineCountRef.current = 0
     topPadRefineRef.current = 0
     setResizeTick((t) => t + 1)
@@ -407,6 +412,12 @@ export function StageFlowCanvas<TMeta = unknown>({
   const collapseAllExpansions = useCallback(() => {
     setExpandedStageIds(() => [])
     setExpandedSubDagIds(() => [])
+    setColumnGaps([])
+    setTopPadExtra(0)
+    setRightPadExtra(0)
+    setBottomPadExtra(0)
+    setCanvasNaturalSize({ width: 0, height: 0 })
+    layoutDirtyRef.current = true
     gapRefineCountRef.current = 0
     topPadRefineRef.current = 0
     setResizeTick((t) => t + 1)
@@ -459,6 +470,7 @@ export function StageFlowCanvas<TMeta = unknown>({
         return
       }
       setExpandedSubDagIds(() => [])
+      layoutDirtyRef.current = true
       gapRefineCountRef.current = 0
       topPadRefineRef.current = 0
       setResizeTick((t) => t + 1)
@@ -564,26 +576,47 @@ export function StageFlowCanvas<TMeta = unknown>({
     return pid ? nodes.find((n) => n.id === pid) ?? null : null
   }, [nodes, selectedNode, subNodeToParent])
 
+  const applyFitToDimensions = useCallback(
+    (natW: number, natH: number) => {
+      const scroller = canvasScrollRef.current
+      if (!scroller || natW <= 0 || natH <= 0) return
+      const availW = Math.max(160, scroller.clientWidth - 36)
+      const availH = Math.max(160, scroller.clientHeight - 36)
+      const fit = Math.min(availW / (natW + 2), availH / (natH + 2), 1)
+      const nextZoom = Math.max(minZoom, Math.min(1, Math.round(fit * 100) / 100))
+      setZoom(nextZoom)
+      scroller.scrollLeft = 0
+      scroller.scrollTop = 0
+      window.requestAnimationFrame(() => {
+        if (canvasScrollRef.current) {
+          canvasScrollRef.current.scrollLeft = 0
+          canvasScrollRef.current.scrollTop = 0
+        }
+      })
+    },
+    [minZoom],
+  )
+
   const handleFitGraph = useCallback(() => {
     const scroller = canvasScrollRef.current
     const canvas = canvasRef.current
     if (!scroller || !canvas) return
-    const availW = Math.max(160, scroller.clientWidth - 36)
-    const availH = Math.max(160, scroller.clientHeight - 36)
-    const natW = Math.max(canvasNaturalSize.width, svgSize.width, canvas.offsetWidth, 1) + 2
-    const natH = Math.max(canvasNaturalSize.height, svgSize.height, canvas.offsetHeight, 1) + 2
-    const fit = Math.min(availW / natW, availH / natH, 1)
-    const nextZoom = Math.max(minZoom, Math.min(1, Math.round(fit * 100) / 100))
-    setZoom(nextZoom)
-    scroller.scrollLeft = 0
-    scroller.scrollTop = 0
-    window.requestAnimationFrame(() => {
-      if (canvasScrollRef.current) {
-        canvasScrollRef.current.scrollLeft = 0
-        canvasScrollRef.current.scrollTop = 0
-      }
-    })
-  }, [canvasNaturalSize.width, canvasNaturalSize.height, svgSize.width, svgSize.height, minZoom])
+    if (layoutDirtyRef.current) {
+      pendingFitRef.current = true
+      setResizeTick((t) => t + 1)
+      return
+    }
+    const gridEl = gridRef.current
+    const padLeft = 26
+    const padRight = 26 + rightPadExtra
+    const padTop = 28 + topPadExtra
+    const padBottom = 32 + bottomPadExtra
+    const measuredW = gridEl ? padLeft + gridEl.offsetWidth + padRight : canvas.offsetWidth
+    const measuredH = gridEl ? padTop + gridEl.offsetHeight + padBottom : canvas.offsetHeight
+    const natW = Math.max(measuredW, svgSize.width, 1)
+    const natH = Math.max(measuredH, svgSize.height, 1)
+    applyFitToDimensions(natW, natH)
+  }, [applyFitToDimensions, rightPadExtra, topPadExtra, bottomPadExtra, svgSize.width, svgSize.height])
 
   useEffect(() => {
     if (!fitOnMount || hasAutoFittedRef.current || hasManualZoomRef.current) return
@@ -1125,6 +1158,7 @@ export function StageFlowCanvas<TMeta = unknown>({
       extraFrameObstacles,
     })
 
+    let didRefine = false
     if (gapRefineCountRef.current < 3 && routed.columnGaps.length > 0 && sharedStages.length > 1) {
       const nextGaps = sharedStages.slice(0, -1).map((_, idx) => {
         const gIdx = stageLastGlobalCol[idx]
@@ -1133,6 +1167,7 @@ export function StageFlowCanvas<TMeta = unknown>({
       const changed = nextGaps.some((g, idx) => Math.abs((columnGaps[idx] ?? DEFAULT_BASE_GAP) - g) > 0.5)
       if (changed) {
         gapRefineCountRef.current += 1
+        didRefine = true
         setColumnGaps(nextGaps)
       }
     }
@@ -1149,12 +1184,14 @@ export function StageFlowCanvas<TMeta = unknown>({
         const nextTopPad = Math.min(120, topPadExtra + needed)
         if (nextTopPad !== topPadExtra) {
           topPadRefineRef.current += 1
+          didRefine = true
           setTopPadExtra(nextTopPad)
         }
       } else if (topPadExtra > 0 && (!Number.isFinite(minEdgeY) || minEdgeY > 40)) {
         const shrink = Number.isFinite(minEdgeY) ? Math.min(topPadExtra, Math.floor(minEdgeY - 24)) : topPadExtra
         if (shrink > 2) {
           topPadRefineRef.current += 1
+          didRefine = true
           setTopPadExtra((prev) => Math.max(0, prev - shrink))
         }
       }
@@ -1173,10 +1210,22 @@ export function StageFlowCanvas<TMeta = unknown>({
     const naturalGridH = gridEl ? padTop + gridEl.offsetHeight + padBottom : container.offsetHeight
     const nextW = Math.max(naturalGridW, Math.ceil(routed.bounds.maxX + 20))
     const nextH = Math.max(naturalGridH, Math.ceil(routed.bounds.maxY + 20))
+    const rightChanged = Math.abs(rightPadExtra - neededRight) > 2
+    const bottomChanged = Math.abs(bottomPadExtra - neededBottom) > 2
+    if (rightChanged) didRefine = true
+    if (bottomChanged) didRefine = true
     setRightPadExtra((prev) => (Math.abs(prev - neededRight) > 2 ? neededRight : prev))
     setBottomPadExtra((prev) => (Math.abs(prev - neededBottom) > 2 ? neededBottom : prev))
     setSvgSize((prev) => (prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }))
     setCanvasNaturalSize((prev) => (prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }))
+
+    if (!didRefine) {
+      layoutDirtyRef.current = false
+      if (pendingFitRef.current) {
+        pendingFitRef.current = false
+        applyFitToDimensions(nextW, nextH)
+      }
+    }
   }, [
     sharedStages,
     viewMode,
@@ -1190,9 +1239,12 @@ export function StageFlowCanvas<TMeta = unknown>({
     resizeTick,
     columnGaps,
     topPadExtra,
+    rightPadExtra,
+    bottomPadExtra,
     wireStyle,
     zoom,
     inspectorOpen,
+    applyFitToDimensions,
   ])
 
   const selectNode = useCallback(
@@ -1345,6 +1397,7 @@ export function StageFlowCanvas<TMeta = unknown>({
             {isGateCollapsed ? (
               <span
                 className={`ac-Flow-statusDot status-${statusKey}`}
+                role="img"
                 title={statusText}
                 aria-label={statusText}
               />
@@ -1597,7 +1650,7 @@ export function StageFlowCanvas<TMeta = unknown>({
           <span className="ac-Flow-spacer" />
 
           <span className="ac-Flow-statPill">
-            <strong>{stats.surviving}</strong>/{stats.total} active
+            <strong className="ac-Flow-statStrong">{stats.surviving}</strong>/{stats.total} active
           </span>
 
           <div className="ac-Flow-ctrlGroup" role="group" aria-label="Canvas zoom">
@@ -1705,7 +1758,6 @@ export function StageFlowCanvas<TMeta = unknown>({
                   style={{
                     width: canvasNaturalSize.width > 0 ? canvasNaturalSize.width + 2 : undefined,
                     transform: zoom !== 1 ? `scale(${zoom})` : undefined,
-                    transformOrigin: 'top left',
                   }}
                 >
                   <div

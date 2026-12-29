@@ -1,1 +1,1 @@
-The 6-stage release validation pipeline renders immediately and auto-fits inside the viewport. Toggle between **Orthogonal** and **Bezier** wires, click **Sub-DAG (4)** on **Deduplication pass** to expand its 3-column internal graph in place, or click the **Stage 5** header to split its serial rollout steps horizontally into sub-columns.
+6 阶段发布验证流程会立即渲染并自动适配当前视口。可切换 **Orthogonal** 与 **Bezier** 连线风格，点击 **Deduplication pass** 卡片上的 **Sub-DAG (4)** 在原地展开 3 列内部子图，或点击 **Stage 5** 标题将串行发布步骤横向拆分为子列。
