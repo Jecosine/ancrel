@@ -102,10 +102,19 @@ it.each(['0.11.0', '0.12.0-rc.1'])('requires all three workbench components and 
   }
 })
 
-it.each(['0.12.0', '1.0.0'])('requires RegionOverlay and 56 frontend entries in %s', version => {
+it.each(['0.12.0', '0.13.0-rc.1'])('requires RegionOverlay and 56 frontend entries in %s', version => {
   const previous = [...withModels, backend('be.research-workflow'), ...['fe.layout', 'fe.segmented-control',
     'fe.choice-group', 'fe.slider', 'fe.work-dispatch-tree', 'fe.collapsible-split', 'fe.scope-policy-matrix'].map(frontend)]
   expect(() => checkCatalogMinimums(version, previous)).toThrow(/56 public frontend/)
   expect(() => checkCatalogMinimums(version, [...previous, frontend('fe.other')])).toThrow(/fe\.region-overlay/)
   expect(() => checkCatalogMinimums(version, [...previous, frontend('fe.region-overlay')])).not.toThrow()
+})
+
+it.each(['0.13.0', '1.0.0'])('requires Flow and 57 frontend entries in %s', version => {
+  const previous = [...withModels, backend('be.research-workflow'), ...['fe.layout', 'fe.segmented-control',
+    'fe.choice-group', 'fe.slider', 'fe.work-dispatch-tree', 'fe.collapsible-split', 'fe.scope-policy-matrix',
+    'fe.region-overlay'].map(frontend)]
+  expect(() => checkCatalogMinimums(version, previous)).toThrow(/57 public frontend/)
+  expect(() => checkCatalogMinimums(version, [...previous, frontend('fe.other')])).toThrow(/fe\.flow/)
+  expect(() => checkCatalogMinimums(version, [...previous, frontend('fe.flow')])).not.toThrow()
 })

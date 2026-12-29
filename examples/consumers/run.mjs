@@ -13,7 +13,7 @@ const fixtures = import.meta.dirname
 const root = resolve(fixtures, '../..')
 const destination = join(root, '.release/tarballs')
 const versions = new Map()
-const packages = ['tokens', 'ui', 'workspace', 'client-core', 'math']
+const packages = ['tokens', 'ui', 'workspace', 'client-core', 'math', 'flow']
 const vite = 'vite-tw3-react18'
 const next = 'next-tw4-react19'
 const editorial = 'editorial'
@@ -43,6 +43,7 @@ async function pack() {
     // Match the published JS contract: ESM packages plus the dual-format v3 preset.
     run(root, 'exec', 'attw', archive, '--profile', 'esm-only', '--entrypoints',
       '.', ...(name === 'client-core' ? ['./snapshots'] : []),
+      ...(name === 'flow' ? ['./core'] : []),
       ...(name === 'workspace' ? Object.keys(manifest.exports).filter(key => key.startsWith('./') && !key.endsWith('.css')) : []))
     if (name === 'tokens') {
       run(root, 'exec', 'attw', archive, '--profile', 'node16', '--entrypoints', './tailwind-v3')
@@ -87,7 +88,7 @@ async function install(dir, name, tarballs, reactSource) {
     'expected one installed copy of React in the entire dependency graph')
   const react = await realpath(consumer.resolve('react'))
   assert.equal(consumer('react').version, manifest.dependencies.react)
-  for (const dependency of ['react-dom', '@ancrel/math', '@ancrel/ui', '@ancrel/workspace']) {
+  for (const dependency of ['react-dom', '@ancrel/math', '@ancrel/flow', '@ancrel/ui', '@ancrel/workspace']) {
     if (!manifest.dependencies[dependency]) continue
     const installed = await realpath(join(dir, 'node_modules', dependency, 'package.json'))
     assert.ok(installed.startsWith(dir + sep), dependency + ' must be installed in the isolated fixture')

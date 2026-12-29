@@ -86,6 +86,9 @@ importers:
       '@ancrel/client-core':
         specifier: workspace:*
         version: link:../../packages/frontend/client-core
+      '@ancrel/flow':
+        specifier: workspace:*
+        version: link:../../packages/frontend/flow
       '@ancrel/math':
         specifier: workspace:*
         version: link:../../packages/frontend/math
@@ -826,6 +829,28 @@ importers:
       vitest:
         specifier: 3.2.4
         version: 3.2.4(@types/debug@4.1.13)(@types/node@22.19.1)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.30.2)(yaml@2.8.2)
+
+  examples/fe.flow:
+    dependencies:
+      '@ancrel/flow':
+        specifier: workspace:*
+        version: link:../../packages/frontend/flow
+      '@ancrel/tokens':
+        specifier: workspace:*
+        version: link:../../packages/frontend/tokens
+      react:
+        specifier: 19.1.1
+        version: 19.1.1
+      react-dom:
+        specifier: 19.1.1
+        version: 19.1.1(react@19.1.1)
+    devDependencies:
+      '@types/react':
+        specifier: 19.1.16
+        version: 19.1.16
+      '@types/react-dom':
+        specifier: 19.1.9
+        version: 19.1.9(@types/react@19.1.16)
 
   examples/fe.icon-button:
     dependencies:
@@ -2094,6 +2119,27 @@ importers:
         version: 3.2.4(@types/debug@4.1.13)(@types/node@22.19.1)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.30.2)(yaml@2.8.2)
 
   packages/frontend/client-core: {}
+
+  packages/frontend/flow:
+    devDependencies:
+      '@ancrel/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      '@types/react':
+        specifier: 19.1.16
+        version: 19.1.16
+      '@types/react-dom':
+        specifier: 19.1.9
+        version: 19.1.9(@types/react@19.1.16)
+      postcss:
+        specifier: 8.5.34
+        version: 8.5.34
+      react:
+        specifier: 19.1.1
+        version: 19.1.1
+      react-dom:
+        specifier: 19.1.1
+        version: 19.1.1(react@19.1.1)
 
   packages/frontend/math:
     dependencies:

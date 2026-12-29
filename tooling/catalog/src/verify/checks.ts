@@ -116,6 +116,12 @@ export function checkCatalogMinimums(version: string, descriptors: readonly Pick
     assert(descriptors.some(d => d.layer === 'frontend' && d.id === 'fe.region-overlay'),
       'Missing published frontend descriptor: fe.region-overlay')
   }
+  if (atLeast(0, 13, 0)) {
+    assert(frontend >= 57, 'Expected at least 57 public frontend items')
+    assert(ids.size >= 63, 'Expected at least 63 public items')
+    assert(descriptors.some(d => d.layer === 'frontend' && d.id === 'fe.flow'),
+      'Missing published frontend descriptor: fe.flow')
+  }
 }
 
 export async function checks(site = siteRoot, root = repoRoot, allowMachineOnly = false) {

@@ -28,9 +28,9 @@ test('groups release pages by concept and package while retaining their publishe
   await expect(tree.locator('a[aria-current="page"]')).toHaveText('RSI 自改进引擎如何工作')
   await expect(page.locator('head link[rel="alternate"][type="text/markdown"]')).toHaveAttribute('href', prefix + 'raw/guides/rsi-architecture.md')
   await expect(page.locator('main article')).toContainText('当前已支持（Ancrel ' + release)
-  await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core', 'Math'])
+  await expect(top.nth(1).locator('details > summary')).toHaveText(['Tokens', 'UI', 'Workspace', 'Client Core', 'Flow', 'Math'])
   await expect(top.nth(2).locator('details > summary')).toHaveText(['Runtime', 'RSI Engine & Templates'])
-  const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core', '@ancrel/math': 'Math' }
+  const packages: Record<string, string> = { '@ancrel/tokens': 'Tokens', '@ancrel/ui': 'UI', '@ancrel/workspace': 'Workspace', '@ancrel/client-core': 'Client Core', '@ancrel/flow': 'Flow', '@ancrel/math': 'Math' }
   for (const item of items) {
     const name = item.layer === 'frontend' ? packages[item.package.name] : item.id === 'be.task-runtime' ? 'Runtime' : 'RSI Engine & Templates'
     const section = tree.locator('details').filter({ has: page.locator('summary', { hasText: new RegExp('^' + name + '$') }) }).last()
@@ -278,7 +278,7 @@ test('lists frontend playgrounds and backend contracts at the public playground 
   await expect(article.locator('a[href^="/v/' + release + '/playground/fe."]')).toHaveCount(items.filter(item => item.layer === 'frontend').length)
   const section = article.locator('section').filter({ has: page.getByRole('heading', { name: '后端契约与 CLI 示例 / Backend Contracts & CLI Examples' }) })
   const links = section.getByRole('link')
-  expect(items).toHaveLength(62)
+  expect(items).toHaveLength(63)
   await expect(links).toHaveCount(items.filter(item => item.layer === 'backend').length)
   for (const [id, name] of [
     ['task-runtime', 'Task Runtime'],
@@ -659,7 +659,7 @@ test('offers selectable and linked recovery paths and copies non-item metadata',
   await expect(page.getByRole('button', { name: 'Search documentation' })).toBeEnabled()
   await copy('Copy for AI')
   await expect.poll(read).toContain('Registry: ' + baseURL + 'registry.json\n\n')
-  await expect.poll(read).toMatch(/56 项前端组件与原语和 6 项后端运行时与演化模块，共 62 项/)
+  await expect.poll(read).toMatch(/57 项前端组件与原语和 6 项后端运行时与演化模块，共 63 项/)
 })
 
 test('persists the 390px viewport per stage while preserving page preferences', async ({ page }) => {

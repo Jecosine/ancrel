@@ -64,6 +64,7 @@ const fixtures: Record<string, Control[]> = {
   'fe.page-outline': [text('title', 'Guide outline')],
   'fe.metadata-strip': [choice('variant', 'inline', ['inline', 'inspector'])],
   'fe.showcase-stage': [choice('defaultView', 'preview', ['preview', 'code']), toggle('showThemeControl', true), toggle('showDensityControl', true)],
+  'fe.flow': [choice('wireStyle', 'orthogonal', ['orthogonal', 'bezier']), choice('viewMode', 'narrowed', ['narrowed', 'full']), toggle('expandSubDag'), toggle('expandRollout'), toggle('showInspector', true)],
   'fe.math': [text('source', String.raw`\frac{1}{3}`), toggle('display', true), toggle('markdown')],
   'fe.overlay': [text('message', 'Preview inherits the selected theme and density.')],
   'fe.toast': [text('message', 'Draft saved')],
