@@ -1,0 +1,70 @@
+---
+title: Flow
+description: Stage-based orthogonal and Bezier DAG canvas with independent stage sub-columns, in-place sub-DAG expansion, and semantic edge states.
+---
+
+# Flow
+
+`StageFlowCanvas` renders multi-stage branching pipelines with obstacle-avoiding wires, deterministic port sockets, and honest semantic edge states. The routing engine lives in `@ancrel/flow/core` with zero DOM or React dependencies, so you can reuse layout math in tests or server tooling.
+
+<Include path="examples/fe.flow/App.tsx" />
+
+<Gallery item="fe.flow" />
+
+## How the canvas works
+
+Nodes are grouped left to right by `stage` and ordered within each stage using topological sort so upstream tasks appear before downstream steps. Every outgoing wire leaves strictly from the right edge of its source card and lands on a staggered socket along the left edge of its target card.
+
+Two independent horizontal expansions keep wide graphs readable without crowding:
+
+- **Stage sub-columns**: Click any stage header to split serial chains inside that stage into horizontal left-to-right sub-columns (or widen parallel routing corridors when tasks have no intra-stage dependencies). Unrelated edges dim so you can focus on the expanded stage. Hold `Shift` or `Cmd/Ctrl` to expand multiple stages.
+- **In-place sub-DAG**: Any node with internal child nodes (`parentId` and `isSubNode: true`, or unreferenced by the parent's direct exits) displays a **Sub-DAG** button. Expanding it opens a bordered nested graph directly in place with `24px` vertical breathing space above and below the frame while external wires route cleanly around it. Press `Esc` outside text inputs and dialogs to collapse open sub-DAGs.
+
+Stage expansion and sub-DAG expansion never mutate each other's state.
+
+## Semantic edge states
+
+Edges distinguish decided paths from pending or excluded branches instead of styling every wire identically:
+
+- **Decided** — solid success stroke. Single-exit nodes whose status is `done`, or the chosen exit on a multi-exit fork.
+- **Planned** — solid secondary stroke. Unstarted or active single-exit transitions.
+- **Unselected fork** — dashed muted stroke. Multi-exit forks that do not have a selected outcome yet.
+- **Excluded** — dotted disabled stroke. Unchosen fork branches or links touching excluded and archived nodes.
+
+## Installation
+
+Install `@ancrel/flow` alongside `@ancrel/tokens`, then load both stylesheets once at your app entry. Applications without CSS cascade layers can import `@ancrel/flow/styles.unlayered.css` instead.
+
+```tsx
+import '@ancrel/tokens/css'
+import '@ancrel/flow/styles.css'
+import { StageFlowCanvas } from '@ancrel/flow'
+```
+
+## Navigation and viewport
+
+- **Fit** auto-zooms the graph to the container width and height and resets scroll offsets so zooming from a scrolled viewport never leaves a blank view.
+- **Pan** by dragging empty canvas space or holding the middle mouse button anywhere inside the viewport.
+- **Zoom** with `Cmd/Ctrl + wheel` anchored to the cursor position (container padding is subtracted accurately), or use the toolbar zoom buttons.
+
+## Pure core exports (`@ancrel/flow/core`)
+
+Import routing and decomposition utilities directly without bundling React:
+
+| Export | Purpose |
+| --- | --- |
+| `routeEdges` | Lane-assigned orthogonal or smooth Bezier DAG router with obstacle avoidance and dynamic gutter expansion. |
+| `sortNodesInColumnTopologically` | Depth-layered Kahn sort with cycle breaking for intra-stage vertical order. |
+| `computeStageSubColumns` | Splits intra-stage serial chains into horizontal topological sub-columns. |
+| `buildDynamicSubDagMap` | Separates internal sub-DAG child nodes from top-level macro nodes and hoists nested grandchildren. |
+| `resolveSubChildEffectiveExits` | Preserves explicit child exits and inherits parent macro targets on exit leaves. |
+| `classifyEdgeSemanticState` | Classifies an edge as `decided`, `planned`, `unselected`, or `excluded`. |
+| `classifyBundledSocketState` | Derives honest port-socket state across bundled outgoing targets. |
+| `computeZoomScrollOffset` | Keeps the content point under the pointer stationary across zoom changes. |
+| `computeStageFocusState` | Reports whether stage focus is inactive, partial, or complete for visible stages. |
+| `measureMinVerticalLaneSpacing` | Measures minimum horizontal spacing between overlapping vertical wire segments. |
+| `countNonEndpointIntersections` | Verifies zero non-endpoint card intersections at a given obstacle margin. |
+
+<Props item="fe.flow" />
+
+<StateMatrix item="fe.flow" />

@@ -1,0 +1,1 @@
+The 6-stage release validation pipeline renders immediately and auto-fits inside the viewport. Toggle between **Orthogonal** and **Bezier** wires, click **Sub-DAG (4)** on **Deduplication pass** to expand its 3-column internal graph in place, or click the **Stage 5** header to split its serial rollout steps horizontally into sub-columns.

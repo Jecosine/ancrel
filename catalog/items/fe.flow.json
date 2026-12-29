@@ -1,0 +1,38 @@
+{
+  "id": "fe.flow",
+  "kind": "react-component",
+  "layer": "frontend",
+  "language": "typescript",
+  "owner": "frontend-infra",
+  "summary": "Stage-based orthogonal and Bezier DAG canvas with horizontal stage sub-columns and in-place sub-DAG expansion.",
+  "stability": "experimental",
+  "package": {
+    "ecosystem": "npm",
+    "name": "@ancrel/flow"
+  },
+  "api": {
+    "importPath": "@ancrel/flow",
+    "symbol": "StageFlowCanvas"
+  },
+  "constraints": [
+    "Import @ancrel/flow/styles.css once alongside @ancrel/tokens/css, or @ancrel/flow/styles.unlayered.css for unlayered stylesheets.",
+    "Use @ancrel/flow/core for DOM-free routing, topological sorting, sub-column splitting, and sub-DAG helpers."
+  ],
+  "antiPatterns": [
+    "Mixing stage header expansion and node sub-DAG expansion state in the same toggle handler.",
+    "Embedding app-specific API clients or domain jargon inside @ancrel/flow."
+  ],
+  "examples": [
+    {
+      "id": "minimal",
+      "entry": "examples/fe.flow/App.tsx",
+      "fixture": "examples/fe.flow/",
+      "command": "pnpm test"
+    }
+  ],
+  "docs": "content/frontend/flow.mdx",
+  "provenance": {
+    "mode": "original",
+    "origin": "ancrel"
+  }
+}

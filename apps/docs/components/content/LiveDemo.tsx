@@ -54,6 +54,7 @@ const demos: Record<string, ComponentType> = {
   'fe.filter-bar': live('fe.filter-bar', () => import('../../../../examples/fe.filter-bar/App')),
   'fe.icon-button': live('fe.icon-button', () => import('../../../../examples/fe.icon-button/App')),
   'fe.ime': live('fe.ime', () => import('../../../../examples/fe.ime/App')),
+  'fe.flow': live('fe.flow', () => import('../../../../examples/fe.flow/App')),
   'fe.math': live('fe.math', () => import('../../../../examples/fe.math/App')),
   'fe.nav-tree': live('fe.nav-tree', () => import('../../../../examples/fe.nav-tree/App')),
   'fe.overlay': live('fe.overlay', () => import('../../../../examples/fe.overlay/App')),

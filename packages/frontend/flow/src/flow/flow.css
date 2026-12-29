@@ -1,0 +1,1324 @@
+/* ==========================================================================
+   @ancrel/flow — Stage-based orthogonal / Bezier DAG canvas
+   Built on @ancrel/tokens (--ac-sys-*), layered into @layer ac.components.
+   Strict design laws:
+   - 1px hairline borders (zero thick border-left inside rounded pills)
+   - Uniform 28px toolbar control height
+   - 24px vertical breathing gap around expanded sub-DAG frames
+   - 2px :focus-visible outlines on interactive headers & buttons
+   - Full Light & Dark mode parity via @ancrel/tokens semantic variables
+   ========================================================================== */
+
+.ac-Flow {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ac-sys-surface-canvas);
+  color: var(--ac-sys-ink-primary);
+  border: 1px solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-xl);
+  font-family: var(--ac-sys-type-family-sans);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ac-Flow *,
+.ac-Flow *::before,
+.ac-Flow *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Toolbar ---------- */
+
+.ac-Flow-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 9px 12px;
+  background: var(--ac-sys-surface-panel);
+  border-bottom: 1px solid var(--ac-sys-border-hairline);
+  flex-shrink: 0;
+}
+
+.ac-Flow-ctrlGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ac-Flow-ctrlLabel {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ac-sys-ink-muted);
+  white-space: nowrap;
+}
+
+.ac-Flow-seg {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  border: 1px solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-lg);
+  padding: 2px;
+  background: var(--ac-sys-surface-sunken);
+  gap: 2px;
+}
+
+.ac-Flow-segBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ac-sys-ink-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0 9px;
+  border-radius: var(--ac-sys-radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--ac-sys-motion-fast), color var(--ac-sys-motion-fast),
+    border-color var(--ac-sys-motion-fast);
+}
+
+.ac-Flow-segBtn:hover {
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-Flow-segBtn.is-active {
+  background: var(--ac-sys-surface-control);
+  color: var(--ac-sys-ink-primary);
+  border-color: var(--ac-sys-border-hairline);
+  box-shadow: var(--ac-sys-shadow-control);
+  font-weight: 600;
+}
+
+.ac-Flow-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--ac-sys-border-control);
+  border-radius: var(--ac-sys-radius-lg);
+  background: var(--ac-sys-surface-control);
+  color: var(--ac-sys-ink-primary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background var(--ac-sys-motion-fast), border-color var(--ac-sys-motion-fast),
+    color var(--ac-sys-motion-fast);
+}
+
+.ac-Flow-btn:hover {
+  background: var(--ac-sys-action-hover);
+  border-color: var(--ac-sys-border-controlHover);
+}
+
+.ac-Flow-btn.is-active {
+  background: var(--ac-sys-status-info-bg);
+  border-color: var(--ac-sys-status-info-border);
+  color: var(--ac-sys-status-info-fg);
+}
+
+.ac-Flow-btn.is-compact {
+  min-width: 28px;
+  padding: 0 7px;
+}
+
+.ac-Flow-zoomReadout {
+  min-width: 48px;
+  padding: 0 8px;
+}
+
+.ac-Flow-spacer {
+  flex: 1 1 auto;
+}
+
+.ac-Flow-statPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--ac-sys-radius-pill);
+  border: 1px solid var(--ac-sys-border-hairline);
+  background: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-secondary);
+  font-size: 11.5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-Flow-statPill strong {
+  color: var(--ac-sys-ink-primary);
+  font-weight: 600;
+}
+
+/* ---------- Lane bar ---------- */
+
+.ac-Flow-laneBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 7px 14px;
+  background: var(--ac-sys-surface-chrome);
+  border-bottom: 1px solid var(--ac-sys-border-hairline);
+  flex-shrink: 0;
+}
+
+.ac-Flow-laneChip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--ac-sys-radius-pill);
+  border: 1px solid var(--ac-sys-border-default);
+  background: var(--ac-sys-surface-control);
+  color: var(--ac-sys-ink-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background var(--ac-sys-motion-fast), border-color var(--ac-sys-motion-fast),
+    color var(--ac-sys-motion-fast);
+}
+
+.ac-Flow-laneChip:hover {
+  border-color: var(--ac-sys-border-controlHover);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-Flow-laneChip.is-active {
+  background: var(--ac-sys-status-info-bg);
+  border-color: var(--ac-sys-status-info-border);
+  color: var(--ac-sys-status-info-fg);
+}
+
+.ac-Flow-laneChip.is-collapsed {
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+/* Focus-visible outlines (2px accessible ring on all interactive controls) */
+.ac-Flow-segBtn:focus-visible,
+.ac-Flow-btn:focus-visible,
+.ac-Flow-laneChip:focus-visible,
+.ac-Flow-stepHeadBtn:focus-visible,
+.ac-Flow-subdagBtn:focus-visible,
+.ac-Flow-subdagCloseBtn:focus-visible,
+.ac-Flow-gateToggleBtn:focus-visible,
+.ac-Flow-exitBtn:focus-visible,
+.ac-Flow-excludedPill:focus-visible,
+.ac-Flow-jumpPill:focus-visible {
+  outline: 2px solid var(--ac-sys-status-info-dot);
+  outline-offset: 2px;
+}
+
+/* ---------- Body & Canvas ---------- */
+
+.ac-Flow-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ac-Flow-body.is-inspector-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ac-Flow-canvasCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+.ac-Flow-canvasScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  background: var(--ac-sys-surface-canvas);
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ac-Flow-canvasScroll.is-panning,
+.ac-Flow-canvasScroll.is-panning * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+.ac-Flow-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--ac-sys-ink-secondary);
+  font-size: 13px;
+}
+
+.ac-Flow-zoomSizer {
+  position: relative;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.ac-Flow-zoomSizer.is-sized > .ac-Flow-shell {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.ac-Flow-shell {
+  border: 1px solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-xl);
+  background-color: var(--ac-sys-surface-panel);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--ac-sys-ink-primary) 10%, transparent) 0.85px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+  min-width: max-content;
+  overflow: visible;
+}
+
+.ac-Flow-dagWrap {
+  position: relative;
+  padding: 28px 26px 32px;
+  overflow: visible;
+  width: max-content;
+  min-width: 100%;
+}
+
+/* ---------- Edges & Port Sockets ---------- */
+
+.ac-Flow-edgesSvg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+}
+
+.ac-Flow-socketsSvg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+}
+
+.ac-Flow-edgeHit {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.ac-Flow-edgeLine {
+  transition: stroke var(--ac-sys-motion-fast), stroke-opacity var(--ac-sys-motion-fast),
+    stroke-width var(--ac-sys-motion-fast);
+}
+
+.ac-Flow-edgeLine.state-decided {
+  stroke: var(--ac-sys-status-success-dot);
+  stroke-opacity: 0.92;
+}
+
+.ac-Flow-edgeLine.state-planned {
+  stroke: var(--ac-sys-ink-secondary);
+  stroke-opacity: 0.72;
+}
+
+.ac-Flow-edgeLine.state-unselected {
+  stroke: var(--ac-sys-ink-muted);
+  stroke-opacity: 0.62;
+}
+
+.ac-Flow-edgeLine.state-excluded {
+  stroke: var(--ac-sys-ink-disabled);
+  stroke-opacity: 0.45;
+}
+
+.ac-Flow-edgeLine.is-dim {
+  stroke-opacity: 0.14;
+}
+
+.ac-Flow-edgeLine.is-out-of-scope {
+  stroke-opacity: 0.18;
+}
+
+.ac-Flow-edgeLine.is-stage-dim {
+  stroke-opacity: 0.1;
+}
+
+.ac-Flow-edgeLine.is-traced {
+  stroke: var(--ac-sys-status-info-dot);
+  stroke-opacity: 1;
+}
+
+.ac-Flow-edgeLine.state-decided.is-traced {
+  stroke: var(--ac-sys-status-success-dot);
+  stroke-opacity: 1;
+}
+
+.ac-Flow-socket {
+  fill: var(--ac-sys-surface-panel);
+  stroke: var(--ac-sys-ink-muted);
+  stroke-width: 1.5;
+  transition: fill var(--ac-sys-motion-fast), stroke var(--ac-sys-motion-fast),
+    opacity var(--ac-sys-motion-fast);
+}
+
+.ac-Flow-socket.is-connected {
+  stroke: var(--ac-sys-ink-secondary);
+}
+
+.ac-Flow-socket.state-decided {
+  fill: var(--ac-sys-status-success-dot);
+  stroke: var(--ac-sys-surface-panel);
+  stroke-width: 1.8;
+}
+
+.ac-Flow-socket.state-planned {
+  fill: var(--ac-sys-ink-secondary);
+  stroke: var(--ac-sys-surface-panel);
+  stroke-width: 1.8;
+}
+
+.ac-Flow-socket.state-unselected {
+  fill: var(--ac-sys-surface-panel);
+  stroke: var(--ac-sys-ink-muted);
+  stroke-width: 1.5;
+}
+
+.ac-Flow-socket.state-excluded {
+  fill: var(--ac-sys-surface-panel);
+  stroke: var(--ac-sys-ink-disabled);
+  stroke-width: 1.4;
+}
+
+.ac-Flow-socket.is-traced {
+  fill: var(--ac-sys-status-info-dot);
+  stroke: var(--ac-sys-surface-panel);
+  stroke-width: 2;
+}
+
+.ac-Flow-socket.state-decided.is-traced {
+  fill: var(--ac-sys-status-success-dot);
+  stroke: var(--ac-sys-surface-panel);
+  stroke-width: 2.2;
+}
+
+.ac-Flow-socket.is-stage-dim {
+  opacity: 0.18;
+}
+
+/* ---------- Grid & Stage Columns ---------- */
+
+.ac-Flow-dagGrid {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  z-index: 2;
+  min-width: max-content;
+}
+
+.ac-Flow-stepCol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 236px;
+  flex-shrink: 0;
+  min-width: 0;
+  transition: opacity var(--ac-sys-motion-fast);
+}
+
+.ac-Flow-stepCol.is-stage-split,
+.ac-Flow-stepCol.has-expanded-subdag {
+  width: auto;
+  min-width: 244px;
+}
+
+.ac-Flow-stepCol.has-expanded-subdag > .ac-Flow-node {
+  width: 236px;
+  align-self: flex-start;
+}
+
+.ac-Flow-stepCol.is-stage-wide {
+  width: 268px;
+  min-width: 268px;
+  padding: 0 10px 10px;
+  border-radius: var(--ac-sys-radius-xl);
+  border: 1px dashed var(--ac-sys-status-info-border);
+  background: color-mix(in srgb, var(--ac-sys-status-info-bg) 50%, transparent);
+}
+
+.ac-Flow-stepCol.is-stage-unfocused .ac-Flow-node {
+  opacity: 0.72;
+}
+
+.ac-Flow-stepCol.is-stage-unfocused .ac-Flow-node:hover,
+.ac-Flow-stepCol.is-stage-unfocused .ac-Flow-node:focus-within,
+.ac-Flow-stepCol.is-stage-unfocused .ac-Flow-node.is-selected {
+  opacity: 1;
+}
+
+.ac-Flow-stepHead {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ac-sys-ink-secondary);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ac-Flow-stepHeadBtn {
+  appearance: none;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: 1px solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-lg) var(--ac-sys-radius-lg) 0 0;
+  padding: 6px 8px 7px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--ac-sys-motion-fast), border-color var(--ac-sys-motion-fast);
+}
+
+.ac-Flow-stepHeadBtn:hover {
+  background: var(--ac-sys-action-hover);
+  border-color: var(--ac-sys-border-default);
+}
+
+.ac-Flow-stepHeadBtn.is-expanded {
+  background: var(--ac-sys-status-info-bg);
+  border-color: var(--ac-sys-status-info-border);
+  border-radius: var(--ac-sys-radius-lg);
+}
+
+.ac-Flow-stepHeadTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.ac-Flow-stageBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ac-sys-ink-secondary);
+  border: 1px solid var(--ac-sys-border-default);
+  background: var(--ac-sys-surface-sunken);
+  border-radius: var(--ac-sys-radius-sm);
+  padding: 0 5px;
+  line-height: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-Flow-stepHeadBtn.is-expanded .ac-Flow-stageBadge {
+  color: var(--ac-sys-status-info-fg);
+  border-color: var(--ac-sys-status-info-border);
+  background: var(--ac-sys-surface-panel);
+}
+
+.ac-Flow-stageCaret {
+  font-size: 9px;
+  color: var(--ac-sys-ink-muted);
+}
+
+.ac-Flow-stepHeadBtn.is-expanded .ac-Flow-stageCaret {
+  color: var(--ac-sys-status-info-fg);
+}
+
+.ac-Flow-stageScope {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ac-sys-ink-muted);
+  white-space: nowrap;
+}
+
+.ac-Flow-stageScope.tone-info { color: var(--ac-sys-status-info-fg); }
+.ac-Flow-stageScope.tone-success { color: var(--ac-sys-status-success-fg); }
+.ac-Flow-stageScope.tone-warning { color: var(--ac-sys-status-warning-fg); }
+.ac-Flow-stageScope.tone-accent { color: var(--ac-sys-accent-ink); }
+
+.ac-Flow-stepHeadTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ac-sys-ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.ac-Flow-stageSubcols {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 64px;
+}
+
+.ac-Flow-stageSubcol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 236px;
+  flex-shrink: 0;
+}
+
+.ac-Flow-stageSubcol.has-expanded-subdag {
+  width: auto;
+  min-width: 236px;
+}
+
+.ac-Flow-stageSubcol.has-expanded-subdag > .ac-Flow-node {
+  width: 236px;
+  align-self: flex-start;
+}
+
+/* ---------- In-Place Sub-DAG Container Frame ---------- */
+
+.ac-Flow-subdagFrame {
+  position: relative;
+  border: 1px solid var(--ac-sys-border-control);
+  border-radius: var(--ac-sys-radius-xl);
+  background: var(--ac-sys-surface-sunken);
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.ac-Flow-subdagFrame.is-selected {
+  border-color: var(--ac-sys-status-info-dot);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac-sys-status-info-dot) 30%, transparent);
+}
+
+.ac-Flow-subdagHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ac-sys-border-hairline);
+}
+
+.ac-Flow-subdagTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ac-Flow-subdagTitle {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ac-sys-ink-primary);
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-Flow-subdagCloseBtn,
+.ac-Flow-subdagBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--ac-sys-radius-pill);
+  border: 1px solid var(--ac-sys-border-control);
+  background: var(--ac-sys-surface-control);
+  color: var(--ac-sys-ink-secondary);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background var(--ac-sys-motion-fast), border-color var(--ac-sys-motion-fast),
+    color var(--ac-sys-motion-fast);
+}
+
+.ac-Flow-subdagCloseBtn:hover,
+.ac-Flow-subdagBtn:hover {
+  background: var(--ac-sys-status-info-bg);
+  border-color: var(--ac-sys-status-info-border);
+  color: var(--ac-sys-status-info-fg);
+}
+
+.ac-Flow-subdagCols {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 56px;
+}
+
+.ac-Flow-subdagCol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 228px;
+  flex-shrink: 0;
+}
+
+/* ---------- Cards ---------- */
+
+.ac-Flow-node {
+  position: relative;
+  width: 236px;
+  border: 1px solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-xl);
+  background: var(--ac-sys-surface-panel);
+  padding: 10px 11px;
+  cursor: pointer;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  box-shadow: var(--ac-sys-shadow-control);
+  transition: border-color var(--ac-sys-motion-fast), box-shadow var(--ac-sys-motion-fast),
+    opacity var(--ac-sys-motion-fast);
+}
+
+.ac-Flow-subnode {
+  width: 228px;
+  background: var(--ac-sys-surface-raised);
+}
+
+.ac-Flow-node:hover {
+  border-color: var(--ac-sys-border-controlHover);
+}
+
+.ac-Flow-node.is-selected {
+  border-color: var(--ac-sys-status-info-dot);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ac-sys-status-info-dot) 20%, transparent);
+}
+
+.ac-Flow-node.status-active:not(.is-selected) {
+  border-color: color-mix(in srgb, var(--ac-sys-status-info-dot) 55%, var(--ac-sys-border-default));
+}
+
+.ac-Flow-node.kind-deliverable {
+  background: color-mix(in srgb, var(--ac-sys-status-info-bg) 42%, var(--ac-sys-surface-panel));
+  border-color: var(--ac-sys-status-info-border);
+}
+
+.ac-Flow-node.kind-handoff {
+  border-style: dashed;
+  border-color: var(--ac-sys-status-warning-border);
+}
+
+.ac-Flow-node.is-excluded {
+  opacity: 0.56;
+  background: var(--ac-sys-surface-sunken);
+  border-style: dashed;
+}
+
+.ac-Flow-node.is-excluded:hover,
+.ac-Flow-node.is-excluded.is-selected {
+  opacity: 0.9;
+}
+
+.ac-Flow-node.is-scope-dim {
+  opacity: 0.28;
+}
+
+.ac-Flow-node.is-scope-dim:hover,
+.ac-Flow-node.is-scope-dim:focus-within {
+  opacity: 0.88;
+}
+
+.ac-Flow-node.is-trace-highlight {
+  border-color: var(--ac-sys-status-success-dot);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ac-sys-status-success-dot) 20%, transparent);
+}
+
+.ac-Flow-node.is-trace-dim {
+  opacity: 0.42;
+}
+
+.ac-Flow-node.is-gate-compact {
+  padding: 7px 10px;
+  min-height: 54px;
+  background: var(--ac-sys-surface-sunken);
+}
+
+.ac-Flow-node.is-gate-compact.exits-multi {
+  min-height: 68px;
+}
+
+.ac-Flow-nodeTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 5px;
+  min-width: 0;
+}
+
+.ac-Flow-node.is-gate-compact .ac-Flow-nodeTop {
+  margin-bottom: 4px;
+  flex-wrap: nowrap;
+}
+
+.ac-Flow-nodeTopEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.ac-Flow-nodeCode {
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ac-sys-ink-muted);
+  white-space: nowrap;
+}
+
+.ac-Flow-kindBadge {
+  font-size: 9.5px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: var(--ac-sys-radius-sm);
+  background: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-secondary);
+  border: 1px solid var(--ac-sys-border-hairline);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ac-Flow-kindBadge.kind-task {
+  background: var(--ac-sys-status-info-bg);
+  color: var(--ac-sys-status-info-fg);
+  border-color: var(--ac-sys-status-info-border);
+}
+
+.ac-Flow-kindBadge.kind-handoff,
+.ac-Flow-kindBadge.kind-gate,
+.ac-Flow-kindBadge.kind-checkpoint {
+  background: var(--ac-sys-status-warning-bg);
+  color: var(--ac-sys-status-warning-fg);
+  border-color: var(--ac-sys-status-warning-border);
+}
+
+.ac-Flow-kindBadge.kind-deliverable {
+  background: var(--ac-sys-status-success-bg);
+  color: var(--ac-sys-status-success-fg);
+  border-color: var(--ac-sys-status-success-border);
+}
+
+.ac-Flow-statusPill {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: var(--ac-sys-radius-pill);
+  border: 1px solid var(--ac-sys-border-hairline);
+  white-space: nowrap;
+}
+
+.ac-Flow-statusPill.status-done {
+  background: var(--ac-sys-status-success-bg);
+  color: var(--ac-sys-status-success-fg);
+  border-color: var(--ac-sys-status-success-border);
+}
+
+.ac-Flow-statusPill.status-active {
+  background: var(--ac-sys-status-info-bg);
+  color: var(--ac-sys-status-info-fg);
+  border-color: var(--ac-sys-status-info-border);
+}
+
+.ac-Flow-statusPill.status-planned,
+.ac-Flow-statusPill.status-archived,
+.ac-Flow-statusPill.status-excluded {
+  background: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-secondary);
+  border-color: var(--ac-sys-border-hairline);
+}
+
+.ac-Flow-statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--ac-sys-radius-pill);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ac-Flow-statusDot.status-done { background: var(--ac-sys-status-success-dot); }
+.ac-Flow-statusDot.status-active { background: var(--ac-sys-status-info-dot); }
+.ac-Flow-statusDot.status-planned { background: var(--ac-sys-ink-muted); }
+.ac-Flow-statusDot.status-archived,
+.ac-Flow-statusDot.status-excluded { background: var(--ac-sys-ink-disabled); }
+
+.ac-Flow-mergeTag {
+  font-size: 9.5px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: var(--ac-sys-radius-pill);
+  background: var(--ac-sys-fill-soft);
+  color: var(--ac-sys-ink-secondary);
+  border: 1px solid var(--ac-sys-border-hairline);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ac-Flow-gateToggleBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ac-sys-radius-sm);
+  background: transparent;
+  color: var(--ac-sys-ink-muted);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ac-Flow-gateToggleBtn:hover {
+  color: var(--ac-sys-ink-primary);
+  background: var(--ac-sys-action-hover);
+  border-color: var(--ac-sys-border-hairline);
+}
+
+.ac-Flow-nodeTitle {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ac-sys-ink-primary);
+  line-height: 1.38;
+  margin-bottom: 4px;
+}
+
+.ac-Flow-nodeTitle.is-compact {
+  font-size: 11.5px;
+  margin-bottom: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ac-Flow-nodeSummary {
+  font-size: 11px;
+  color: var(--ac-sys-ink-secondary);
+  line-height: 1.44;
+  margin-bottom: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ac-Flow-node.exits-0 .ac-Flow-nodeSummary,
+.ac-Flow-node.exits-1 .ac-Flow-nodeSummary {
+  margin-bottom: 0;
+}
+
+.ac-Flow-gateCompactCue {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ac-Flow-gateCue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: var(--ac-sys-radius-pill);
+  border: 1px solid var(--ac-sys-border-hairline);
+  background: var(--ac-sys-surface-panel);
+  color: var(--ac-sys-ink-secondary);
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-Flow-gateCue.is-decided {
+  background: var(--ac-sys-status-success-bg);
+  border-color: var(--ac-sys-status-success-border);
+  color: var(--ac-sys-status-success-fg);
+}
+
+.ac-Flow-exits {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid var(--ac-sys-border-hairline);
+  padding-top: 7px;
+  margin-top: 6px;
+  min-width: 0;
+}
+
+.ac-Flow-exitBtn {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  border: 1px solid var(--ac-sys-border-default);
+  border-radius: var(--ac-sys-radius-md);
+  background: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-secondary);
+  padding: 4px 7px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color var(--ac-sys-motion-fast), background var(--ac-sys-motion-fast),
+    color var(--ac-sys-motion-fast);
+}
+
+.ac-Flow-exitBtn:hover {
+  border-color: var(--ac-sys-border-controlHover);
+  background: var(--ac-sys-surface-control);
+  color: var(--ac-sys-ink-primary);
+}
+
+.ac-Flow-exitBtn.is-active {
+  background: var(--ac-sys-status-success-bg);
+  border-color: var(--ac-sys-status-success-border);
+  color: var(--ac-sys-status-success-fg);
+  font-weight: 600;
+}
+
+.ac-Flow-exitKey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  max-width: 56px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--ac-sys-radius-sm);
+  font-family: var(--ac-sys-type-family-mono);
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--ac-sys-surface-control);
+  border: 1px solid var(--ac-sys-border-default);
+  color: var(--ac-sys-ink-primary);
+  flex-shrink: 0;
+}
+
+.ac-Flow-exitKey.is-mini {
+  min-width: 14px;
+  height: 14px;
+  font-size: 9px;
+  padding: 0 3px;
+  background: var(--ac-sys-status-success-dot);
+  border-color: var(--ac-sys-status-success-dot);
+  color: var(--ac-sys-ink-inverse);
+}
+
+.ac-Flow-exitBtn.is-active .ac-Flow-exitKey {
+  background: var(--ac-sys-status-success-dot);
+  border-color: var(--ac-sys-status-success-dot);
+  color: var(--ac-sys-ink-inverse);
+}
+
+.ac-Flow-exitLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ac-Flow-jumpPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 2px;
+  min-width: 0;
+}
+
+.ac-Flow-jumpPill {
+  appearance: none;
+  border: 1px solid var(--ac-sys-status-info-border);
+  background: var(--ac-sys-status-info-bg);
+  color: var(--ac-sys-status-info-fg);
+  border-radius: var(--ac-sys-radius-pill);
+  padding: 2px 7px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-Flow-jumpPill.dir-in {
+  border-color: var(--ac-sys-status-success-border);
+  background: var(--ac-sys-status-success-bg);
+  color: var(--ac-sys-status-success-fg);
+}
+
+.ac-Flow-nodeFoot {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ac-sys-border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--ac-sys-ink-muted);
+  min-width: 0;
+}
+
+.ac-Flow-excludedPill {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--ac-sys-radius-pill);
+  border: 1px dashed var(--ac-sys-border-control);
+  background: var(--ac-sys-surface-sunken);
+  color: var(--ac-sys-ink-muted);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  cursor: pointer;
+  min-width: 0;
+  text-align: left;
+}
+
+.ac-Flow-excludedPill:hover {
+  border-color: var(--ac-sys-border-controlHover);
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-Flow-excludedPillText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---------- Inspector ---------- */
+
+.ac-Flow-inspector {
+  border-left: 1px solid var(--ac-sys-border-hairline);
+  background: var(--ac-sys-surface-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+  gap: 12px;
+  font-size: 12.5px;
+}
+
+.ac-Flow-inspHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ac-sys-border-hairline);
+}
+
+.ac-Flow-inspTitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ac-sys-ink-primary);
+  line-height: 1.35;
+}
+
+.ac-Flow-inspMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.ac-Flow-inspSummary {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ac-sys-ink-secondary);
+}
+
+.ac-Flow-inspSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ac-Flow-inspLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ac-sys-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Footer & Legend ---------- */
+
+.ac-Flow-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--ac-sys-border-hairline);
+  background: var(--ac-sys-surface-panel);
+  font-size: 11px;
+  color: var(--ac-sys-ink-muted);
+  flex-shrink: 0;
+}
+
+.ac-Flow-hint {
+  white-space: nowrap;
+}
+
+.ac-Flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ac-Flow-legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.ac-Flow-legendSwatch {
+  display: inline-block;
+  width: 20px;
+  height: 0;
+  border-top: 2px solid var(--ac-sys-ink-secondary);
+}
+
+.ac-Flow-legendSwatch.state-decided {
+  border-top-color: var(--ac-sys-status-success-dot);
+}
+
+.ac-Flow-legendSwatch.state-planned {
+  border-top-color: var(--ac-sys-ink-secondary);
+}
+
+.ac-Flow-legendSwatch.state-unselected {
+  border-top: 2px dashed var(--ac-sys-ink-muted);
+}
+
+.ac-Flow-legendSwatch.state-excluded {
+  border-top: 2px dotted var(--ac-sys-ink-disabled);
+}
+
+/* ---------- Responsive (<= 900px, incl. 375px) ---------- */
+
+@media (max-width: 900px) {
+  .ac-Flow-body {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    flex: none;
+  }
+
+  .ac-Flow-canvasScroll {
+    flex: none;
+    overflow-x: auto;
+    overflow-y: auto;
+    padding: 12px;
+    max-height: 70vh;
+  }
+
+  .ac-Flow-dagWrap {
+    padding: 18px 16px 24px;
+  }
+
+  .ac-Flow-stepCol {
+    width: 224px;
+  }
+
+  .ac-Flow-node {
+    width: 224px;
+  }
+
+  .ac-Flow-inspector {
+    border-left: none;
+    border-top: 1px solid var(--ac-sys-border-hairline);
+    overflow: visible;
+    flex: none;
+  }
+
+  .ac-Flow-toolbar {
+    padding: 8px 10px;
+    gap: 6px 8px;
+  }
+
+  .ac-Flow-laneBar {
+    padding: 6px 10px;
+  }
+
+  .ac-Flow-footer {
+    padding: 8px 10px;
+  }
+
+  .ac-Flow-hint {
+    display: none;
+  }
+}

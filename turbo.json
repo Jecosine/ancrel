@@ -47,6 +47,7 @@
       ]
     },
     "@ancrel/math#test": { "dependsOn": ["build"] },
+    "@ancrel/flow#test": { "dependsOn": ["build"] },
     "test:negative": {},
     "test:e2e": {},
     "test:consumers": {},
@@ -63,6 +64,7 @@
         "@ancrel/ui#build",
         "@ancrel/workspace#build",
         "@ancrel/client-core#build",
+        "@ancrel/flow#build",
         "@ancrel/math#build"
       ],
       "inputs": [
