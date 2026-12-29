@@ -7,11 +7,13 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import worker from '../deploy/cloudflare-docs/src/worker.ts'
 import { assemble } from '../tooling/catalog/dist/assemble.js'
-import { digest, fileHashes, json, releaseVersion, replaceTree } from '../tooling/catalog/dist/publish/files.js'
+import { digest, fileHashes, isMain, json, releaseVersion, replaceTree } from '../tooling/catalog/dist/publish/files.js'
 import { repoRoot, serve, siteRoot } from '../tooling/catalog/dist/verify/serve.js'
 
+export const MAX_FULL_SNAPSHOTS = 3
+
 // release.json covers machine files. Pin the entire export too, including HTML and chunks.
-const history = [{
+export const history = [{
   version: '0.4.3',
   commit: 'e58370b9632f66edf4212b15902c7bcef8339349',
   origin: 'https://ancrel.prts.dev',
@@ -77,9 +79,36 @@ const history = [{
   manifest: '2e583e3637826ccffff7510fdfd3177df7619a43ad483e87909bfac13298fd0f',
   tree: '32be2fb5db30e0ced2671c22e2a983f3d0613e09998f11c273d7d69db9f07955',
 }]
-const { values } = parseArgs({ options: { deployed: { type: 'string' } } })
+export function compareRelease(a, b) {
+  const [aCore, aPre] = a.split('-', 2)
+  const [bCore, bPre] = b.split('-', 2)
+  const aParts = aCore.split('.').map(Number)
+  const bParts = bCore.split('.').map(Number)
+  assert(
+    aParts.length === 3 && bParts.length === 3 && [...aParts, ...bParts].every(Number.isInteger),
+    'Invalid release version: ' + a + ' vs ' + b,
+  )
+  const core = aParts[0] - bParts[0] || aParts[1] - bParts[1] || aParts[2] - bParts[2]
+  if (core !== 0) return core
+  if (aPre === bPre) return 0
+  if (!aPre) return 1
+  if (!bPre) return -1
+  return aPre.localeCompare(bPre)
+}
+
 const current = releaseVersion()
 assert(!history.some(pin => pin.version === current), 'Current release conflicts with an immutable archive')
+for (let i = 1; i < history.length; i++) {
+  assert(
+    compareRelease(history[i - 1].version, history[i].version) < 0,
+    'Release history must be strictly ascending: ' + history[i - 1].version + ' >= ' + history[i].version,
+  )
+}
+for (const pin of history) {
+  assert(compareRelease(pin.version, current) < 0, 'Current release must be newer than pinned archive ' + pin.version)
+}
+export const retained = history.slice(-Math.max(0, MAX_FULL_SNAPSHOTS - 1))
+export const archived = history.slice(0, history.length - retained.length)
 const output = join(repoRoot, '.release')
 
 async function verifySnapshot(directory, version, pin) {
@@ -144,8 +173,17 @@ async function rebuild(pin, archive) {
 
 async function hydrate() {
   await verifySnapshot(join(output, current), current)
+  if (archived.length) {
+    console.log(
+      'Retaining latest %d full snapshots (%s); %d older releases redirect to GitHub tags (%s)',
+      retained.length + 1,
+      [...retained.map(pin => pin.version), current].join(', '),
+      archived.length,
+      archived.map(pin => pin.version).join(', '),
+    )
+  }
   const missing = []
-  for (const pin of history) {
+  for (const pin of retained) {
     const published = join(siteRoot, 'v', pin.version)
     const archive = join(output, 'archive', pin.version)
     if (existsSync(published)) {
@@ -178,7 +216,7 @@ async function verifyWorker(origin, dispatch, remote) {
   assert(home.toString().includes('/v/' + current + '/'), 'Root does not point to ' + current)
   await probe('/', digest(await readFile(join(output, current, 'raw/index.md'))), 'text/markdown')
   const releases = {}
-  for (const pin of [...history, { version: current }]) {
+  for (const pin of [...retained, { version: current }]) {
     const { version } = pin
     const prefix = '/v/' + version + '/'
     const hashes = await verifySnapshot(join(siteRoot, prefix), version, version === current ? undefined : pin)
@@ -202,19 +240,33 @@ async function verifyWorker(origin, dispatch, remote) {
   await probe('/releases.json', digest(json({ latest: current, releases })))
   await probe('/api/v1/catalog/releases.json', digest(json({ latest: current, releases })))
   console.log('Verified merged discovery index with latest ' + current)
+  if (remote) {
+    for (const pin of archived) {
+      const response = await dispatch(new Request(origin + '/v/' + pin.version + '/', {
+        redirect: 'manual', signal: AbortSignal.timeout(30000),
+      }))
+      assert.equal(response.status, 302, '/v/' + pin.version + '/')
+      assert.equal(response.headers.get('Location'), 'https://github.com/Jecosine/ancrel/releases/tag/v' + pin.version)
+      assert.equal(response.headers.get('Cache-Control'), 'public, max-age=300')
+    }
+    if (archived.length) console.log('Verified GitHub release redirects for %d archived versions', archived.length)
+  }
 }
 
-if (values.deployed !== undefined) {
-  const url = new URL(values.deployed)
-  assert.equal(url.protocol, 'https:')
-  await verifyWorker(url.origin, fetch, true)
-} else {
-  await hydrate()
-  const server = await serve()
-  try {
-    const env = { ASSETS: { fetch: request => fetch(request, { redirect: 'manual' }) } }
-    await verifyWorker(server.baseUrl, request => worker.fetch(request, env), false)
-  } finally {
-    await server.close()
+if (isMain(import.meta.url)) {
+  const { values } = parseArgs({ options: { deployed: { type: 'string' } } })
+  if (values.deployed !== undefined) {
+    const url = new URL(values.deployed)
+    assert.equal(url.protocol, 'https:')
+    await verifyWorker(url.origin, fetch, true)
+  } else {
+    await hydrate()
+    const server = await serve()
+    try {
+      const env = { ASSETS: { fetch: request => fetch(request, { redirect: 'manual' }) } }
+      await verifyWorker(server.baseUrl, request => worker.fetch(request, env), false)
+    } finally {
+      await server.close()
+    }
   }
 }

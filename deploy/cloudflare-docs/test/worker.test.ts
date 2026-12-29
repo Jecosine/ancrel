@@ -1,4 +1,4 @@
-import { aliases } from '../src/aliases.ts'
+import { aliases, archivedVersions } from '../src/aliases.ts'
 import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
@@ -274,5 +274,30 @@ test('serves aliased Next payloads without redirecting or crossing release bound
     assert.equal((await get('/v/9.9.9/docs/catalog/__next._index.txt')).status, 404)
   } finally {
     aliases.delete(path)
+  }
+})
+
+test('redirects archived releases to their GitHub release tags while preserving report redirects and 404s', async () => {
+  archivedVersions.add('0.4.3')
+  archivedVersions.add('0.10.0')
+  try {
+    for (const tag of ['0.4.3', '0.10.0']) {
+      for (const path of ['/v/' + tag + '/', '/v/' + tag + '/docs/frontend/button/']) {
+        for (const method of ['GET', 'HEAD']) {
+          const response = await get(path, 'text/html', method)
+          assert.equal(response.status, 302, path)
+          assert.equal(response.headers.get('Location'), 'https://github.com/Jecosine/ancrel/releases/tag/v' + tag)
+          assert.equal(response.headers.get('Cache-Control'), latest)
+          assert.equal(response.body, null)
+        }
+      }
+    }
+    const report = await get('/v/0.4.3/research/experiments/prompt-studio-l2-blind-test.md', 'text/markdown')
+    assert.equal(report.status, 302)
+    assert.equal(report.headers.get('Location'), 'https://github.com/Jecosine/ancrel/blob/v0.4.3/research/experiments/prompt-studio-l2-blind-test.md')
+    assert.equal((await get('/v/9.9.9/docs/backend/rsi-kernel/')).status, 404)
+  } finally {
+    archivedVersions.delete('0.4.3')
+    archivedVersions.delete('0.10.0')
   }
 })
