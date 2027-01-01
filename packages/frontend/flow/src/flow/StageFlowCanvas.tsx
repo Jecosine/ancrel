@@ -16,6 +16,7 @@ import {
   buildDynamicSubDagMap,
   classifyBundledSocketState,
   classifyEdgeSemanticState,
+  computeIntrinsicCanvasSize,
   computeStageFocusState,
   computeStageSubColumns,
   computeZoomScrollOffset,
@@ -122,6 +123,16 @@ const DEFAULT_EDGE_LABELS: Record<EdgeSemanticState, string> = {
 function getEffectiveNarrowed<TMeta>(node: FlowNode<TMeta>): 'surviving' | 'excluded' | 'archived' {
   if (node.narrowedState) return node.narrowedState
   return node.status === 'archived' ? 'archived' : 'surviving'
+}
+
+function readShellBorderSize(el: HTMLElement | null): { x: number; y: number } {
+  if (!el || typeof window === 'undefined') return { x: 0, y: 0 }
+  const cs = window.getComputedStyle(el)
+  const left = parseFloat(cs.borderLeftWidth) || 0
+  const right = parseFloat(cs.borderRightWidth) || 0
+  const top = parseFloat(cs.borderTopWidth) || 0
+  const bottom = parseFloat(cs.borderBottomWidth) || 0
+  return { x: left + right, y: top + bottom }
 }
 
 export function StageFlowCanvas<TMeta = unknown>({
@@ -268,12 +279,19 @@ export function StageFlowCanvas<TMeta = unknown>({
   const hasAutoFittedRef = useRef(false)
   const hasManualZoomRef = useRef(false)
 
+  const shellRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const gridRef = useRef<HTMLDivElement | null>(null)
   const canvasScrollRef = useRef<HTMLDivElement | null>(null)
   const nodeRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const headerRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const exitRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const lastRoutedExtentRef = useRef({
+    rightMarginNeeded: 0,
+    bottomMarginNeeded: 0,
+    maxX: 0,
+    maxY: 0,
+  })
 
   const [routedEdges, setRoutedEdges] = useState<RoutedEdge[]>([])
   const [outputSockets, setOutputSockets] = useState<
@@ -296,6 +314,7 @@ export function StageFlowCanvas<TMeta = unknown>({
     width: 0,
     height: 0,
   })
+  const [shellBorder, setShellBorder] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
   const [resizeTick, setResizeTick] = useState(0)
   const gapRefineCountRef = useRef(0)
   const topPadRefineRef = useRef(0)
@@ -418,7 +437,14 @@ export function StageFlowCanvas<TMeta = unknown>({
     setTopPadExtra(0)
     setRightPadExtra(0)
     setBottomPadExtra(0)
+    setSvgSize({ width: 0, height: 0 })
     setCanvasNaturalSize({ width: 0, height: 0 })
+    lastRoutedExtentRef.current = {
+      rightMarginNeeded: 0,
+      bottomMarginNeeded: 0,
+      maxX: 0,
+      maxY: 0,
+    }
     layoutDirtyRef.current = true
     gapRefineCountRef.current = 0
     topPadRefineRef.current = 0
@@ -591,9 +617,10 @@ export function StageFlowCanvas<TMeta = unknown>({
     (natW: number, natH: number) => {
       const scroller = canvasScrollRef.current
       if (!scroller || natW <= 0 || natH <= 0) return
+      const border = readShellBorderSize(shellRef.current)
       const availW = Math.max(160, scroller.clientWidth - 36)
       const availH = Math.max(160, scroller.clientHeight - 36)
-      const fit = Math.min(availW / (natW + 2), availH / (natH + 2), 1)
+      const fit = Math.min(availW / (natW + border.x), availH / (natH + border.y), 1)
       const nextZoom = Math.max(minZoom, Math.min(1, Math.round(fit * 100) / 100))
       setZoom(nextZoom)
       scroller.scrollLeft = 0
@@ -614,24 +641,26 @@ export function StageFlowCanvas<TMeta = unknown>({
 
   const handleFitGraph = useCallback(() => {
     const scroller = canvasScrollRef.current
-    const canvas = canvasRef.current
-    if (!scroller || !canvas) return
+    const gridEl = gridRef.current
+    if (!scroller || !gridEl) return
     if (layoutDirtyRef.current) {
       pendingFitRef.current = true
       setResizeTick((t) => t + 1)
       return
     }
-    const gridEl = gridRef.current
-    const padLeft = 26
-    const padRight = 26 + rightPadExtra
-    const padTop = 28 + topPadExtra
-    const padBottom = 32 + bottomPadExtra
-    const measuredW = gridEl ? padLeft + gridEl.offsetWidth + padRight : canvas.offsetWidth
-    const measuredH = gridEl ? padTop + gridEl.offsetHeight + padBottom : canvas.offsetHeight
-    const natW = Math.max(measuredW, svgSize.width, 1)
-    const natH = Math.max(measuredH, svgSize.height, 1)
+    const measured = computeIntrinsicCanvasSize({
+      gridWidth: gridEl.offsetWidth,
+      gridHeight: gridEl.offsetHeight,
+      topPadExtra,
+      rightMarginNeeded: lastRoutedExtentRef.current.rightMarginNeeded,
+      bottomMarginNeeded: lastRoutedExtentRef.current.bottomMarginNeeded,
+      boundsMaxX: lastRoutedExtentRef.current.maxX,
+      boundsMaxY: lastRoutedExtentRef.current.maxY,
+    })
+    const natW = Math.max(measured.width, 1)
+    const natH = Math.max(measured.height, 1)
     applyFitToDimensions(natW, natH)
-  }, [applyFitToDimensions, rightPadExtra, topPadExtra, bottomPadExtra, svgSize.width, svgSize.height])
+  }, [applyFitToDimensions, topPadExtra])
 
   useEffect(() => {
     if (!fitOnMount || hasAutoFittedRef.current || hasManualZoomRef.current) return
@@ -647,9 +676,13 @@ export function StageFlowCanvas<TMeta = unknown>({
   useEffect(() => {
     const onResize = () => setResizeTick((t) => t + 1)
     window.addEventListener('resize', onResize)
-    const el = canvasRef.current
+    const gridEl = gridRef.current
+    const scrollerEl = canvasScrollRef.current
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
-    if (el && ro) ro.observe(el)
+    if (ro) {
+      if (gridEl) ro.observe(gridEl)
+      if (scrollerEl) ro.observe(scrollerEl)
+    }
     return () => {
       window.removeEventListener('resize', onResize)
       ro?.disconnect()
@@ -1217,23 +1250,32 @@ export function StageFlowCanvas<TMeta = unknown>({
 
     setRoutedEdges((prev) => (JSON.stringify(prev) === JSON.stringify(routed.edges) ? prev : routed.edges))
     setOutputSockets((prev) => (JSON.stringify(prev) === JSON.stringify(nextOutSockets) ? prev : nextOutSockets))
-    const neededRight = Math.max(0, Math.ceil(routed.rightMarginNeeded + 12 - 26))
-    const neededBottom = Math.max(0, Math.ceil(routed.bottomMarginNeeded + 12 - 32))
-    const padLeft = 26
-    const padRight = 26 + neededRight
-    const padTop = 28 + topPadExtra
-    const padBottom = 32 + neededBottom
     const gridEl = gridRef.current
-    const naturalGridW = gridEl ? padLeft + gridEl.offsetWidth + padRight : container.offsetWidth
-    const naturalGridH = gridEl ? padTop + gridEl.offsetHeight + padBottom : container.offsetHeight
-    const nextW = Math.max(naturalGridW, Math.ceil(routed.bounds.maxX + 20))
-    const nextH = Math.max(naturalGridH, Math.ceil(routed.bounds.maxY + 20))
+    if (!gridEl) return
+    lastRoutedExtentRef.current = {
+      rightMarginNeeded: routed.rightMarginNeeded,
+      bottomMarginNeeded: routed.bottomMarginNeeded,
+      maxX: routed.bounds.maxX,
+      maxY: routed.bounds.maxY,
+    }
+    const intrinsic = computeIntrinsicCanvasSize({
+      gridWidth: gridEl.offsetWidth,
+      gridHeight: gridEl.offsetHeight,
+      topPadExtra,
+      rightMarginNeeded: routed.rightMarginNeeded,
+      bottomMarginNeeded: routed.bottomMarginNeeded,
+      boundsMaxX: routed.bounds.maxX,
+      boundsMaxY: routed.bounds.maxY,
+    })
+    const { width: nextW, height: nextH, neededRight, neededBottom } = intrinsic
+    const nextBorder = readShellBorderSize(shellRef.current)
     const rightChanged = Math.abs(rightPadExtra - neededRight) > 2
     const bottomChanged = Math.abs(bottomPadExtra - neededBottom) > 2
     if (rightChanged) didRefine = true
     if (bottomChanged) didRefine = true
     setRightPadExtra((prev) => (Math.abs(prev - neededRight) > 2 ? neededRight : prev))
     setBottomPadExtra((prev) => (Math.abs(prev - neededBottom) > 2 ? neededBottom : prev))
+    setShellBorder((prev) => (prev.x === nextBorder.x && prev.y === nextBorder.y ? prev : nextBorder))
     setSvgSize((prev) => (prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }))
     setCanvasNaturalSize((prev) => (prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }))
 
@@ -1768,15 +1810,20 @@ export function StageFlowCanvas<TMeta = unknown>({
                 className={`ac-Flow-zoomSizer${canvasNaturalSize.width > 0 ? ' is-sized' : ''}`}
                 style={{
                   width:
-                    canvasNaturalSize.width > 0 ? Math.ceil((canvasNaturalSize.width + 2) * zoom) : undefined,
+                    canvasNaturalSize.width > 0
+                      ? Math.ceil((canvasNaturalSize.width + shellBorder.x) * zoom)
+                      : undefined,
                   height:
-                    canvasNaturalSize.height > 0 ? Math.ceil((canvasNaturalSize.height + 2) * zoom) : undefined,
+                    canvasNaturalSize.height > 0
+                      ? Math.ceil((canvasNaturalSize.height + shellBorder.y) * zoom)
+                      : undefined,
                 }}
               >
                 <div
                   className="ac-Flow-shell"
+                  ref={shellRef}
                   style={{
-                    width: canvasNaturalSize.width > 0 ? canvasNaturalSize.width + 2 : undefined,
+                    width: canvasNaturalSize.width > 0 ? canvasNaturalSize.width : undefined,
                     transform: zoom !== 1 ? `scale(${zoom})` : undefined,
                   }}
                 >

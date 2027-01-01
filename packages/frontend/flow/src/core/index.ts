@@ -62,6 +62,7 @@ export {
 
 export {
   classifyBundledSocketState,
+  computeIntrinsicCanvasSize,
   computeStageFocusState,
   computeZoomScrollOffset,
 } from './canvas.js'

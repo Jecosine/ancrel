@@ -305,6 +305,7 @@
   position: relative;
   min-width: 0;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .ac-Flow-zoomSizer.is-sized > .ac-Flow-shell {
@@ -326,7 +327,7 @@
   min-width: max-content;
   overflow: visible;
   transform-origin: top left;
-  box-sizing: border-box;
+  box-sizing: content-box;
 }
 
 .ac-Flow-dagWrap {
@@ -334,7 +335,6 @@
   padding: var(--ac-private-flow-28) var(--ac-private-flow-26) var(--ac-private-flow-32);
   overflow: visible;
   width: max-content;
-  min-width: 100%;
   box-sizing: border-box;
 }
 
@@ -467,6 +467,8 @@
   display: flex;
   align-items: flex-start;
   z-index: 2;
+  width: max-content;
+  flex: 0 0 auto;
   min-width: max-content;
 }
 
