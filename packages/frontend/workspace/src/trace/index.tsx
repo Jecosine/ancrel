@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { ChevronRight } from '@ancrel/icons'
 import { Badge, EmptyState, StatusBadge, type Status } from '@ancrel/ui'
 import type {
   ExecutionTracePanelProps,
@@ -106,12 +107,7 @@ function StatusGlyph({ status }: { status: WorkStatus }) {
 }
 
 function ChevronIcon() {
-  return (
-    <svg className="ac-TraceChevron" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-      strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M6.25 4.25 10 8l-3.75 3.75" />
-    </svg>
-  )
+  return <ChevronRight className="ac-TraceChevron" />
 }
 
 /* ------------------------------------------------------------------ LiveStepTicker */

@@ -89,6 +89,9 @@ importers:
       '@ancrel/flow':
         specifier: workspace:*
         version: link:../../packages/frontend/flow
+      '@ancrel/icons':
+        specifier: workspace:*
+        version: link:../../packages/frontend/icons
       '@ancrel/math':
         specifier: workspace:*
         version: link:../../packages/frontend/math
@@ -158,6 +161,9 @@ importers:
 
   examples/fe.activity-rail:
     dependencies:
+      '@ancrel/icons':
+        specifier: workspace:*
+        version: link:../../packages/frontend/icons
       '@ancrel/tokens':
         specifier: workspace:*
         version: link:../../packages/frontend/tokens
@@ -854,6 +860,9 @@ importers:
 
   examples/fe.icon-button:
     dependencies:
+      '@ancrel/icons':
+        specifier: workspace:*
+        version: link:../../packages/frontend/icons
       '@ancrel/tokens':
         specifier: workspace:*
         version: link:../../packages/frontend/tokens
@@ -1104,6 +1113,9 @@ importers:
 
   examples/fe.nav-tree:
     dependencies:
+      '@ancrel/icons':
+        specifier: workspace:*
+        version: link:../../packages/frontend/icons
       '@ancrel/tokens':
         specifier: workspace:*
         version: link:../../packages/frontend/tokens
@@ -1941,6 +1953,9 @@ importers:
 
   examples/fe.tooltip:
     dependencies:
+      '@ancrel/icons':
+        specifier: workspace:*
+        version: link:../../packages/frontend/icons
       '@ancrel/tokens':
         specifier: workspace:*
         version: link:../../packages/frontend/tokens
@@ -2083,6 +2098,9 @@ importers:
 
   examples/fe.workspace-shell:
     dependencies:
+      '@ancrel/icons':
+        specifier: workspace:*
+        version: link:../../packages/frontend/icons
       '@ancrel/tokens':
         specifier: workspace:*
         version: link:../../packages/frontend/tokens
@@ -2121,6 +2139,10 @@ importers:
   packages/frontend/client-core: {}
 
   packages/frontend/flow:
+    dependencies:
+      '@ancrel/icons':
+        specifier: workspace:*
+        version: link:../icons
     devDependencies:
       '@ancrel/tokens':
         specifier: workspace:*
@@ -2140,6 +2162,15 @@ importers:
       react-dom:
         specifier: 19.1.1
         version: 19.1.1(react@19.1.1)
+
+  packages/frontend/icons:
+    devDependencies:
+      '@types/react':
+        specifier: 19.1.16
+        version: 19.1.16
+      react:
+        specifier: 19.1.1
+        version: 19.1.1
 
   packages/frontend/math:
     dependencies:
@@ -2172,6 +2203,10 @@ importers:
   packages/frontend/tokens: {}
 
   packages/frontend/ui:
+    dependencies:
+      '@ancrel/icons':
+        specifier: workspace:*
+        version: link:../icons
     devDependencies:
       '@ancrel/tokens':
         specifier: workspace:*
@@ -2191,6 +2226,9 @@ importers:
 
   packages/frontend/workspace:
     dependencies:
+      '@ancrel/icons':
+        specifier: workspace:*
+        version: link:../icons
       '@ancrel/ui':
         specifier: workspace:*
         version: link:../ui

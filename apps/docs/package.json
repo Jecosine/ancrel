@@ -15,6 +15,7 @@
     "@ancrel/catalog": "workspace:*",
     "@ancrel/client-core": "workspace:*",
     "@ancrel/flow": "workspace:*",
+    "@ancrel/icons": "workspace:*",
     "@ancrel/math": "workspace:*",
     "@ancrel/tokens": "workspace:*",
     "@ancrel/ui": "workspace:*",

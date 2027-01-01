@@ -58,10 +58,10 @@ it('wraps the native select in a frame carrying a 16x16 SVG chevron adornment', 
   expect(adornment?.getAttribute('aria-hidden')).toBe('true')
   const svg = adornment?.querySelector('svg')
   expect(svg?.getAttribute('viewBox')).toBe('0 0 16 16')
-  expect(svg?.getAttribute('stroke-width')).toBe('1.4')
+  expect(svg?.getAttribute('stroke-width')).toBe('1.5')
   expect(svg?.getAttribute('stroke-linecap')).toBe('round')
   expect(svg?.getAttribute('stroke-linejoin')).toBe('round')
-  expect(svg?.querySelector('path')?.getAttribute('d')).toBe('m4 6 4 4 4-4')
+  expect(svg?.querySelector('path')?.getAttribute('d')).toBe('M4.25 6.25L8 10l3.75-3.75')
 })
 
 it('reflects disabled state onto the frame for styling', () => {

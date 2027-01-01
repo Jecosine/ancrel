@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { ArrowUp } from '@ancrel/icons'
 import { cssVar } from '@ancrel/tokens'
 import {
   ActionBar, Badge, Button, Checkbox, Divider, FieldGroup, Inline, Slider, Stack, Surface,
@@ -41,7 +42,7 @@ export function Workbench() {
               <TableCell><Button size="sm" variant="soft" tone={active === index ? 'accent' : 'neutral'}
                 aria-pressed={active === index} onClick={() => inspect(index)}>{id}</Button></TableCell>
               <TableCell mono>{route}</TableCell>
-              <TableCell numeric>{time > limits[index] ? <Badge tone="danger">{time} ↑</Badge> : time}</TableCell>
+              <TableCell numeric>{time > limits[index] ? <Badge tone="danger">{time} <ArrowUp size={12} /></Badge> : time}</TableCell>
               <TableCell numeric>{limits[index]}</TableCell>
             </TableRow>)}
           {errorsOnly && !over && <TableRow><TableCell colSpan={4}>全部在预算内</TableCell></TableRow>}

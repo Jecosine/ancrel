@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type ComponentType } from 'react'
+import { Link2, Pin } from '@ancrel/icons'
 import {
   Inline, Stack, Surface,
   Badge, Button, Checkbox, Dialog, Disclosure, Drawer, EmptyState, Field, FocusScope, IconButton,
@@ -69,23 +70,11 @@ const history: Job[] = [
 /* ------------------------------------------------------------------ small icons */
 
 function LinkIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
-      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" focusable="false">
-      <path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.8.8" />
-      <path d="M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.8-.8" />
-    </svg>
-  )
+  return <Link2 size={16} />
 }
 
 function PinIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
-      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" focusable="false">
-      <path d="M5 2.5h6l-1 4 2 2.5H4l2-2.5Z" />
-      <path d="M8 9v4.5" />
-    </svg>
-  )
+  return <Pin size={16} />
 }
 
 /* ------------------------------------------------------------------ Tabs */

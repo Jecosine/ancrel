@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { ChevronRight, RotateCcw } from '@ancrel/icons'
 import { Badge, Button, Checkbox, EmptyState, IconButton, Select, StatusBadge } from '@ancrel/ui'
 import { useContainerSize } from '../narrow.js'
 import type {
@@ -158,22 +159,11 @@ function useExpanded(
 }
 
 function ChevronIcon() {
-  return (
-    <svg className="ac-ScopePolicyMatrix-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-      strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M6.25 4.25 10 8l-3.75 3.75" />
-    </svg>
-  )
+  return <ChevronRight className="ac-ScopePolicyMatrix-chevron" />
 }
 
 function ResetIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M3.5 7.5A4.5 4.5 0 1 1 5 11.1" />
-      <path d="M3.5 4v3.5H7" />
-    </svg>
-  )
+  return <RotateCcw />
 }
 
 function ScopeIcon({ kind }: { kind: string }) {

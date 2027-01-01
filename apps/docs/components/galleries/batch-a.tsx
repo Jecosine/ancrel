@@ -13,6 +13,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import {
+  AlertTriangle, Archive, Check, CircleDot, Info, Link2, PinFilled, Search, X,
+} from '@ancrel/icons'
+import {
   ActionBar, FieldGroup, Inline, Stack, Surface,
   Badge, Button, Checkbox, Field, IconButton, Select, StatusBadge, Table, TableBody, TableCell,
   TableHead, TableHeader, TableRow, TextInput,
@@ -26,57 +29,15 @@ type ForcedState = { 'data-state'?: 'hover' | 'active' | 'focus' }
 
 /* ------------------------------------------------------------------ icons */
 
-const stroke = {
-  fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
-} as const
-
 const icons = {
-  pin: (
-    <svg viewBox="0 0 16 16" fill="currentColor" focusable="false">
-      <path d="m5 2 6 0-1 4 2 3v1H8.7L8 15l-.7-5H4V9l2-3Z" />
-    </svg>
-  ),
-  link: (
-    <svg viewBox="0 0 16 16" {...stroke} focusable="false">
-      <path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.8.8" />
-      <path d="M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.8-.8" />
-    </svg>
-  ),
-  archive: (
-    <svg viewBox="0 0 16 16" {...stroke} focusable="false">
-      <path d="M2.5 4.5h11v2h-11z" />
-      <path d="M3.5 6.5v6h9v-6" />
-      <path d="M6.5 9h3" />
-    </svg>
-  ),
-  search: (
-    <svg viewBox="0 0 16 16" {...stroke} focusable="false">
-      <circle cx="7" cy="7" r="4.5" />
-      <path d="m10.5 10.5 3 3" />
-    </svg>
-  ),
-  check: (
-    <svg viewBox="0 0 16 16" {...stroke} focusable="false">
-      <path d="m3 8 3 3 7-7" />
-    </svg>
-  ),
-  warning: (
-    <svg viewBox="0 0 16 16" {...stroke} focusable="false">
-      <path d="m8 2 6.5 11.5h-13Z" />
-      <path d="M8 6v3m0 2v.15" />
-    </svg>
-  ),
-  cross: (
-    <svg viewBox="0 0 16 16" {...stroke} focusable="false">
-      <path d="m4 4 8 8m0-8-8 8" />
-    </svg>
-  ),
-  info: (
-    <svg viewBox="0 0 16 16" {...stroke} focusable="false">
-      <circle cx="8" cy="8" r="6.5" />
-      <path d="M8 7.5v4m0-7v.15" />
-    </svg>
-  ),
+  pin: <PinFilled />,
+  link: <Link2 />,
+  archive: <Archive />,
+  search: <Search />,
+  check: <Check />,
+  warning: <AlertTriangle />,
+  cross: <X />,
+  info: <Info />,
 }
 
 /* ------------------------------------------------------------------ button */
@@ -590,11 +551,7 @@ const statusIcons: Record<Status, ReactNode> = {
   warning: icons.warning,
   danger: icons.cross,
   info: icons.info,
-  neutral: (
-    <svg viewBox="0 0 16 16" fill="currentColor" focusable="false">
-      <circle cx="8" cy="8" r="3" />
-    </svg>
-  ),
+  neutral: <CircleDot />,
 }
 
 export function StatusBadgeGallery() {

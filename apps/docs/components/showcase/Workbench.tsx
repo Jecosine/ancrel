@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
+import { AlertCircle, Clock, FileText, LayoutGrid, X } from '@ancrel/icons'
 import { ActivityRail, FilterBar, NavTree, WorkspaceShell, type ActivityRailItem, type ShellPane } from '@ancrel/workspace'
 import { Inline, Surface, Badge, Button, EmptyState, LoadingState, Select, StatusBadge, Table, TableBody, TableCell,
   TableHead, TableHeader, TableRow, type Status } from '@ancrel/ui'
@@ -12,27 +13,12 @@ type Project = { id: string; run: number; status: string; seconds: number; initi
   log: { time: string; level: string; message: string }[]; files: { path: string; diff: string }[] }
 const statuses: Record<string, Status> = { Passed: 'success', Running: 'info', Failed: 'danger', Queued: 'neutral' }
 
-function railIcon(paths: ReactNode) {
-  return (
-    <svg className="ac-build-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      {paths}
-    </svg>
-  )
-}
-
-const fileIcon = (
-  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"
-    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <path d="M9.5 2.25H4.75a1.5 1.5 0 0 0-1.5 1.5v8.5a1.5 1.5 0 0 0 1.5 1.5h6.5a1.5 1.5 0 0 0 1.5-1.5V5.5L9.5 2.25Z" />
-    <path d="M9.5 2.25V5.5h3.25" />
-  </svg>
-)
+const fileIcon = <FileText size={14} />
 
 const views: ActivityRailItem[] = [
-  { id: 'all', label: 'All runs', icon: railIcon(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>) },
-  { id: 'active', label: 'Active', icon: railIcon(<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v4.75l3 1.75" /></>) },
-  { id: 'failed', label: 'Failed', icon: railIcon(<><circle cx="12" cy="12" r="8.5" /><path d="M12 8v4.5M12 15.75h.01" /></>) },
+  { id: 'all', label: 'All runs', icon: <LayoutGrid className="ac-build-icon" /> },
+  { id: 'active', label: 'Active', icon: <Clock className="ac-build-icon" /> },
+  { id: 'failed', label: 'Failed', icon: <AlertCircle className="ac-build-icon" /> },
 ]
 
 export function Workbench({ projects }: { projects: Project[] }) {
@@ -121,7 +107,7 @@ export function Workbench({ projects }: { projects: Project[] }) {
         <p><strong>{project.id}</strong> <StatusBadge status={statuses[status(project)]} label={status(project)} /></p>
         <FilterBar label="Filter log" placeholder="Filter log" value={filter} onValueChange={setFilter}
           narrowMode={folded ? 'sheet' : 'wrap'} filterButtonLabel="Level"
-          activeChips={level === 'all' ? null : <Button onClick={() => setLevel('all')}>{level} ×</Button>}
+          activeChips={level === 'all' ? null : <Button trailingIcon={<X size={12} />} onClick={() => setLevel('all')}>{level}</Button>}
           filters={<label>Level <Select value={level} onChange={e => setLevel(e.target.value)}
             options={['all', 'info', 'warn', 'error'].map(value => ({ value, label: value }))} /></label>} />
         <Surface as="ol" tone="sunken" radius="md" border="none" className="ac-build-log" aria-label="Log records">{lines.map(line => <li key={line.time}>

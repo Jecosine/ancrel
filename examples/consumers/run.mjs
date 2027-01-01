@@ -13,7 +13,7 @@ const fixtures = import.meta.dirname
 const root = resolve(fixtures, '../..')
 const destination = join(root, '.release/tarballs')
 const versions = new Map()
-const packages = ['tokens', 'ui', 'workspace', 'client-core', 'math', 'flow']
+const packages = ['icons', 'tokens', 'ui', 'workspace', 'client-core', 'math', 'flow']
 const vite = 'vite-tw3-react18'
 const next = 'next-tw4-react19'
 const editorial = 'editorial'
@@ -43,6 +43,7 @@ async function pack() {
     // Match the published JS contract: ESM packages plus the dual-format v3 preset.
     run(root, 'exec', 'attw', archive, '--profile', 'esm-only', '--entrypoints',
       '.', ...(name === 'client-core' ? ['./snapshots'] : []),
+      ...(name === 'icons' ? ['./model'] : []),
       ...(name === 'flow' ? ['./core'] : []),
       ...(name === 'workspace' ? Object.keys(manifest.exports).filter(key => key.startsWith('./') && !key.endsWith('.css')) : []))
     if (name === 'tokens') {

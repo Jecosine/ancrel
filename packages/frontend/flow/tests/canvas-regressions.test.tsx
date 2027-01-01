@@ -66,7 +66,7 @@ describe('StageFlowCanvas regressions', () => {
     })
 
     const { getByRole, unmount } = render(<StageFlowCanvas nodes={NODES} fitOnMount={false} />)
-    const fitBtn = getByRole('button', { name: 'Fit' })
+    const fitBtn = getByRole('button', { name: 'Fit to canvas' })
     for (let i = 0; i < 20; i += 1) {
       fireEvent.click(fitBtn)
     }

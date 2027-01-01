@@ -13,7 +13,7 @@ module.exports = {
     forbid('no-ui-client-core', ui, client),
     forbid('no-ui-client-core', client, ui),
     forbid('no-fe-be-cross', frontend, '^packages/backend/'),
-    forbid('no-fe-be-cross', '^packages/backend/', frontend + '|(?:^|/)@ancrel/(tokens|ui|workspace|client-core)(?:/|$)'),
+    forbid('no-fe-be-cross', '^packages/backend/', frontend + '|(?:^|/)@ancrel/(tokens|ui|workspace|client-core|icons|flow|math)(?:/|$)'),
     {
       name: 'no-tokens-runtime',
       severity: 'error',

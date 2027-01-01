@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Image } from '@ancrel/icons'
 import type { SafeImageProps } from './types.js'
 
 const ImageForSource = React.forwardRef<HTMLImageElement, SafeImageProps>(
@@ -10,11 +11,7 @@ const ImageForSource = React.forwardRef<HTMLImageElement, SafeImageProps>(
         <span className={classes} data-ac="SafeImage" data-fallback="true" id={props.id}
           role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}>
           {fallback ?? <>
-            <svg className="ac-SafeImageIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-              aria-hidden="true" focusable="false">
-              <rect x="1" y="2" width="14" height="12" rx="2" />
-              <path d="m2 12 4-5 3 3 2-2 3 4" />
-            </svg>
+            <Image className="ac-SafeImageIcon" />
             {alt}
           </>}
         </span>

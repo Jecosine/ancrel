@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { ArrowLeft } from '@ancrel/icons'
 import { ActionBar, Button, ChipBar, Checkbox, Dialog, EmptyState, Grid, Inline, LoadingState, Stack, Surface } from '@ancrel/ui'
 import type { FinalProbe, ProviderConfig, RoleBindings } from './contract.js'
 import { ProviderConfigForm, newProvider, type ProviderConfigFormProps } from './form.js'
@@ -168,12 +169,13 @@ export function ProviderManager({
               {mobile && (
                 <Button
                   size="sm"
+                  leadingIcon={<ArrowLeft size={14} />}
                   onClick={() => {
                     edit(undefined)
                     create(undefined)
                   }}
                 >
-                  ← Providers
+                  Providers
                 </Button>
               )}
               <strong>{draft ? 'New provider' : current.label}</strong>

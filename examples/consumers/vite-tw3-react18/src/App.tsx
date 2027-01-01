@@ -1,3 +1,4 @@
+import { Check } from '@ancrel/icons'
 import { MathExpr } from '@ancrel/math'
 import { useState } from 'react'
 import { createHttpClient, decodeSse } from '@ancrel/client-core'
@@ -34,7 +35,7 @@ function Checks() {
 
 export default function App() {
   const rail = <ActivityRail aria-label="Navigation" selectedId="checks"
-    items={[{ id: 'checks', label: 'Checks', icon: '✓', href: '#checks' }]} />
+    items={[{ id: 'checks', label: 'Checks', icon: <Check />, href: '#checks' }]} />
   return (
     <WorkspaceShell preset="workbench" rail={rail} titleBar="Release checks">
       <div id="checks"><Checks /></div>

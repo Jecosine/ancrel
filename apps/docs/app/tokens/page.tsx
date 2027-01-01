@@ -1,3 +1,4 @@
+import { ChevronRight } from '@ancrel/icons'
 import { DocsLayout } from '@/components/shell/DocsLayout'
 import { Visualizer } from '@/components/tokens/Visualizer'
 import { Specimens } from '@/components/tokens/Specimens'
@@ -20,10 +21,7 @@ export default function Page() {
         motions={rows.filter(row => row.type === 'duration')} />
       <details className="ac-docs-disclosure">
         <summary className="ac-docs-disclosure-summary">
-          <svg className="ac-docs-disclosure-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-            strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-            <path d="M6.25 4.25L10 8L6.25 11.75" />
-          </svg>
+          <ChevronRight className="ac-docs-disclosure-chevron" />
           <span>All public tokens</span>
         </summary>
         <div className="ac-docs-disclosure-body"><div className="ac-docs-table-scroll"><table aria-label="Public token inventory">

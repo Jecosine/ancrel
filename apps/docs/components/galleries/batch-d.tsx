@@ -12,6 +12,9 @@ import {
   ActivityRail, ChatComposer, DataTable, FilterBar, NavTree, ResizableSplit, ResizeHandle, WorkspaceShell,
   type ActivityRailItem, type DataTableColumn, type NavTreeNode, type NavTreeProps, type PaginationState, type SplitWidths,
 } from '@ancrel/workspace'
+import {
+  Bookmark, Clock, Code, FileText, Layers, LayoutGrid, PanelLeft, Search, SlidersHorizontal, Upload, X,
+} from '@ancrel/icons'
 import { SimpleMarkdown } from '@ancrel/workspace/markdown'
 import {
   EventList, Transcript, groupEvents,
@@ -21,21 +24,16 @@ import { ComponentGallery, GalleryCell, ShowcaseSection, GalleryPreview } from '
 import { Presets, ReviewComposer } from './responsive'
 import './batch-d.css'
 
-const svg = {
-  viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round',
-  strokeLinejoin: 'round', className: 'ac-BatchD-icon', 'aria-hidden': true, focusable: false,
-} as const
-
 const Icon = {
-  grid: <svg {...svg}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>,
-  upload: <svg {...svg}><path d="M12 3v12" /><path d="m7 8 5-5 5 5" /><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></svg>,
-  layers: <svg {...svg}><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></svg>,
-  terminal: <svg {...svg}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m7 9 3 3-3 3" /><path d="M12 15h5" /></svg>,
-  bookmark: <svg {...svg}><path d="M6 4h12v17l-6-4-6 4V4Z" /></svg>,
-  sliders: <svg {...svg}><path d="M4 7h10" /><path d="M18 7h2" /><circle cx="16" cy="7" r="2" /><path d="M4 17h2" /><path d="M10 17h10" /><circle cx="8" cy="17" r="2" /></svg>,
-  file: <svg {...svg}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" /><path d="M14 3v5h5" /></svg>,
-  search: <svg {...svg}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>,
-  clock: <svg {...svg}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>,
+  grid: <LayoutGrid className="ac-BatchD-icon" />,
+  upload: <Upload className="ac-BatchD-icon" />,
+  layers: <Layers className="ac-BatchD-icon" />,
+  terminal: <Code className="ac-BatchD-icon" />,
+  bookmark: <Bookmark className="ac-BatchD-icon" />,
+  sliders: <SlidersHorizontal className="ac-BatchD-icon" />,
+  file: <FileText className="ac-BatchD-icon" />,
+  search: <Search className="ac-BatchD-icon" />,
+  clock: <Clock className="ac-BatchD-icon" />,
 }
 
 type ForcedState = 'hover' | 'active' | 'focus'
@@ -98,8 +96,8 @@ function DeploymentExplorer({ compact = false }: { compact?: boolean }) {
   return <Stack>
     <FilterBar narrowMode="sheet" filterButtonLabel={'Filters (' + active + ')'}
       activeChips={scope === 'pinned' || environment ? <>
-        {scope === 'pinned' && <Button onClick={() => setScope('all')}>Pinned ×</Button>}
-        {environment && <Button onClick={() => setEnvironment('')}>{environment} ×</Button>}
+        {scope === 'pinned' && <Button trailingIcon={<X size={12} />} onClick={() => setScope('all')}>Pinned</Button>}
+        {environment && <Button trailingIcon={<X size={12} />} onClick={() => setEnvironment('')}>{environment}</Button>}
       </> : null}
       label={compact ? 'Find a compact deployment' : 'Find a deployment'} placeholder="Project or commit" value={query} onValueChange={setQuery}
       filters={<>
@@ -819,15 +817,10 @@ export function EventListGallery() {
 
 /* ------------------------------------------------------------------- NavTree */
 
-const treeLineSvg = {
-  width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.4,
-  strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false,
-} as const
-
 const TreeIcon = {
-  overview: <svg {...treeLineSvg}><rect x="2.5" y="2.5" width="11" height="11" rx="2.25" /><path d="M2.5 6.25h11M6.25 6.25v7.25" /></svg>,
-  catalog: <svg {...treeLineSvg}><rect x="2.5" y="2.5" width="4.25" height="4.25" rx="1" /><rect x="9.25" y="2.5" width="4.25" height="4.25" rx="1" /><rect x="2.5" y="9.25" width="4.25" height="4.25" rx="1" /><rect x="9.25" y="9.25" width="4.25" height="4.25" rx="1" /></svg>,
-  file: <svg {...treeLineSvg}><path d="M9.5 2.25H4.75a1.5 1.5 0 0 0-1.5 1.5v8.5a1.5 1.5 0 0 0 1.5 1.5h6.5a1.5 1.5 0 0 0 1.5-1.5V5.5L9.5 2.25Z" /><path d="M9.5 2.25V5.5h3.25" /></svg>,
+  overview: <PanelLeft size={14} />,
+  catalog: <LayoutGrid size={14} />,
+  file: <FileText size={14} />,
 }
 
 const docsTreeNodes: readonly NavTreeNode[] = [

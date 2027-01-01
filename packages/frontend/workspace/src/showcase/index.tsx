@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Contrast, Rows3 } from '@ancrel/icons'
 import type { Theme, Density } from '@ancrel/tokens'
 import { Button, CodeBlock, Divider, Inline, Stack, Surface } from '@ancrel/ui'
 import { useControllableState } from '@ancrel/ui/internal'
@@ -98,11 +99,11 @@ export function ShowcaseStage({
       {showThemeControl && <Button aria-label="Theme" title="Theme" className="ac-ShowcaseStage-theme" size="sm" variant="ghost" onClick={() => {
         const inherited = frame.current?.closest('[data-theme]')?.getAttribute('data-theme')
         save({ theme: inherited === 'light' ? 'dark' : 'light' })
-      }}><span className="ac-ShowcaseStage-text">Theme</span></Button>}
+      }}><Contrast className="ac-ShowcaseStage-icon" /><span className="ac-ShowcaseStage-text">Theme</span></Button>}
       {showDensityControl && <Button aria-label="Density" title="Density" className="ac-ShowcaseStage-density" size="sm" variant="ghost" onClick={() => {
         const inherited = frame.current?.closest('[data-density]')?.getAttribute('data-density')
         save({ density: inherited === 'compact' ? 'comfortable' : 'compact' })
-      }}><span className="ac-ShowcaseStage-text">Density</span></Button>}
+      }}><Rows3 className="ac-ShowcaseStage-icon" /><span className="ac-ShowcaseStage-text">Density</span></Button>}
       </div>}
       {toolbarActions}
       {playgroundLink != null && <span className="ac-ShowcaseStage-link">{playgroundLink}</span>}

@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { X } from '@ancrel/icons'
 import { Button } from '../button/index.js'
 import type { DialogProps } from '../dialog/types.js'
 import { FocusScope, LayerStack, Portal, useDismiss } from './index.js'
@@ -45,7 +46,9 @@ const Panel = React.forwardRef<HTMLDivElement, ModalProps>(function Panel(
         {handle}
         <div ref={headerRef} className="ac-ModalHeader">
           <h2 className="ac-ModalTitle" id={titleId}>{title}</h2>
-          <Button variant="ghost" aria-label={closeLabel} disabled={busy} onClick={() => onOpenChange(false)}>×</Button>
+          <Button variant="ghost" aria-label={closeLabel} disabled={busy} onClick={() => onOpenChange(false)}>
+            <X size={16} />
+          </Button>
         </div>
         {bottom ? <div className="ac-ModalBody" hidden={peek}>{content}</div> : content}
         {footer != null && !peek && <div className="ac-ModalFooter">{footer}</div>}

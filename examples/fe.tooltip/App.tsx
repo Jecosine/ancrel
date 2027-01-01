@@ -1,17 +1,12 @@
 'use client'
 
+import { Link2 } from '@ancrel/icons'
 import { Button, IconButton, Tooltip } from '@ancrel/ui'
 import '@ancrel/tokens/css'
 import '@ancrel/ui/styles.css'
 
 function LinkIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
-      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" focusable="false">
-      <path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.8.8" />
-      <path d="M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.8-.8" />
-    </svg>
-  )
+  return <Link2 size={16} />
 }
 
 export default function App() {

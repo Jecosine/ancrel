@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { ChevronRight } from '@ancrel/icons'
 import { Stack } from '@ancrel/ui'
 import { revealCurrent } from '../reveal.js'
 import type {
@@ -25,12 +26,7 @@ function containsActive(nodes: readonly NavTreeNode[], activeId?: string | null)
 }
 
 function ChevronIcon() {
-  return (
-    <svg className="ac-NavTree-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-      strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M6.25 4.25L10 8L6.25 11.75" />
-    </svg>
-  )
+  return <ChevronRight className="ac-NavTree-chevron" />
 }
 
 interface BranchListProps {

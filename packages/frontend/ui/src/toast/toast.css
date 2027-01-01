@@ -39,6 +39,8 @@
 .ac-ToastItem > .ac-Button {
   flex: none;
   margin-inline-start: auto;
+  min-inline-size: var(--ac-sys-size-controlSm);
+  padding-inline: 0;
 }
 
 /* The tone is a restrained 6px dot on a neutral popover surface. */

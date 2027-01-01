@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@ancrel/client-core": "0.3.0",
+    "@ancrel/icons": "0.1.0",
     "@ancrel/tokens": "0.9.0",
     "@ancrel/ui": "0.9.0",
     "@ancrel/workspace": "0.9.0",
