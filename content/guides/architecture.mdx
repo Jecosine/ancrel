@@ -1,6 +1,6 @@
 ---
 title: 为什么可以信任一个发布版本
-description: 用不可变的 0.13.0 快照核对组件接口、示例、设计令牌和后端契约。
+description: 用不可变的 0.14.0 快照核对组件接口、示例、设计令牌和后端契约。
 ---
 
 # 为什么可以信任一个发布版本
@@ -9,7 +9,7 @@ description: 用不可变的 0.13.0 快照核对组件接口、示例、设计�
 
 ## 给人和 Agent 固定同一个地址
 
-在 [0.13.0 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.13.0/`；包的安装版本以该条目的 `package.version` 为准。
+在 [0.14.0 目录](/docs/catalog/) 找到组件，再点页面上的 **Raw Markdown** 或 **Registry JSON**。浏览器示例和机器可读说明取自同一个包的公开接口。需要复现某次集成时，保留地址中的 `/v/0.14.0/`；包的安装版本以该条目的 `package.version` 为准。
 
 每个版本都有 [发布清单](/release.json)，记录源提交和清单所列文件的字节数、SHA-256 指纹。下载后重新计算指纹就能核对内容；发布校验还会重复构建并逐文件比对。同一版本的内容一经发布就固定下来。站点切换当前版本时会整体切换入口，也可以把入口切回之前的快照。
 
@@ -18,7 +18,20 @@ description: 用不可变的 0.13.0 快照核对组件接口、示例、设计�
 - **做 React 工作台。** 先在应用入口加载 `@ancrel/tokens` 的样式，再加载 `@ancrel/ui` 和所用的 `@ancrel/workspace` 样式。UI 提供控件，workspace 用这些控件组合出分栏、差异视图等部件。[按技术栈接入](/docs/start/vite-tailwind-v3/)
 - **只读接口和事件流。** `@ancrel/client-core@0.3.0` 提供 HTTP 与可续传的服务端事件（SSE）客户端，可以独立于 React 使用。[客户端参考](/docs/frontend/client-core/)
 - **显示数学公式。** 需要公式时再安装 `@ancrel/math@0.2.4`。用 `validateLatex` 检查表达式，用 `MathExpr` 显示公式。字体随包提供，离线也能使用。[数学公式](/docs/frontend/math/)
-- **运行后端任务。** 0.13.0 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估、研究引用和发布结果。[后端快速上手](/docs/start/prompt-studio/)
+- **运行后端任务。** 0.14.0 提供 Python 3.12 实现。应用和 Agent 通过版本化的数据格式与后端交换任务、评估、研究引用和发布结果。[后端快速上手](/docs/start/prompt-studio/)
+
+## v0.14.0 升级指南
+
+0.14.0 新增共享图标包 `@ancrel/icons@0.1.0`（零额外运行时依赖，支持按需 tree-shaking），并修复 `@ancrel/flow@0.1.0` 在小数设备像素比与重复测量场景下的画布宽度反馈膨胀问题。既有目录条目总数与 Python 包版本保持不变（57 项前端组件与原语、6 项后端运行时与演化模块，共 63 项）。
+
+- **`@ancrel/icons@0.1.0`**：根入口提供 72 个核心图标、`Eye` 与 `createIcon`，`@ancrel/icons/model` 子路径提供 7 个模型相关图标；`@ancrel/ui`、`@ancrel/workspace` 与 `@ancrel/flow` 已统一迁移到该图标包。
+- **`@ancrel/flow@0.1.0`**：引入无 DOM 计算函数 `computeIntrinsicCanvasSize`，移除容器自身的宽度反馈与 `+neededRight` 单调累加，保证在缩放、小数 DPR 与重复布局测量下画布宽度稳定。
+- **`@ancrel/cli` 索引**：目录索引现在包含传递性的 `@ancrel/*` 前端包及版本信息，方便项目检查时核对完整依赖链。
+- **历史快照保留策略**：在线文档站点保留最近 3 个完整快照（`0.12.0`、`0.13.0`、`0.14.0`），`0.11.0` 及更早版本自动跳转至对应的 GitHub Release 标签。
+
+```sh
+pnpm add -E @ancrel/icons@0.1.0
+```
 
 ## v0.13.0 升级指南
 

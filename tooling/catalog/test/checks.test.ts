@@ -110,7 +110,7 @@ it.each(['0.12.0', '0.13.0-rc.1'])('requires RegionOverlay and 56 frontend entri
   expect(() => checkCatalogMinimums(version, [...previous, frontend('fe.region-overlay')])).not.toThrow()
 })
 
-it.each(['0.13.0', '1.0.0'])('requires Flow and 57 frontend entries in %s', version => {
+it.each(['0.13.0', '0.14.0', '1.0.0'])('requires Flow and 57 frontend entries in %s', version => {
   const previous = [...withModels, backend('be.research-workflow'), ...['fe.layout', 'fe.segmented-control',
     'fe.choice-group', 'fe.slider', 'fe.work-dispatch-tree', 'fe.collapsible-split', 'fe.scope-policy-matrix',
     'fe.region-overlay'].map(frontend)]

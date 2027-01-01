@@ -78,6 +78,12 @@ export const history = [{
   origin: 'https://ancrel.prts.dev',
   manifest: '2e583e3637826ccffff7510fdfd3177df7619a43ad483e87909bfac13298fd0f',
   tree: '32be2fb5db30e0ced2671c22e2a983f3d0613e09998f11c273d7d69db9f07955',
+}, {
+  version: '0.13.0',
+  commit: 'dc81a1bdc7b58b658cc2b6a16089217711af612d',
+  origin: 'https://ancrel.prts.dev',
+  manifest: 'faaeaa6791e93825a0c0642b8dfd4cfdb589c3526d5211a095057c566a3f1c47',
+  tree: '1afa5c3af1a8b8faf4f86ec5c5bb230740211850d894750edcd3448d1dde67b9',
 }]
 export function compareRelease(a, b) {
   const [aCore, aPre] = a.split('-', 2)
