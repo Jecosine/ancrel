@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { X } from '@ancrel/icons'
 import { Button } from '../button/index.js'
 import { Portal } from '../overlay/index.js'
 import { layoutEffect } from '../overlay/stack.js'
@@ -55,7 +56,9 @@ export function ToastItem(props: ToastItem): React.ReactElement | null {
   const { dismiss } = useToast()
   return <div className="ac-ToastItem" data-ac="ToastItem" data-tone={props.tone ?? 'neutral'}>
     <div>{props.message}</div>
-    <Button variant="ghost" size="sm" aria-label="Dismiss" onClick={() => dismiss(props.id)}>×</Button>
+    <Button variant="ghost" size="sm" aria-label="Dismiss" onClick={() => dismiss(props.id)}>
+      <X size={14} />
+    </Button>
   </div>
 }
 

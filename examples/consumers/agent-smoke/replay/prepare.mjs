@@ -23,7 +23,7 @@ export function pnpm(cwd, ...args) {
 export async function packArtifacts(destination) {
   pnpm(root, 'pack:all')
   await mkdir(destination, { recursive: true })
-  for (const pkg of ['ui', 'tokens', 'workspace']) {
+  for (const pkg of ['icons', 'ui', 'tokens', 'workspace']) {
     const { version } = await readJson(join(root, 'packages/frontend', pkg, 'package.json'))
     const archive = 'ancrel-' + pkg + '-' + version + '.tgz'
     await cp(join(root, '.release/tarballs', archive), join(destination, archive))

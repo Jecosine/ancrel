@@ -68,6 +68,7 @@
     "ajv-formats": "3.0.1"
   },
   "dependencies": {
+    "@ancrel/icons": "workspace:*",
     "@ancrel/ui": "workspace:*"
   }
 }

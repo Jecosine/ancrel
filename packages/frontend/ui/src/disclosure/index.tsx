@@ -1,3 +1,4 @@
+import { ChevronRight } from '@ancrel/icons'
 import { useControllableState } from '../internal/index.js'
 import * as React from 'react'
 import type { DisclosureProps } from './types.js'
@@ -10,10 +11,7 @@ export const Disclosure = React.forwardRef<HTMLDetailsElement, DisclosureProps>(
 
   return <div data-ac="Disclosure" className={className ? `ac-Disclosure ${className}` : 'ac-Disclosure'}>
     <button className="ac-DisclosureTrigger" type="button" aria-expanded={isOpen} aria-controls={id} onClick={() => change(!isOpen)}>
-      <svg className="ac-DisclosureChevron" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-        <path d="m6 4 4 4-4 4" />
-      </svg>
+      <ChevronRight className="ac-DisclosureChevron" />
       {summary}
     </button>
     <details id={id} ref={ref} open={isOpen} className="ac-DisclosurePanel">

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { ArrowRight } from '@ancrel/icons'
 import { cssVar } from '@ancrel/tokens'
 import { ActionBar, Badge, Button, ChoiceGroup, Divider, FieldGroup, Inline, Stack, Surface } from '@ancrel/ui'
 import '@ancrel/tokens/css'
@@ -40,12 +41,14 @@ export function StudyCard() {
         {checked && <span role="status">{correct ? '答对了。' + reason : '再读一遍，找找原文中的线索。'}</span>}
       </FieldGroup>
       <ActionBar>
-        <Button variant="soft" tone="accent" fullWidth disabled={!choice} onClick={() => {
+        <Button variant="soft" tone="accent" fullWidth disabled={!choice}
+          trailingIcon={checked && correct && index < questions.length - 1 ? <ArrowRight size={14} /> : undefined}
+          onClick={() => {
           if (!checked) return check(true)
           if (correct) setIndex((index + 1) % questions.length)
           choose('')
           check(false)
-        }}>{!checked ? '核对答案' : !correct ? '再试一次' : index === questions.length - 1 ? '重新练习' : '下一题 →'}</Button>
+        }}>{!checked ? '核对答案' : !correct ? '再试一次' : index === questions.length - 1 ? '重新练习' : '下一题'}</Button>
       </ActionBar>
     </Stack>
   </Surface>

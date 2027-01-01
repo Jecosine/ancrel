@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { ChevronRight } from '@ancrel/icons'
 import { useControllableState } from '../internal/index.js'
 import type {
   CollapsibleSplitProps,
@@ -106,12 +107,7 @@ function useAxisSize(ref: React.RefObject<HTMLDivElement | null>) {
 }
 
 function ChevronIcon() {
-  return (
-    <svg className="ac-CollapsibleSplit-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-      strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M6 3.5 10.5 8 6 12.5" />
-    </svg>
-  )
+  return <ChevronRight className="ac-CollapsibleSplit-chevron" />
 }
 
 export const CollapsibleSplit = /* @__PURE__ */ React.forwardRef<HTMLDivElement, CollapsibleSplitProps>(function CollapsibleSplit(

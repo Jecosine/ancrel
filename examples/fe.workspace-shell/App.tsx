@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Code, Layers, LayoutGrid, Upload } from '@ancrel/icons'
 import { Badge, Field, StatusBadge, TextInput } from '@ancrel/ui'
 import { ActivityRail, NavTree, WorkspaceShell, type ActivityRailItem, type NavTreeNode } from '@ancrel/workspace'
 import '@ancrel/tokens/css'
@@ -8,16 +9,11 @@ import '@ancrel/ui/styles.css'
 import '@ancrel/workspace/styles.css'
 import './example.css'
 
-function icon(paths: ReactNode) {
-  return <svg className="ac-WorkspaceExample-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
-    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths}</svg>
-}
-
 const railItems: ActivityRailItem[] = [
-  { id: 'overview', label: 'Overview', icon: icon(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>) },
-  { id: 'deployments', label: 'Deploys', icon: icon(<><path d="M12 3v12" /><path d="m7 8 5-5 5 5" /><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></>), badge: 12 },
-  { id: 'environments', label: 'Envs', icon: icon(<><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></>) },
-  { id: 'logs', label: 'Logs', icon: icon(<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="m7 9 3 3-3 3" /><path d="M12 15h5" /></>) },
+  { id: 'overview', label: 'Overview', icon: <LayoutGrid className="ac-WorkspaceExample-icon" /> },
+  { id: 'deployments', label: 'Deploys', icon: <Upload className="ac-WorkspaceExample-icon" />, badge: 12 },
+  { id: 'environments', label: 'Envs', icon: <Layers className="ac-WorkspaceExample-icon" /> },
+  { id: 'logs', label: 'Logs', icon: <Code className="ac-WorkspaceExample-icon" /> },
 ]
 
 const fileNodes: NavTreeNode[] = [

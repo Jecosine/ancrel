@@ -1,3 +1,4 @@
+import { ArrowUpRight, ChevronRight } from '@ancrel/icons'
 import { notFound } from 'next/navigation'
 import { getItem, getReleaseModel } from '@/lib/release'
 import { releaseHref } from '@/lib/paths'
@@ -45,18 +46,15 @@ export function DocumentPage({ slug }: { slug: string }) {
       {slug.startsWith('start/') && slug !== 'start/prompt-studio' && (
         <details className="ac-docs-disclosure">
           <summary className="ac-docs-disclosure-summary">
-            <svg className="ac-docs-disclosure-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-              strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-              <path d="M6.25 4.25L10 8L6.25 11.75" />
-            </svg>
+            <ChevronRight className="ac-docs-disclosure-chevron" />
             <span>WorkspaceShell API reference</span>
           </summary>
           <div className="ac-docs-disclosure-body"><Props item="fe.workspace-shell" /></div>
         </details>
       )}
       <Inline as="footer" gap="section" className="ac-docs-resources">
-        <a href={releaseHref(page.raw)}>Raw Markdown ↗</a>
-        <a href={releaseHref(item ? 'registry/' + item.id + '.json' : 'registry.json')}>Registry JSON ↗</a>
+        <a href={releaseHref(page.raw)}>Raw Markdown <ArrowUpRight size={12} /></a>
+        <a href={releaseHref(item ? 'registry/' + item.id + '.json' : 'registry.json')}>Registry JSON <ArrowUpRight size={12} /></a>
       </Inline>
     </article>
   </DocsLayout>

@@ -1,4 +1,5 @@
 import type { DocData } from 'fumadocs-mdx'
+import { ArrowUpRight } from '@ancrel/icons'
 import { Children, isValidElement, type ReactNode } from 'react'
 import { posix } from 'node:path'
 import { docHref, releaseHref } from '@/lib/paths'
@@ -51,7 +52,7 @@ export function Demo({ id }: { id: string }) {
       <h2 id="live-example">Live example</h2>
       <ShowcaseStage code={code} filename="App.tsx" language="tsx" storageKey={'ac-docs:stage:' + id}
         showThemeControl showDensityControl={!['fe.segmented-control', 'fe.choice-group', 'fe.slider'].includes(id)}
-        playgroundLink={<a className="ac-docs-play-link" aria-label="Open playground" href={releaseHref('playground/' + id + '/')}><span>Playground</span> ↗</a>}>
+        playgroundLink={<a className="ac-docs-play-link" aria-label="Open playground" href={releaseHref('playground/' + id + '/')}><span>Playground</span> <ArrowUpRight size={12} /></a>}>
         <LiveDemo id={id} />
       </ShowcaseStage>
     </section>

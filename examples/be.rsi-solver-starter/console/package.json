@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
+    "@ancrel/icons": "file:.packages/icons.tgz",
     "@ancrel/tokens": "file:.packages/tokens.tgz",
     "@ancrel/ui": "file:.packages/ui.tgz",
     "@ancrel/workspace": "file:.packages/workspace.tgz",
@@ -23,6 +24,8 @@
   },
   "pnpm": {
     "overrides": {
+      "@ancrel/ui>@ancrel/icons": "file:.packages/icons.tgz",
+      "@ancrel/workspace>@ancrel/icons": "file:.packages/icons.tgz",
       "@ancrel/workspace>@ancrel/ui": "file:.packages/ui.tgz"
     }
   }

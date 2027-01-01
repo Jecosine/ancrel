@@ -1,18 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import { PanelLeft } from '@ancrel/icons'
 import '@ancrel/tokens/css'
 import '@ancrel/workspace/styles.css'
 import './example.css'
 import { NavTree, type NavTreeNode } from '@ancrel/workspace'
 
-const overviewIcon = (
-  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-    strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <rect x="2.5" y="2.5" width="11" height="11" rx="2.25" />
-    <path d="M2.5 6.25h11M6.25 6.25v7.25" />
-  </svg>
-)
+const overviewIcon = <PanelLeft size={14} />
 
 const pages = {
   overview: { title: 'Overview', path: '/docs/', summary: 'Release snapshot entry point, installation matrix and package boundaries.' },

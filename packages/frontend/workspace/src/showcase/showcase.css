@@ -134,6 +134,12 @@
   align-items: center;
 }
 
+.ac-ShowcaseStage-icon {
+  display: none;
+  inline-size: var(--ac-sys-size-icon);
+  block-size: var(--ac-sys-size-icon);
+}
+
 @container ac-stage (inline-size < 38em) {
   .ac-ShowcaseStage .ac-ShowcaseStage-toolbar {
     gap: var(--ac-sys-space-hair);
@@ -146,10 +152,11 @@
   .ac-ShowcaseStage-toolbar .ac-ShowcaseStage-theme,
   .ac-ShowcaseStage-toolbar .ac-ShowcaseStage-density {
     padding-inline: 0;
-    min-inline-size: 0;
+    min-inline-size: var(--ac-sys-size-controlSm);
     flex: none;
   }
   .ac-ShowcaseStage-text, .ac-ShowcaseSwitch[data-switch="Viewport"] .ac-ShowcaseSwitch-label { display: none; }
+  .ac-ShowcaseStage-icon { display: block; }
   .ac-ShowcaseSwitch[data-switch="Viewport"] .ac-ShowcaseSwitch-option::before {
     content: "";
     inline-size: var(--ac-sys-size-icon);
@@ -158,13 +165,6 @@
     border-radius: var(--ac-sys-radius-sm);
   }
   .ac-ShowcaseSwitch-option:has([value="mobile"])::before { transform: rotate(90deg); }
-  /* Share the button content cell so the empty text slot adds no grid row. */
-  .ac-ShowcaseStage-theme::before, .ac-ShowcaseStage-density::before {
-    grid-area: 1 / 1;
-    line-height: var(--ac-sys-type-ui-lineHeight);
-  }
-  .ac-ShowcaseStage-theme::before { content: "◐"; }
-  .ac-ShowcaseStage-density::before { content: "≡"; }
   .ac-ShowcaseStage .ac-ShowcaseStage-canvas, .ac-ShowcaseStage .ac-ShowcaseStage-code { padding: var(--ac-sys-space-snug); }
 }
 

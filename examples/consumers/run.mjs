@@ -13,7 +13,7 @@ const fixtures = import.meta.dirname
 const root = resolve(fixtures, '../..')
 const destination = join(root, '.release/tarballs')
 const versions = new Map()
-const packages = ['tokens', 'ui', 'workspace', 'client-core', 'math', 'flow']
+const packages = ['icons', 'tokens', 'ui', 'workspace', 'client-core', 'math', 'flow']
 const vite = 'vite-tw3-react18'
 const next = 'next-tw4-react19'
 const editorial = 'editorial'
@@ -43,6 +43,7 @@ async function pack() {
     // Match the published JS contract: ESM packages plus the dual-format v3 preset.
     run(root, 'exec', 'attw', archive, '--profile', 'esm-only', '--entrypoints',
       '.', ...(name === 'client-core' ? ['./snapshots'] : []),
+      ...(name === 'icons' ? ['./model'] : []),
       ...(name === 'flow' ? ['./core'] : []),
       ...(name === 'workspace' ? Object.keys(manifest.exports).filter(key => key.startsWith('./') && !key.endsWith('.css')) : []))
     if (name === 'tokens') {
@@ -65,11 +66,19 @@ async function install(dir, name, tarballs, reactSource) {
       manifest.dependencies[lib] = pins.dependencies[lib]
       manifest.devDependencies['@types/' + lib] = pins.devDependencies['@types/' + lib]
     }
-    tarballs = Object.fromEntries(['@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace'].map(pkg => [pkg, tarballs[pkg]]))
+    tarballs = Object.fromEntries(['@ancrel/icons', '@ancrel/tokens', '@ancrel/ui', '@ancrel/workspace'].map(pkg => [pkg, tarballs[pkg]]))
   }
   for (const pkg of Object.keys(tarballs)) assert.equal(manifest.dependencies[pkg], versions.get(pkg), name + ' pin for ' + pkg)
   Object.assign(manifest.dependencies, tarballs)
-  manifest.pnpm = { overrides: { '@ancrel/workspace>@ancrel/ui': tarballs['@ancrel/ui'] } }
+  manifest.pnpm = {
+    overrides: {
+      '@ancrel/icons': tarballs['@ancrel/icons'],
+      '@ancrel/ui>@ancrel/icons': tarballs['@ancrel/icons'],
+      '@ancrel/workspace>@ancrel/icons': tarballs['@ancrel/icons'],
+      '@ancrel/workspace>@ancrel/ui': tarballs['@ancrel/ui'],
+      ...(tarballs['@ancrel/flow'] ? { '@ancrel/flow>@ancrel/icons': tarballs['@ancrel/icons'] } : {}),
+    },
+  }
   await writeFile(file, JSON.stringify(manifest, null, 2))
   run(dir, 'install', '--ignore-workspace', '--prefer-offline', '--no-frozen-lockfile', '--strict-peer-dependencies')
   run(dir, 'why', 'react')
@@ -88,7 +97,7 @@ async function install(dir, name, tarballs, reactSource) {
     'expected one installed copy of React in the entire dependency graph')
   const react = await realpath(consumer.resolve('react'))
   assert.equal(consumer('react').version, manifest.dependencies.react)
-  for (const dependency of ['react-dom', '@ancrel/math', '@ancrel/flow', '@ancrel/ui', '@ancrel/workspace']) {
+  for (const dependency of ['react-dom', '@ancrel/icons', '@ancrel/math', '@ancrel/flow', '@ancrel/ui', '@ancrel/workspace']) {
     if (!manifest.dependencies[dependency]) continue
     const installed = await realpath(join(dir, 'node_modules', dependency, 'package.json'))
     assert.ok(installed.startsWith(dir + sep), dependency + ' must be installed in the isolated fixture')
@@ -228,11 +237,11 @@ function checkWorkspaceSize(directory) {
     return bundle
   }
   // RegionOverlay adds 98 bytes of external React imports to the UI barrel. Its SVG code must still tree-shake.
-  const rootBundle = measure('root', 'export * from "@ancrel/workspace"', 113566)
+  const rootBundle = measure('root', 'export * from "@ancrel/workspace"', 113242)
   assert.doesNotMatch(rootBundle.toString(), /ac-ChoiceGroup|ac-SegmentedControl|ac-Slider|ac-RegionOverlay/)
   measure('markdown', 'import { SimpleMarkdown } from "@ancrel/workspace/markdown"; ' +
     'export function Article({text}) { return <SimpleMarkdown source={text}/> }', 7548)
-  measure('styles.css', '@import "@ancrel/workspace/styles.css";', 76365)
+  measure('styles.css', '@import "@ancrel/workspace/styles.css";', 76315)
   const composer = measure('composer', 'export {ChatComposer} from "@ancrel/workspace"')
   assert.doesNotMatch(composer.toString(), /ac-CollapsibleSplit|ac-WorkDispatchTree|ac-ScopePolicyMatrix|ac-ExecutionTracePanel/)
   const model = measure('model', 'export * from "@ancrel/workspace/model"')

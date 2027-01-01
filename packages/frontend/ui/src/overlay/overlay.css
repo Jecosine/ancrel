@@ -37,6 +37,12 @@
   justify-content: space-between;
 }
 
+.ac-ModalHeader > .ac-Button {
+  flex: none;
+  min-inline-size: var(--ac-sys-size-control);
+  padding-inline: 0;
+}
+
 .ac-ModalTitle {
   margin: 0;
   font-family: var(--ac-sys-type-family-sans);

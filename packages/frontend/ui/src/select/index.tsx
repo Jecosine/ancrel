@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { ChevronDown } from '@ancrel/icons'
 import { useFieldControl } from '../field/context.js'
 import type { SelectProps } from './types.js'
 
@@ -19,10 +20,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           ) : children}
         </select>
         <span className="ac-SelectAdornment" aria-hidden="true">
-          <svg className="ac-SelectAdornment-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-            strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" focusable="false">
-            <path d="m4 6 4 4 4-4" />
-          </svg>
+          <ChevronDown className="ac-SelectAdornment-icon" />
         </span>
       </span>
     )

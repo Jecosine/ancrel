@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowUp, Minus, Plus, Scan, X } from '@ancrel/icons'
 import {
   useCallback,
   useEffect,
@@ -1680,7 +1681,7 @@ export function StageFlowCanvas<TMeta = unknown>({
                 setZoom((z) => Math.max(minZoom, Math.round((z - 0.15) * 100) / 100))
               }}
             >
-              −
+              <Minus size={14} />
             </button>
             <button
               type="button"
@@ -1703,17 +1704,19 @@ export function StageFlowCanvas<TMeta = unknown>({
                 setZoom((z) => Math.min(maxZoom, Math.round((z + 0.15) * 100) / 100))
               }}
             >
-              +
+              <Plus size={14} />
             </button>
             <button
               type="button"
-              className="ac-Flow-btn"
+              className="ac-Flow-btn is-compact"
+              aria-label="Fit to canvas"
+              title="Fit to canvas"
               onClick={() => {
                 hasManualZoomRef.current = true
                 handleFitGraph()
               }}
             >
-              Fit
+              <Scan size={14} />
             </button>
           </div>
         </div>
@@ -2096,7 +2099,7 @@ export function StageFlowCanvas<TMeta = unknown>({
                     aria-label="Close inspector"
                     onClick={handleCloseInspector}
                   >
-                    ×
+                    <X size={14} />
                   </button>
                 </div>
 
@@ -2108,7 +2111,7 @@ export function StageFlowCanvas<TMeta = unknown>({
                       className="ac-Flow-btn"
                       onClick={() => selectNode(selectedParentNode.id)}
                     >
-                      ↑ {selectedParentNode.title}
+                      <ArrowUp size={12} /> {selectedParentNode.title}
                     </button>
                   </div>
                 )}

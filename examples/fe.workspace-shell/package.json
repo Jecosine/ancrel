@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ancrel/icons": "workspace:*",
     "@ancrel/tokens": "workspace:*",
     "@ancrel/ui": "workspace:*",
     "@ancrel/workspace": "workspace:*",

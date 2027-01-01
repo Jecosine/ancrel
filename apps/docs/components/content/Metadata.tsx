@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowUpRight } from '@ancrel/icons'
 import { MetadataStrip } from '@ancrel/workspace'
 import type { RegistryItem } from '@/lib/release'
 import { release, releaseHref } from '@/lib/paths'
@@ -23,8 +24,8 @@ export function Metadata({ item, variant }: {
       { id: 'status', label: 'Status', value: item.stability, tone: item.stability === 'stable' ? 'success' : 'warning' },
     ]}
     links={[
-      { id: 'source', label: 'Source ↗', href: 'https://github.com/Jecosine/ancrel/tree/v' + release + '/packages/' + source },
-      { id: 'api', label: 'API ↗', href: releaseHref('typeRef' in api ? api.typeRef : api.contractRef) },
+      { id: 'source', label: <>Source <ArrowUpRight size={12} /></>, href: 'https://github.com/Jecosine/ancrel/tree/v' + release + '/packages/' + source },
+      { id: 'api', label: <>API <ArrowUpRight size={12} /></>, href: releaseHref('typeRef' in api ? api.typeRef : api.contractRef) },
     ]} />
   return item.id === 'fe.layout' ? <div className="ac-docs-layout-meta">{strip}</div> : strip
 }

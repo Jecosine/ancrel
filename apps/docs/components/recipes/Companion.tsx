@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { ArrowUp, Settings } from '@ancrel/icons'
 import { cssVar } from '@ancrel/tokens'
 import {
   Badge, Button, Disclosure, Divider, IconButton, Inline, SegmentedControl, Stack, Surface, TextInput,
@@ -41,7 +42,7 @@ export function Companion() {
           <Button variant="soft" tone="warning" aria-pressed={locked} onClick={() => lock(!locked)}>
             {locked ? '已锁定' : '锁定'}
           </Button>
-          <IconButton variant="soft" aria-label="设置" icon="⚙" />
+          <IconButton variant="soft" aria-label="设置" icon={<Settings />} />
         </Inline>
         <Inline justify="between"><strong>随身助手</strong><Badge tone="success">在线</Badge></Inline>
         <SegmentedControl aria-label="会话" fullWidth value={session} onValueChange={next => {
@@ -89,7 +90,7 @@ export function Companion() {
             <TextInput aria-label="消息" placeholder="写下你的问题…" value={draft} onChange={e => edit(e.target.value)} />
           </div>
           <IconButton type="submit" variant="primary" tone="accent" shape="circle" aria-label="发送"
-            icon="↑" disabled={!draft.trim()} />
+            icon={<ArrowUp />} disabled={!draft.trim()} />
         </Inline>
       </Stack>
     </Stack>
