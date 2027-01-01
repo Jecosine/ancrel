@@ -132,7 +132,7 @@ export async function smokeConsoles(tarballs) {
       else delete env.ANCREL_TARBALL_DIR
       execFileSync('sh', ['install.sh'], { cwd, env, stdio: 'inherit' })
       const installed = new Map()
-      for (const slug of ['tokens', 'ui', 'workspace', 'client-core']) {
+      for (const slug of ['icons', 'tokens', 'ui', 'workspace', 'client-core']) {
         const { name, version } = read(join(root, 'packages/frontend', slug, 'package.json'))
         const file = realpathSync(join(cwd, 'node_modules', name, 'package.json'))
         assert.ok(file.startsWith(cwd + sep), 'External package ' + name)

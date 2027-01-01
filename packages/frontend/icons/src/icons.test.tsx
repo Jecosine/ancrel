@@ -9,6 +9,85 @@ afterEach(cleanup)
 const coreIcons = Object.entries(core).filter(([name]) => name !== 'createIcon')
 const modelIcons = Object.entries(model).filter(([name]) => name !== 'Eye')
 
+function pathPoints(d: string): Array<[number, number]> {
+  const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
+  const points: Array<[number, number]> = []
+  let i = 0
+  let cmd = ''
+  let cx = 0
+  let cy = 0
+  let sx = 0
+  let sy = 0
+  const num = () => Number(tokens[i++])
+  const record = (x: number, y: number) => points.push([x, y])
+
+  while (i < tokens.length) {
+    if (/^[a-zA-Z]$/.test(tokens[i])) cmd = tokens[i++]
+    const rel = cmd === cmd.toLowerCase()
+    const upper = cmd.toUpperCase()
+    if (upper === 'M') {
+      const x = num() + (rel ? cx : 0)
+      const y = num() + (rel ? cy : 0)
+      cx = sx = x
+      cy = sy = y
+      record(x, y)
+      cmd = rel ? 'l' : 'L'
+    } else if (upper === 'L') {
+      const x = num() + (rel ? cx : 0)
+      const y = num() + (rel ? cy : 0)
+      cx = x
+      cy = y
+      record(x, y)
+    } else if (upper === 'H') {
+      cx = num() + (rel ? cx : 0)
+      record(cx, cy)
+    } else if (upper === 'V') {
+      cy = num() + (rel ? cy : 0)
+      record(cx, cy)
+    } else if (upper === 'C') {
+      const x1 = num() + (rel ? cx : 0)
+      const y1 = num() + (rel ? cy : 0)
+      const x2 = num() + (rel ? cx : 0)
+      const y2 = num() + (rel ? cy : 0)
+      const x = num() + (rel ? cx : 0)
+      const y = num() + (rel ? cy : 0)
+      record(x1, y1)
+      record(x2, y2)
+      record(x, y)
+      cx = x
+      cy = y
+    } else if (upper === 'S' || upper === 'Q') {
+      const x1 = num() + (rel ? cx : 0)
+      const y1 = num() + (rel ? cy : 0)
+      const x = num() + (rel ? cx : 0)
+      const y = num() + (rel ? cy : 0)
+      record(x1, y1)
+      record(x, y)
+      cx = x
+      cy = y
+    } else if (upper === 'T') {
+      const x = num() + (rel ? cx : 0)
+      const y = num() + (rel ? cy : 0)
+      record(x, y)
+      cx = x
+      cy = y
+    } else if (upper === 'A') {
+      num(); num(); num(); num(); num()
+      const x = num() + (rel ? cx : 0)
+      const y = num() + (rel ? cy : 0)
+      record(x, y)
+      cx = x
+      cy = y
+    } else if (upper === 'Z') {
+      cx = sx
+      cy = sy
+    } else {
+      throw new Error(`Unsupported path command "${cmd}" in "${d}"`)
+    }
+  }
+  return points
+}
+
 describe('@ancrel/icons contract', () => {
   it('exports exactly 72 core icons and 7 model icons (+ reused Eye)', () => {
     expect(coreIcons).toHaveLength(72)
@@ -49,6 +128,29 @@ describe('@ancrel/icons contract', () => {
     expect(svg.getAttribute('stroke-width')).toBe('1.4')
   })
 
+  it('preserves explicit aria-hidden values without coercing false to true', () => {
+    const r1 = render(<core.X aria-hidden={false} />)
+    const svg1 = r1.container.querySelector('svg')!
+    expect(svg1.getAttribute('aria-hidden')).toBe('false')
+    expect(svg1.getAttribute('role')).toBeNull()
+
+    const r2 = render(<core.X aria-hidden="false" />)
+    const svg2 = r2.container.querySelector('svg')!
+    expect(svg2.getAttribute('aria-hidden')).toBe('false')
+    expect(svg2.getAttribute('role')).toBeNull()
+
+    const r3 = render(<core.X aria-hidden="false" label="Close dialog" />)
+    const svg3 = r3.container.querySelector('svg')!
+    expect(svg3.getAttribute('aria-hidden')).toBe('false')
+    expect(svg3.getAttribute('role')).toBe('img')
+    expect(svg3.getAttribute('aria-label')).toBe('Close dialog')
+
+    const r4 = render(<core.X aria-hidden="true" label="Close dialog" />)
+    const svg4 = r4.container.querySelector('svg')!
+    expect(svg4.getAttribute('aria-hidden')).toBe('true')
+    expect(svg4.getAttribute('role')).toBeNull()
+  })
+
   it('forwards ref, className, and aria-label cleanly', () => {
     const ref = React.createRef<SVGSVGElement>()
     const { container } = render(<core.X ref={ref} className="custom-x" aria-label="Close" />)
@@ -84,11 +186,11 @@ describe('@ancrel/icons contract', () => {
     expect(paths[2]).toContain('13.5 7.2')
   })
 
-  it('keeps all numeric coordinates inside [1.5, 14.5] safe bounds', () => {
+  it('keeps all shape and path coordinates cleanly inside [0, 16] viewBox bounds', () => {
     for (const [name, Component] of [...coreIcons, ...modelIcons]) {
       const Icon = Component as core.IconComponent
       const { container, unmount } = render(<Icon />)
-      const shapes = container.querySelectorAll('circle, rect')
+      const shapes = container.querySelectorAll('circle, rect, path')
       shapes.forEach(shape => {
         if (shape.tagName === 'circle') {
           const cx = Number(shape.getAttribute('cx'))
@@ -107,6 +209,14 @@ describe('@ancrel/icons contract', () => {
           expect(x + w, `${name} x+w`).toBeLessThanOrEqual(14.5)
           expect(y, `${name} y`).toBeGreaterThanOrEqual(1.5)
           expect(y + h, `${name} y+h`).toBeLessThanOrEqual(14.5)
+        } else if (shape.tagName === 'path') {
+          const d = shape.getAttribute('d') ?? ''
+          for (const [x, y] of pathPoints(d)) {
+            expect(x, `${name} path x in "${d}"`).toBeGreaterThanOrEqual(0)
+            expect(x, `${name} path x in "${d}"`).toBeLessThanOrEqual(16)
+            expect(y, `${name} path y in "${d}"`).toBeGreaterThanOrEqual(0)
+            expect(y, `${name} path y in "${d}"`).toBeLessThanOrEqual(16)
+          }
         }
       })
       unmount()

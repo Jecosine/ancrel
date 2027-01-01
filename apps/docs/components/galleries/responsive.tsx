@@ -33,7 +33,7 @@ export function ChipBarGallery() {
         <GalleryCell label="按状态筛选"><Chips aria-label="Run status" /></GalleryCell>
         <GalleryCell label="待审文件">
           <ChipBar aria-label="Review files">
-            {files.map(file => <Button key={file} trailingIcon={<X size={12} />} onClick={() => setFiles(files.filter(item => item !== file))}>{file}</Button>)}
+            {files.map(file => <Button key={file} aria-label={'Remove ' + file} trailingIcon={<X size={12} />} onClick={() => setFiles(files.filter(item => item !== file))}>{file}</Button>)}
             <Button variant="ghost" disabled={files.length === 3}
               onClick={() => setFiles(['config.ts', 'index.ts', 'notes.md'])}>Reset</Button>
           </ChipBar>

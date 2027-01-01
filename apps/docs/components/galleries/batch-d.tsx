@@ -96,8 +96,8 @@ function DeploymentExplorer({ compact = false }: { compact?: boolean }) {
   return <Stack>
     <FilterBar narrowMode="sheet" filterButtonLabel={'Filters (' + active + ')'}
       activeChips={scope === 'pinned' || environment ? <>
-        {scope === 'pinned' && <Button trailingIcon={<X size={12} />} onClick={() => setScope('all')}>Pinned</Button>}
-        {environment && <Button trailingIcon={<X size={12} />} onClick={() => setEnvironment('')}>{environment}</Button>}
+        {scope === 'pinned' && <Button aria-label="Remove Pinned filter" trailingIcon={<X size={12} />} onClick={() => setScope('all')}>Pinned</Button>}
+        {environment && <Button aria-label={'Remove ' + environment + ' filter'} trailingIcon={<X size={12} />} onClick={() => setEnvironment('')}>{environment}</Button>}
       </> : null}
       label={compact ? 'Find a compact deployment' : 'Find a deployment'} placeholder="Project or commit" value={query} onValueChange={setQuery}
       filters={<>

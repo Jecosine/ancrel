@@ -42,7 +42,7 @@ export function Workbench() {
               <TableCell><Button size="sm" variant="soft" tone={active === index ? 'accent' : 'neutral'}
                 aria-pressed={active === index} onClick={() => inspect(index)}>{id}</Button></TableCell>
               <TableCell mono>{route}</TableCell>
-              <TableCell numeric>{time > limits[index] ? <Badge tone="danger">{time} <ArrowUp size={12} /></Badge> : time}</TableCell>
+              <TableCell numeric>{time > limits[index] ? <Badge tone="danger">{time} <ArrowUp size={12} label="超时" /></Badge> : time}</TableCell>
               <TableCell numeric>{limits[index]}</TableCell>
             </TableRow>)}
           {errorsOnly && !over && <TableRow><TableCell colSpan={4}>全部在预算内</TableCell></TableRow>}

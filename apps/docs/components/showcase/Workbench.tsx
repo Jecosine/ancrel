@@ -107,7 +107,7 @@ export function Workbench({ projects }: { projects: Project[] }) {
         <p><strong>{project.id}</strong> <StatusBadge status={statuses[status(project)]} label={status(project)} /></p>
         <FilterBar label="Filter log" placeholder="Filter log" value={filter} onValueChange={setFilter}
           narrowMode={folded ? 'sheet' : 'wrap'} filterButtonLabel="Level"
-          activeChips={level === 'all' ? null : <Button trailingIcon={<X size={12} />} onClick={() => setLevel('all')}>{level}</Button>}
+          activeChips={level === 'all' ? null : <Button aria-label={'Remove ' + level + ' filter'} trailingIcon={<X size={12} />} onClick={() => setLevel('all')}>{level}</Button>}
           filters={<label>Level <Select value={level} onChange={e => setLevel(e.target.value)}
             options={['all', 'info', 'warn', 'error'].map(value => ({ value, label: value }))} /></label>} />
         <Surface as="ol" tone="sunken" radius="md" border="none" className="ac-build-log" aria-label="Log records">{lines.map(line => <li key={line.time}>

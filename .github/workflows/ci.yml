@@ -178,15 +178,17 @@ jobs:
       - run: pnpm pack:all
       - name: Check packed JavaScript entrypoints
         run: |
-          for pkg in tokens ui workspace client-core math; do
+          for pkg in icons tokens ui workspace client-core math flow; do
             pnpm exec publint "packages/frontend/$pkg"
           done
+          pnpm exec attw .release/tarballs/ancrel-icons-*.tgz --profile esm-only --entrypoints . ./model
           pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile esm-only --entrypoints .
           pnpm exec attw .release/tarballs/ancrel-tokens-*.tgz --profile node16 --entrypoints ./tailwind-v3
           pnpm exec attw .release/tarballs/ancrel-ui-*.tgz --profile esm-only --entrypoints .
           pnpm exec attw .release/tarballs/ancrel-workspace-*.tgz --profile esm-only --entrypoints . ./keyboard ./markdown ./markdown/math ./diff ./transcript ./showcase ./model
           pnpm exec attw .release/tarballs/ancrel-client-core-*.tgz --profile esm-only --entrypoints . ./snapshots
           pnpm exec attw .release/tarballs/ancrel-math-*.tgz --profile esm-only --entrypoints .
+          pnpm exec attw .release/tarballs/ancrel-flow-*.tgz --profile esm-only --entrypoints . ./core
 
   site-build:
     runs-on: ubuntu-24.04

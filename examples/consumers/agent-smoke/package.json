@@ -11,6 +11,7 @@
     "test": "vitest run --environment jsdom"
   },
   "dependencies": {
+    "@ancrel/icons": "0.1.0",
     "@ancrel/tokens": "0.9.0",
     "@ancrel/ui": "0.9.0",
     "react": "18.3.1",
@@ -35,11 +36,14 @@
   },
   "pnpm": {
     "overrides": {
+      "@ancrel/icons@0.1.0": "file:artifacts/ancrel-icons-0.1.0.tgz",
       "@ancrel/tokens@0.9.0": "file:artifacts/ancrel-tokens-0.9.0.tgz",
       "@ancrel/ui@0.9.0": "file:artifacts/ancrel-ui-0.9.0.tgz",
       "@ancrel/eslint-plugin@0.2.0": "file:artifacts/ancrel-eslint-plugin-0.2.0.tgz",
+      "@ancrel/ui>@ancrel/icons": "file:artifacts/ancrel-icons-0.1.0.tgz",
       "@ancrel/ui>@ancrel/tokens": "~0.9.0",
       "@ancrel/workspace@0.9.0": "file:artifacts/ancrel-workspace-0.9.0.tgz",
+      "@ancrel/workspace>@ancrel/icons": "file:artifacts/ancrel-icons-0.1.0.tgz",
       "@ancrel/workspace>@ancrel/ui": "file:artifacts/ancrel-ui-0.9.0.tgz",
       "@ancrel/workspace>@ancrel/tokens": "~0.9.0"
     }

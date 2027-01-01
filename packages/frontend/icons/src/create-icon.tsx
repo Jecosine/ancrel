@@ -34,9 +34,12 @@ export function createIcon(displayName: string, nodes: IconNode): IconComponent 
     ref,
   ) {
     const resolvedLabel = label ?? ariaLabel
-    const isDecorative = ariaHidden !== undefined
+    const hasExplicitLabel = resolvedLabel !== undefined || ariaLabelledBy !== undefined
+    const explicitHidden = ariaHidden === true || ariaHidden === 'true'
+    const resolvedAriaHidden = ariaHidden !== undefined
       ? ariaHidden
-      : resolvedLabel === undefined && ariaLabelledBy === undefined
+      : hasExplicitLabel ? undefined : true
+    const isDecorative = resolvedAriaHidden === true || resolvedAriaHidden === 'true'
 
     const svgProps: React.SVGProps<SVGSVGElement> & { 'data-ac'?: string } = {
       ...rest,
@@ -50,10 +53,10 @@ export function createIcon(displayName: string, nodes: IconNode): IconComponent 
       focusable,
       className: className ? `ac-Icon ${className}` : 'ac-Icon',
       'data-ac': 'Icon',
-      'aria-hidden': isDecorative ? true : undefined,
+      'aria-hidden': resolvedAriaHidden,
       'aria-label': resolvedLabel,
       'aria-labelledby': ariaLabelledBy,
-      role: role ?? (isDecorative ? undefined : 'img'),
+      role: role ?? (explicitHidden || isDecorative ? undefined : hasExplicitLabel ? 'img' : undefined),
     }
 
     if (size !== undefined) {
