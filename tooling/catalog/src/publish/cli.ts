@@ -16,13 +16,22 @@ export async function publishCli(root: string, model: ReleaseModel, write: (path
     return hashes[path]
   }
   const items = []
-  const packages: Record<string, { exports: string[]; peerDependencies: Record<string, string> }> = {}
+  const packages: Record<string, { version: string; exports: string[]; peerDependencies: Record<string, string> }> = {}
+  const registerPackage = async (name: string) => {
+    if (!name.startsWith('@ancrel/') || packages[name]) return
+    const manifest = JSON.parse(await readFile(join(root, 'packages/frontend', name.slice('@ancrel/'.length), 'package.json'), 'utf8'))
+    packages[name] = {
+      version: manifest.version,
+      exports: Object.keys(manifest.exports).sort(),
+      peerDependencies: manifest.peerDependencies ?? {},
+    }
+    for (const dep of Object.keys(manifest.dependencies ?? {})) {
+      if (dep.startsWith('@ancrel/')) await registerPackage(dep)
+    }
+  }
   for (const item of model.items) {
     const name = item.package.name
-    if (item.layer === 'frontend' && !packages[name]) {
-      const manifest = JSON.parse(await readFile(join(root, 'packages/frontend', name.slice('@ancrel/'.length), 'package.json'), 'utf8'))
-      packages[name] = { exports: Object.keys(manifest.exports).sort(), peerDependencies: manifest.peerDependencies ?? {} }
-    }
+    if (item.layer === 'frontend') await registerPackage(name)
     const exportPath = 'importPath' in item.api ? item.api.importPath : item.api.entrypoint
     const declaration = 'typeRef' in item.api ? await readFile(join(root,
       item.api.typeRef.replace(/^api\/([^/]+)\//, 'packages/frontend/$1/dist/')), 'utf8') : undefined

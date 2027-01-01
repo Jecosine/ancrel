@@ -27,7 +27,7 @@ export interface Token {
 export interface Catalog {
   release: string
   items: Item[]
-  packages: Record<string, { exports: string[] }>
+  packages: Record<string, { version?: string; exports: string[] }>
 }
 interface Options {
   release: string
@@ -99,6 +99,9 @@ async function decode(release: string, read: Reader, options: Options) {
   const detail = entry && await readDetail(entry)
   const packageVersions = new Map<string, string>()
   if (options.checkPackages) {
+    for (const [name, pkg] of Object.entries(index.packages ?? {})) {
+      if (pkg.version !== undefined) packageVersions.set(name, pkg.version)
+    }
     for (const item of index.items) {
       if (item.version !== undefined) packageVersions.set(item.package, item.version)
     }
