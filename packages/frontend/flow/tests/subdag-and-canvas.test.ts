@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildDynamicSubDagMap,
   classifyBundledSocketState,
+  computeIntrinsicCanvasSize,
   computeStageFocusState,
   computeStageSubColumns,
   computeZoomScrollOffset,
@@ -277,6 +278,58 @@ describe('canvas & sub-DAG helpers', () => {
     expect(effG.every((e) => e.synthetic)).toBe(true)
   })
 
+  it('computes intrinsic canvas size without ratcheting or compounding neededRight on collapse', () => {
+    const collapsedInitial = computeIntrinsicCanvasSize({
+      gridWidth: 1000,
+      gridHeight: 400,
+      rightMarginNeeded: 26, // same_col edge extending past last column
+      bottomMarginNeeded: 18,
+      boundsMaxX: 1048,
+      boundsMaxY: 440,
+    })
+    expect(collapsedInitial.neededRight).toBe(12)
+    expect(collapsedInitial.neededBottom).toBe(0)
+    expect(collapsedInitial.width).toBe(1068) // max(26 + 1000 + 38, ceil(1048 + 20))
+    expect(collapsedInitial.height).toBe(460) // max(28 + 400 + 32, ceil(440 + 20))
+
+    // Simulate 5 expand/collapse round trips where expanded stage absorbs the outer edge.
+    for (let i = 0; i < 5; i += 1) {
+      const expanded = computeIntrinsicCanvasSize({
+        gridWidth: 1320,
+        gridHeight: 460,
+        rightMarginNeeded: 0,
+        bottomMarginNeeded: 0,
+        boundsMaxX: 1346,
+        boundsMaxY: 488,
+      })
+      expect(expanded.neededRight).toBe(0)
+      expect(expanded.width).toBe(1372)
+
+      const collapsed = computeIntrinsicCanvasSize({
+        gridWidth: 1000,
+        gridHeight: 400,
+        rightMarginNeeded: 26,
+        bottomMarginNeeded: 18,
+        boundsMaxX: 1048,
+        boundsMaxY: 440,
+      })
+      expect(collapsed).toEqual(collapsedInitial)
+    }
+
+    // Zero routed bounds still sizes strictly to padded grid content.
+    expect(
+      computeIntrinsicCanvasSize({
+        gridWidth: 236,
+        gridHeight: 120,
+      }),
+    ).toEqual({
+      width: 288,
+      height: 180,
+      neededRight: 0,
+      neededBottom: 0,
+    })
+  })
+
   it('keeps core DOM-free and enforces 24px breathing gaps & focus-visible rings in flow.css', () => {
     for (const file of ['types.ts', 'routing.ts', 'subdag.ts', 'canvas.ts', 'index.ts']) {
       const src = readFileSync(`src/core/${file}`, 'utf8')
@@ -289,5 +342,12 @@ describe('canvas & sub-DAG helpers', () => {
     expect(css).toMatch(/\.ac-Flow-stageSubcol\s*\{[^}]*gap:\s*(?:24px|var\(--ac-private-flow-24\))/s)
     expect(css).toMatch(/\.ac-Flow-stepHeadBtn:focus-visible/)
     expect(css).toMatch(/outline:\s*(?:2px|var\(--ac-private-flow-2\))\s+solid/)
+    // Anti-feedback-loop layout invariants.
+    expect(css).toMatch(/\.ac-Flow-dagGrid\s*\{[^}]*width:\s*max-content;[^}]*flex:\s*0 0 auto;/s)
+    expect(css).toMatch(/\.ac-Flow-zoomSizer\s*\{[^}]*overflow:\s*hidden;/s)
+    expect(css).toMatch(/\.ac-Flow-shell\s*\{[^}]*box-sizing:\s*content-box;/s)
+    const dagWrapBlock = css.match(/\.ac-Flow-dagWrap\s*\{[^}]*\}/s)?.[0] ?? ''
+    expect(dagWrapBlock).toContain('width: max-content;')
+    expect(dagWrapBlock).not.toContain('min-width: 100%')
   })
 })
